@@ -27,7 +27,8 @@ import (
 //
 // Une lecture arretee (etat 1, valeur de depart) qui precede directement la premiere lecture qui court ne
 // date rien : elle dit que le depart est LU ([T0FilmCoverage.StartRead]) ; sans elle (film qui commence
-// horloge en marche) le depart se deduit de la seule valeur lue.
+// horloge en marche) le depart se deduit de la valeur lue. Quand cette premiere lecture a deja du temps ecoule, il
+// se deduit du plus tardif des departs de la marche ([departDeLaPremiereMarche]).
 //
 // Seule la premiere manche date le coup d'envoi : un match a plusieurs manches a plusieurs departs d'horloge,
 // et la premiere lecture qui court est celle de la premiere. AUCUN SEUIL : la regle ne compare rien a une
@@ -83,7 +84,7 @@ func (a *assemblage) poserLeCoupDEnvoi() {
 func coupDEnvoiParHorloge(reads []grammar.LectureHorloge, origin uint64, originMs int64) (*int64, *T0FilmCoverage) {
 	cov := &T0FilmCoverage{Source: t0FilmSourceRoundClock}
 	arretee := false
-	for _, r := range reads {
+	for i, r := range reads {
 		if jugerLaLecture(r) != lectureRetenue {
 			continue
 		}
@@ -92,7 +93,7 @@ func coupDEnvoiParHorloge(reads []grammar.LectureHorloge, origin uint64, originM
 			continue
 		}
 		cov.Detected, cov.StartRead = true, arretee
-		cov.MarginMs = millisecondesVersLeBas(departDeLaMinuterieUS(r) - int64(origin)) //nolint:gosec // horodatage de film, tient dans int64
+		cov.MarginMs = millisecondesVersLeBas(departDeLaPremiereMarche(reads[i:]) - int64(origin)) //nolint:gosec // horodatage de film, tient dans int64
 		t0 := originMs + cov.MarginMs
 		return &t0, cov
 	}
@@ -100,14 +101,71 @@ func coupDEnvoiParHorloge(reads []grammar.LectureHorloge, origin uint64, originM
 	return nil, cov
 }
 
+// quantumDeLHorlogeUS est la duree d'un quantum de la minuterie, en microsecondes : l'ecart de deux quanta
+// consecutifs positifs de la loi de dequantification du jeu.
+var quantumDeLHorlogeUS = int64(math.Round((secondesDeLHorloge(2) - secondesDeLHorloge(1)) * 1e6))
+
+// lecturesDuDepartMax est le nombre de lectures d'une marche que la deduction du depart consulte, la premiere
+// comprise. La minuterie du film derive de l'horloge du jeu d'environ une milliseconde par lecture (mesure : 0,4 a 1,0 ms
+// sur six films) : au-dela de trente-deux lectures, soit une trame de 33 ms, un depart deduit plus tardif tient de la
+// derive et non plus de la lecture. En deca de douze lectures, la suite des arrondis ne parcourt pas encore le quantum
+// (le plus tardif des departs ne bouge plus de douze a quarante lectures : plateau mesure sur les films a depart lu).
+const lecturesDuDepartMax = 32
+
+// departDeLaPremiereMarche rend le depart de la minuterie, en microsecondes du film, pour la suite de lectures
+// qui commence a la premiere lecture retenue qui court.
+//
+// UNE PREMIERE LECTURE DEJA ENTAMEE (temps ecoule non nul) NE DIT PAS LE DEPART. Le temps ecoule se lit par quanta
+// entiers, et l'instant de la lecture moins le temps lu tombe AVANT le depart vrai, de zero a un quantum (0,55 s) :
+// chaque lecture de la meme marche donne un depart deduit qui tombe avant le vrai, et le PLUS TARDIF en est le plus
+// proche. Un film qui commence apres le depart perd ainsi 0,6 a 0,8 s avec la premiere lecture seule.
+//
+// La marche s'arrete, sans seuil de duree, a la premiere lecture retenue qui n'en est plus la meme : une lecture
+// arretee, une autre limite, un temps ecoule qui n'avance pas (minuterie retenue ou remise a zero), ou un depart
+// deduit qui depasse le plus tardif de plus d'un quantum (borne de la lecture : au-dela la minuterie a ete retenue
+// et le depart a bouge), ou la lecture qui suit les [lecturesDuDepartMax] premieres. Une premiere lecture sans temps ecoule EST le depart : rien ne se cherche apres elle.
+func departDeLaPremiereMarche(suite []grammar.LectureHorloge) int64 {
+	premiere := suite[0]
+	depart := departDeLaMinuterieUS(premiere)
+	ecoule := ecouleDeLaLecture(premiere)
+	if ecoule == 0 {
+		return depart
+	}
+	lues := 1
+	for _, r := range suite[1:] {
+		if jugerLaLecture(r) != lectureRetenue {
+			continue
+		}
+		if lues++; lues > lecturesDuDepartMax {
+			break
+		}
+		e := ecouleDeLaLecture(r)
+		if r.Etat != premiere.Etat || r.Limite != premiere.Limite || e <= ecoule {
+			break
+		}
+		d := departDeLaMinuterieUS(r)
+		if d > depart+quantumDeLHorlogeUS {
+			break
+		}
+		depart, ecoule = max(depart, d), e
+	}
+	return depart
+}
+
+// ecouleDeLaLecture rend le temps ecoule lu sur une lecture qui court, en secondes : la limite moins le temps
+// restant quand la minuterie descend, le temps de la minuterie quand elle monte.
+func ecouleDeLaLecture(r grammar.LectureHorloge) float64 {
+	e := float64(secondesDeLHorloge(r.Reste))
+	if r.Etat == etatHorlogeDescend {
+		e = float64(secondesDeLHorloge(r.Limite)) - e
+	}
+	return e
+}
+
 // departDeLaMinuterieUS rend l'instant (microsecondes du film) ou la minuterie valait sa valeur de depart,
 // pour une lecture retenue qui court.
 func departDeLaMinuterieUS(r grammar.LectureHorloge) int64 {
-	ecoule := float64(secondesDeLHorloge(r.Reste))
-	if r.Etat == etatHorlogeDescend {
-		ecoule = float64(secondesDeLHorloge(r.Limite)) - ecoule
-	}
-	return int64(r.TS) - int64(math.Round(ecoule*1e6)) //nolint:gosec // horodatage de film, tient dans int64
+	return int64(r.TS) - int64(math.Round(ecouleDeLaLecture(r)*1e6)) //nolint:gosec // horodatage de film, tient dans int64
 }
 
 // millisecondesVersLeBas convertit des microsecondes en millisecondes, arrondi vers le bas (aussi pour un
