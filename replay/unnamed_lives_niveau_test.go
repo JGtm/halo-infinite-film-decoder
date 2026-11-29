@@ -59,3 +59,15 @@ func TestLogUnnamedLives_UnFilmSansPontEstUnAvertissement(t *testing.T) {
 		t.Errorf("journal = %v, attendu un avertissement qui nomme l'absence de pont", lignes)
 	}
 }
+
+func TestLogUnnamedLives_UnFilmLuSansRosterEstUnAvertissement(t *testing.T) {
+	lignes := journalDuResidu(t, origineDuResidu{sansRoster: true})
+	for _, l := range lignes {
+		if strings.HasPrefix(l, "ERROR ") {
+			t.Fatalf("erreur pour un film lu sans roster : %q", l)
+		}
+	}
+	if len(lignes) == 0 || !strings.HasPrefix(lignes[len(lignes)-1], "WARN ") || !strings.Contains(lignes[len(lignes)-1], "sans roster") {
+		t.Errorf("journal = %v, attendu un avertissement qui nomme l'absence de roster", lignes)
+	}
+}

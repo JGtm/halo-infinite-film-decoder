@@ -218,13 +218,18 @@ type origineDuResidu struct {
 	// sansPont : le film n'a aucun pont d'identite (`coverage.bridge.slots` == 0 : ni index de joueur, ni record de creation de corps
 	// lu). C'est le cas des films dont le format n'a pas de section d'identification : aucune vie n'y a de nom lisible.
 	sansPont bool
+	// sansRoster : l'appelant n'a fourni aucun roster (`Options.RosterXUIDs`). La table d'index du film ne nomme alors que les joueurs que le film
+	// ecrit ; un joueur sans mort, dont l'index n'est pas dans la table (lien `index_hors_table`), garde ses vies sans nom.
+	sansRoster bool
 }
 
 // logUnnamedLives ALARME sur le résidu — jamais un silence, jamais un affichage.
 //
 // `slog.Error` quand un pont existe et laisse des vies sans nom : c'est alors un DÉFAUT, depuis la décision du 2026-09-07, pas une
 // donnée. `slog.Warn` quand le film n'a aucun pont d'identité : toutes ses vies restent sans nom parce que le format n'écrit rien
-// pour les nommer, un état du jeu que `coverage.bridge` et son verdict (`non publiable : aucun pont`) disent déjà. Le message porte
+// pour les nommer, un état du jeu que `coverage.bridge` et son verdict (`non publiable : aucun pont`) disent déjà. Même niveau quand l'appelant
+// n'a fourni aucun roster : le film seul ne nomme pas un joueur sans mort (constat sur `51101d1d` : la même vie est nommée dès que le roster
+// de l'API est fourni). Le message porte
 // de quoi ouvrir l'enquête (le match, le nombre, puis le slot et les bornes de la première) sans noyer le journal. Il dit QUEL document
 // porte le résidu : le document publié, ou le document interne que le sync assemble pour relire ses portages (`interne`).
 func logUnnamedLives(ctx context.Context, matchID string, tracks []Track, rep unnamedLivesReport, o origineDuResidu) {
@@ -248,6 +253,10 @@ func logUnnamedLives(ctx context.Context, matchID string, tracks []Track, rep un
 		"premiereFrameDebut", from, "premiereFrameFin", to}
 	if o.sansPont {
 		slog.WarnContext(ctx, "rejeu : film sans pont d'identite — ses vies publiees restent sans nom, le format n'ecrit rien pour les nommer", args...)
+		return
+	}
+	if o.sansRoster {
+		slog.WarnContext(ctx, "rejeu : film lu sans roster de l'appelant — une vie dont l'index n'est pas dans la table du film reste sans nom", args...)
 		return
 	}
 	msg := "rejeu : des vies PUBLIEES restent sans identite — defaut de nommage du pont"
