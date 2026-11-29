@@ -1,0 +1,115 @@
+# Names of the variant options that a Halo Infinite film's game variant carries, by the hash the film writes.
+#
+# CREDIT. This table is taken from libfilmshell (OpenSpartan, https://github.com/OpenSpartan/libfilmshell, MIT licence,
+# copyright (c) 2026 OpenSpartan; licence text in LICENSE-libfilmshell next to this file), file
+# `src/game/options_data.rs`, constant `OPTION_NAMES` ("Generated from the game's files" in that file's own header). The
+# maintainers of libfilmshell derived the names from the game's files; this module did not read them again.
+#
+# WHAT IS TAKEN. For each of the 98 lines of `OPTION_NAMES`: the 32-bit hash and the option's name. The per-mode defaults
+# and the option keys of the source's `MODES` table are not kept.
+#
+# WHAT IS TRANSFORMED. One tab-separated line per option: the hash as 8 lowercase hexadecimal digits, then the name,
+# ordered by hash (the order of the source).
+#
+# WHAT IS CHECKED. A film writes only the hash of an option's name: the murmur3 x86 32-bit hash, seed 0, of the name in
+# lowercase. The test of this package recomputes that hash from every name and refuses a line whose hash differs: all 98
+# lines of the source were replayed this way when the table was taken, and none was dropped. A line that does not replay
+# does not enter this file.
+01232435	FirefightOptions_AutoReviveTimerSec
+03590249	FirefightOptions_customSquadSelectionOrder
+05063395	StrongholdsOptions_suddenDeathTrailingScoreThreshold
+09c666be	StrongholdsOptions_scoreIntervalSec
+0c06e820	FirefightOptions_BonusLivesPerSet
+0ed758f2	BastionOptions_controlAreaAttributeShieldRechargeRate
+12e5cc5c	SlayerOptions_BeatdownBonus
+146c15bc	MinigameOptions_scorePerKill
+155ec7ab	FirefightOptions_LimitEagleRespawns
+174dd1bf	StrongholdsOptions_DenySpawningWithinStrongholds
+185f4770	SlayerOptions_scorePerKill
+1c43311a	OddballOptions_scoreIntervalSec
+203d64f6	CTFOptions_flagCarrierSpottedOnMotionTrackerReveal
+23c9c488	MinigameOptions_scorePerBetrayal
+28c9cbdd	BastionOptions_controlAreaAttributeShieldMultiplier
+29dd302e	StrongholdsOptions_minCapturedStrongholdsToScore
+2b16b76f	CTFOptions_FlagReturnTime
+2c3acf66	BastionOptions_legacyScorePerInterval
+2edd6f0a	SlayerOptions_ScorePerAssist
+319ee3aa	FirefightOptions_PreventItemRespawns
+320420a7	MinigameOptions_maxSpawnVehiclesPerTeam
+335e1c17	CTFOptions_FlagCarrierShieldPercent
+360e8ebc	FirefightOptions_overrideAIPlacementsSource
+3694e32e	MinigameOptions_MinigameIncludeLabel2
+3702bd82	FirefightOptions_setsAreSequential
+392b0e0e	FirefightOptions_fixedSetCount
+39a2a695	CTFOptions_FlagCarrierGravityScalarPercent
+3c47d503	StrongholdsOptions_initialStrongholdOwnership
+3ca8dc42	StrongholdsOptions_captureTimeSec
+3ffe4893	SpartanChatterDisabledByVariant
+4802a6d3	FirefightOptions_AutoReviveTimerEnabled
+486738e0	CTFOptions_flagCarrierMovespeedPercent
+495626e1	BastionOptions_LegacyScoringEnabled
+4c4efbf5	SlayerOptions_scorePerBetrayal
+4cb2458d	MinigameOptions_ScorePerAssist
+4dd357b6	BastionOptions_strongholdLifetimeSec
+4eec1dcb	SlayerOptions_ScorePerDeath
+523734bb	FirefightOptions_allySecureScalarEnabled
+5593370e	CTFOptions_numberOfFlagsPerTeam
+57ca980e	CTFOptions_FlagCarrierHealthPercent
+59d1b6e6	BastionOptions_controlAreaAttributeMovementSpeed
+5aa619d5	FirefightOptions_SkullStreakType
+67e1535a	SlayerOptions_splatterBonus
+688d293d	MinigameOptions_spawnInVehicleFillType
+6d597d79	CTFOptions_instantTouchReturnEnabled
+6e666162	FirefightOptions_LimitOtherRespawns
+6ecc87ba	FirefightOptions_AllySecureAccelerationScalar
+6edb7718	MinigameOptions_scorePerSuicide
+6f92a41c	BastionOptions_controlAreaAttributeBodyRechargeRate
+70519e56	StrongholdsOptions_multipleCapturerBehavior
+7062053f	StrongholdsOptions_pointsPerScore
+71395ce9	FirefightOptions_setDefaultTeamOnJoin
+74703beb	BastionOptions_controlAreaAttributeSprintEnabled
+74e88540	MinigameOptions_minigameIncludeLabel4
+76105331	MinigameOptions_splatterBonus
+7615c072	FirefightOptions_ReviveEnabled
+798db005	MinigameOptions_SpawnInVehicleCreation
+7baf2ce9	BastionOptions_controlAreaAttributeMeleeDamageMultiplier
+7c1360a2	SlayerOptions_scorePerSuicide
+7cf0c2fa	MinigameOptions_BeatdownBonus
+7e73ddcf	MinigameOptions_StickyBonus
+804ec21d	FirefightOptions_overrideMapAIPlacements
+8056d833	SlayerOptions_HeadshotBonus
+80a98a8f	CTFOptions_flagCarrierSpottedOnDamage
+85030c58	CTFOptions_flagMustBeHomeToScoreOnFlagSpawn
+9d933798	StrongholdsOptions_StrongholdContestType
+a3a5a643	FirefightOptions_useResupplyDrops
+b9ba89d5	FirefightOptions_skullStreakPenaltyType
+b9e1d4d7	MinigameOptions_spawnInVehicleType
+bff5c0ab	BastionOptions_controlAreaAttributeWeaponDamageMultiplier
+c173d3e8	MinigameOptions_MaxSpawnPlayersPerVehicle
+c57f2026	MinigameOptions_minigameIncludeLabel3
+c8831e9c	StrongholdsOptions_ContestingPausesScoring
+c8ff7749	BastionOptions_scoreTickIntervalSec
+c95d4843	FirefightOptions_SaveReviveInteractProgress
+cd284eea	CTFOptions_scorePerFlagCap
+d53749a6	CompetitiveBattleRifleWeaponRackOverride
+d6c47fc7	FirefightOptions_HillIncomingTimer
+d74fb3e5	FirefightOptions_reviveGrantsOvershield
+d9cd1adc	FirefightOptions_HillCaptureDuration
+dd6adfc4	MinigameOptions_minigameIncludeLabel1
+df247dd7	CTFOptions_navpointVisTypeEnum
+e211f1ae	BastionOptions_controlAreaAttributeSlideDurationScalar
+e35ebfea	SlayerOptions_StickyBonus
+e5463b68	OddballOptions_oddballIncomingTime
+e6f47bc1	CTFOptions_flagSightSpottedDuration
+f0623736	CTFOptions_flagCarrierCanSprint
+f216b08a	OddballOptions_ballCarrierCanSprint
+f2393376	StrongholdsOptions_suddenDeathRespawnPenaltySeconds
+f37e4ee6	OddballOptions_scoreIncrement
+f386d3cc	BastionOptions_controlAreaAttributeSlideSpeedScalar
+f663e7fc	BastionOptions_controlAreaAttributeSprintFullSpeed
+f8afbb0c	MinigameOptions_HeadshotBonus
+f8eaafc4	MinigameOptions_minigameIncludeLabel5
+fcbeec04	FirefightOptions_teamRespawnCount
+fe0fb57c	MinigameOptions_ScorePerDeath
+fe38d1be	BastionOptions_controlAreaAttributeHealthMultiplier
+ff5aeb0c	FirefightOptions_reviveTimeSec

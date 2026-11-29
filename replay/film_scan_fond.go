@@ -81,6 +81,9 @@ func (a *attendue[T]) clore(p any) {
 // fondDuFilm est la tache de fond d un balayage. Un pointeur nil est l absence de tache (un fil) :
 // tous ses accesseurs sont alors des no-op qui rendent « pas de valeur d avance ».
 type fondDuFilm struct {
+	// fc : le contexte du film, dont le jeu de jetons borne les fils qui calculent ; la chaine principale s en sert pour
+	// rendre son jeton pendant qu elle attend la tache.
+	fc      *grammar.FilmContext
 	faits   attendue[grammar.FaitsDuFilmSeul]
 	scripts attendue[[]string]
 	table   attendue[tableLueDAvance]
@@ -95,6 +98,7 @@ func (s *filmScan) demarrerLeFond() *fondDuFilm {
 		return nil
 	}
 	f := &fondDuFilm{
+		fc:      s.fc,
 		faits:   attendue[grammar.FaitsDuFilmSeul]{pret: make(chan struct{})},
 		scripts: attendue[[]string]{pret: make(chan struct{})},
 		table:   attendue[tableLueDAvance]{pret: make(chan struct{})},
@@ -136,7 +140,7 @@ func (f *fondDuFilm) terminer() {
 // attendre rend la valeur de `a` quand la tache l a produite, et rejoue sa panique sur le fil appelant
 // (une seule fois par tache) quand elle ne l a pas produite.
 func attendre[T any](f *fondDuFilm, a *attendue[T]) T {
-	<-a.pret
+	attendreEnRendantLeJeton(f.fc, a.pret)
 	if a.panique != nil && !f.relayee {
 		f.relayee = true
 		panic(a.panique)
@@ -176,7 +180,7 @@ func (f *fondDuFilm) joindre() {
 	if f == nil {
 		return
 	}
-	<-f.table.pret
+	attendreEnRendantLeJeton(f.fc, f.table.pret)
 	for _, p := range []any{f.faits.panique, f.scripts.panique, f.table.panique} {
 		if p != nil && !f.relayee {
 			f.relayee = true

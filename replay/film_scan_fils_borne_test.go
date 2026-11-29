@@ -3,8 +3,8 @@ package replay
 // film_scan_fils_borne_test.go — LA BORNE REELLE DES FILS QUI CALCULENT EN MEME TEMPS.
 //
 // La promesse de [OptionsVitesse.Fils] : a `Fils` = 1, une seule goroutine calcule (aucune n'est lancee) ; a
-// `Fils` >= 2, au plus [filsMaxSimultanes] goroutines calculent en meme temps pendant une cuisson, chaine
-// principale comprise, et la sortie ne change pas. Le compte vient du
+// `Fils` >= 2, au plus `Fils` goroutines calculent en meme temps pendant une cuisson, chaine principale
+// comprise, et la sortie ne change pas. Le compte vient du
 // suivi que les trois points de lancement du decodeur alimentent ([grammar.FilmContext.SuivreLeCalcul]) : la chaine
 // principale compte pour un, un appelant qui attend la jointure de ses fils ne compte pas.
 
@@ -34,14 +34,10 @@ func mesurerLeCalcul(t *testing.T, dossier string, fils int) (maxi, lances int64
 	return haut.Load(), total.Load(), doc, faits
 }
 
-// filsMaxSimultanes est la borne ecrite dans le commentaire de [OptionsVitesse.Fils] : a `Fils` >= 2, le
-// pre-passage des images-cles lance `Fils` ouvriers (la chaine principale attend) pendant que la tache de fond
-// et les deux voies calculent.
+// filsMaxSimultanes est la borne ecrite dans le commentaire de [OptionsVitesse.Fils] : un seul jeu de `Fils` fils
+// pour la chaine, la tache de fond, les deux voies et les ouvriers des pre-passages.
 func filsMaxSimultanes(fils int) int64 {
-	if fils <= 1 {
-		return 1
-	}
-	return int64(fils) + 3
+	return int64(max(fils, 1))
 }
 
 // TestFilsBorneReelleDesFilsQuiCalculent : le maximum mesure est au plus [filsMaxSimultanes], a un fil

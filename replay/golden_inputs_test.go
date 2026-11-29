@@ -97,6 +97,7 @@ func loadGoldenInputs(t *testing.T) *FilmFacts {
 	chargerJeuDuBuild(t, goldenFilm, g)
 	chargerDegatsDuBuild(t, goldenFilm, g)
 	chargerHorlogesDuBuild(t, goldenFilm, g)
+	chargerCanauxFigesDuBuild(t, goldenFilm, g)
 	return g
 }
 
