@@ -386,7 +386,7 @@ func (c *FilmContext) BipedSlots() SlotBand {
 	}
 	if !c.slotsLus {
 		if nums := c.ChunkNumbers(); len(nums) > 0 {
-			c.slots = bipedSlotBand(c, nums)
+			c.slots = bandeBipedeEtendue(c, bipedSlotBand(c, nums))
 		}
 		c.slotsLus = true
 	}

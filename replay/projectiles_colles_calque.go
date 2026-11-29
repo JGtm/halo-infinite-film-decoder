@@ -54,6 +54,26 @@ type Attachment struct {
 type cadreDesCollages struct {
 	pistes    []Track
 	vehicules []VehicleTrack
+	// crees : les vies de vehicule dont le film ecrit le record de creation, publiees ou non.
+	crees map[types.LifeKey]bool
+}
+
+// vehiculesCrees range les vies de vehicule dont le record de creation est lu.
+func vehiculesCrees(creations []types.EquipmentCreation) map[types.LifeKey]bool {
+	out := make(map[types.LifeKey]bool, len(creations))
+	for _, c := range creations {
+		out[types.LifeKey{Slot: c.Slot, Gen: c.Gen}] = true
+	}
+	return out
+}
+
+// cibleDe dit ce qu'est le parent `p` a la frame `t` : [cibleDuParent], et, a defaut, un vehicule cree que rien ne publie.
+func (c cadreDesCollages) cibleDe(p types.LifeKey, t int) cibleDuCollage {
+	cible := cibleDuParent(p, t, c.pistes, c.vehicules)
+	if cible == cibleNonResolue && c.crees[p] {
+		return cibleVehiculeNonPublie
+	}
+	return cible
 }
 
 // nomCibleJoueur est le mot publie d'une cible resolue en joueur.
@@ -73,7 +93,7 @@ func unitePortee(slot uint32, t int, pistes []Track) (xuid string, piste bool) {
 
 // attachementDeLaLecture rend le collage publie de la lecture `l` a la frame `t`, la cible de son parent, et dit si son createur se resout.
 func attachementDeLaLecture(l types.ProjectileAttachRead, t int, c cadreDesCollages) (Attachment, cibleDuCollage) {
-	cible := cibleDuParent(l.Parent, t, c.pistes, c.vehicules)
+	cible := c.cibleDe(l.Parent, t)
 	at := Attachment{T: t, ParentSlot: l.Parent.Slot, Target: nomsDesCibles[cible], Node: l.Node, Pose: l.Pose, Born: l.Created}
 	if cible == cibleJoueur {
 		at.Victim, _ = unitePortee(l.Parent.Slot, t, c.pistes)

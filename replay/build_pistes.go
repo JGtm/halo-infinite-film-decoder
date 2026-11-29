@@ -95,7 +95,9 @@ func (a *assemblage) poserLesPistes() {
 	for i := range a.reg.TracesDeduites(a.doc.Tracks, a.origin, a.step) {
 		a.unnamed.deduced[i] = true
 	}
-	logUnnamedLives(a.ctx, a.matchID, a.doc.Tracks, a.unnamed, a.opt.documentInterne)
+	logUnnamedLives(a.ctx, a.matchID, a.doc.Tracks, a.unnamed,
+		origineDuResidu{interne: a.opt.documentInterne, sansPont: a.reg.SanteDuPont().Slots == 0,
+			sansRoster: len(a.opt.RosterXUIDs) == 0})
 	// LA FIN LUE DE CHAQUE CORPS vient en dernier : la fin d une piste est alors definitive, et la piste suivante du slot
 	// est celle qui est publiee (tracks_fin_par_commande.go).
 	a.poserLesFinsParCommande()

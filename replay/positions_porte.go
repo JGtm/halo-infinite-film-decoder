@@ -86,6 +86,8 @@ type couverturePorte struct {
 	// Journalises et comptes en expvar, jamais servis : la couverture servie ne change pas.
 	ApresDepart      int
 	CorpsApresDepart int
+	// CorpsSansPosition : les corps dont le film ecrit la creation et dont aucune position ne reste (cf. TrackCoverage.BodiesWithoutPosition).
+	CorpsSansPosition int
 }
 
 // premiereCreation est, pour un slot, l instant de son premier record de creation et sa generation.
@@ -122,7 +124,23 @@ func passerLaPorteDesPositions(sorted []grammar.BipedPosition, creations []gramm
 		out = append(out, p)
 	}
 	fb.DeclencheN(fallback.NomPositionHorsEmpriseEcartee, cov.HorsEmprise)
+	cov.CorpsSansPosition = corpsSansPosition(premieres, out)
 	return out, emprise, cov
+}
+
+// corpsSansPosition compte les slots dont une creation est lue (`premieres`) et dont aucune position ne reste dans `retenues`.
+func corpsSansPosition(premieres map[uint32]premiereCreation, retenues []grammar.BipedPosition) int {
+	avecPosition := make(map[uint32]struct{}, len(premieres))
+	for _, p := range retenues {
+		avecPosition[p.Slot] = struct{}{}
+	}
+	n := 0
+	for slot := range premieres {
+		if _, ok := avecPosition[slot]; !ok {
+			n++
+		}
+	}
+	return n
 }
 
 // rejetsParSlot applique la regle d emprise (hors de l emprise ET isolee, cf. emprise_jouee.go)
@@ -216,6 +234,7 @@ func (c couverturePorte) poserSur(ctx context.Context, tc *TrackCoverage, matchI
 	tc.AvantCreation, tc.ViesAvantPremiereCreation, tc.HorsEmprise =
 		c.AvantCreation, c.ViesAvantPremiereCreation, c.HorsEmprise
 	tc.SlotsArmes, tc.SlotsDesarmes = c.SlotsArmes, c.SlotsDesarmes
+	tc.BodiesWithoutPosition = c.CorpsSansPosition
 	if c.AvantCreation+c.HorsEmprise+c.SlotsDesarmes == 0 {
 		return
 	}
