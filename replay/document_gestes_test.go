@@ -32,7 +32,7 @@ func TestLesGestesSePosentSurLAxeEtSeComptent(t *testing.T) {
 	lus, axe := lectureDeGestes()
 	in := GestureInput{Reads: lus, Stats: types.GestureStats{Frames: 50, Closed: 40, Stopped: 10,
 		Melee: types.GestureCounts{Messages: 4, Copies: 2}, Throw: types.GestureCounts{Messages: 2, Copies: 1}}}
-	got, cov := buildGestures(in, axe, true)
+	got, cov := buildGestures(in, axe)
 	want := []Gesture{
 		{T: 7, Ms: 280, Place: 2, Kind: GestureKindThrowStart},
 		{T: 7, Ms: 292, Place: 5, Kind: GestureKindMelee},
@@ -51,30 +51,11 @@ func TestLesGestesSePosentSurLAxeEtSeComptent(t *testing.T) {
 	}
 }
 
-// TestLaPorteDeCadenceRetientLesGestes : porte fermée, aucun geste ne se publie, tous ceux que le canal rend se
-// comptent en `gated` et l identité de la couverture tient ; la porte ouverte publie.
-// MUTATIONS : la porte ignorée, un geste retenu non compté -> ROUGE.
-func TestLaPorteDeCadenceRetientLesGestes(t *testing.T) {
-	lus, axe := lectureDeGestes()
-	in := GestureInput{Reads: lus, Stats: types.GestureStats{Frames: 1, Melee: types.GestureCounts{Messages: 4, Copies: 0},
-		Throw: types.GestureCounts{Messages: 2}}}
-	got, cov := buildGestures(in, axe, false)
-	if len(got) != 0 || cov.Published != 0 {
-		t.Errorf("porte fermée : %d geste(s) publié(s)", len(got))
-	}
-	if cov.Gated != 6 || cov.Read != 6 {
-		t.Errorf("porte fermée : couverture %+v, attendu 6 retenus sur 6 lus", cov)
-	}
-	if cov.Read != cov.Copies+cov.Gated+cov.WithoutPlayer+cov.BeforeOrigin+cov.AfterEnd+cov.Published {
-		t.Errorf("l identité de la couverture ne tient pas : %+v", cov)
-	}
-}
-
-// TestLaPoseDesGestesSuitLaPorteEtLesTrames : sans trame lue le calque et sa couverture sont absents ; avec
-// des trames, la porte ouverte (le pas des entrées de contrôle mesuré à pleine cadence) publie et la porte
-// fermée (pas non mesuré ou lent) ne publie que la couverture.
-// MUTATIONS : la pose sans garde de trames, la porte non lue sur les statistiques des commandes -> ROUGE.
-func TestLaPoseDesGestesSuitLaPorteEtLesTrames(t *testing.T) {
+// TestLaPoseDesGestesNeSuitQueLesTrames : sans trame lue le calque et sa couverture sont absents ; avec des trames,
+// les gestes se publient quelle que soit la cadence des commandes (pas mesuré à pleine cadence, lent ou non mesuré), et
+// `gated`, déprécié, reste à zéro.
+// MUTATIONS : la pose sans garde de trames, une porte de cadence rétablie sur les gestes -> ROUGE.
+func TestLaPoseDesGestesNeSuitQueLesTrames(t *testing.T) {
 	lus, axe := lectureDeGestes()
 	pleine := types.ControlHoldStats{StepGaps: types.EcartsDuPasMin, StepUS: 16_650}
 	lente := types.ControlHoldStats{StepGaps: types.EcartsDuPasMin, StepUS: 33_364}
@@ -91,13 +72,11 @@ func TestLaPoseDesGestesSuitLaPorteEtLesTrames(t *testing.T) {
 		t.Error("aucune trame lue : le calque et sa couverture doivent être absents")
 	}
 	stats := types.GestureStats{Frames: 10}
-	if a := poser(GestureInput{Reads: lus, Stats: stats}, pleine); len(a.doc.Gestures) != 3 || a.doc.Coverage.Gestures.Gated != 0 {
-		t.Errorf("porte ouverte : %d geste(s), couverture %+v", len(a.doc.Gestures), a.doc.Coverage.Gestures)
-	}
-	for nom, commandes := range map[string]types.ControlHoldStats{"pas lent": lente, "pas non mesuré": {}} {
+	for nom, commandes := range map[string]types.ControlHoldStats{"60 Hz": pleine, "30 Hz": lente, "pas non mesuré": {}} {
 		a := poser(GestureInput{Reads: lus, Stats: stats}, commandes)
-		if len(a.doc.Gestures) != 0 || a.doc.Coverage.Gestures == nil || a.doc.Coverage.Gestures.Gated != 6 {
-			t.Errorf("porte fermée (%s) : %d geste(s), couverture %+v", nom, len(a.doc.Gestures), a.doc.Coverage.Gestures)
+		if len(a.doc.Gestures) != 3 || a.doc.Coverage.Gestures == nil || a.doc.Coverage.Gestures.Gated != 0 ||
+			a.doc.Coverage.Gestures.Published != 3 {
+			t.Errorf("%s : %d geste(s), couverture %+v, attendu 3 publiés et aucun retenu", nom, len(a.doc.Gestures), a.doc.Coverage.Gestures)
 		}
 	}
 }
