@@ -56,6 +56,10 @@ import (
 // mesures (+286 002, dont les vitalites : 2 600 a 7 642 lectures par film). Le plafond se releve de 11 a 11,5 Mio (valeur
 // mesuree arrondie au demi-mebioctet superieur, marge 310 655 octets) ; rien n est coupe, ni calque ni build. Decision a
 // confirmer par le pilote, qui regenere les fixtures de contrat.
+//
+// MESURE A L INTEGRATION DE LA 1.7.0 (2026-11-29, schema 128) : le jeu de huit regenere apres la fusion des six sous-pistes pese
+// 11 759 705 octets (11,21 Mio ; marge 298 919 sous le plafond de 11,5 Mio) : les compteurs par famille et les champs de la 1.7.0
+// s y ajoutent (+11 736 octets) ; le plafond de 11,5 Mio est tenu.
 const contractFixturesBudget = 11<<20 + 1<<19
 
 // TestContractFixturesTiennentDansLeBudget : le jeu entier tient-il sous le plafond, et

@@ -5,10 +5,8 @@ package replay
 // Les messages des genres 39 et 40 de la vue A (`FilmInputs.Gestures` : lancer amorce, coup de melee) alimentent
 // `gestures`. Ils ne portent qu un horodatage, un index de joueur du film (cinq bits) et un geste : aucun xuid.
 //
-// LES GESTES NE SE PUBLIENT PAS DANS CES FIXTURES : la porte de cadence ([assemblage.cadencePleineDesCommandes]) lit le pas
-// des commandes tenues ([types.ControlHoldStats]), que le jeu fige ne porte pas ; tous les gestes lus sont donc comptes en
-// `coverage.gestures.gated` et aucun n entre dans `gestures`. Ce que le test lit, c est ce compte : couper la lecture le
-// vide. Figer les commandes tenues et leur pas fermerait ce trou (hors de ce lot).
+// LES GESTES SE PUBLIENT SUR TOUT FILM, SANS PORTE DE CADENCE (v1.7.0) : `coverage.gestures.gated` est deprecie et vaut 0. Ce que le
+// test lit, ce sont les gestes lus et les gestes publies : couper la lecture vide les deux.
 // Forme et regeneration : golden_canaux_test.go.
 
 import "testing"
@@ -30,7 +28,7 @@ func TestGoldenGestesFiges(t *testing.T) {
 			if d.Coverage == nil || d.Coverage.Gestures == nil {
 				return [2]int{}
 			}
-			return [2]int{d.Coverage.Gestures.Read, d.Coverage.Gestures.Gated}
+			return [2]int{d.Coverage.Gestures.Read, d.Coverage.Gestures.Published}
 		},
 		func(g *FilmFacts) { g.Gestures = nil })
 }

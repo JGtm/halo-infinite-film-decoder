@@ -78,8 +78,9 @@ func TestUnI0SeLitAbsoluDansLaRegionJouee(t *testing.T) {
 // position vient d un record retenu — de la marche, ou de l ancrage derriere elle la ou sa regle le
 // permet ([rendParLAncrage]) ; la marche en designe ; aux records que l ancrage seul
 // rendait aussi, les quanta sont les memes ; et la bande bipede reste la population des positions :
-// le slot 529, ne au chunk 5 (le dernier de la bobine) apres sa premiere image-cle, que la marche lit
-// mais qu aucune image-cle ne porte, n a pas de position.
+// le slot 529, ne au chunk 5 (le dernier de la bobine) apres la derniere image-cle, que la marche lit
+// et dont le film ecrit la creation, est un vrai corps : la bande se prolonge jusqu a lui
+// ([bandeBipedeEtendue]) et il a des positions au chunk 5.
 func TestLesPositionsSuiventLaMarcheSurLaMiniBobine(t *testing.T) {
 	film, err := source.LoadDir(bobineFamilles, nil)
 	if err != nil {
@@ -119,6 +120,7 @@ func TestLesPositionsSuiventLaMarcheSurLaMiniBobine(t *testing.T) {
 	for _, p := range ancrees {
 		anciennes[cle{p.Chunk, p.PacketIndex, p.Slot}] = p.Q
 	}
+	positions529 := 0
 	communes := 0
 	for _, p := range neuves {
 		if q, ok := anciennes[cle{p.Chunk, p.PacketIndex, p.Slot}]; ok {
@@ -129,7 +131,7 @@ func TestLesPositionsSuiventLaMarcheSurLaMiniBobine(t *testing.T) {
 			}
 		}
 		if p.Slot == 529 && p.Chunk == 5 {
-			t.Fatalf("le slot 529, hors de la bande bipede, a une position au chunk 5 paquet %d", p.PacketIndex)
+			positions529++
 		}
 	}
 	parLaMarche := 0
@@ -140,6 +142,9 @@ func TestLesPositionsSuiventLaMarcheSurLaMiniBobine(t *testing.T) {
 	}
 	if communes == 0 || parLaMarche == 0 {
 		t.Fatalf("communes %d, designees par la marche %d : la bobine doit porter les deux", communes, parLaMarche)
+	}
+	if positions529 == 0 {
+		t.Fatal("le slot 529, corps dont le film ecrit la creation apres la derniere image-cle, n a aucune position au chunk 5 : la bande ne le porte pas")
 	}
 	marcheLit529 := false
 	for k := range canal.trames {

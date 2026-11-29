@@ -12,13 +12,12 @@ var attendusRepliques = map[string]attenduCanal{
 	"bcb6d393": {382, [2]int{165, 141}}, "fb1a1a72": {956, [2]int{418, 362}},
 }
 
-// attendusGestes : lectures, puis `coverage.gestures.read` et `.gated`. AUCUN geste ne se publie dans ces fixtures : la porte
-// de cadence des commandes (`ControlHoldStats.PleineCadence`) est fermee, parce que les commandes tenues et leur pas ne
-// sont pas figees (cf. golden_gestes_test.go) ; tous les gestes lus se comptent en `gated`.
+// attendusGestes : lectures, puis `coverage.gestures.read` et `.published`. Les gestes se publient sur tout film (v1.7.0, plus de
+// porte de cadence) ; l ecart entre les deux est celui des copies, des gestes sans joueur et de ceux hors de l axe des frames.
 var attendusGestes = map[string]attenduCanal{
 	"000d5950": {126, [2]int{126, 126}}, "a521164d": {0, [2]int{0, 0}}, "60ae07c4": {0, [2]int{0, 0}},
-	"11de8353": {253, [2]int{253, 253}}, "111fa685": {261, [2]int{261, 261}}, "e5adf7b2": {235, [2]int{235, 235}},
-	"bcb6d393": {78, [2]int{78, 78}}, "fb1a1a72": {240, [2]int{240, 240}},
+	"11de8353": {253, [2]int{253, 250}}, "111fa685": {261, [2]int{261, 259}}, "e5adf7b2": {235, [2]int{235, 235}},
+	"bcb6d393": {78, [2]int{78, 77}}, "fb1a1a72": {240, [2]int{240, 240}},
 }
 
 // attendusVitalites : lectures, puis `vitals` publie.
