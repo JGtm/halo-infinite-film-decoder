@@ -338,5 +338,7 @@ func chargerGoldenBuild(t *testing.T, b goldenBuild) (*FilmFacts, profile.MapQua
 	chargerJeuDuBuild(t, b.Short8, g)
 	chargerDegatsDuBuild(t, b.Short8, g)
 	chargerHorlogesDuBuild(t, b.Short8, g)
+	// LES CINQ CANAUX DU COMPLEMENT AUSSI : golden_canaux_test.go.
+	chargerCanauxFigesDuBuild(t, b.Short8, g)
 	return g, entry
 }
