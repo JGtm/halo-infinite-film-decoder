@@ -13,9 +13,11 @@ package replay
 // sont des faits distincts : l amorce et la sortie. Ni la vie : la place se relie à la vie par le roster et sa
 // présence, comme celle des rechargements.
 //
-// LA PORTE DE CADENCE. Ces gestes ne se publient que sur un film dont les commandes sont enregistrées à pleine
-// cadence ([assemblage.cadencePleineDesCommandes]) ; sur un autre la couverture compte les gestes lus comme
-// retenus (`gated`) et le calque reste vide.
+// PAS DE PORTE DE CADENCE. Le message est écrit à chaque geste, quelle que soit la cadence à laquelle le film
+// enregistre les commandes (contrairement à un bouton tenu, `stances[]`, dont un appui d un tick se perd à 30 Hz).
+// Mesure : la part des éliminations au corps à corps du film précédées d un geste de mêlée du même joueur est la même sous
+// et sur la cadence, pour les joueurs présents dès le début ; un lancer de grenade est précédé d un geste de lancer dans
+// 99,4 % des cas à 30 Hz comme à 99,8 % à 60 Hz. Les gestes se publient donc sur tout film.
 //
 // Le canal de la grammaire rend un geste par (trame, genre, joueur, références) : les copies du même message dans
 // la même trame sont retirées et comptées (`coverage.gestures.copies`). Une trame dont la liste d événements
@@ -68,7 +70,8 @@ type GestureCoverage struct {
 	// même auteur, mêmes références) et ne sont pas des gestes de plus.
 	Read   int `json:"read"`
 	Copies int `json:"copies"`
-	// Gated : gestes retenus par la porte de cadence (le film n enregistre pas ses commandes à pleine cadence).
+	// Gated : DÉPRÉCIÉ, toujours zéro. Les gestes retenus par la porte de cadence, retirée : le champ reste au document
+	// pour les lecteurs de la v1.6.x.
 	Gated int `json:"gated"`
 	// WithoutPlayer : gestes dont le message ne porte pas d index de joueur — écartés.
 	WithoutPlayer int `json:"withoutPlayer"`
@@ -102,9 +105,8 @@ func nomDuGeste(k types.GestureKind) (string, bool) {
 	return "", false
 }
 
-// buildGestures pose les gestes lus sur l axe de frames. `pleineCadence` faux : aucun geste ne se publie, tous
-// ceux que le canal rend se comptent en `gated`.
-func buildGestures(in GestureInput, axe axeDeFrames, pleineCadence bool) ([]Gesture, GestureCoverage) {
+// buildGestures pose les gestes lus sur l axe de frames.
+func buildGestures(in GestureInput, axe axeDeFrames) ([]Gesture, GestureCoverage) {
 	st := in.Stats
 	cov := GestureCoverage{Frames: st.Frames, ClosedFrames: st.Closed, StoppedFrames: st.Stopped,
 		Read:   st.Melee.Messages + st.Melee.Copies + st.Throw.Messages + st.Throw.Copies,
@@ -114,9 +116,6 @@ func buildGestures(in GestureInput, axe axeDeFrames, pleineCadence bool) ([]Gest
 		nom, connu := nomDuGeste(g.Kind)
 		switch {
 		case !connu:
-			continue
-		case !pleineCadence:
-			cov.Gated++
 			continue
 		case g.Player == types.GestureNoPlayer:
 			cov.WithoutPlayer++
@@ -139,21 +138,15 @@ func buildGestures(in GestureInput, axe axeDeFrames, pleineCadence bool) ([]Gest
 	return out, cov
 }
 
-// cadencePleineDesCommandes est LA PORTE DE CADENCE des gestes : vrai quand les commandes du film sont
-// enregistrées à pleine cadence, le verdict que la grammaire mesure sur le pas des entrées de contrôle
-// ([types.ControlHoldStats.PleineCadence]) et que `accroupi` et `saut` consultent aussi. Un film dont ce pas
-// n est pas mesuré est sous la porte. Les rechargements ne passent pas par elle.
-func (a *assemblage) cadencePleineDesCommandes() bool { return a.opt.ControlHoldStats.PleineCadence() }
-
 // poserLesGestes publie le calque : seulement quand la marche des trames a lu au moins une trame.
 func (a *assemblage) poserLesGestes() {
 	if a.opt.Gestures.Stats.Frames == 0 {
 		return
 	}
-	gestes, cov := buildGestures(a.opt.Gestures, axeDeFrames{a.origin, a.step, a.doc.FrameCount}, a.cadencePleineDesCommandes())
+	gestes, cov := buildGestures(a.opt.Gestures, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
 	a.doc.Gestures = gestes
 	a.doc.Coverage.Gestures = &cov
-	slog.InfoContext(a.ctx, "rejeu : gestes", "lus", cov.Read, "copies", cov.Copies, "retenus", cov.Gated, "sansJoueur", cov.WithoutPlayer,
+	slog.InfoContext(a.ctx, "rejeu : gestes", "lus", cov.Read, "copies", cov.Copies, "sansJoueur", cov.WithoutPlayer,
 		"avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "publies", cov.Published,
 		"tramesArretees", cov.StoppedFrames, "trames", cov.Frames)
 }
