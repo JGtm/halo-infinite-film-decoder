@@ -134,14 +134,8 @@ type VehicleTrack struct {
 	Destruction *VehicleDestruction `json:"destruction,omitempty"` // destructeur, cause, occupants : vehicle_destruction.go ; instant = `TEnd`
 	mort        *vehicleDeath       // le dead-state de la fin `destroyed`, porte jusqu a `Destruction`
 	parent      *VehicleLifeRef     // le parent que le record de creation nomme par i10 (piece montee), nil sans lecture
+	absorbed    []VehicleLifeRef    // les vies fondues dans celle-ci par la fusion des relais (meme vehicule) : un handle les designe encore
 	bornUS      uint64              // instant exact (us) dont T0 est la frame ; la fin ecrite exacte est `mort.TimestampUS`
-}
-
-// VehicleLifeRef designe UNE vie de vehicule : `(slot, gen)`, la seule cle d une vie (cf.
-// `VehicleTrack`).
-type VehicleLifeRef struct {
-	Slot uint32 `json:"slot"`
-	Gen  uint32 `json:"gen"`
 }
 
 // VehicleSpawn est la naissance d un vehicule : ou, et sous quel cap.

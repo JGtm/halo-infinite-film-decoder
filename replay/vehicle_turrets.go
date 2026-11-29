@@ -202,11 +202,21 @@ func vehicleTracksBySlot(tracks []VehicleTrack) map[uint32][]int {
 	return out
 }
 
-// vehicleTracksByLife indexe les vies par (slot, generation) : la cle d une vie, celle qu un handle designe.
+// vehicleTracksByLife indexe les vies par (slot, generation) : la cle d une vie, celle qu un handle designe,
+// y compris les vies fondues dans une autre par la fusion des relais.
 func vehicleTracksByLife(tracks []VehicleTrack) map[VehicleLifeRef]int {
 	out := make(map[VehicleLifeRef]int, len(tracks))
 	for i, tr := range tracks {
 		out[VehicleLifeRef{Slot: tr.Slot, Gen: tr.Gen}] = i
+	}
+	// UN HANDLE DESIGNE UNE VIE QUE LA FUSION DES RELAIS A FONDUE dans une autre : c est le meme
+	// vehicule, publie sous la cle de la vie qui commence. Une cle publiee garde toujours son rang.
+	for i, tr := range tracks {
+		for _, ref := range tr.absorbed {
+			if _, publiee := out[ref]; !publiee {
+				out[ref] = i
+			}
+		}
 	}
 	return out
 }

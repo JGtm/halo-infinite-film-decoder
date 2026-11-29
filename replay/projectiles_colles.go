@@ -22,6 +22,8 @@ package replay
 // n a replique aucun vol : il n a pas de projectile publie pour porter son collage, et se compte.
 
 import (
+	"slices"
+
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
@@ -79,6 +81,9 @@ type ProjectileAttachCoverage struct {
 	Player     int `json:"player"`
 	Vehicle    int `json:"vehicle"`
 	Unresolved int `json:"unresolved"`
+	// VehicleUnpublished : parmi `Unresolved`, celles dont le parent est un vehicule dont le film ecrit le record de creation et qu'aucune vie
+	// publiee ne tient a cette frame (vehicule ne et detruit entre deux images-cles, ou sans position lue).
+	VehicleUnpublished int `json:"vehicleUnpublished"`
 	// Tagged : parmi les publiees dans `attachments[]`, celles dont le type du projectile est lu. Authored : celles dont le createur est lu et
 	// tient une piste a cette frame (`by`) ; AuthorNoTrack : celles dont le createur est lu et ne tient aucune piste ; AuthorNone : celles dont
 	// la creation ne nomme pas de createur (ou n est pas lue).
@@ -95,6 +100,8 @@ const (
 	cibleNonResolue cibleDuCollage = iota
 	cibleJoueur
 	cibleVehicule
+	// cibleVehiculeNonPublie : le parent est un vehicule dont la creation est lue, sans vie publiee a cette frame. Elle compte comme non resolue.
+	cibleVehiculeNonPublie
 )
 
 // cibleDuParent dit ce qu est le parent `p` a la frame `t` : une piste de joueur, par la meme resolution que les degats
@@ -106,11 +113,17 @@ func cibleDuParent(p types.LifeKey, t int, pistes []Track, vehicules []VehicleTr
 		}
 	}
 	for _, v := range vehicules {
-		if v.Slot == p.Slot && v.Gen == p.Gen && t >= v.T0 && t <= v.T1Max {
+		if v.designeLaVie(p) && t >= v.T0 && t <= v.T1Max {
 			return cibleVehicule
 		}
 	}
 	return cibleNonResolue
+}
+
+// designeLaVie dit si la cle `k` est celle de la vie publiee ou d une vie que la fusion des relais y a fondue.
+func (v VehicleTrack) designeLaVie(k types.LifeKey) bool {
+	ref := VehicleLifeRef{Slot: k.Slot, Gen: k.Gen}
+	return ref == VehicleLifeRef{Slot: v.Slot, Gen: v.Gen} || slices.Contains(v.absorbed, ref)
 }
 
 // lecturesParVie range les indices des lectures par vie de projectile, dans l ordre du flux.
@@ -144,6 +157,9 @@ func (cov *ProjectileAttachCoverage) compterLaCible(cible cibleDuCollage) {
 		cov.Player++
 	case cibleVehicule:
 		cov.Vehicle++
+	case cibleVehiculeNonPublie:
+		cov.Unresolved++
+		cov.VehicleUnpublished++
 	default:
 		cov.Unresolved++
 	}
@@ -164,7 +180,7 @@ func (a *assemblage) poserLesProjectilesColles() {
 	st := in.Stats
 	cov := ProjectileAttachCoverage{Records: st.Records, Read: st.Read, Created: st.Created, Repeats: st.Repeats,
 		Desynced: st.Desynced, UnreadFrames: st.UnreadFrames, WideLocations: st.WideLocations}
-	cadre := cadreDesCollages{pistes: a.doc.Tracks, vehicules: a.doc.Vehicles}
+	cadre := cadreDesCollages{pistes: a.doc.Tracks, vehicules: a.doc.Vehicles, crees: vehiculesCrees(a.opt.Vehicles.Creations)}
 	axe := axeDeFrames{a.origin, a.step, a.doc.FrameCount}
 	frames := make([]int, len(in.Reads))
 	prises := make([]bool, len(in.Reads))
@@ -191,7 +207,7 @@ func (a *assemblage) poserLesProjectilesColles() {
 		l := in.Reads[i]
 		p.Attach = &ProjectileAttach{FromFrame: frames[i], ParentSlot: l.Parent.Slot, Node: l.Node, Pose: l.Pose}
 		cov.OnFlight++
-		cov.compterLaCible(cibleDuParent(l.Parent, frames[i], cadre.pistes, cadre.vehicules))
+		cov.compterLaCible(cadre.cibleDe(l.Parent, frames[i]))
 	}
 	a.doc.Attachments = publierLesCollagesSansVol(in.Reads, frames, prises, cadre, &cov)
 	if len(a.opt.Projectiles) == 0 {
