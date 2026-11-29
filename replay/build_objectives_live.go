@@ -187,7 +187,7 @@ func attachFlagCarries(ctx context.Context, doc *ReplayDocument, opt Options, re
 		// L'EQUIPE DU PORTEUR VIENT DU FILM (lot 1.7, decision utilisateur V4) : elle ne descend
 		// plus de l'appelant, donc l'invariant « jamais son propre drapeau » tient sur une
 		// cuisson HORS LIGNE, ou il se taisait faute de lignes de match.
-		TeamOf: equipes.tableDesEquipesPourLesDrapeaux(),
+		TeamOf: equipesDesBots(equipes.tableDesEquipesPourLesDrapeaux(), doc.Roster),
 	}
 	// HORS CTF, LE CALQUE S'ARRETE ICI — ET C'EST UN CORRECTIF DE PRODUCTION (2026-08-18).
 	//
@@ -212,6 +212,7 @@ func attachFlagCarries(ctx context.Context, doc *ReplayDocument, opt Options, re
 	// pas celle du film (cf. [flagFilmSignalsOf]) ; sur un film de CTF elle juge ses emissions et les compte.
 	scan.Events = objectives.NamedEventsFrom(in.Records, objectives.ObjectiveTypeFlag, opt.consultations())
 	scan.Identity = flagIdentityOf(in, opt)
+	scan.entries = flagEntryNamesOf(opt, in.Records)
 	scan.Marks = in.Marks
 	// LES VIES LIBRES ne se lisent que sur un film de CTF, pour la meme raison : hors CTF,
 	// l'identifiant du manifeste n'apparait dans aucune creation `ti=42`. Elles ne sont PAS
@@ -222,7 +223,7 @@ func attachFlagCarries(ctx context.Context, doc *ReplayDocument, opt Options, re
 		matchClock: matchClock{origin: clock.origin, step: clock.step, frames: clock.frames,
 			deathOffsetMS: reg.DeathOffsetMS()},
 		tracks: doc.Tracks, deaths: opt.Deaths,
-		slotXUID: reg.PontEpure(), slotAmbiguous: reg.SlotsAmbigus(),
+		slotXUID: reg.PontEpure(), slotAmbiguous: reg.SlotsAmbigus(), botBid: botBidsByName(doc.Roster),
 		fb: clock.fb, journal: ctx,
 	})
 	if cov != nil {

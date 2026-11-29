@@ -230,6 +230,10 @@ type FlagCarriesCoverage struct {
 	// NoBridge : prises dont le slot statborg n'a pas ete resolu en xuid. Le pont se tait
 	// plutot que d'attribuer le drapeau au mauvais joueur.
 	NoBridge int `json:"noBridge"`
+	// NamedByEntry : prises que le pont d'identite ne nommait pas et que l'entree de l'entite de leur slot nomme (la lecture qui
+	// nomme les joueurs du tableau des scores). Elles ne sont plus comptees dans NoBridge ; une prise nommee par le pont garde
+	// son nom. Zero quand les entrees du tableau ne se lisent pas.
+	NamedByEntry int `json:"namedByEntry"`
 	// NoTrack : le porteur est nomme, mais aucune trajectoire publiee ne couvre l'instant de la
 	// prise — le drapeau n'aurait pas de position a dessiner.
 	NoTrack int `json:"noTrack"`
