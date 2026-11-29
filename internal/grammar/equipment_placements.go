@@ -155,7 +155,7 @@ func ScanEquipmentPlacements(
 	defer fc.PoserMPP(fc.ProfilDeBalayage().MPP)
 	// LA GRAMMAIRE PASSE DEVANT LA CALIBRATION. Quand la grammaire porte le decoupage du film —
 	// relu a sa version de format (27), ou declare par la taille d etat de creation de ses objets
-	// (formats 20, 21, 24, 25) —, la calibration ne decide plus rien : elle reste jouee, mais comme
+	// (formats 20, 21, 23, 24, 25) —, la calibration ne decide plus rien : elle reste jouee, mais comme
 	// CONTROLE — `st.Calibration` publie ce que le film mesure, et l accord ou le desaccord se lit
 	// dans les stats. Sinon la calibration decide encore : c est le repli NOMME
 	// `repli_largeurs_mpp_calibrees_sur_le_film` du registre (ordre `apres_lecture`).

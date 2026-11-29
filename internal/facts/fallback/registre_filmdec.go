@@ -50,7 +50,7 @@ var registreFilmdec = []Repli{
 		// POURQUOI CE REPLI EXISTE ENCORE, ET OU IL S EST RETIRE.
 		// L executable courant lit le bloc MPP par des largeurs litterales (9/5) et rien ne le lui
 		// fait lire autrement : la version de format le decide pour le format 27, et pour les
-		// formats 20, 21, 24 et 25 c est la taille d etat de creation que chaque record d image-cle
+		// formats 20, 21, 23, 24 et 25 c est la taille d etat de creation que chaque record d image-cle
 		// declare (`n1`, `profile.MPPPourTailleDeclaree`, resolue par
 		// `grammar.FilmContext.ResolutionMPP`) qui le decide : 9/5 a la taille courante, 8/3
 		// presume par mesure a la taille courante moins 4. La calibration n entre plus que pour
