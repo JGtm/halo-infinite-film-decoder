@@ -208,6 +208,10 @@ type FlagCarriesCoverage struct {
 	// signaux (cf. `objectives.FlagFilmSignals`). Faux : tout le reste vaut zero, et c'est
 	// le cas nominal de tous les autres modes.
 	FlagFilm bool `json:"flagFilm"`
+	// FlagScript dit que le film declare un script d'evenements de drapeau dans son chunk 0, le fait qui fonde le
+	// verdict quand les scripts sont lus. Faux sur un film dont les scripts ne sont pas lus : le verdict est alors
+	// celui des trois comptes.
+	FlagScript bool `json:"flagScript"`
 	// Bursts / Captures / Steals : les trois signaux qui ont fonde ce verdict, publies pour
 	// qu'il se verifie.
 	Bursts   int `json:"bursts"`

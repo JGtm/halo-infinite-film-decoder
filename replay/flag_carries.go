@@ -249,7 +249,7 @@ func buildFlagCarries(scan FlagCarryScan, ctx flagCarryCtx) ([]FlagCarry, *FlagC
 		return nil, nil
 	}
 	cov := &FlagCarriesCoverage{
-		FlagFilm: scan.Signals.IsFlagFilm(), Bursts: scan.Signals.Bursts,
+		FlagFilm: scan.Signals.IsFlagFilm(), FlagScript: scan.Signals.FlagScript, Bursts: scan.Signals.Bursts,
 		Captures: scan.Signals.Captures, Steals: scan.Signals.Steals,
 	}
 	if !cov.FlagFilm {

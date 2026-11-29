@@ -64,6 +64,10 @@ type FlagInput struct {
 	// une autre grammaire du film, et le signal sans lequel le discriminant de mode ne tient
 	// pas (un film Oddball rend 1 470 « prises » a la table du drapeau).
 	Bursts []int
+	// Scripts sont les noms de fichier des scripts de mode que le chunk 0 du film declare (`grammar.ScanScriptsDuFilm`) :
+	// le verdict de mode les lit ([objectives.FlagFilmSignals.WithScripts]). Vides, le verdict reste celui des trois
+	// comptes ; la cuisson d'un film ou de ses faits les pose elle-meme quand l'appelant les laisse vides.
+	Scripts []string
 	// SeatsBeyondBand etait le compte des sieges du statborg au-dela de la bande que le calque lisait.
 	//
 	// Deprecated: le calque lit tous les sieges du film depuis le schema 127 ; ce champ est ignore. Il reste pour la
@@ -156,14 +160,14 @@ func decodeFilmCarrierMarks(ctx context.Context, marks grammar.CarrierMarkScan, 
 func flagFilmSignalsOf(in FlagInput, cons *objectives.ReplisALaConsultation) objectives.FlagFilmSignals {
 	essai := cons.Essai()
 	propres := objectives.FlagFilmSignalsFrom(in.Bursts,
-		objectives.NamedEventsFrom(in.Records, objectives.ObjectiveTypeFlag, essai))
+		objectives.NamedEventsFrom(in.Records, objectives.ObjectiveTypeFlag, essai)).WithScripts(in.Scripts)
 	if propres.IsFlagFilm() {
 		cons.AdopterLesDiagnostics(essai)
 		return propres
 	}
 	return objectives.FlagFilmSignalsFrom(in.Bursts,
 		objectives.NamedEventsFromAutreFamille(in.Records, objectives.ObjectiveTypeFlag,
-			objectives.FlagFilmStats(), cons))
+			objectives.FlagFilmStats(), cons)).WithScripts(in.Scripts)
 }
 
 // attachFlagCarries pose la vie des drapeaux sur le document, avec sa couverture et son journal.
