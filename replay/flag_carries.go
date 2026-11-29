@@ -284,7 +284,7 @@ func buildFlagCarries(scan FlagCarryScan, ctx flagCarryCtx) ([]FlagCarry, *FlagC
 	//
 	// LE PASSAGE DE MAIN EN MAIN SE FERME AVANT TOUTE GEOMETRIE : le drapeau est nomme par
 	// l'EQUIPE du preneur (regle du mode), pas par sa position (cf. flag_carries_handoff.go).
-	cov.CarrierTeamUnknown = closeByHandoff(raws, named, scan)
+	cov.FlagNotNamedByTeam = closeByHandoff(raws, named, scan)
 	countFlagCountUnread(scan, len(raws), ctx.fb)
 	// LE DRAPEAU RENTRE CHEZ LUI FERME AUSSI, et par les deux chaines qui le datent — le retour
 	// credite et la rentree de l'objet (cf. flag_carries_home.go).

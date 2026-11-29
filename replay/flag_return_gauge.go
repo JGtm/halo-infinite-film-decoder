@@ -320,6 +320,9 @@ func flagGaugeSeriesOf(bound []flagGaugeBound, carries []FlagCarry, cov *FlagCar
 				}
 				continue
 			}
+			if cov != nil {
+				cov.GaugeReadsPlaced++
+			}
 			for _, f := range b.flags {
 				if flagDroppedAt(carries[f].Spans, s.t) {
 					par[f] = append(par[f], s)

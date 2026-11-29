@@ -59,7 +59,7 @@ func flagHasHome(c FlagCarry) bool {
 func TestBasesDuFilmHorsCatalogue(t *testing.T) {
 	ctx := flagFilmBasesCtx([2]float32{2, 2}, [2]float32{98, 98})
 	got, cov := buildFlagCarries(flagFilmBasesScan(nil, flagFilmBasesTeams, flagFilmBasesRebirths()), ctx)
-	if cov.FilmBases != 2 || cov.SpawnsFromFilm != 2 || cov.Spawns != 2 || cov.CarrierTeamUnknown != 0 {
+	if cov.FilmBases != 2 || cov.SpawnsFromFilm != 2 || cov.Spawns != 2 || cov.FlagNotNamedByTeam != 0 {
 		t.Fatalf("couverture %+v : deux bases lues, deux socles du film, aucun porteur sans drapeau attendus", cov)
 	}
 	if len(got) != 2 {
