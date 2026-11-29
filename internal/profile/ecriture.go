@@ -45,6 +45,7 @@ const (
 	champTeleportation      = "VueA.TeleportationDuTranslocateur"
 	dateEcritureMesuree     = "2026-11-12"
 	dateInterruptionMesuree = "2026-11-24"
+	dateTeleportation1110   = "2026-11-29"
 	valeurEcritureVraie     = "vrai"
 )
 
@@ -55,7 +56,8 @@ func EcritureDuBuildPour(build string) EcritureDuBuild {
 	base := EcritureDuBuild{ChargesDeVueAMesurees: true, CreationParPorte: true, ProprieteGereeComplete: true}
 	switch build {
 	case buildHI1110:
-		base.InterruptionDuMoteurLue, base.BasculeDeControleLue, base.ActivationDeCapaciteLue = true, true, true
+		base.InterruptionDuMoteurLue, base.BasculeDeControleLue = true, true
+		base.ActivationDeCapaciteLue, base.TeleportationDuTranslocateurLue = true, true
 		return base
 	case buildHI1120:
 		base.ActivationDeCapaciteLue, base.TeleportationDuTranslocateurLue = true, true
@@ -124,13 +126,18 @@ func tableProfilEcriture() []LigneProfil {
 			Date:   dateInterruptionMesuree,
 		},
 		{
+			Cle: cleBuildHI1110, Champ: champTeleportation, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "charge fermee, 37 trames des 57 films du build s arretent, sur 12 films, les 45 autres n en arretent aucune ; charge ouverte, les 37 se ferment au bit et aucune trame de ces 12 films ne reste arretee : au moins 37 messages de genre 117, tous dans une trame fermee. La trame non fermee de la mesure precedente (36 sur 37) ne se reproduit pas. Deux Grandes batailles Slayer passent a la lecture complete, somme des actions egale au score de l API pour 26 joueurs sur 26 et 24 sur 24",
+			Date:   dateTeleportation1110,
+		},
+		{
 			Cle: cleBuildHI1120, Champ: champTeleportation, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
 			Preuve: "54 messages de genre 117 sur 97 films, les 54 dans une trame fermee au bit",
 			Date:   dateInterruptionMesuree,
 		},
 		{
 			Cle: cleBuildHI1131, Champ: champTeleportation, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
-			Preuve: "160 messages de genre 117 sur 813 films, les 160 dans une trame fermee au bit. HI_1_11_0 : 36 sur 37, abstention",
+			Preuve: "160 messages de genre 117 sur 813 films, les 160 dans une trame fermee au bit",
 			Date:   dateInterruptionMesuree,
 		},
 		{
