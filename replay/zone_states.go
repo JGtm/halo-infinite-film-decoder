@@ -66,6 +66,9 @@ type ZoneInput struct {
 	// d'une zone avant son premier changement (cf. zone_states_etat_initial.go). Elles n'entrent
 	// que dans les intervalles de propriete.
 	KeyReads []grammar.ManagedPropertyRead
+	// Markers sont les groupes d etats visuels des marqueurs d ecran, deposes de meme : la matiere du controle de la
+	// lettre des zones (zone_lettres_lecture.go). Ils ne decident d aucune valeur publiee.
+	Markers []grammar.EtatDeMarqueurLu
 	// Zones est le catalogue de zones de la carte, DANS L'ORDRE OU LE SERVICE SERT
 	// `mapObjectives.zones` (role par role de la table du titre, puis rang spatial). C'est cet
 	// ordre qui donne son sens a `ZoneState.ZoneRef` — d'ou `Roles`, publie a cote.

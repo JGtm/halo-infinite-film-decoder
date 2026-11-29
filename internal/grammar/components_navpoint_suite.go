@@ -51,21 +51,49 @@ const (
 // par filtre present et les K entrees d ordre sur trois bits. Le seul echec est celui du bloc de
 // filtres (tag 15, qui ne revient pas chez le jeu).
 func consumeNavpointVisualStateGroup(br *Lecteur) bool {
+	_, ok := decodeNavpointStateGroup(br)
+	return ok
+}
+
+// decodeNavpointStateGroup lit le groupe d etats visuels de [consumeNavpointVisualStateGroup] et en
+// rend la VALEUR : le nom du groupe (l identifiant lu en tete), son etat (le mot qui suit le jeu de
+// filtres) et l equipe de la premiere clause d equipe de son jeu de filtres. C est le lecteur UNIQUE
+// du groupe : la traversee de production et la couche de capture ([captureNames]) y passent toutes
+// deux, de sorte qu elles consomment les memes bits.
+func decodeNavpointStateGroup(br *Lecteur) (NavpointStateGroup, bool) {
+	g := NavpointStateGroup{Team: AucuneEquipeDeFiltre}
 	if !br.ReadBit() {
-		return true
+		return g, true
 	}
-	br.ReadBits(groupeEtatsVisuelsMotBits)
-	mask, ok := consumeFilterSet(br, groupeEtatsVisuelsVersion)
+	g.Set = true
+	g.Name = uint32(br.ReadBits(groupeEtatsVisuelsMotBits)) //nolint:gosec // mot de 32 bits
+	mask, equipe, ok := consumeFilterSetEquipe(br, groupeEtatsVisuelsVersion)
 	if !ok {
-		return false
+		return g, false
 	}
-	br.ReadBits(groupeEtatsVisuelsMotBits)
+	g.Team = equipe
+	g.State = uint32(br.ReadBits(groupeEtatsVisuelsMotBits)) //nolint:gosec // mot de 32 bits
 	k := navpointFilterCount(mask)
 	for range k {
 		br.ReadBits(groupeEtatsVisuelsMotBits)
 	}
 	consumeNavpointFilterOrder(br, k, groupeEtatsVisuelsVersion)
-	return true
+	return g, true
+}
+
+// NavpointStateGroup est la valeur d un groupe d etats visuels d un marqueur d ecran (ti=12 `i20` a
+// `i27`) : ce que le marqueur montre, sous un nom et un etat (deux identifiants de chaine), a
+// l equipe que designe son jeu de filtres.
+type NavpointStateGroup struct {
+	// Set : le groupe est pose. Faux : le champ du marqueur vaut -1, rien d autre n est lu.
+	Set bool
+	// Name est l identifiant du nom du groupe (par exemple celui de `control_point`).
+	Name uint32
+	// State est l identifiant de l etat du groupe.
+	State uint32
+	// Team est l equipe de la premiere clause d equipe non niee du jeu de filtres,
+	// [AucuneEquipeDeFiltre] quand il n en porte pas.
+	Team EquipeDeFiltre
 }
 
 // Largeurs lues dans le jeu.

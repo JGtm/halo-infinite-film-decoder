@@ -153,6 +153,10 @@ type FilmInputs struct {
 	// sous la meme garde que `ZoneReads` : l etat d une zone avant son premier changement, que
 	// les trames delta n emettent pas (cf. grammar.ManagedPropertyScan.KeyReads).
 	ZoneKeyReads []grammar.ManagedPropertyRead
+	// ZoneMarkers sont les groupes d etats visuels des marqueurs d ecran (ti=12) que la marche des trames lit, sous la
+	// meme garde que `ZoneReads` : la lettre et l equipe de chaque marqueur de zone, matiere du controle de la lettre
+	// (zone_lettres_lecture.go).
+	ZoneMarkers grammar.MarqueursLus
 	// BombReads est l'anneau d'armement de la bombe (ti=12), sur les seuls matchs que l'appelant
 	// reconnait Assaut armable.
 	BombReads []types.NavpointRadialRead
@@ -322,6 +326,7 @@ func (in FilmInputs) applyTo(opt *Options) {
 	opt.Flag.GaugeWalk = in.FlagGaugeWalk
 	opt.Zone.Reads, opt.Zone.Scanned = in.ZoneReads, in.ZoneScanned
 	opt.Zone.KeyReads = in.ZoneKeyReads
+	opt.Zone.Markers = in.ZoneMarkers.Lectures
 	opt.Bomb.Reads = in.BombReads
 	opt.Grenades = in.Grenades
 	opt.Projectiles = in.Projectiles

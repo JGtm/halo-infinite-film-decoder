@@ -42,6 +42,26 @@ type DotationDeDepart struct {
 	Equipement *uint32
 }
 
+// DefinitionDEmplacement est la definition d un emplacement du tableau des scores (le statborg) que la variante de
+// partie declare : le nom de la statistique et la facon dont le jeu l agrege et l affiche. Un champ que la variante
+// n ecrit pas vaut zero (valeur par defaut de la structure du jeu).
+type DefinitionDEmplacement struct {
+	// Nom : le nom de la statistique (`AccuracyPercentage`, `Score`...), vide quand la variante n en ecrit pas.
+	Nom string
+	// ID : l identifiant de la statistique, le murmur3 de son nom en minuscules.
+	ID uint32
+	// Base : le genre de l entree (2 : un meilleur de, 3 : calculee).
+	Base int64
+	// Agregation : comment la valeur du match vient de celles des manches.
+	Agregation int64
+	// Tri : le sens du classement (-1 : le plus petit est le meilleur).
+	Tri int64
+	// Affichage : 0 un nombre, 1 une duree, 2 un pourcentage.
+	Affichage int64
+	// Precision : la valeur stockee vaut dix puissance Precision fois la valeur montree.
+	Precision int64
+}
+
 // InfosDeMatch : les infos de match que le film porte.
 type InfosDeMatch struct {
 	// DebutUnix : l heure de debut, secondes Unix (l horodatage de l enregistreur, quelques secondes
@@ -79,4 +99,8 @@ type InfosDeMatch struct {
 	Dotation *DotationDeDepart
 	// Options : les options que la variante pose, dans l ordre du film.
 	Options []OptionDeVariante
+	// Emplacements : les definitions des emplacements du tableau des scores, dans l ordre des emplacements du
+	// statborg. nil : la variante n en declare aucune (les films des builds anciens n en portent pas) ; la liste n est
+	// jamais devinee par version.
+	Emplacements []DefinitionDEmplacement
 }

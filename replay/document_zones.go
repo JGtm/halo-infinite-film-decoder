@@ -129,17 +129,13 @@ type ZoneState struct {
 	// LetterRank est le RANG DE LA LETTRE de la zone : 0 = A, 1 = B, 2 = C. Absent quand le
 	// fallback ne peut pas conclure — et c'est le cas le plus important a comprendre.
 	//
-	// CE N'EST PAS LA LETTRE DU JEU, C'EST UN FALLBACK D'ORDRE, et le champ ne pretend rien
-	// d'autre. La regle vraie du moteur n'est ni dans le catalogue de formes, ni dans la
-	// variante, ni dans le binaire (RE Ghidra du 2026-08-24 : la lettre vient d'un script de
-	// mode, la voie `ti=13` lui est ORTHOGONALE — ni confirmee ni infirmee). Ce qui EST mesure,
-	// c'est que les zones RANGEES PAR NUMERO DE SLOT `ti=13` CROISSANT donnent la meme
-	// permutation d'un match a l'autre sur une meme carte : 8 cartes, 17 films, 8/8 identiques
-	// (phase 0.2 du plan PLAN_LETTRES_BASES_FALLBACK, 2026-08-24). Les slots d'une carte de
-	// Bastion forment des blocs reguliers de pas 5 — un par zone, `[proprietaire, canal neutre,
-	// jauge]` — donc cet ordre est l'ordre d'allocation du moteur, pas une coincidence de vote.
-	// Un ordre stable suffit a dire A, B ou C ; que ce soient LES lettres du jeu reste au
-	// verdict du releve Theater de l'utilisateur.
+	// C'EST UN RANG D'ORDRE, VERIFIE CONTRE LA LETTRE DU JEU. Le rang vient d'un ordre stable : les zones RANGEES PAR
+	// NUMERO DE SLOT `ti=13` CROISSANT donnent la meme permutation d'un match a l'autre sur une meme carte (8 cartes,
+	// 17 films, 8/8 identiques ; les slots d'une carte de Bastion forment des blocs reguliers de pas 5, un par zone :
+	// c'est l'ordre d'allocation du moteur). La lettre du jeu, elle, est ecrite par le film sur le marqueur d'ecran de
+	// chaque zone (`ZoneMarkers`, `coverage.zones.lettersRead`) ; le film n'ecrit aucun identifiant du lien marqueur-zone,
+	// et le rang n'en est donc jamais tire : `coverage.zones.lettersAgreed` COMPTE les marqueurs dont la lettre est le
+	// rang de la zone qu'ils designent par concordance de leurs changements de proprietaire.
 	//
 	// LA BIJECTION EST EXIGEE, et c'est la garde du champ : le rang n'est publie que si les
 	// zones appariees couvrent TOUT le catalogue de la carte. Une zone muette (aucune capture
@@ -425,4 +421,17 @@ type ZonesCoverage struct {
 	// COLLINE (KOTH) : la jauge n'y est pas publiee du tout, le tag 3 y etant un compteur de
 	// transfert et non la progression de garde (lot C-ter, volets 1 et 3).
 	GaugePoints int `json:"gaugePoints"`
+	// Markers est le nombre de marqueurs d ecran publies (`ZoneMarkers`) : ceux qui portent un groupe de capture ou la
+	// lettre d une zone.
+	Markers int `json:"markers"`
+	// LettersRead est le nombre de lettres DISTINCTES que les marqueurs portent. LettersAgreed est le nombre de
+	// marqueurs rattaches a une zone dont le rang de lettre publie (`ZoneState.LetterRank`) est la lettre du marqueur ;
+	// LettersUnmatched celui des marqueurs a lettre sans rattachement univoque (aucune concordance, egalite, ou zone
+	// reclamee par deux marqueurs). Le rattachement est une CONCORDANCE des changements de proprietaire (le film n ecrit
+	// aucun identifiant du lien) : ces comptes controlent le rang publie, ils n en decident jamais. Un marqueur
+	// rattache dont la lettre differe du rang est dans aucun des deux : c est le desaccord, que la somme des deux
+	// derniers comptes, comparee au nombre de marqueurs a lettre, laisse lire.
+	LettersRead      int `json:"lettersRead"`
+	LettersAgreed    int `json:"lettersAgreed"`
+	LettersUnmatched int `json:"lettersUnmatched"`
 }

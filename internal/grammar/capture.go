@@ -39,6 +39,14 @@ var captureNames = []string{
 	compEquipmentActivated,
 	compEquipmentControlSignal,
 	compEquipmentTrackedStack,
+	compNavpointVisualStateGroups0,
+	compNavpointVisualStateGroups1,
+	compNavpointVisualStateGroups2,
+	compNavpointVisualStateGroups3,
+	compNavpointVisualStateGroups4,
+	compNavpointVisualStateGroups5,
+	compNavpointVisualStateGroups6,
+	compNavpointVisualStateGroups7,
 }
 
 // consumeByNameCapturing consomme un composant comme consumeByName, et rend en plus sa
@@ -67,6 +75,11 @@ func consumeByNameCapturing(br *Lecteur, name string, typeIndex, level uint32) (
 		return noVariant, nil, decodeEquipmentTrackedStack(br), true
 	case compGameEngineRoundTimer: // ti=0 i5
 		return noVariant, nil, decodeGameEngineRoundTimer(br), true
+	case compNavpointVisualStateGroups0, compNavpointVisualStateGroups1, compNavpointVisualStateGroups2,
+		compNavpointVisualStateGroups3, compNavpointVisualStateGroups4, compNavpointVisualStateGroups5,
+		compNavpointVisualStateGroups6, compNavpointVisualStateGroups7: // ti=12 i20 a i27
+		g, ok := decodeNavpointStateGroup(br)
+		return noVariant, nil, g, ok
 	case compManagedObjectProperty: // ti=13 i1 — variant mode A
 		return noVariant, nil, decodeManagedProperty(br, true), true
 	case compManagedObjectPlayerMaskedProperty: // ti=13 i2..i33 — variant mode B
@@ -115,5 +128,12 @@ func (c CompResult) RoundTimerOf() (RoundTimer, bool) {
 // ManagedPropertyOf rend la valeur de propriete reseau capturee (ti=13), si c'en est une.
 func (c CompResult) ManagedPropertyOf() (ManagedPropertyValue, bool) {
 	v, ok := c.Payload.(ManagedPropertyValue)
+	return v, ok
+}
+
+// NavpointStateGroupOf rend le groupe d etats visuels d un marqueur (ti=12 `i20` a `i27`) capture, si
+// c'en est un.
+func (c CompResult) NavpointStateGroupOf() (NavpointStateGroup, bool) {
+	v, ok := c.Payload.(NavpointStateGroup)
 	return v, ok
 }

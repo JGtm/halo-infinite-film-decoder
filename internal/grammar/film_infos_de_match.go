@@ -71,6 +71,8 @@ type modelesDeChemins struct {
 	chanceActive, derniereChance, chargement, arme, aleatoire, equipement        []int
 	penaliteSuicide, penaliteTrahison, drapeaux                                  []int
 	optionNom, optionValeur                                                      []int
+	emplacement                                                                  []int
+	emplacementChamps                                                            [champsDEmplacement][]int
 	suivis                                                                       [][]int
 }
 
@@ -95,10 +97,15 @@ func nouveauxModelesDeChemins() modelesDeChemins {
 		equipement:       []int{1, 6, 1, 0, 2, 0, 0},
 		optionNom:        []int{3, 9, 0, jokerDeChemin, 0, 0},
 		optionValeur:     []int{3, 9, 0, jokerDeChemin, 1, 0},
+		emplacement:      []int{3, 21, 0, jokerDeChemin},
+	}
+	for i, id := range idsDeChampDEmplacement {
+		m.emplacementChamps[i] = append(slices.Clone(m.emplacement), id)
 	}
 	m.suivis = [][]int{m.chaines, m.decalageNom, m.decalageDesc, m.reapparition, m.score, m.duree,
 		m.prolongation, m.chanceActive, m.derniereChance, m.chargement, m.arme, m.aleatoire, m.equipement,
-		m.optionNom, m.optionValeur, m.penaliteSuicide, m.penaliteTrahison, m.drapeaux}
+		m.optionNom, m.optionValeur, m.penaliteSuicide, m.penaliteTrahison, m.drapeaux, m.emplacement}
+	m.suivis = append(m.suivis, m.emplacementChamps[:]...)
 	return m
 }
 
@@ -116,6 +123,8 @@ type lectureDesInfos struct {
 	dotation     *profile.DotationDeDepart
 	// drapeaux : l ensemble des drapeaux de regles est ecrit ; tirsAllies : le drapeau des tirs allies y figure.
 	drapeaux, tirsAllies bool
+	// emplacements : les definitions d emplacements du tableau lues, dans l ordre de la liste.
+	emplacements []profile.DefinitionDEmplacement
 }
 
 // suivre dit si le chemin est sur un modele suivi. Le chemin complet est [champ, rang de variante,
@@ -134,6 +143,7 @@ func (a *lectureDesInfos) suivre(chemin []int) bool {
 	if cheminEgal(rel, a.m.chargement) && a.dotation == nil {
 		a.dotation = &profile.DotationDeDepart{}
 	}
+	a.ouvrirUnEmplacement(rel)
 	return slices.ContainsFunc(a.m.suivis, func(m []int) bool { return cheminAvecJokers(rel, m) })
 }
 
@@ -187,6 +197,8 @@ func (a *lectureDesInfos) feuilleDeDotationOuDOption(rel []int, e int64, octets 
 		a.hachage = new(uint32(e))
 	case cheminEgal(rel, a.m.optionValeur):
 		a.ajouterUneOption(octets)
+	default:
+		a.feuilleDEmplacement(rel, e, octets)
 	}
 }
 
@@ -244,6 +256,7 @@ func lireLaVarianteDesInfos(l *lecteurDuCorps) profile.InfosDeMatch {
 		a.infos.DerniereChanceSecondes = a.chance
 	}
 	a.infos.Dotation = a.dotation
+	a.infos.Emplacements = a.emplacements
 	if a.drapeaux {
 		a.infos.TirsAllies = new(a.tirsAllies)
 	}
