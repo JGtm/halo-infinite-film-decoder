@@ -123,6 +123,16 @@ func chargerCanauxFigesDuBuild(t *testing.T, short8 string, g *FilmFacts) {
 	}
 }
 
+// suivreLesCanauxFiges fait suivre a `dst` les cinq canaux de `src` : ils voyagent hors du blob des entrees, donc des entrees
+// relues d un aller-retour du blob ne les portent pas.
+func suivreLesCanauxFiges(dst, src *FilmFacts) {
+	dst.Repliques = src.Repliques
+	dst.Gestures, dst.GestureStats = src.Gestures, src.GestureStats
+	dst.Vitals, dst.VitalStats = src.Vitals, src.VitalStats
+	dst.ProjectileAttaches, dst.ProjectileAttachStats = src.ProjectileAttaches, src.ProjectileAttachStats
+	dst.Appearances, dst.AppearanceStats = src.Appearances, src.AppearanceStats
+}
+
 // TestGoldenCanauxRegenerate : LA SEULE PORTE D ECRITURE des cinq canaux figes (cf. l en-tete).
 func TestGoldenCanauxRegenerate(t *testing.T) {
 	cache := os.Getenv(miniFilmCacheEnv)

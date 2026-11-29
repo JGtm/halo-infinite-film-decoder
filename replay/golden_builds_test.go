@@ -292,6 +292,8 @@ func TestGoldenBuildsInputsRoundTrip(t *testing.T) {
 			again.RosterListings, again.RosterListingStats = g.RosterListings, g.RosterListingStats
 			again.GameEventsRead, again.GameEvents, again.GameEventStats, again.Scripts = g.GameEventsRead, g.GameEvents, g.GameEventStats, g.Scripts // idem, golden_jeu_test.go
 			again.DamagesRead, again.Damages, again.DamagePoints, again.DamageStats = g.DamagesRead, g.Damages, g.DamagePoints, g.DamageStats         // idem, golden_degats_test.go
+			// LES CINQ CANAUX DU COMPLEMENT aussi (golden_canaux_test.go).
+			suivreLesCanauxFiges(again, g)
 			a := renderAssembly(assemblerGoldenBuild(t, b, g, entry))
 			c := renderAssembly(assemblerGoldenBuild(t, b, again, entry))
 			if a != c {
