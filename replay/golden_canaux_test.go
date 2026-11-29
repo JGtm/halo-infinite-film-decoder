@@ -214,9 +214,14 @@ func verifierUnCanal(t *testing.T, c canalFige, attendus map[string]attenduCanal
 	if len(attendus) != len(goldenBuilds()) {
 		t.Fatalf("%s : %d build(s) figes, %d attendus", c.nom, len(attendus), len(goldenBuilds()))
 	}
-	lisantes := 0
+	lisantes, sautes := 0, 0
 	for _, b := range goldenBuilds() {
 		t.Run(b.Build+"/"+b.Short8, func(t *testing.T) {
+			defer func() {
+				if t.Skipped() {
+					sautes++
+				}
+			}()
 			g, entry := chargerGoldenBuild(t, b)
 			want := attendus[b.Short8]
 			if got := c.lectures(g); got != want.lectures {
@@ -237,6 +242,9 @@ func verifierUnCanal(t *testing.T, c canalFige, attendus map[string]attenduCanal
 				t.Errorf("le canal %s coupe publie encore %v : le document ne depend plus de sa lecture", c.nom, got)
 			}
 		})
+	}
+	if sautes == len(goldenBuilds()) {
+		t.Skipf("%s : les donnees de l hote manquent, les %d build(s) se sautent : la garde des lectures ne se joue pas", c.nom, sautes)
 	}
 	if lisantes < 4 {
 		t.Errorf("%s : %d build(s) seulement portent des lectures, le canal ne prouve plus rien", c.nom, lisantes)
