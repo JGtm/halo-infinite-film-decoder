@@ -405,6 +405,10 @@ type TrackCoverage struct {
 	HorsEmprise               int `json:"horsEmprise"`
 	SlotsArmes                int `json:"slotsArmes"`
 	SlotsDesarmes             int `json:"slotsDesarmes"`
+	// BodiesWithoutPosition : les corps (slots) dont le film ecrit le record de creation et dont AUCUNE position ne reste apres la porte
+	// ci-dessus. Un tel corps n'a pas de vie publiee : un corps qui ne bouge pas n'ecrit aucune position (sa position de depart est dans
+	// l'etat de creation, que le decodeur ne lit pas), seulement des visees ou rien.
+	BodiesWithoutPosition int `json:"bodiesWithoutPosition"`
 	// LifeEnds dit comment les pistes publiees finissent, lu dans le film (schema 123, tracks_fin_par_commande.go). Absent
 	// quand la lecture du joueur aux commandes n a pas eu lieu.
 	LifeEnds *LifeEndCoverage `json:"lifeEnds,omitempty"`
