@@ -170,6 +170,9 @@ type MarcheDesTrames struct {
 	// ProprietesGerees sont les valeurs des proprietes reseau de ti=13 que les trames delta portent
 	// ([canalDesProprietesGereesTrames]).
 	ProprietesGerees ProprietesGereesLues
+	// Marqueurs sont les groupes d etats visuels des marqueurs d ecran (ti=12) que les trames delta portent
+	// ([canalDesEtatsDeMarqueur]).
+	Marqueurs MarqueursLus
 }
 
 // ScanMarcheDesTrames est [ScanMarcheDesTramesAvec] avec toutes les lectures.
@@ -245,6 +248,8 @@ func marcherPourLaCuisson(fc *FilmContext, l LecturesDeLaMarche, invites []Canal
 	canaux = append(canaux, horloges)
 	proprietes := nouveauCanalDesProprietesGereesTrames()
 	canaux = append(canaux, proprietes)
+	marqueurs := nouveauCanalDesEtatsDeMarqueur()
+	canaux = append(canaux, marqueurs)
 	var morts *canalDesMorts
 	if l.veutLesMorts(fc) {
 		morts = nouveauCanalDesMorts(reg)
@@ -255,6 +260,7 @@ func marcherPourLaCuisson(fc *FilmContext, l LecturesDeLaMarche, invites []Canal
 	}
 	m.Horloges = horloges.resultat()
 	m.ProprietesGerees = proprietes.resultat()
+	m.Marqueurs = marqueurs.resultat()
 	m.LiaisonsParRepliDAnticipation = sc.liaisonsDuRepliDAnticipation()
 	m.DebutsDeListeParRepliFermeAuBit = sc.obs.DebutsDeListeParRepliFermeAuBit
 	m.ContinuousFire = tir.out
@@ -281,21 +287,6 @@ func marcherPourLaCuisson(fc *FilmContext, l LecturesDeLaMarche, invites []Canal
 	st.Scanned = true
 	m.MovementStates = sc.out
 	return m, morts, nil
-}
-
-// nouveauCanalDesEtats prepare le canal des etats de mouvement d un film de registre `reg` et
-// d archetype bipede `arch`.
-//
-// AUCUNE ERREUR quand les quatre etats manquent, et c est delibere : un film dont l archetype
-// bipede ne declare aucun des quatre ne transmet pas les etats de mouvement. C est un fait MESURE,
-// que `Absent` publie au lieu de le confondre avec un film ou personne ne s accroupit.
-func nouveauCanalDesEtats(st *types.MovementStateStats, reg *Registry, arch Archetype) *movementStateScanner {
-	transmet := componentIndexOfAny(arch, crouchComponentName, crouchComponentNameAlt) >= 0 ||
-		componentIndexOfAny(arch, slideComponentName, slideComponentNameAlt) >= 0 ||
-		componentIndexOfAny(arch, mobilityComponentName, mobilityComponentAlt) >= 0 ||
-		componentIndexOfAny(arch, abilityComponentName, abilityComponentAlt) >= 0
-	return &movementStateScanner{st: st, transmet: transmet, vues: map[movementStateKey]types.MovementStateRead{},
-		physique: occurrencesDe(reg, compVehicleTypePhysics)}
 }
 
 // movementStateScanner est le CANAL DES ETATS DE MOUVEMENT de la marche des trames
