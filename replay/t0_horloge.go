@@ -105,11 +105,18 @@ func coupDEnvoiParHorloge(reads []grammar.LectureHorloge, origin uint64, originM
 // consecutifs positifs de la loi de dequantification du jeu.
 var quantumDeLHorlogeUS = int64(math.Round((secondesDeLHorloge(2) - secondesDeLHorloge(1)) * 1e6))
 
-// lecturesDuDepartMax est le nombre de lectures d'une marche que la deduction du depart consulte, la premiere
-// comprise. La minuterie du film derive de l'horloge du jeu d'environ une milliseconde par lecture (mesure : 0,4 a 1,0 ms
-// sur six films) : au-dela de trente-deux lectures, soit une trame de 33 ms, un depart deduit plus tardif tient de la
-// derive et non plus de la lecture. En deca de douze lectures, la suite des arrondis ne parcourt pas encore le quantum
-// (le plus tardif des departs ne bouge plus de douze a quarante lectures : plateau mesure sur les films a depart lu).
+// lecturesDuDepartMax borne le nombre de lectures d'une marche que la deduction du depart consulte, la premiere comprise.
+//
+// CE QU'ELLE BORNE. Le plus tardif des departs deduits : chaque lecture donne un depart qui tombe avant le depart vrai,
+// mais la minuterie du film derive de l'horloge du jeu d'environ une milliseconde par lecture (0,4 a 1,0 ms sur six
+// films). Les conditions d'arret de la marche ne la voient pas : la derive reste sous un quantum d'une lecture a la suivante.
+// Sans borne, le plus tardif suit la derive et finit apres le depart vrai.
+//
+// POURQUOI TRENTE-DEUX. Mesure sans borne sur les series publiees : sur 148 films a depart lu dont on masque les premieres
+// lectures, 138 tombent plus de 33 ms APRES le depart lu (mediane +407 ms, maximum +793 ms), contre aucun avec la borne
+// (ecart de -310 a +22 ms) ; sur les douze films a premiere lecture entamee, le coup d'envoi avance de 0,32 a 1,03 s de plus
+// et six passent apres la premiere sortie des joueurs. Trente-deux lectures, c'est la derive d'une trame de 33 ms ; sous douze,
+// la suite des arrondis ne parcourt pas encore le quantum (le plateau va de douze a quarante lectures).
 const lecturesDuDepartMax = 32
 
 // departDeLaPremiereMarche rend le depart de la minuterie, en microsecondes du film, pour la suite de lectures
