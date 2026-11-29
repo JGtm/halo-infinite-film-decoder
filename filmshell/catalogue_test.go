@@ -32,3 +32,25 @@ func TestGetTiming_UnknownReturnsDefault(t *testing.T) {
 		t.Errorf("GetTiming(inconnu) = %+v, want defaultTiming %+v", got, defaultTiming)
 	}
 }
+
+// Le Stalker Rifle a deux familles d'identifiant : la seconde est nommee, fusionnee vers la premiere et minutee comme
+// elle. Sans son entree, l'arme tirait sous un identifiant inconnu du catalogue.
+func TestStalkerRifleSecondeFamille(t *testing.T) {
+	const premiere, seconde uint64 = 0xdaf193c742c9679f, 0xadb7822542c9679f
+	nom, ok := NomDArme(seconde)
+	if !ok || nom != "Stalker Rifle (standard)" {
+		t.Fatalf("NomDArme(seconde) = %q, %v ; attendu %q", nom, ok, "Stalker Rifle (standard)")
+	}
+	if canon, ok := NomCanonique(nom); !ok || canon != "Stalker Rifle" {
+		t.Errorf("NomCanonique(%q) = %q, %v ; attendu Stalker Rifle", nom, canon, ok)
+	}
+	if canon, ok := IDCanonique(seconde); !ok || canon != premiere {
+		t.Errorf("IDCanonique(seconde) = %#x, %v ; attendu %#x", canon, ok, premiere)
+	}
+	if !EstUneArme(seconde) || !EstOctetsDArme(BytesFromID(seconde)) {
+		t.Error("la seconde famille n'est pas reconnue comme arme")
+	}
+	if GetTiming(seconde) != GetTiming(premiere) || GetTiming(seconde) == defaultTiming {
+		t.Errorf("minutage de la seconde famille %+v, de la premiere %+v", GetTiming(seconde), GetTiming(premiere))
+	}
+}
