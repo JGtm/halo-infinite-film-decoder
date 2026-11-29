@@ -4336,7 +4336,7 @@ package replay
 // du slot. Aucune fenetre de temps : le premier enregistrement `unit-control` du corps borne sa naissance. Une fin a la frame meme ou s ouvre la piste suivante du slot est celle de la piste qui precede.
 //
 // LA MESURE (99 films, 18 006 pistes publiees ; la lecture rejouee par une sonde hors depot). `released` 15 905, `deleted` 546 dont 37 par reprise du slot,
-// `unread` 906 (bots et anciens builds pour l essentiel), `open` 120, `filmEnd` 529, `deletionsUnproven` 96. Des 15 290 vies closes qu un frag revendique, 15 113 finissent par un
+// `unread` 906 (bots et anciens builds pour l essentiel), `open` 120, `filmEnd` 529, `deletionsUnproven` 105 sur 7 films du parc (corrige a la v128 : l entree donnait 96 comme total, c est le compte du seul film `1c4c63c2`). Des 15 290 vies closes qu un frag revendique, 15 113 finissent par un
 // lacher de 2 frames avant a 6 frames apres la fin de la piste, aucune au-dela (ecart de la frame du lacher a la fin : -2 : 11, -1 : 65, 0 : 4 077, 1 : 9 594, 2 : 728,
 // 3 : 198, 4 : 216, 5 : 200, 6 : 24). Des 653 vies closes sans frag ni compte a rebours dont le corps est commande jusqu a la fin des lectures : 495 `deleted` (16 par
 // reprise du slot), 158 sans fin publiee (fin du film, aucune fin lue avant la piste suivante du slot, ou corps non lu), aucune `released`.
