@@ -63,7 +63,7 @@ func CleConnue(format int, build string, majeure int) bool {
 // une cle de la table du profil.
 //
 // LES DEUX VALEURS SONT CELLES DE LA TABLE DES AMORCES DE GRENADE (lot 3.3.1) : les tables du
-// profil portent les MEMES neuf clefs, sept builds et deux majeures. Le garde-rail qui l exige
+// profil portent les MEMES dix clefs, huit builds et deux majeures. Le garde-rail qui l exige
 // est `TestLesTablesDuProfilPortentLesMemesClefs` — sans lui, une table gagnerait une clef que
 // les autres ignoreraient, et « le profil connait ce film » n aurait plus de sens unique.
 func MajeureSansSectionConnue(majeure int) bool {

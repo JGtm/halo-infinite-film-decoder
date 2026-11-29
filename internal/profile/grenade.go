@@ -16,12 +16,13 @@ package profile
 // constante du TITRE. Ce qui varie d un build a l autre est la GRAMMAIRE, et elle tient en trois
 // nombres — la largeur de l amorce, sa valeur, et la position du champ d index de l auteur.
 //
-// # LES TROIS NOMBRES, MESURES SUR DIX FILMS (2026-09-17, lot 3.3.1)
+// # LES TROIS NOMBRES, MESURES SUR ONZE FILMS
 //
 //	cle                        amorce          identifiant  index auteur
 //	build >= HI_1_12_0         24 bits 0x40C00 a +24        a +103
 //	build HI_1_8_0..HI_1_11_0  23 bits 0x20600 a +23        a +100
-//	build HI_1_4_1, majeure 33 23 bits 0x20600 a +23        a  +99
+//	build HI_1_4_1, HI_1_5_1   23 bits 0x20600 a +23        a  +99
+//	majeure 33                 23 bits 0x20600 a +23        a  +99
 //	majeure 31                 23 bits 0x20400 a +23        a  +99
 //
 // Les positions sont comptees depuis le DEBUT du motif d amorce, c est-a-dire depuis le second
@@ -95,7 +96,7 @@ func (a AmorceGrenade) MarqueurDe(typeIndex int) uint64 {
 	return bas<<uint(a.Bits-AmorceGrenadeTypeIndexBits) | uint64(a.EtatParDefaut)
 }
 
-// LES QUATRE GRAMMAIRES MESUREES, nommees une fois. Neuf cles de film les partagent.
+// LES QUATRE GRAMMAIRES MESUREES, nommees une fois. Dix cles de film les partagent.
 var (
 	// amorceRecente : builds `HI_1_12_0` et `HI_1_13_0` — la grammaire de production depuis
 	// toujours. Amorce de 19 bits apres les cinq du typeIndex, motif `0x4C0C00` pour ti=41.
@@ -130,7 +131,7 @@ func AmorceGrenadeDeReference() AmorceGrenade {
 // LA SECONDE CLE N EST PAS UN REPLI SUR LA PREMIERE : les cinq films du cache dont `chunk_00` ne
 // porte aucune section d identification n ont PAS de build, et la version majeure est la seule
 // cle qu ils ecrivent. C est la meme regle que la table des empreintes de registre du lot 3.2.1,
-// qui porte neuf clefs pour sept builds.
+// qui porte dix clefs pour huit builds.
 func AmorceGrenadePour(build string, majeure int) (AmorceGrenade, bool) {
 	if build != "" {
 		return amorceParBuild(build)
@@ -173,6 +174,12 @@ func amorceParBuild(build string) (AmorceGrenade, bool) {
 		// rend 310/310 dans 0..7 avec 8 valeurs distinctes, maximum 7 — le film est un
 		// Ranked:Oddball a huit joueurs, donc la mesure ferme sur l effectif exact.
 		return amorceAncienne, true
+	case buildHI151:
+		// MESUREE sur `58e6f72a`, unique film de ce build au cache (24 joueurs a la table) : sous
+		// l amorce `0xA60600`, 161 lancers. Index a +99 : 22 valeurs distinctes, maximum 22,
+		// 5 lancers sans siege. Le voisin +100 rend 16 distinctes, maximum 31, 26 sans siege :
+		// la signature d une lecture decalee. Meme grammaire que `HI_1_4_1`.
+		return amorceMajeure33, true
 	case buildHI141:
 		// MESUREE sur `a521164d`, unique film de ce build au cache : 105 lancers, amorce
 		// `0xA60600` sur 105/105, index a +99 avec 22 valeurs distinctes et maximum 23. LA

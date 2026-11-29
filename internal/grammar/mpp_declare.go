@@ -100,7 +100,7 @@ func declarationDuPaquet(p *lecture.Paquet, cadre profile.KeyframeProfile) Decla
 }
 
 // ResolutionMPP rend le decoupage du bloc MPP de ce film : celui de sa version de format quand
-// elle le porte (format 27), sinon, pour un format connu sans largeur relue (20, 21, 24, 25),
+// elle le porte (format 27), sinon, pour un format connu sans largeur relue (20, 21, 23, 24, 25),
 // celui que le film declare sans discordance. Un format inconnu, ou une declaration absente ou
 // discordante, rend une resolution qui ne decide pas : l appelant garde son chemin et le compte.
 func (c *FilmContext) ResolutionMPP() ResolutionMPP {

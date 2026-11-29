@@ -304,8 +304,8 @@ func TestUnCorpsQueLaGrammaireNeLitPasNEstPasLu(t *testing.T) {
 // enregistrement de la table des joueurs que [ReadPlayerTable] trouve par son propre balayage, et la
 // variante declare m_gameEngineType 2, killcamEnabled faux, playOfTheGameEnabled vrai sauf sur
 // `a521164d` (HI_1_4_1). Mesure de la sonde V3 sur les 1 657 films du cache a section
-// d identification : 1 656 marches fermees ainsi (le dernier, HI_1_5_1, n a pas de table des joueurs
-// lisible), `TypeDeMoteur` 2 partout.
+// d identification : 1 656 marches fermees ainsi (le dernier, HI_1_5_1, n avait pas de largeur de personnalisation au profil
+// a la mesure), `TypeDeMoteur` 2 partout.
 func TestLaVarianteDesBobines(t *testing.T) {
 	for _, b := range bobinesIdentite() {
 		reg := bobineChunk00(t, b.film)
