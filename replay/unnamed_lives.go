@@ -211,14 +211,23 @@ func trackSpanUS(t Track, origin, step uint64) (int64, int64) {
 		int64(origin) + int64(t.EndFrame)*int64(step)
 }
 
+// origineDuResidu dit d'ou vient le document dont on journalise le residu de nommage.
+type origineDuResidu struct {
+	// interne : le document interne que le sync assemble pour relire ses portages, non publie.
+	interne bool
+	// sansPont : le film n'a aucun pont d'identite (`coverage.bridge.slots` == 0 : ni index de joueur, ni record de creation de corps
+	// lu). C'est le cas des films dont le format n'a pas de section d'identification : aucune vie n'y a de nom lisible.
+	sansPont bool
+}
+
 // logUnnamedLives ALARME sur le résidu — jamais un silence, jamais un affichage.
 //
-// `slog.Error` et non `Warn` : depuis la décision du 2026-09-07, une vie publiée sans identité
-// est un DÉFAUT, pas une donnée. Le message porte de quoi ouvrir l'enquête (le match, le nombre,
-// puis le slot et les bornes de la première) sans noyer le journal — un film à fort défaut de
-// nommage en produirait des dizaines. Le message dit QUEL document porte le résidu : le document
-// publié, ou le document interne que le sync assemble pour relire ses portages (`interne`).
-func logUnnamedLives(ctx context.Context, matchID string, tracks []Track, rep unnamedLivesReport, interne bool) {
+// `slog.Error` quand un pont existe et laisse des vies sans nom : c'est alors un DÉFAUT, depuis la décision du 2026-09-07, pas une
+// donnée. `slog.Warn` quand le film n'a aucun pont d'identité : toutes ses vies restent sans nom parce que le format n'écrit rien
+// pour les nommer, un état du jeu que `coverage.bridge` et son verdict (`non publiable : aucun pont`) disent déjà. Le message porte
+// de quoi ouvrir l'enquête (le match, le nombre, puis le slot et les bornes de la première) sans noyer le journal. Il dit QUEL document
+// porte le résidu : le document publié, ou le document interne que le sync assemble pour relire ses portages (`interne`).
+func logUnnamedLives(ctx context.Context, matchID string, tracks []Track, rep unnamedLivesReport, o origineDuResidu) {
 	if rep.total() > 0 {
 		slog.InfoContext(ctx, "rejeu : nommage final des vies restantes",
 			"match_id", matchID, "traitees", rep.total(), "parViePrecedente", rep.byPrevious,
@@ -235,11 +244,15 @@ func logUnnamedLives(ctx context.Context, matchID string, tracks []Track, rep un
 			break
 		}
 	}
+	args := []any{"match_id", matchID, "vies", rep.remaining, "premierSlot", slot,
+		"premiereFrameDebut", from, "premiereFrameFin", to}
+	if o.sansPont {
+		slog.WarnContext(ctx, "rejeu : film sans pont d'identite — ses vies publiees restent sans nom, le format n'ecrit rien pour les nommer", args...)
+		return
+	}
 	msg := "rejeu : des vies PUBLIEES restent sans identite — defaut de nommage du pont"
-	if interne {
+	if o.interne {
 		msg = "rejeu : des vies du DOCUMENT INTERNE du sync (non publie) restent sans identite — defaut de nommage du pont"
 	}
-	slog.ErrorContext(ctx, msg,
-		"match_id", matchID, "vies", rep.remaining, "premierSlot", slot,
-		"premiereFrameDebut", from, "premiereFrameFin", to)
+	slog.ErrorContext(ctx, msg, args...)
 }
