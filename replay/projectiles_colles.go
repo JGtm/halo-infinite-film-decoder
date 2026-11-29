@@ -121,9 +121,9 @@ func cibleDuParent(p types.LifeKey, t int, pistes []Track, vehicules []VehicleTr
 }
 
 // designeLaVie dit si la cle `k` est celle de la vie publiee ou d une vie que la fusion des relais y a fondue.
-func (v VehicleTrack) designeLaVie(k types.LifeKey) bool {
+func (tr VehicleTrack) designeLaVie(k types.LifeKey) bool {
 	ref := VehicleLifeRef{Slot: k.Slot, Gen: k.Gen}
-	return ref == VehicleLifeRef{Slot: v.Slot, Gen: v.Gen} || slices.Contains(v.absorbed, ref)
+	return ref == VehicleLifeRef{Slot: tr.Slot, Gen: tr.Gen} || slices.Contains(tr.absorbed, ref)
 }
 
 // lecturesParVie range les indices des lectures par vie de projectile, dans l ordre du flux.

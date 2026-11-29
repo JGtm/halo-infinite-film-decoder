@@ -56,6 +56,13 @@ const (
 	WeaponNameGravityHammer = "Gravity Hammer"
 )
 
+// Les deux familles du Stalker Rifle : le nom nu est celui de la premiere, la seconde porte `(standard)` et fusionne vers la
+// premiere.
+const (
+	nomStalkerRifle         = "Stalker Rifle"
+	nomStalkerRifleStandard = "Stalker Rifle (standard)"
+)
+
 // ══════════════════════════════════════════════════════════════════════════════
 //  Weapon ID Map (hex filmshell → nom anglais)
 // ══════════════════════════════════════════════════════════════════════════════
@@ -138,10 +145,10 @@ func init() {
 		{h("9387a8b942c9679f"), "Shock Rifle"},
 		{h("1a22fee642c9679f"), "Shock Rifle (Ranked)"},
 		{h("0d20c46942c9679f"), "Skewer"},
-		{h("daf193c742c9679f"), "Stalker Rifle"},
+		{h("daf193c742c9679f"), nomStalkerRifle},
 		// Seconde famille du Stalker Rifle : le nom nu appartient a daf193c7, et les tables indexees par
 		// nom restent uniques (comme `Shock Rifle (Ranked)`) ; elle fusionne vers `Stalker Rifle`.
-		{h("adb7822542c9679f"), "Stalker Rifle (standard)"},
+		{h("adb7822542c9679f"), nomStalkerRifleStandard},
 		{h("3e07021742c9679f"), "Vestige Carbine"},
 		{h("fd98554c42c9679f"), "VK78 Commando"},
 		// Energy Sword family
@@ -214,43 +221,43 @@ var defaultTiming = WeaponTiming{SwapMS: 650, TravelMax: 2000}
 
 // weaponTimingByName — par nom anglais.
 var weaponTimingByName = map[string]WeaponTiming{
-	"Mk51 Sidekick":            {400, 300},
-	"Plasma Pistol":            {450, 300},
-	"MA40 AR":                  {650, 500},
-	"BR75":                     {650, 500},
-	"Bandit Evo":               {650, 500},
-	"M392 Bandit":              {650, 500},
-	"CQS48 Bulldog":            {650, 500},
-	"VK78 Commando":            {650, 500},
-	"Vestige Carbine":          {650, 500},
-	"Shock Rifle":              {650, 500},
-	"Shock Rifle (Ranked)":     {650, 500},
-	"Mangler":                  {650, 500},
-	"Pulse Carbine":            {650, 500},
-	"Disruptor":                {650, 5000},
-	"Heatwave":                 {650, 2000},
-	"Needler":                  {650, 2000},
-	"MLRS-2 Hydra":             {650, 2000},
-	"Ravager":                  {650, 5000},
-	"S7 Sniper":                {900, 300},
-	"Stalker Rifle":            {900, 300},
-	"Stalker Rifle (standard)": {900, 300},
-	"Mutilator":                {900, 300},
-	"Skewer":                   {900, 3000},
-	"Sentinel Beam":            {900, 500},
-	"Cindershot":               {900, 5000},
-	"M41 SPNKr":                {1100, 2000},
-	"Fuel Rod SPNKr":           {1100, 2000},
-	WeaponNameGravityHammer:    {1100, 1400},
-	"Diminisher of Hope":       {1100, 1400},
-	"Rushdown Hammer":          {1100, 1400},
-	WeaponNameEnergySword:      {1100, 1400},
-	"Duelist Energy Sword":     {1100, 1400},
-	"Elite Bloodblade":         {1100, 1400},
-	"Infected Energy Sword":    {1100, 1400},
-	"Frag Grenade":             {950, 1650},
-	"Plasma Grenade":           {950, 1350},
-	"Dynamo Grenade":           {950, 1500},
+	"Mk51 Sidekick":         {400, 300},
+	"Plasma Pistol":         {450, 300},
+	"MA40 AR":               {650, 500},
+	"BR75":                  {650, 500},
+	"Bandit Evo":            {650, 500},
+	"M392 Bandit":           {650, 500},
+	"CQS48 Bulldog":         {650, 500},
+	"VK78 Commando":         {650, 500},
+	"Vestige Carbine":       {650, 500},
+	"Shock Rifle":           {650, 500},
+	"Shock Rifle (Ranked)":  {650, 500},
+	"Mangler":               {650, 500},
+	"Pulse Carbine":         {650, 500},
+	"Disruptor":             {650, 5000},
+	"Heatwave":              {650, 2000},
+	"Needler":               {650, 2000},
+	"MLRS-2 Hydra":          {650, 2000},
+	"Ravager":               {650, 5000},
+	"S7 Sniper":             {900, 300},
+	nomStalkerRifle:         {900, 300},
+	nomStalkerRifleStandard: {900, 300},
+	"Mutilator":             {900, 300},
+	"Skewer":                {900, 3000},
+	"Sentinel Beam":         {900, 500},
+	"Cindershot":            {900, 5000},
+	"M41 SPNKr":             {1100, 2000},
+	"Fuel Rod SPNKr":        {1100, 2000},
+	WeaponNameGravityHammer: {1100, 1400},
+	"Diminisher of Hope":    {1100, 1400},
+	"Rushdown Hammer":       {1100, 1400},
+	WeaponNameEnergySword:   {1100, 1400},
+	"Duelist Energy Sword":  {1100, 1400},
+	"Elite Bloodblade":      {1100, 1400},
+	"Infected Energy Sword": {1100, 1400},
+	"Frag Grenade":          {950, 1650},
+	"Plasma Grenade":        {950, 1350},
+	"Dynamo Grenade":        {950, 1500},
 }
 
 // weaponTimingByID — par weapon_id uint64. Construit dans init().
@@ -279,16 +286,16 @@ func GetTiming(weaponID uint64) WeaponTiming {
 
 // weaponFusionMap — nom variante → nom canonique.
 var weaponFusionMap = map[string]string{
-	"M392 Bandit":              "Bandit Evo",
-	"Fuel Rod SPNKr":           "M41 SPNKr",
-	"Shock Rifle (Ranked)":     "Shock Rifle",
-	"Stalker Rifle (standard)": "Stalker Rifle",
-	"Vestige Carbine":          "Pulse Carbine",
-	"Duelist Energy Sword":     WeaponNameEnergySword,
-	"Elite Bloodblade":         WeaponNameEnergySword,
-	"Infected Energy Sword":    WeaponNameEnergySword,
-	"Diminisher of Hope":       WeaponNameGravityHammer,
-	"Rushdown Hammer":          WeaponNameGravityHammer,
+	"M392 Bandit":           "Bandit Evo",
+	"Fuel Rod SPNKr":        "M41 SPNKr",
+	"Shock Rifle (Ranked)":  "Shock Rifle",
+	nomStalkerRifleStandard: nomStalkerRifle,
+	"Vestige Carbine":       "Pulse Carbine",
+	"Duelist Energy Sword":  WeaponNameEnergySword,
+	"Elite Bloodblade":      WeaponNameEnergySword,
+	"Infected Energy Sword": WeaponNameEnergySword,
+	"Diminisher of Hope":    WeaponNameGravityHammer,
+	"Rushdown Hammer":       WeaponNameGravityHammer,
 }
 
 // weaponFusionMapID — weapon_id variante → weapon_id canonique.
