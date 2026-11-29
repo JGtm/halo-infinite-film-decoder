@@ -106,6 +106,10 @@ type PadDatingStats struct {
 	// cycle (sous-ensemble de Dated) : leur fenêtre portait plusieurs ramassages natifs, ou un
 	// ramassage qu'une autre occupation revendiquait, et la règle de jeu a désigné le leur.
 	FirstOfCycle int `json:"firstOfCycle"`
+	// Families ventile par famille de socle (armes, power-ups, équipements) les cinq compteurs
+	// ci-dessus, qui additionnent toutes les familles (pad_familles.go). `FirstOfCycle` ne se
+	// ventile pas : le repli qui le compte ne rend qu'un total.
+	Families PadDatingFamilies `json:"families"`
 }
 
 // PadWeaponFamilyKey rend la clé de comparaison d'une famille d'arme, quelle que soit la
@@ -200,11 +204,18 @@ func (d *datationDesSocles) trancherParLeCycle(localiser localiserRamasseur) Pad
 			// déjà classée par candidatsDeDatation
 		case c < 0:
 			d.st.Ambiguous++
+			d.familleDe(i).Ambiguous++
 		case lues[i] < 0:
 			d.poser(i, c)
 		}
 	}
 	return d.st
+}
+
+// familleDe rend les compteurs de la famille du socle de l'occupation `i`. L'occupation doit avoir un
+// socle du tableau : c'est le cas de toute occupation que la datation date ou juge ambiguë.
+func (d *datationDesSocles) familleDe(i int) *PadDatingFamily {
+	return d.st.Families.of(padFamilleDe(d.pads[d.picks[i].Pad].Weapon))
 }
 
 // poser date l'occupation `i` par le ramassage natif `c`, et la nomme quand le pont slot ->
@@ -213,11 +224,14 @@ func (d *datationDesSocles) poser(i, c int) {
 	k := &d.picks[i]
 	t := d.pickups[c].T
 	k.T = &t
+	fam := d.familleDe(i)
 	d.st.Dated++
+	fam.Dated++
 	if d.pickups[c].XUID != "" {
 		x := d.pickups[c].XUID
 		k.XUID = &x
 		d.st.Named++
+		fam.Named++
 	}
 }
 
@@ -280,6 +294,8 @@ func candidatsDeDatation(pads []WeaponPad, picks []PadPickup, pickups []Pickup, 
 			st.Uncovered++
 			continue
 		}
+		fam := st.Families.of(padFamilleDe(pads[k.Pad].Weapon))
+		fam.Occupations++
 		var candidats []int
 		if key, ok := PadWeaponFamilyKey(pads[k.Pad].Weapon); ok {
 			candidats = byFamily[key]
@@ -296,6 +312,7 @@ func candidatsDeDatation(pads []WeaponPad, picks []PadPickup, pickups []Pickup, 
 		}
 		if len(out[i]) == 0 {
 			st.Uncovered++
+			fam.Uncovered++
 			continue
 		}
 		// L'ORDRE DES CANDIDATS EST CELUI DU TEMPS, ex aequo par index : le repli prend le
