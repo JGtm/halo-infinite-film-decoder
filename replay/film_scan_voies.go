@@ -169,7 +169,7 @@ func (s *filmScan) demarrerLesVoies() *voiesDuBalayage {
 // attendreVoie rend la valeur de `a`, et rejoue sur le fil principal la panique qui a empeche la voie de la
 // produire (une seule fois par balayage).
 func attendreVoie[T any](v *voiesDuBalayage, a *attendue[T]) T {
-	<-a.pret
+	attendreEnRendantLeJeton(v.parent, a.pret)
 	if a.panique != nil && !v.relayee {
 		v.relayee = true
 		panic(a.panique)
@@ -185,7 +185,7 @@ func (v *voiesDuBalayage) fusionner() {
 		return
 	}
 	for _, l := range v.lesVoies() {
-		<-l.fini
+		attendreEnRendantLeJeton(v.parent, l.fini)
 		v.parent.Fusionner(l.fc)
 	}
 }
@@ -201,7 +201,7 @@ func (v *voiesDuBalayage) joindre() {
 		l.arret.Store(true)
 	}
 	for _, l := range v.lesVoies() {
-		<-l.fini
+		attendreEnRendantLeJeton(v.parent, l.fini)
 	}
 	for _, l := range v.lesVoies() {
 		if l.panique != nil && !v.relayee {

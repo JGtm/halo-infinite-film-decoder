@@ -38,7 +38,7 @@ func classementDuContexte() map[string]entreeDeClassement {
 	creations := func(c *FilmContext) bool { return c.vies.creationsLues }
 	autre := entreeDeClassement{classe: classeAutre}
 	return map[string]entreeDeClassement{
-		"film": autre, "impose": autre, "fils": autre, "suivi": autre,
+		"film": autre, "impose": autre, "fils": autre, "jeu": autre, "suivi": autre,
 		"chunks":    chauffe(func(c *FilmContext) bool { return c.chunksLus }),
 		"chunksLus": chauffe(func(c *FilmContext) bool { return c.chunksLus }),
 		"slots":     chauffe(func(c *FilmContext) bool { return c.slotsLus }),

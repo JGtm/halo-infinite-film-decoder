@@ -18,7 +18,7 @@ import (
 // par l'appelant) et les voies du balayage (files de lectures d'apres la marche, chacune sur un contexte
 // derive, pendant que le fil principal deroule sa chaine : l'assistant de fils joint avant de rendre la
 // main et ne le permettrait pas ; elles sont toujours jointes avant la sortie du balayage). Le nombre de
-// goroutines qui calculent en meme temps est borne par `Fils`+3 (voir `OptionsVitesse.Fils`). Les deux
+// goroutines qui calculent en meme temps est borne par `Fils` (voir `OptionsVitesse.Fils`). Les deux
 // autres entrees sont des outils qui l'entourent (le garde-memoire et le profilage de la commande de
 // mesure) et ne decodent rien.
 var fichiersAutorisesAGoroutines = map[string]bool{
