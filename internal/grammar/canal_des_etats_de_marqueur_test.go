@@ -25,7 +25,7 @@ func ecrireGroupeDEtats(w *bitw, nom, etat uint32, clauses []clauseEcrite) {
 	w.put(0, 1)
 	for _, c := range clauses {
 		w.put(c.tag, navpointFilterTagBits)
-		w.put(b2u(c.nie), 1)
+		w.put(bit2u(c.nie), 1)
 		switch c.tag {
 		case navpointFilterTagEnumA:
 			w.put(c.vale, navpointFilterTagEnumBits)
@@ -40,13 +40,6 @@ func ecrireGroupeDEtats(w *bitw, nom, etat uint32, clauses []clauseEcrite) {
 	for range clauses {
 		w.put(0, 3) // une entree d ordre par filtre present
 	}
-}
-
-func b2u(b bool) uint64 {
-	if b {
-		return 1
-	}
-	return 0
 }
 
 // La valeur d un groupe : son nom, son etat et l equipe de la PREMIERE clause d equipe non niee (la valeur ecrite est
