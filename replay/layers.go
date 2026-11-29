@@ -192,6 +192,7 @@ var couchesDesCalques = map[string]string{
 	"rules":               grammar.Rev, // document_regles.go <- Options.FilmIdentity.InfosDeMatch (la variante de partie de chunk_00)
 	"respawnCountdowns":   grammar.Rev, // document_horloges.go <- FilmInputs.Horloges (ti=5 i1, nommee par l etat de creation de l entite)
 	"zoneStates":          grammar.Rev, // build_zones.go <- FilmInputs.ZoneReads, ZoneKeyReads (le catalogue de zones vient de l appelant, il ne decode rien)
+	"zoneMarkers":         grammar.Rev, // zone_lettres_lecture.go <- FilmInputs.ZoneMarkers (groupes d etats visuels des marqueurs ti=12, marche des trames)
 
 	// --- LES FAITS : les calques dont les lignes sortent du decodage killsource ou du statborg,
 	// tous deux faits PAR L APPELANT (`internal/replaybuild`) et passes par des options que
@@ -302,7 +303,8 @@ var gardesDeProduction = map[string]func(doc *ReplayDocument, opt Options) bool{
 	"bombEvents":     func(_ *ReplayDocument, opt Options) bool { return opt.Bomb.CarryScanned },
 	// Le catalogue de zones de l appelant COMMANDE le balayage de `ti=13` : sans zones, rien
 	// n est lu (zone_states.go, `buildZoneStates`).
-	"zoneStates": func(_ *ReplayDocument, opt Options) bool { return opt.Zone.Scanned },
+	"zoneStates":  func(_ *ReplayDocument, opt Options) bool { return opt.Zone.Scanned },
+	"zoneMarkers": func(_ *ReplayDocument, opt Options) bool { return opt.Zone.Scanned },
 	// La marche des trames n a pas tourne : aucune trame lue, donc ni horloge ni compte a rebours
 	// (document_horloges.go, `poserLesHorloges`).
 	"roundClock": func(_ *ReplayDocument, opt Options) bool { return opt.Horloges.Stats.Trames > 0 },

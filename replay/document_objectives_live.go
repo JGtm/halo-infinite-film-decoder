@@ -372,8 +372,9 @@ type FlagCarriesCoverage struct {
 	// CarrierTeamUnknown est l'ancien nom de [FlagNotNamedByTeam], qui disait « equipe inconnue »
 	// pour une abstention d'un tout autre ordre.
 	//
-	// Deprecated: plus rien n'ecrit ce compte (il vaut zero et le champ est omis du document) ; lire
-	// [FlagNotNamedByTeam], de meme valeur. Le champ reste au schema (un champ publie ne se retire pas en v1).
+	// Deprecated: lire [FlagNotNamedByTeam]. Le champ est ecrit EN DOUBLE, meme valeur, pendant toute
+	// la v1.x : un lecteur qui ne connait pas le nom neuf ne doit pas lire 0. Un champ publie ne se
+	// retire pas en v1.
 	CarrierTeamUnknown int `json:"carrierTeamUnknown,omitempty"`
 	// ClosedByReturn / ClosedByHome comptent les portages fermes parce que LEUR DRAPEAU EST
 	// RENTRE CHEZ LUI pendant qu'on le croyait porte — par le RETOUR CREDITE (`flag_returns`,

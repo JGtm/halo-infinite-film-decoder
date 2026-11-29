@@ -281,9 +281,9 @@ func TestFlagOverlapsComptesParDrapeau(t *testing.T) {
 	if err := json.Unmarshal(brut, &cles); err != nil {
 		t.Fatalf("relecture de la couverture : %v", err)
 	}
-	if _, ancien := cles["carrierTeamUnknown"]; ancien || cles["flagNotNamedByTeam"] != float64(2) {
-		t.Errorf("couverture publiee : ancien nom ecrit = %v, flagNotNamedByTeam = %v, attendu absent et 2",
-			ancien, cles["flagNotNamedByTeam"])
+	if cles["carrierTeamUnknown"] != float64(2) || cles["flagNotNamedByTeam"] != float64(2) {
+		t.Errorf("couverture publiee : carrierTeamUnknown = %v, flagNotNamedByTeam = %v, attendu 2 et 2",
+			cles["carrierTeamUnknown"], cles["flagNotNamedByTeam"])
 	}
 
 	// LOT 6.11 — equipes lues : les deux preneurs sont COEQUIPIERS, donc le drapeau est le meme,

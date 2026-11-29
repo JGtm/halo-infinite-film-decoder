@@ -1574,8 +1574,16 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	//   (20) `chatter[]` gagne `name`, le nom court de la replique prouve par hachage (builds 1.12 et 1.13 seulement), et `coverage.chatter` `named` et `unnamed`.
 	//   (21) `roster[].appearance` publie l apparence brute de chaque humain (codes opaques, `size`, `pairs`, `rest`) et `coverage.appearance` la compte.
 	//   `grammar.Rev` et `objectives.Rev` montent et `SchemaDesFaits` 30 -> 31 : un v126 se lit « à redécoder ». Détail : `document_chronicle.go`.
-	if SchemaVersion != 127 {
-		t.Fatalf("SchemaVersion = %d, attendu 127 : incrémenter exige une raison écrite ci-dessus "+
+	// - 128 (2026-11-29, v1.7.0 : vies, drapeau, zones, options de la variante, builds anciens) : six sous-pistes en une version. (1) La bande des slots de bipedes suit les
+	//   creations que le film ecrit (des vies de plus), `coverage.tracks.bodiesWithoutPosition`, `coverage.projectiles.attach.vehicleUnpublished`, les compteurs par famille
+	//   de `coverage.padDating` et `coverage.groundWeapons`. (2) Le film de drapeau se reconnait au script de mode qu il declare, les prises sont nommees par l entree de
+	//   l entite, un bot arrive en cours garde sa piste ; `coverage.flagCarries` gagne `flagScript`, `flagNotNamedByTeam` (`carrierTeamUnknown` ecrit en double, depreciee),
+	//   `gaugeReadsPlaced`, `namedByEntry`. (3) `zoneMarkers[]` et `coverage.zones` (`markers`, `lettersRead`, `lettersAgreed`, `lettersUnmatched`). (4) `rules.options[]` et
+	//   `coverage.rules.options`, la seconde famille du Stalker Rifle. (5) Le genre 117 se lit sur HI_1_11_0, le build `HI_1_5_1` se decode, `chatter[].name` sur HI_1_11_0,
+	//   les gestes se publient a toute cadence (`coverage.gestures.gated` depreciee, a 0), le coup d envoi de douze films recule de 0,3 a 0,4 s. Le contenu cuit change, des champs
+	//   et des calques neufs. `grammar.Rev`, `profile.Rev` et `objectives.Rev` montent et `SchemaDesFaits` 31 -> 32 : un v127 se lit « à redécoder ». Détail : `document_chronicle.go`.
+	if SchemaVersion != 128 {
+		t.Fatalf("SchemaVersion = %d, attendu 128 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)
 	}
 }

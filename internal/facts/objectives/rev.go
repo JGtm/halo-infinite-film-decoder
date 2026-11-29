@@ -344,6 +344,13 @@ package objectives
 //
 // `grammar.Rev` monte derriere cette ligne (entree `grammar-2026-11-24`).
 
+// ENTREE `objectives-2026-11-29` (2026-11-29, version v1.7.0 : le film de drapeau se reconnait au script de mode qu il declare) : LA SORTIE CHANGE.
+//
+// `flagfilm.go` : [FlagFilmSignals.WithScripts] pose les scripts de mode que le chunk 0 du film declare ([grammar.ScanScriptsDuFilm]) ; quand ils sont lus, [FlagFilmSignals.IsFlagFilm] devient le seul fait « un script d evenements de drapeau est charge » (`arenaflagevents.lua`, `btbflagevents.lua`), et plus la regle des trois comptes (rafales, captures, vols), que les rafales periodiques d une grande bataille mettaient en defaut. Sans scripts lus, la regle des trois comptes reste le repli.
+// LA SORTIE CHANGE : parc de 1 457 films, 236 films declarent le script (179 arene, 57 grande bataille), 190 etaient reconnus et 236 le sont ; les 46 grandes batailles a drapeau que la regle des rafales ecartait gagnent un calque de portages ; aucun des 1 221 autres films ne le declare. Les enregistrements, les entrees et les plages ne changent pas : les faits persistes portent les enregistrements bruts ; les faits persistes de la couche et les calques dates `objectives-2026-11-24` deviennent `redecoder`. Aucun backlog killsource ne s ouvre. LA MESURE est a l entree de chronique de `replay.SchemaVersion` 128.
+//
+// `grammar.Rev` monte derriere cette ligne (entree `grammar-2026-11-29`).
+
 // Rev est la revision de la sortie des objectifs.//
 // A REVISION CONSTANTE (passes derriere la marche, 2026-11-13) : la VALEUR de `grammar.Rev` (`grammar-2026-11-13`) monte ; aucune
 // source de cette couche ne change. L empreinte du golden est recopiee au meme rang.
@@ -367,4 +374,4 @@ package objectives
 // du Drapeau ne se compte plus que sur un film que cette table reconnait. [NamedEventsFromAutreFamille] lit les seuls emplacements que le verdict compte, sans jugement par la table, et [ReplisALaConsultation.Essai] ouvre l'enregistreur a part ; les lectures
 // d'une famille par sa propre table ([NamedEventsFrom]) ne changent pas, aucune serie, aucun evenement, aucun calque ne change : la sortie qui bouge est le compte des replis de six films du corpus (`01e1f945` 515 -> 11, `d9781168` 1 838 -> 0, `60ae07c4` 1 952 -> 0,
 // `696a9d7c` 38 -> 0, `7344d24f` 36 -> 0, `50247b26` 44 -> 4), et il revient en dessous ou au niveau de celui d'avant les deux canaux. Les faits persistes portent les enregistrements bruts : ils ne sont pas perimes. L empreinte du golden est recopiee au meme rang.
-const Rev = "objectives-2026-11-24"
+const Rev = "objectives-2026-11-29"
