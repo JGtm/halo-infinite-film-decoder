@@ -80,7 +80,7 @@ Closure says that packet widths are right, not that every field is decoded; see 
 
 ## Speed
 
-`replay.Options.Vitesse` (`OptionsVitesse.Fils`) is the number of threads the decoder may use; the zero value is one thread, which is the behaviour of earlier versions. The real number is the least of the option, `GOMAXPROCS` and `replay.MaxFils` (8), and the number of goroutines that compute at the same time is at most `Fils` + 3 (none at one thread). The document and the facts file do not depend on it: they are identical, byte for byte, at 1, 2, 4 and 8 threads. Decoding the 13 films of `bench/films.tsv` with the minimal options of the bench (the decoder alone, not a full replay generation):
+`replay.Options.Vitesse` (`OptionsVitesse.Fils`) is the number of threads the decoder may use; the zero value is one thread, which is the behaviour of earlier versions. The real number is the least of the option, `GOMAXPROCS` and `replay.MaxFils` (8), and the number of goroutines that compute at the same time is at most `Fils` (none at one thread). The document and the facts file do not depend on it: they are identical, byte for byte, at 1, 2, 4 and 8 threads. Decoding the 13 films of `bench/films.tsv` with the minimal options of the bench (the decoder alone, not a full replay generation):
 
 | Version | Threads | 13 films, total (s) |
 |---|---|---|
