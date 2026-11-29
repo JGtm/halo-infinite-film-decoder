@@ -32,15 +32,16 @@ func TestRegles_OptionsNommeesOuSeulementHachees(t *testing.T) {
 		{Hash: "0x185f4770", Kind: RuleOptionNumber, Value: 2.5, Name: "SlayerOptions_scorePerKill"},
 		{Hash: "0x6d597d79", Kind: RuleOptionBool, Value: 1, Name: "CTFOptions_instantTouchReturnEnabled"},
 	}
-	if len(r.Options) != len(want) {
-		t.Fatalf("options %+v", r.Options)
+	got := r.lesOptions()
+	if len(got) != len(want) {
+		t.Fatalf("options %+v", got)
 	}
 	for i := range want {
-		if r.Options[i] != want[i] {
-			t.Errorf("option %d : %+v, attendu %+v", i, r.Options[i], want[i])
+		if got[i] != want[i] {
+			t.Errorf("option %d : %+v, attendu %+v", i, got[i], want[i])
 		}
 	}
-	b, err := json.Marshal(r.Options[0])
+	b, err := json.Marshal(got[0])
 	if err != nil || strings.Contains(string(b), "name") || !strings.Contains(string(b), `"hash":"0x00000001"`) {
 		t.Errorf("une option sans nom ne publie que son hachage : %s (%v)", b, err)
 	}
@@ -85,5 +86,29 @@ func TestRegles_CompteurDesOptions(t *testing.T) {
 func TestRegles_HachageDuDelaiDeRetourEstDansLaTable(t *testing.T) {
 	if n, ok := variantoption.Name(hachageDelaiDeRetourDuDrapeau); !ok || n != "CTFOptions_FlagReturnTime" {
 		t.Errorf("Name(%08x) = %q, %v", hachageDelaiDeRetourDuDrapeau, n, ok)
+	}
+}
+
+// MatchRules reste comparable (`==`, cle de table) : la promesse de la v1 l exige, et `Options` est un pointeur pour cela.
+// La forme JSON de `options` est celle d une tranche, et absente sans option.
+func TestRegles_RestentComparablesEtLaFormeJSONEstUneListe(t *testing.T) {
+	var zero MatchRules
+	if zero != (MatchRules{}) {
+		t.Fatal("deux regles vides doivent etre egales")
+	}
+	_ = map[MatchRules]struct{}{zero: {}}
+
+	r := rulesOf(idAvecOptions(profile.OptionDeVariante{Hachage: 0x00000001, Genre: profile.OptionNombre, Valeur: 5}))
+	b, err := json.Marshal(r)
+	if err != nil || string(b) != `{"options":[{"hash":"0x00000001","kind":"number","value":5}]}` {
+		t.Errorf("forme JSON des regles : %s (%v)", b, err)
+	}
+	var retour MatchRules
+	if err := json.Unmarshal(b, &retour); err != nil || len(retour.lesOptions()) != 1 {
+		t.Errorf("relecture : %+v (%v)", retour, err)
+	}
+	vide, err := json.Marshal(rulesOf(idAvecOptions()))
+	if err != nil || string(vide) != `{}` {
+		t.Errorf("sans option, `options` est absent : %s (%v)", vide, err)
 	}
 }

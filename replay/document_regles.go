@@ -33,8 +33,9 @@ type MatchRules struct {
 	// FriendlyFire est le drapeau des tirs allies de la variante.
 	FriendlyFire *bool `json:"friendlyFire,omitempty"`
 	// Options est chaque option que la variante pose, dans l ordre du film, nommee quand la table de
-	// `internal/variantoption` la nomme.
-	Options []RuleOption `json:"options,omitempty"`
+	// `internal/variantoption` la nomme. Un POINTEUR sur la tranche, nil sans option : une tranche rendrait la structure
+	// non comparable (`==`, cle de table), ce que la promesse de la v1 interdit ; la forme JSON `options` est celle de la tranche.
+	Options *[]RuleOption `json:"options,omitempty"`
 }
 
 // Genres de la valeur d une option publiee ([RuleOption.Kind]).
@@ -75,7 +76,15 @@ type RulesCoverage struct {
 // vide dit que la variante n a donne aucune de ces regles.
 func (r MatchRules) vide() bool {
 	return r.MinRespawnS == nil && r.SuicidePenaltyS == nil && r.BetrayalPenaltyS == nil && r.FlagReturnS == nil &&
-		r.FriendlyFire == nil && len(r.Options) == 0
+		r.FriendlyFire == nil && len(r.lesOptions()) == 0
+}
+
+// lesOptions rend les options publiees, nil quand la variante n en pose aucune.
+func (r MatchRules) lesOptions() []RuleOption {
+	if r.Options == nil {
+		return nil
+	}
+	return *r.Options
 }
 
 // rulesOf rend les regles que la variante du film ecrit, ou le zero quand le film n a pas d identite ou que
@@ -98,7 +107,7 @@ func rulesOf(id *profile.FilmIdentity) MatchRules {
 
 // ruleOptionsOf rend les options de la variante telles que le document les publie, dans l ordre du film : le genre et la
 // valeur lus, et le nom quand la table le prouve. Nil sans option.
-func ruleOptionsOf(lues []profile.OptionDeVariante) []RuleOption {
+func ruleOptionsOf(lues []profile.OptionDeVariante) *[]RuleOption {
 	if len(lues) == 0 {
 		return nil
 	}
@@ -111,7 +120,7 @@ func ruleOptionsOf(lues []profile.OptionDeVariante) []RuleOption {
 		nom, _ := variantoption.Name(o.Hachage)
 		out = append(out, RuleOption{Hash: fmt.Sprintf("0x%08x", o.Hachage), Kind: kind, Value: o.Valeur, Name: nom})
 	}
-	return out
+	return &out
 }
 
 // rulesCoverageOf rend ce que la lecture de la variante a rencontre, et nil quand le film n a pas d identite ou que sa
@@ -120,8 +129,8 @@ func rulesCoverageOf(id *profile.FilmIdentity, r MatchRules) *RulesCoverage {
 	if id == nil || !id.InfosDeMatch.VarianteLue {
 		return nil
 	}
-	c := RuleOptionsCoverage{Read: len(r.Options)}
-	for _, o := range r.Options {
+	c := RuleOptionsCoverage{Read: len(r.lesOptions())}
+	for _, o := range r.lesOptions() {
 		if o.Name != "" {
 			c.Named++
 		}
