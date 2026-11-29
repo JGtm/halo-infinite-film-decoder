@@ -208,6 +208,10 @@ type FlagCarriesCoverage struct {
 	// signaux (cf. `objectives.FlagFilmSignals`). Faux : tout le reste vaut zero, et c'est
 	// le cas nominal de tous les autres modes.
 	FlagFilm bool `json:"flagFilm"`
+	// FlagScript dit que le film declare un script d'evenements de drapeau dans son chunk 0, le fait qui fonde le
+	// verdict quand les scripts sont lus. Faux sur un film dont les scripts ne sont pas lus : le verdict est alors
+	// celui des trois comptes.
+	FlagScript bool `json:"flagScript"`
 	// Bursts / Captures / Steals : les trois signaux qui ont fonde ce verdict, publies pour
 	// qu'il se verifie.
 	Bursts   int `json:"bursts"`
@@ -226,6 +230,10 @@ type FlagCarriesCoverage struct {
 	// NoBridge : prises dont le slot statborg n'a pas ete resolu en xuid. Le pont se tait
 	// plutot que d'attribuer le drapeau au mauvais joueur.
 	NoBridge int `json:"noBridge"`
+	// NamedByEntry : prises que le pont d'identite ne nommait pas et que l'entree de l'entite de leur slot nomme (la lecture qui
+	// nomme les joueurs du tableau des scores). Elles ne sont plus comptees dans NoBridge ; une prise nommee par le pont garde
+	// son nom. Zero quand les entrees du tableau ne se lisent pas.
+	NamedByEntry int `json:"namedByEntry"`
 	// NoTrack : le porteur est nomme, mais aucune trajectoire publiee ne couvre l'instant de la
 	// prise — le drapeau n'aurait pas de position a dessiner.
 	NoTrack int `json:"noTrack"`
@@ -350,11 +358,22 @@ type FlagCarriesCoverage struct {
 	// films de CTF ou le lacher est deja date par la vie libre de l'objet. L'ecrire sans lui
 	// changerait chaque octet de chaque artefact du parc pour un champ vide.
 	ClosedByHandoff int `json:"closedByHandoff,omitempty"`
-	// CarrierTeamUnknown compte les portages dont l'EQUIPE du porteur ne nomme aucun drapeau :
-	// table `TeamOf` vide (CLI hors ligne, ouvrier sans faits) ou carte a plus de deux socles.
-	// Les regles qui passent par l'equipe se taisent sur eux, et ce compteur est leur
-	// denominateur — sans lui, un calque qu'elles traversent en silence serait indistinguable
-	// d'un calque sans passage.
+	// FlagNotNamedByTeam compte les portages dont l'EQUIPE du porteur ne designe pas UN drapeau :
+	// l'equipe n'est pas lue (table `TeamOf` vide : CLI hors ligne, ouvrier sans faits), le
+	// porteur n'a aucune equipe, aucun socle n'est retenu, ou la carte a plusieurs drapeaux
+	// adverses (plus de deux socles) et rien ne les departage. Les regles qui nomment le
+	// drapeau pris par l'equipe — le passage de main en main, le retour credite et la chute
+	// creditee — s'abstiennent sur ces portages, et ce compteur est leur denominateur : sans
+	// lui, un calque qu'elles traversent en silence serait indistinguable d'un calque sans
+	// passage. Il ne dit PAS que l'equipe du porteur est inconnue : sur une carte a trois
+	// drapeaux par camp, l'equipe est lue pour tous les joueurs et le compteur vaut le nombre
+	// de portages.
+	FlagNotNamedByTeam int `json:"flagNotNamedByTeam,omitempty"`
+	// CarrierTeamUnknown est l'ancien nom de [FlagNotNamedByTeam], qui disait « equipe inconnue »
+	// pour une abstention d'un tout autre ordre.
+	//
+	// Deprecated: plus rien n'ecrit ce compte (il vaut zero et le champ est omis du document) ; lire
+	// [FlagNotNamedByTeam], de meme valeur. Le champ reste au schema (un champ publie ne se retire pas en v1).
 	CarrierTeamUnknown int `json:"carrierTeamUnknown,omitempty"`
 	// ClosedByReturn / ClosedByHome comptent les portages fermes parce que LEUR DRAPEAU EST
 	// RENTRE CHEZ LUI pendant qu'on le croyait porte — par le RETOUR CREDITE (`flag_returns`,
@@ -405,7 +424,9 @@ type FlagCarriesCoverage struct {
 	// zero, et cela ne dit RIEN du film (c'est le cas nominal hors CTF).
 	GaugeScanned bool `json:"gaugeScanned"`
 	// GaugeSlots / GaugeReads : les slots candidats retenus (variant scalaire au tag 3) et le
-	// nombre total d'echantillons qu'ils portent.
+	// nombre total d'echantillons qu'ils portent, LUS PAR LA PASSE SEULE. Les echantillons que la
+	// marche des trames a lus sont dans [GaugeWalkReads] : les compteurs de rejet ci-dessous, eux,
+	// additionnent les deux lectures.
 	GaugeSlots int `json:"gaugeSlots"`
 	GaugeReads int `json:"gaugeReads"`
 	// GaugePaired est le nombre de DRAPEAUX auxquels un slot a ete apparie. Zero avec des slots
@@ -434,6 +455,10 @@ type FlagCarriesCoverage struct {
 	// jauge se vide ou se tait quand le drapeau est a sa base).
 	GaugeReadsAmbiguous int `json:"gaugeReadsAmbiguous"`
 	GaugeReadsOffDrops  int `json:"gaugeReadsOffDrops"`
+	// GaugeReadsPlaced : echantillons d'un slot apparie que le film pose sur un drapeau (le seul de son equipe au sol a cet instant),
+	// avant allegement de la serie ; `gaugePoints` est le compte publie, allege. Sur les deux lectures, sans exception :
+	// gaugeReads + gaugeWalkReads = gaugeReadsUnpublished + gaugeReadsOffDrops + gaugeReadsAmbiguous + gaugeReadsPlaced.
+	GaugeReadsPlaced int `json:"gaugeReadsPlaced"`
 }
 
 // Balanced verifie les TROIS invariants du calque : toute prise de l'oracle est soit publiee, soit

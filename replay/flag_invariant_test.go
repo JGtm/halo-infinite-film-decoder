@@ -2,6 +2,7 @@ package replay
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/objectives"
@@ -267,9 +268,22 @@ func TestFlagOverlapsComptesParDrapeau(t *testing.T) {
 		t.Errorf("couverture %+v : deux portages du MEME drapeau se recouvrent — l'incoherence "+
 			"doit se compter, elle etait invisible tant que le seuil ignorait `flagIndex`", *cov)
 	}
-	if cov.CarrierTeamUnknown != 2 {
-		t.Errorf("carrierTeamUnknown %d, attendu 2 : sans equipe lue, la regle de passage se tait "+
-			"et le dit", cov.CarrierTeamUnknown)
+	if cov.FlagNotNamedByTeam != 2 {
+		t.Errorf("flagNotNamedByTeam %d, attendu 2 : sans equipe lue, la regle de passage se tait "+
+			"et le dit", cov.FlagNotNamedByTeam)
+	}
+	// L'ancien nom n'est plus ecrit : seul le nom juste porte le compte.
+	brut, err := json.Marshal(cov)
+	if err != nil {
+		t.Fatalf("serialisation de la couverture : %v", err)
+	}
+	var cles map[string]any
+	if err := json.Unmarshal(brut, &cles); err != nil {
+		t.Fatalf("relecture de la couverture : %v", err)
+	}
+	if _, ancien := cles["carrierTeamUnknown"]; ancien || cles["flagNotNamedByTeam"] != float64(2) {
+		t.Errorf("couverture publiee : ancien nom ecrit = %v, flagNotNamedByTeam = %v, attendu absent et 2",
+			ancien, cles["flagNotNamedByTeam"])
 	}
 
 	// LOT 6.11 — equipes lues : les deux preneurs sont COEQUIPIERS, donc le drapeau est le meme,

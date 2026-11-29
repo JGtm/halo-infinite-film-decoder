@@ -317,6 +317,7 @@ func (in FilmInputs) applyTo(opt *Options) {
 	opt.Pads = in.Pads
 	opt.Vehicles = in.Vehicles
 	opt.Flag.Marks = in.FlagMarks
+	opt.Flag.Scripts = in.Scripts
 	opt.Flag.Gauge, opt.Flag.GaugeScanned = in.FlagGauge, in.FlagGaugeScanned
 	opt.Flag.GaugeWalk = in.FlagGaugeWalk
 	opt.Zone.Reads, opt.Zone.Scanned = in.ZoneReads, in.ZoneScanned

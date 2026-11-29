@@ -58,6 +58,9 @@ func BuildFromFacts(ctx context.Context, matchID, titleSlug string, f *FilmFacts
 	opt.Fallbacks.Cumuler(f.Fallbacks)
 	opt.FilmIdentity = f.Identity
 	in := f.Facts.FilmInputs
+	if len(opt.Flag.Scripts) == 0 {
+		opt.Flag.Scripts = in.Scripts
+	}
 	// UN SUR-ENSEMBLE DE GARDES SE RESTREINT A LA DEMANDE (lot J3.4) : des faits cuits sous plus de
 	// gardes que cette cuisson n en commande la servent, mais les canaux qu elle ne demande pas
 	// prennent la valeur qu un balayage sous SES gardes leur aurait donnee.

@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 )
 
 // flag_carrier_tracks.go — LA POSITION DU PORTEUR SUR LES PISTES PUBLIEES.
@@ -66,12 +67,18 @@ import (
 // de A coupee par un trou de replication ; le trancher demanderait de dater le pont, ce que
 // `OwnerReport` ne fait pas.
 func tracksByXUID(tracks []Track, slotXUID map[uint32]uint64,
-	slotAmbiguous map[uint32]bool, fb *fallback.Compteur) (map[string][]Track, []uint32) {
+	slotAmbiguous map[uint32]bool, botBid map[string]string, fb *fallback.Compteur) (map[string][]Track, []uint32) {
 	nommes := namedXUIDsBySlot(tracks)
 	out := map[string][]Track{}
 	var ambigus []uint32
 	vus := map[uint32]bool{}
 	for _, t := range tracks {
+		if bid, ok := botBid[t.Bot]; ok && t.XUID == "" && t.Bot != "" {
+			// UNE VIE DE BOT SE RANGE SOUS LE `bid` QUE LE PONT LUI DONNE : un bot n'a pas de xuid, et le repli sur le joueur
+			// du slot lui preterait l'identite d'un humain.
+			out[bid] = append(out[bid], t)
+			continue
+		}
 		if t.XUID == "" && replierRefuse(t.Slot, slotXUID, slotAmbiguous, nommes) {
 			if !vus[t.Slot] {
 				vus[t.Slot], ambigus = true, append(ambigus, t.Slot)
@@ -244,4 +251,41 @@ func finDeLAxeUS(tracks []Track) uint64 {
 		}
 	}
 	return fin
+}
+
+// botBidsByName rend, par nom de bot du roster, son identifiant `bid(N.0)`. Un nom que deux bots portent ne se range pas : la
+// piste ne dit pas lequel des deux elle est, et rien n'est prete (rien plutot que faux).
+func botBidsByName(roster []RosterEntry) map[string]string {
+	vus := map[string]int{}
+	bids := map[string]string{}
+	for _, e := range roster {
+		if !e.Bot || e.Name == "" || e.Bid == "" {
+			continue
+		}
+		vus[e.Name]++
+		bids[e.Name] = e.Bid
+	}
+	out := make(map[string]string, len(bids))
+	for nom, bid := range bids {
+		if vus[nom] == 1 {
+			out[nom] = bid
+		}
+	}
+	return out
+}
+
+// equipesDesBots complete la table `xuid -> equipe` du calque avec l'equipe que le film ecrit pour chaque bot du roster, sous son
+// `bid(N.0)` : un bot n'a pas de xuid, et sans son equipe l'invariant « jamais son propre drapeau » se tait sur ses portages. Un bot
+// a « aucune equipe » ou sans equipe lue n'y entre pas.
+func equipesDesBots(table map[string]int, roster []RosterEntry) map[string]int {
+	for _, e := range roster {
+		if !e.Bot || e.Bid == "" || e.Team == nil || *e.Team == grammar.TeamNone {
+			continue
+		}
+		if table == nil {
+			table = map[string]int{}
+		}
+		table[e.Bid] = *e.Team
+	}
+	return table
 }

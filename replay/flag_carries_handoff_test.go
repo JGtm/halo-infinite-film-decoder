@@ -114,7 +114,7 @@ func TestUnSeulDrapeauEnJeuToutePriseDUnAutreFerme(t *testing.T) {
 // main en main — c'est exactement la regle sans son filtre d'equipe, que la mesure du lot 6.11
 // chiffre a 57 portages et 775,1 s retires a tort sur les 11 films CTF du parc. Le nombre n'est
 // donc plus suppose : aucun drapeau n'est nomme par l'equipe, rien n'est ferme, le silence se
-// compte (`carrierTeamUnknown`) et le repli NOMME se declenche une fois par portage non juge.
+// compte (`flagNotNamedByTeam`) et le repli NOMME se declenche une fois par portage non juge.
 //
 // MUTATION : `len(spawns) <= 1` dans [flagSingleInPlay] rougit ce test et
 // [TestHorsCatalogueUnRetourCrediteNeFermeRien].

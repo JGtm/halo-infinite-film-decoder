@@ -19,6 +19,8 @@ import (
 	"strings"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/objectives"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/source"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
@@ -92,8 +94,21 @@ func GardesDeLaVariante(variante string) GardesDesPorteurs {
 // loin de son socle. Seul le repli nomme `repli_bande_statborg_par_defaut` (aucune table de datums lue) limite
 // la lecture aux huit premiers joueurs, et il se compte deja.
 func EntreeDuDrapeau(recs []types.StatRecord, bursts []int, pont *PontParManche) FlagInput {
-	return withFlagIdentity(FlagInput{Scanned: true, Records: recs, Bursts: bursts}, pont)
+	return EntreeDuDrapeauAvecScripts(recs, bursts, nil, pont)
 }
+
+// EntreeDuDrapeauAvecScripts est [EntreeDuDrapeau] pour l'appelant qui connait les scripts de mode du film
+// ([ScriptsDuFilm], ou `FilmInputs.Scripts` des faits persistes) : le verdict de mode les lit, et le pont est
+// resolu pour tout film qui declare un script d'evenements de drapeau, qu'il ait des rafales ou non. Sans eux
+// ([EntreeDuDrapeau]), le verdict reste celui des trois comptes et le pont n'est resolu que pour les films qu'il
+// reconnait.
+func EntreeDuDrapeauAvecScripts(recs []types.StatRecord, bursts []int, scripts []string, pont *PontParManche) FlagInput {
+	return withFlagIdentity(FlagInput{Scanned: true, Records: recs, Bursts: bursts, Scripts: scripts}, pont)
+}
+
+// ScriptsDuFilm rend les noms de fichier des scripts de mode que le chunk 0 du film declare, ou nil quand il n'en
+// declare aucun (film sans chunk 0 lisible).
+func ScriptsDuFilm(film *source.Film) []string { return grammar.ScanScriptsDuFilm(film) }
 
 // withFlagIdentity pose le pont COMPLETE sur l'entree du calque — et SEULEMENT sur un film que les
 // trois signaux reconnaissent comme du CTF, la MEME garde que le calque (`attachFlagCarries`) :

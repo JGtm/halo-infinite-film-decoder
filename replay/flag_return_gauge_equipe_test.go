@@ -131,3 +131,34 @@ func TestToutEchantillonDeLaJaugeEstPoseOuCompte(t *testing.T) {
 		t.Errorf("le cas ne couvre pas tous les motifs : %+v %+v poses=%d", rej, cov, placees)
 	}
 }
+
+// TestLesLecturesDeLaJaugeSeCompteSurLeDocument : sur les DEUX lectures, la somme des echantillons lus (`gaugeReads` pour la passe,
+// `gaugeWalkReads` pour la marche) est celle des echantillons non publies, hors lachers, ambigus et poses : l'egalite se lit sur la
+// seule couverture publiee, sans compteur interne.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ne pas compter un echantillon pose ; compter un echantillon pose deux fois ; lire dans
+// `gaugeReads` les echantillons de la marche.
+func TestLesLecturesDeLaJaugeSeCompteSurLeDocument(t *testing.T) {
+	carries := []FlagCarry{frgCarry(0, 20, 40), frgCarry(0, 30, 50), frgCarry(1, 60, 80)}
+	reads := frgSerie(1639, 18, 52, 0)
+	reads = append(reads, frgSerie(1640, 19, 33, 0)...)
+	reads = append(reads, frgSerie(1641, 60, 80, 0)...)
+	reads = append(reads, frgLecture(1700, 22, 0.1), frgLecture(1700, 24, 0.2))
+	for i := range 10 {
+		reads = append(reads, frgLecture(1800, 85+i, 0.5))
+	}
+	in := frgInput(reads)
+	in.GaugeWalk = frgInput(append(frgSerie(1639, 20, 50, 0), frgSerie(1641, 60, 80, 0)...)).Gauge
+	var cov FlagCarriesCoverage
+	attachFlagReturnGauges(carries, in, frgClock(), &cov)
+	if cov.GaugeReads == 0 || cov.GaugeWalkReads == 0 || cov.GaugeReadsPlaced == 0 {
+		t.Fatalf("le cas doit lire sur les deux voies et poser des echantillons : %+v", cov)
+	}
+	lues := cov.GaugeReads + cov.GaugeWalkReads
+	vues := cov.GaugeReadsUnpublished + cov.GaugeReadsOffDrops + cov.GaugeReadsAmbiguous + cov.GaugeReadsPlaced
+	if lues != vues {
+		t.Errorf("lues %d (passe %d + marche %d) != non publiees %d + hors lachers %d + ambigues %d + posees %d = %d",
+			lues, cov.GaugeReads, cov.GaugeWalkReads, cov.GaugeReadsUnpublished, cov.GaugeReadsOffDrops,
+			cov.GaugeReadsAmbiguous, cov.GaugeReadsPlaced, vues)
+	}
+}

@@ -278,7 +278,7 @@ func TestLesLecturesDuFondSontCellesDesConsommateurs(t *testing.T) {
 	}
 	for lecture, want := range map[string][]string{
 		"ScanFilmPlayerTableAuxListages": {"lireLeFond", "lireSiegesEtOccupantsLecture"},
-		"ScanScriptsDuFilm":              {"balayerEtatsDeMouvement", "lireLeFond"},
+		"ScanScriptsDuFilm":              {"ScriptsDuFilm", "balayerEtatsDeMouvement", "lireLeFond"},
 		"LireLesFaitsDuFilmSeul":         {"lireLeFond"},
 	} {
 		got := appelants[lecture]
