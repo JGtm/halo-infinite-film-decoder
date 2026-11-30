@@ -9,7 +9,7 @@ package profile
 // UN MEME BUILD, et il change d un build a l autre. Son empreinte — un FNV-1a 64 bits sur les
 // entrees nommees — est donc l identite de la grammaire des composants du film.
 //
-// La SOURCE de ces neuf lignes est le catalogue versionne
+// La SOURCE de ces dix lignes est le catalogue versionne
 // `data/titles/halo_infinite/reference/film_profiles.json`, section `registryFingerprints`,
 // ecrite par `cmd/film-profiles-build` au lot 3.2.1. LE DECODEUR NE PEUT PAS LA LIRE : ce serait
 // un import d un paquet de catalogue depuis un calque, que le sens unique interdit (ADR 0034,
@@ -35,7 +35,7 @@ package profile
 // classification a l execution ([StatutRegistre], classement_registre.go) dit ce qu une
 // empreinte LUE DANS UN FILM vaut contre cette table. Deux vocabulaires, deux fichiers.
 
-// LES NEUF CLEFS ET LA DATE DE LA MESURE, NOMMEES UNE FOIS. Une table de donnees repete par
+// LES DIX CLEFS ET LES DATES DE LA MESURE, NOMMEES UNE FOIS. Une table de donnees repete par
 // nature sa clef ; les nommer garde la table lisible ET tient la regle 6 du depot (a la
 // troisieme copie, on centralise — `goconst` compte les copies du PAQUET, pas celles du
 // fichier : `profile_table.go` et `grenade.go` portent deja ces memes clefs).
@@ -52,10 +52,13 @@ const (
 	cleBuildHI190  = "build=HI_1_9_0"
 	cleBuildHI180  = "build=HI_1_8_0"
 	cleBuildHI141  = "build=HI_1_4_1"
+	cleBuildHI151  = "build=HI_1_5_1"
 	cleMajeure33   = "majeure=33"
 	cleMajeure31   = "majeure=31"
 	// dateDesEmpreintes : le jour ou les neuf empreintes ont ete mesurees (lot 3.2.1).
 	dateDesEmpreintes = "2026-09-16"
+	// dateEmpreinteHI151 : le jour ou l empreinte de `HI_1_5_1` a ete mesuree.
+	dateEmpreinteHI151 = "2026-11-29"
 )
 
 // StatutCatalogue dit jusqu ou la mesure d une empreinte PORTE.
@@ -103,7 +106,7 @@ type EmpreinteRegistre struct {
 // `archlint/TestFilmdecPackageVarsNeCroitPas` gele l etat global mutable du decodeur, et une
 // table de donnees n a aucune raison d en etre. Chaque appel rend une tranche neuve.
 func EmpreintesRegistre() []EmpreinteRegistre {
-	out := make([]EmpreinteRegistre, 0, 9)
+	out := make([]EmpreinteRegistre, 0, 10)
 	out = append(out, empreintesDesBuildsRecents()...)
 	out = append(out, empreintesDesBuildsAnciens()...)
 	out = append(out, empreintesSansSectionDIdentification()...)
@@ -170,7 +173,7 @@ func empreintesDesBuildsRecents() []EmpreinteRegistre {
 	}
 }
 
-// empreintesDesBuildsAnciens : `HI_1_9_0`, `HI_1_8_0` et `HI_1_4_1`. Les deux premiers partagent
+// empreintesDesBuildsAnciens : `HI_1_9_0`, `HI_1_8_0`, `HI_1_4_1` et `HI_1_5_1`. Les deux premiers partagent
 // leur empreinte, et celle du troisieme est aussi celle de la majeure 33 sans section.
 func empreintesDesBuildsAnciens() []EmpreinteRegistre {
 	return []EmpreinteRegistre{
@@ -196,6 +199,17 @@ func empreintesDesBuildsAnciens() []EmpreinteRegistre {
 				"(WARN empreinte=3731204960007589061, temoin 60ae07c4). `presumee` : un seul film " +
 				"lu sur les 10 de ce build au cache (lot H)",
 			Date: dateDesEmpreintes,
+		},
+		{
+			Cle: cleBuildHI151, Empreinte: 0x8d6dec5f4fc182c1,
+			Blocs: 49, SlotsNommes: 1034,
+			Statut: StatutCatalogueConnue, Source: ProvenanceMesuree,
+			Temoins: []string{"58e6f72a"},
+			Preuve: "lecture directe de chunk_00 du film complet 58e6f72a du cache (ParseRegistryChunk + " +
+				"RegistryFingerprint) : 0x8d6dec5f4fc182c1, 49 blocs, 1034 slots — le SEUL registre du " +
+				"corpus a 1 034 slots nommes, et la meme valeur dans coverage.decoder.registry de son " +
+				"rejeu. `connue` : le cache ne porte qu UN film de ce build et il est lu",
+			Date: dateEmpreinteHI151,
 		},
 		{
 			Cle: cleBuildHI141, Empreinte: 0x40531a0d86ce90ce,

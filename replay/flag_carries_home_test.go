@@ -83,7 +83,7 @@ func TestUnRetourDuDRAPEAUADVERSENeFermeRien(t *testing.T) {
 // equipe, le retour ne nomme rien et ne ferme rien.
 func TestSansEquipeLueLeRetourNeNommeAucunDrapeau(t *testing.T) {
 	_, cov := buildFlagCarries(flagHomeScan(nil, nil), flagHomeCtx())
-	if cov.ClosedByReturn != 0 || cov.ClosedByHome != 0 || cov.CarrierTeamUnknown == 0 {
+	if cov.ClosedByReturn != 0 || cov.ClosedByHome != 0 || cov.FlagNotNamedByTeam == 0 {
 		t.Errorf("couverture %+v : sans equipe lue, rien n'est ferme et le silence se compte", *cov)
 	}
 }

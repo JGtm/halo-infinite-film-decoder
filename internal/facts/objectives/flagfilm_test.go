@@ -102,3 +102,34 @@ func TestFlagFilmVerdictRefuseChaqueClause(t *testing.T) {
 		}
 	}
 }
+
+// TestFlagFilmWithScriptsLitLeScriptDEvenementsDeDrapeau : quand les scripts du film sont lus, le verdict est le script
+// d'evenements de drapeau, quels que soient les trois comptes ; une liste vide laisse la regle des trois comptes.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : exiger `Bursts > 0` quand les scripts sont lus ; compter `flageventstubs.lua`
+// comme un script d'evenements de drapeau ; ne pas poser `ScriptsRead`.
+func TestFlagFilmWithScriptsLitLeScriptDEvenementsDeDrapeau(t *testing.T) {
+	cas := []struct {
+		nom     string
+		s       FlagFilmSignals
+		scripts []string
+		want    bool
+	}{
+		{"arene, rafales et captures", FlagFilmSignals{Bursts: 3, Captures: 3, Steals: 4}, []string{"arenaflagevents.lua", "flageventstubs.lua"}, true},
+		{"grande bataille sans rafale", FlagFilmSignals{Captures: 4, Steals: 8}, []string{"btbflagevents.lua", "flageventstubs.lua"}, true},
+		{"grande bataille, captures au-dessus des rafales", FlagFilmSignals{Bursts: 3, Captures: 5, Steals: 8}, []string{"btbflagevents.lua"}, true},
+		{"grande bataille sans capture lue", FlagFilmSignals{Bursts: 14, Steals: 10}, []string{"btbflagevents.lua"}, true},
+		{"oddball : compteurs de drapeau, aucun script de drapeau", FlagFilmSignals{Bursts: 2, Captures: 1, Steals: 994}, []string{"oddballevents.lua", "slayerevents.lua"}, false},
+		{"le seul `flageventstubs.lua` ne designe pas le mode", FlagFilmSignals{Bursts: 3, Captures: 3, Steals: 4}, []string{"flageventstubs.lua"}, false},
+		{"scripts inconnus, trois comptes tenus", FlagFilmSignals{Bursts: 3, Captures: 3, Steals: 4}, nil, true},
+		{"scripts inconnus, aucune rafale", FlagFilmSignals{Captures: 4, Steals: 8}, nil, false},
+	}
+	for _, c := range cas {
+		if got := c.s.WithScripts(c.scripts).IsFlagFilm(); got != c.want {
+			t.Errorf("%s : verdict %v, attendu %v", c.nom, got, c.want)
+		}
+	}
+	if s := (FlagFilmSignals{Steals: 1}).WithScripts([]string{"btbflagevents.lua"}); !s.ScriptsRead || !s.FlagScript {
+		t.Errorf("signaux %+v : scripts lus et script de drapeau declare", s)
+	}
+}

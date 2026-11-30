@@ -21,7 +21,7 @@ package replay
 //
 //	LE REJEU HORS LIGNE N'AVAIT AUCUNE EQUIPE. Le constructeur n'ouvre aucune base ; sans lignes
 //	  de match la table etait nil, l'invariant du drapeau (« on ne porte jamais son propre
-//	  drapeau ») se taisait, et `coverage.flagCarries.carrierTeamUnknown` comptait exactement
+//	  drapeau ») se taisait, et `coverage.flagCarries.flagNotNamedByTeam` (ancien nom `carrierTeamUnknown`) comptait exactement
 //	  cette perte.
 //	LES ARRIVANTS EN COURS DE PARTIE N'AVAIENT PAS DE SIEGE. La table des joueurs de `chunk_00`
 //	  est celle du DEBUT du film (lot 1.6) ; un remplacant n'y figure pas. Son entite ti=9, elle,

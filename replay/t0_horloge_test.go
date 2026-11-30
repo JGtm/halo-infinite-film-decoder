@@ -235,3 +235,95 @@ func TestPoserLeCoupDEnvoiDansLeDocument(t *testing.T) {
 		})
 	}
 }
+
+// t0hDepartDeLecture rend le depart deduit (microsecondes) d'une lecture qui descend apres `quanta` quanta ecoules.
+func t0hDepartDeLecture(ts uint64, quanta float64) int64 {
+	return int64(ts) - int64(math.Round(quanta*t0hQuantumUS))
+}
+
+func TestCoupDEnvoiHorlogeEntameePrendLePlusTardifDesDeparts(t *testing.T) {
+	// Film qui commence horloge en marche : la premiere lecture a deja 2 quanta ecoules. Le temps lu est arrondi vers
+	// le haut, donc chaque depart deduit tombe avant le vrai ; la lecture suivante (3 quanta a +1 s) donne un depart
+	// plus tardif de 0,45 s, et c'est le plus tardif qui date.
+	run := uint64(t0hOrigine + 500_000)
+	reads := []grammar.LectureHorloge{
+		t0hLecture(run, t0hLimiteQ, t0hLimiteQ-2, 6),
+		t0hLecture(run+1_000_000, t0hLimiteQ, t0hLimiteQ-3, 6),
+		t0hLecture(run+2_000_000, t0hLimiteQ, t0hLimiteQ-5, 6),
+	}
+	t0, cov := coupDEnvoiParHorloge(reads, t0hOrigine, t0hOrigineMs)
+	if t0 == nil || cov.StartRead {
+		t.Fatalf("verdict = %+v, attendu un depart deduit", cov)
+	}
+	want := millisecondesVersLeBas(t0hDepartDeLecture(run+1_000_000, 3) - t0hOrigine)
+	if cov.MarginMs != want {
+		t.Errorf("marge = %d ms, attendu %d ms (depart deduit de la deuxieme lecture, le plus tardif)", cov.MarginMs, want)
+	}
+	if premiere := millisecondesVersLeBas(t0hDepartDeLecture(run, 2) - t0hOrigine); cov.MarginMs <= premiere {
+		t.Errorf("marge = %d ms, pas apres celle de la premiere lecture seule (%d ms)", cov.MarginMs, premiere)
+	}
+}
+
+func TestCoupDEnvoiHorlogeEntameeSArreteALaFinDeLaMarche(t *testing.T) {
+	// Aucune des suites suivantes ne prolonge la marche : le depart reste celui de la premiere lecture, seul
+	// ou avec les lectures qui precedent la coupure.
+	run := uint64(t0hOrigine + 500_000)
+	premiere := t0hLecture(run, t0hLimiteQ, t0hLimiteQ-2, 6)
+	attendu := millisecondesVersLeBas(t0hDepartDeLecture(run, 2) - t0hOrigine)
+	for nom, suite := range map[string][]grammar.LectureHorloge{
+		"lecture arretee": {t0hLecture(run+1_000_000, t0hLimiteQ, t0hLimiteQ-3, 1)},
+		"autre limite":    {t0hLecture(run+1_000_000, t0hLimiteQ+20, t0hLimiteQ+20-3, 6)},
+		// meme temps ecoule relu 0,3 s plus tard : la minuterie n'a pas avance, son depart deduit serait plus tardif
+		// sans que le jeu ait rien ecrit de neuf.
+		"temps qui n'avance pas": {t0hLecture(run+300_000, t0hLimiteQ, t0hLimiteQ-2, 6)},
+		"temps remis a zero":     {t0hLecture(run+1_000_000, t0hLimiteQ, t0hLimiteQ, 6)},
+		// minuterie retenue 30 s : le temps ecoule avance d'un quantum, le depart deduit bondit de 30 s.
+		"minuterie retenue": {t0hLecture(run+31_000_000, t0hLimiteQ, t0hLimiteQ-3, 6)},
+	} {
+		t.Run(nom, func(t *testing.T) {
+			_, cov := coupDEnvoiParHorloge(append([]grammar.LectureHorloge{premiere}, suite...), t0hOrigine, t0hOrigineMs)
+			if cov.MarginMs != attendu {
+				t.Errorf("marge = %d ms, attendu %d ms (la premiere lecture seule)", cov.MarginMs, attendu)
+			}
+		})
+	}
+}
+
+func TestCoupDEnvoiHorlogeEntameeNeConsulteQueLesPremieresLectures(t *testing.T) {
+	// Une lecture par seconde, a un nombre de quanta arrondi vers le haut : chaque depart deduit tombe au plus tot
+	// au depart de la premiere lecture. La lecture qui suit la fenetre donnerait un depart plus tardif de 0,04 s, a
+	// moins d'un quantum : la derive de la minuterie ne doit pas decaler le coup d'envoi.
+	q := t0hQuantumUS / 1e6
+	run := uint64(t0hOrigine + 500_000)
+	lecture := func(i, quanta int) grammar.LectureHorloge {
+		return t0hLecture(run+uint64(i)*1_000_000, t0hLimiteQ, t0hLimiteQ-uint16(quanta), 6)
+	}
+	reads := []grammar.LectureHorloge{lecture(0, 2)}
+	for i := 1; i <= lecturesDuDepartMax-1; i++ {
+		reads = append(reads, lecture(i, 2+int(math.Ceil(float64(i)/q))))
+	}
+	suivante := lecturesDuDepartMax
+	reads = append(reads, lecture(suivante, 2+int(math.Floor(float64(suivante)/q))))
+	_, cov := coupDEnvoiParHorloge(reads, t0hOrigine, t0hOrigineMs)
+	if want := millisecondesVersLeBas(t0hDepartDeLecture(run, 2) - t0hOrigine); cov.MarginMs != want {
+		t.Errorf("marge = %d ms, attendu %d ms (la premiere lecture : la derniere est hors fenetre)", cov.MarginMs, want)
+	}
+}
+
+func TestCoupDEnvoiHorlogeLuNeCherchePasApresLaPremiereLecture(t *testing.T) {
+	// Premiere lecture a la limite : le depart est lu, une lecture suivante plus tardive ne le deplace pas.
+	run := uint64(t0hOrigine + 500_000)
+	reads := []grammar.LectureHorloge{
+		t0hLecture(t0hOrigine, t0hLimiteQ, t0hLimiteQ, 1),
+		t0hLecture(run, t0hLimiteQ, t0hLimiteQ, 6),
+		t0hLecture(run+1_000_000, t0hLimiteQ, t0hLimiteQ-1, 6), // depart deduit 0,45 s plus tard : ne date pas
+	}
+	t0, cov := coupDEnvoiParHorloge(reads, t0hOrigine, t0hOrigineMs)
+	t0hVerifie(t, t0, cov, run, 0, true)
+}
+
+func TestQuantumDeLHorlogeEstCeluiDeLaLoiDuJeu(t *testing.T) {
+	if got, want := quantumDeLHorlogeUS, int64(math.Round(t0hQuantumUS)); got < want-5 || got > want+5 {
+		t.Errorf("quantum = %d us, attendu %d us (36000 s / 65534 quanta)", got, want)
+	}
+}

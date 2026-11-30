@@ -65,8 +65,8 @@ published with the replay document. `decfilm.ReadMatchInfo` reads, from the head
 
 [`FORMAT.md`](FORMAT.md) describes the format level by level and says, for each part, what is read, what is recovered and what
 is not read. [`GLOSSARY.md`](GLOSSARY.md) maps the French vocabulary of the sources to English and to the names used by
-libfilmshell (OpenSpartan, MIT), a Rust decoder of the same format. Three tables are taken from libfilmshell, each with its credit header and its licence text: the score responses that name
-the game-event messages (`reponsesdejeu/data/reponses.tsv`), the medals of the game (`medalname/data/medals.tsv`) and the damage effects (`damageeffects/data/effects.tsv`); see
+libfilmshell (OpenSpartan, MIT), a Rust decoder of the same format. Four tables are taken from libfilmshell, each with its credit header and its licence text: the score responses that name
+the game-event messages (`reponsesdejeu/data/reponses.tsv`), the medals of the game (`medalname/data/medals.tsv`), the damage effects (`damageeffects/data/effects.tsv`) and the names of the variant options (`internal/variantoption/data/noms.tsv`); see
 [`NOTICE.md`](NOTICE.md). Two methods are also libfilmshell's, and no code is copied: how a life ends (the controller gives the body up at a death; the game deletes it still controlled when a round ends) and how a hit is applied to a unit's real life.
 
 A delta packet is *closed* when the reading ends on its last terminator with at most seven zero bits left. The share of packets
@@ -80,7 +80,7 @@ Closure says that packet widths are right, not that every field is decoded; see 
 
 ## Speed
 
-`replay.Options.Vitesse` (`OptionsVitesse.Fils`) is the number of threads the decoder may use; the zero value is one thread, which is the behaviour of earlier versions. The real number is the least of the option, `GOMAXPROCS` and `replay.MaxFils` (8), and the number of goroutines that compute at the same time is at most `Fils` + 3 (none at one thread). The document and the facts file do not depend on it: they are identical, byte for byte, at 1, 2, 4 and 8 threads. Decoding the 13 films of `bench/films.tsv` with the minimal options of the bench (the decoder alone, not a full replay generation):
+`replay.Options.Vitesse` (`OptionsVitesse.Fils`) is the number of threads the decoder may use; the zero value is one thread, which is the behaviour of earlier versions. The real number is the least of the option, `GOMAXPROCS` and `replay.MaxFils` (8), and the number of goroutines that compute at the same time is at most `Fils` (none at one thread). The document and the facts file do not depend on it: they are identical, byte for byte, at 1, 2, 4 and 8 threads. Decoding the 13 films of `bench/films.tsv` with the minimal options of the bench (the decoder alone, not a full replay generation):
 
 | Version | Threads | 13 films, total (s) |
 |---|---|---|
@@ -95,7 +95,7 @@ The readings are in `bench/releves/v1.5.0.tsv` and `bench/releves/v1.6.0.tsv` (p
 ## Install
 
 ```
-go get github.com/JGtm/halo-infinite-film-decoder@v1.6.0
+go get github.com/JGtm/halo-infinite-film-decoder@v1.7.0
 ```
 
 Works from any Go module; no `replace` directive is needed. The module requires
@@ -171,7 +171,7 @@ the table does not know.
 
 ## Credits
 
-- **Den** (libfilmshell, OpenSpartan, MIT): the tables of the score responses, of the medals and of the damage effects, the width of several view A messages and two methods (how a life ends, how a hit is applied). The credit header and the licence text sit next to each table; see [`NOTICE.md`](NOTICE.md).
+- **Den** (libfilmshell, OpenSpartan, MIT): the tables of the score responses, of the medals, of the damage effects and of the variant option names, the width of several view A messages, the reading of the zone markers and of the stat definitions as a witness, and two methods (how a life ends, how a hit is applied). The credit header and the licence text sit next to each table; see [`NOTICE.md`](NOTICE.md).
 - **llampwall** (GitHub, repository `llampwall/installation-08`): the readings of the player's gestures and of the crouch and jump commands, of the shooter by control place, of the aims without a position, of the weapon in hand, of the ammunition carried, of the positions and aim at full rate, of the projectiles that stick to another entity, of the pad candidates and equipment pads, of the offset of a shot in its frame and of the slots on a damage line, all written again under this module's rules, and the 3D replay reader built on this decoder.
 - **nuzzles** (the Rust parser `halo_api`): the method of reading a film's chunks on several threads, behind the parallelism of `replay.Options.Vitesse`; no code taken.
 

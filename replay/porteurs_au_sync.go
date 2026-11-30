@@ -203,7 +203,7 @@ func (e EntreePorteursAuSync) lireLesPorteurs(ctx context.Context, g GardesDesPo
 		opt.ReplisHorsBalayage.Objectifs = replisDuStatborg.Plus(pont.Identite().ComptesDesReplis())
 	}
 	if g.Drapeau {
-		opt.Flag = EntreeDuDrapeau(recs, bursts, pont)
+		opt.Flag = EntreeDuDrapeauAvecScripts(recs, bursts, ScriptsDuFilm(e.Film), pont)
 		opt.Flag.Spawns = e.Socles
 		monde := e.Carte.Range()
 		_, poses := decodeFilmPlacements(ctx, e.Contexte, e.MatchID, &monde)

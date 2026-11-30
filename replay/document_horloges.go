@@ -315,7 +315,11 @@ func (a *assemblage) poserLesHorloges() {
 
 // poserLesRegles pose les regles de la variante du film sur le document.
 func (a *assemblage) poserLesRegles() {
-	if r := rulesOf(a.opt.FilmIdentity); !r.vide() {
+	r := rulesOf(a.opt.FilmIdentity)
+	if !r.vide() {
 		a.doc.Rules = &r
+	}
+	if cov := rulesCoverageOf(a.opt.FilmIdentity, r); cov != nil && a.doc.Coverage != nil {
+		a.doc.Coverage.Rules = cov
 	}
 }

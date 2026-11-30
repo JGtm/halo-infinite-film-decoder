@@ -39,11 +39,11 @@ import (
 var balayagesNommes = map[string]string{
 	// Paquet delta, derriere la marche : la passe ne juge que ce que la marche n'a pas prouve
 	// (fin bornee par la fermeture de la trame, `rendParLAncrage`).
-	"internal/grammar/biped_creation.go:bipedCreationWalk.scanPayloadJusqua": "creations de bipede, derriere la marche",
-	"internal/grammar/creations_du_monde.go:passeDesCreations.payload":       "creations d'objets du monde, derriere la marche",
-	"internal/grammar/grenade_events.go:scanGrenadeThrowsJusqua":             "lancers de grenade, derriere la marche",
-	"internal/grammar/pistes_du_monde.go:echantillonsDesBandes":              "pistes des objets du monde, derriere la marche",
-	"internal/grammar/offline_aim_only.go:scanBipedAimRecordsJusqua":         "visee seule du bipede, derriere la marche",
+	"internal/grammar/en_tete_new_recherche.go:prochaineEnTeteNEW":     "en-tetes de creation de bipede, derriere la marche (la recherche par mots du balayage de biped_creation.go)",
+	"internal/grammar/creations_du_monde.go:passeDesCreations.payload": "creations d'objets du monde, derriere la marche",
+	"internal/grammar/grenade_events.go:scanGrenadeThrowsJusqua":       "lancers de grenade, derriere la marche",
+	"internal/grammar/pistes_du_monde.go:echantillonsDesBandes":        "pistes des objets du monde, derriere la marche",
+	"internal/grammar/offline_aim_only.go:scanBipedAimRecordsJusqua":   "visee seule du bipede, derriere la marche",
 	"internal/grammar/delta_biped_walk.go:walkDeltaBipedPayloadJusqua": "ancrage des records de bipede : lit un record " +
 		"et saute, n'avance d'un bit qu'apres un rejet ; borne par la fermeture de la trame",
 	// Paquet delta, seulement sur un paquet que la lecture ne ferme pas (recuperations comptees).

@@ -269,7 +269,7 @@ func TestCalquesProduitsSuiventLesGardes(t *testing.T) {
 // illisibles ligne a ligne, ce qui est exactement ce qu elles existent pour etre.
 const calquesGardesGeles = "abilityCharges abilityImpulses ammoReads announcements attachments bombArmings bombCarries bombEvents " +
 	"bombStats chatter damage drawnWeapons eliminations flagCarries flagReturnZone gestures grappleLines hits inventory medals reloads respawnCountdowns roundClock rules scoreActions " +
-	"scoreTimeline shotStats skullCarries t0FilmMs vehicles vipCrown vitals zoneStates"
+	"scoreTimeline shotStats skullCarries t0FilmMs vehicles vipCrown vitals zoneMarkers zoneStates"
 
 // TestCalquesGardesSontLaListeGelee : le jeu des calques gardes ne bouge pas en silence.
 func TestCalquesGardesSontLaListeGelee(t *testing.T) {

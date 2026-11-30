@@ -118,7 +118,7 @@ func FilmFormatVersion(f *source.Film) (int, bool) {
 // format, ou [profile.ErrUnknownFormat] enveloppe avec la version refusee.
 //
 // ELLE EXISTE POUR QUE LE CONSOMMATEUR PUISSE DISTINGUER LES DEUX « PAS DE PROFIL ». Un format
-// CONNU dont la largeur est indeterminee (20, 21, 24, 25) rend `profile.MPPWidths{}` et une erreur NULLE
+// CONNU dont la largeur est indeterminee (20, 21, 23, 24, 25) rend `profile.MPPWidths{}` et une erreur NULLE
 // — c est l etat normal du parc ancien, et le repli calibre s y applique depuis le 1.9.1 bis. Un
 // format INCONNU rend l erreur — c est l evenement « patch du jeu », et il se compte
 // ([UnknownFormatExpvarPairs]). Sans cette frontiere, les deux se liraient pareil et un format

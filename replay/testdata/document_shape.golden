@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
-schema 127
-empreinte-stockee a7693cbf05155b8c
-empreinte-servie a7693cbf05155b8c
-empreinte-cuite 8437343973ceb72f
+schema 128
+empreinte-stockee e25ce8da6dc25bba
+empreinte-servie e25ce8da6dc25bba
+empreinte-cuite 39a3219350a22e26
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -443,6 +443,7 @@ Coverage
   Placements json:"placements,omitempty" *EquipmentPlacementCoverage
   Projectiles json:"projectiles,omitempty" *ProjectileCoverage
   Reloads json:"reloads,omitempty" *ReloadCoverage
+  Rules json:"rules,omitempty" *RulesCoverage
   Score json:"score,omitempty" *ScoreCoverage
   ScoreActions json:"scoreActions,omitempty" *ScoreActionCoverage
   Seats json:"seats,omitempty" *SeatCoverage
@@ -663,11 +664,14 @@ FlagCarriesCoverage
   FilmBaseContradict json:"filmBaseContradict,omitempty" int
   FilmBases json:"filmBases,omitempty" int
   FlagFilm json:"flagFilm" bool
+  FlagNotNamedByTeam json:"flagNotNamedByTeam,omitempty" int
+  FlagScript json:"flagScript" bool
   GaugePaired json:"gaugePaired" int
   GaugePoints json:"gaugePoints" int
   GaugeReads json:"gaugeReads" int
   GaugeReadsAmbiguous json:"gaugeReadsAmbiguous" int
   GaugeReadsOffDrops json:"gaugeReadsOffDrops" int
+  GaugeReadsPlaced json:"gaugeReadsPlaced" int
   GaugeReadsUnpublished json:"gaugeReadsUnpublished" int
   GaugeScanned json:"gaugeScanned" bool
   GaugeSlots json:"gaugeSlots" int
@@ -680,6 +684,7 @@ FlagCarriesCoverage
   HomeByObject json:"homeByObject" int
   MarkerConfirmed json:"markerConfirmed" int
   MarkerObserved json:"markerObserved" int
+  NamedByEntry json:"namedByEntry" int
   NeutralBirths json:"neutralBirths" int
   NeutralFlag json:"neutralFlag" bool
   NoBridge json:"noBridge" int
@@ -820,6 +825,7 @@ GroundWeaponCoverage
   Cycles json:"cycles" int
   Dated json:"dated" int
   Dropped json:"dropped" int
+  Families json:"families" GroundWeaponFamilies
   HorsEmprise json:"horsEmprise" int
   Kept json:"kept" int
   Never json:"never" int
@@ -837,6 +843,16 @@ GroundWeaponCoverage
   Scanned json:"scanned" bool
   Slots json:"slots" int
   Spawned json:"spawned" int
+  Unknown json:"unknown" int
+GroundWeaponFamilies
+  Equipment json:"equipment" GroundWeaponFamily
+  Powerups json:"powerups" GroundWeaponFamily
+  Weapons json:"weapons" GroundWeaponFamily
+GroundWeaponFamily
+  Dated json:"dated" int
+  Never json:"never" int
+  Occupancies json:"occupancies" int
+  Pads json:"pads" int
   Unknown json:"unknown" int
 GroundWeaponItemsCoverage
   AmmoRead json:"ammoRead,omitempty" int
@@ -1021,6 +1037,7 @@ MatchRules
   FlagReturnS json:"flagReturnS,omitempty" *float64
   FriendlyFire json:"friendlyFire,omitempty" *bool
   MinRespawnS json:"minRespawnS,omitempty" *int64
+  Options json:"options,omitempty" *[]RuleOption
   SuicidePenaltyS json:"suicidePenaltyS,omitempty" *int64
 Medal
   ID json:"id" int
@@ -1108,9 +1125,20 @@ PadCycle
   Missing json:"missing" int
   P10S json:"p10S" float32
   P90S json:"p90S" float32
+PadDatingFamilies
+  Equipment json:"equipment" PadDatingFamily
+  Powerups json:"powerups" PadDatingFamily
+  Weapons json:"weapons" PadDatingFamily
+PadDatingFamily
+  Ambiguous json:"ambiguous" int
+  Dated json:"dated" int
+  Named json:"named" int
+  Occupations json:"occupations" int
+  Uncovered json:"uncovered" int
 PadDatingStats
   Ambiguous json:"ambiguous" int
   Dated json:"dated" int
+  Families json:"families" PadDatingFamilies
   FirstOfCycle json:"firstOfCycle" int
   Named json:"named" int
   Occupations json:"occupations" int
@@ -1211,6 +1239,7 @@ ProjectileAttachCoverage
   UnreadFrames json:"unreadFrames" int
   Unresolved json:"unresolved" int
   Vehicle json:"vehicle" int
+  VehicleUnpublished json:"vehicleUnpublished" int
   WideLocations json:"wideLocations" int
 ProjectileCoverage
   Attach json:"attach,omitempty" *ProjectileAttachCoverage
@@ -1326,6 +1355,7 @@ ReplayDocument
   WeaponLabels json:"weaponLabels,omitempty" map[string]WeaponLabel
   WeaponPads json:"weaponPads,omitempty" []WeaponPad
   WeaponTiers json:"weaponTiers,omitempty" *WeaponTiersInfo
+  ZoneMarkers json:"zoneMarkers,omitempty" []ZoneMarker
   ZoneStates json:"zoneStates,omitempty" []ZoneState
 RespawnCountdown
   EndRead json:"endRead" bool
@@ -1354,6 +1384,17 @@ RosterEntry
   SeatSource json:"seatSource,omitempty" string
   Team json:"team,omitempty" *int
   XUID json:"xuid" string
+RuleOption
+  Hash json:"hash" string
+  Kind json:"kind" string
+  Name json:"name,omitempty" string
+  Value json:"value" float64
+RuleOptionsCoverage
+  Named json:"named" int
+  Read json:"read" int
+  Unnamed json:"unnamed" int
+RulesCoverage
+  Options json:"options" RuleOptionsCoverage
 ScoreAction
   Name json:"name" string
   Place json:"place,omitempty" *int
@@ -1598,6 +1639,7 @@ Track
   XUID json:"xuid,omitempty" string
 TrackCoverage
   AvantCreation json:"avantCreation" int
+  BodiesWithoutPosition json:"bodiesWithoutPosition" int
   FullRateAimSamples json:"fullRateAimSamples" int
   FullRateSamples json:"fullRateSamples" int
   GapMS json:"gapMs" int
@@ -1884,6 +1926,14 @@ ZoneGaugeRamp
   Draining json:"draining,omitempty" bool
   T0 json:"t0" int
   T1 json:"t1" int
+ZoneMarker
+  Letter json:"letter,omitempty" *int
+  States json:"states" []ZoneMarkerState
+ZoneMarkerState
+  Capturing json:"capturing" *int
+  Contested json:"contested" bool
+  Owner json:"owner" *int
+  T json:"t" int
 ZoneSpan
   Active json:"active" bool
   Owner json:"owner" *int
@@ -1907,6 +1957,10 @@ ZonesCoverage
   GaugePoints json:"gaugePoints" int
   HillPeriods json:"hillPeriods" int
   Letters json:"letters" int
+  LettersAgreed json:"lettersAgreed" int
+  LettersRead json:"lettersRead" int
+  LettersUnmatched json:"lettersUnmatched" int
+  Markers json:"markers" int
   Method json:"method" string
   NoPosition json:"noPosition" int
   Outside json:"outside" int

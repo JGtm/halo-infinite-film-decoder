@@ -64,6 +64,10 @@ type FlagInput struct {
 	// une autre grammaire du film, et le signal sans lequel le discriminant de mode ne tient
 	// pas (un film Oddball rend 1 470 « prises » a la table du drapeau).
 	Bursts []int
+	// Scripts sont les noms de fichier des scripts de mode que le chunk 0 du film declare (`grammar.ScanScriptsDuFilm`) :
+	// le verdict de mode les lit ([objectives.FlagFilmSignals.WithScripts]). Vides, le verdict reste celui des trois
+	// comptes ; la cuisson d'un film ou de ses faits les pose elle-meme quand l'appelant les laisse vides.
+	Scripts []string
 	// SeatsBeyondBand etait le compte des sieges du statborg au-dela de la bande que le calque lisait.
 	//
 	// Deprecated: le calque lit tous les sieges du film depuis le schema 127 ; ce champ est ignore. Il reste pour la
@@ -156,14 +160,14 @@ func decodeFilmCarrierMarks(ctx context.Context, marks grammar.CarrierMarkScan, 
 func flagFilmSignalsOf(in FlagInput, cons *objectives.ReplisALaConsultation) objectives.FlagFilmSignals {
 	essai := cons.Essai()
 	propres := objectives.FlagFilmSignalsFrom(in.Bursts,
-		objectives.NamedEventsFrom(in.Records, objectives.ObjectiveTypeFlag, essai))
+		objectives.NamedEventsFrom(in.Records, objectives.ObjectiveTypeFlag, essai)).WithScripts(in.Scripts)
 	if propres.IsFlagFilm() {
 		cons.AdopterLesDiagnostics(essai)
 		return propres
 	}
 	return objectives.FlagFilmSignalsFrom(in.Bursts,
 		objectives.NamedEventsFromAutreFamille(in.Records, objectives.ObjectiveTypeFlag,
-			objectives.FlagFilmStats(), cons))
+			objectives.FlagFilmStats(), cons)).WithScripts(in.Scripts)
 }
 
 // attachFlagCarries pose la vie des drapeaux sur le document, avec sa couverture et son journal.
@@ -183,7 +187,7 @@ func attachFlagCarries(ctx context.Context, doc *ReplayDocument, opt Options, re
 		// L'EQUIPE DU PORTEUR VIENT DU FILM (lot 1.7, decision utilisateur V4) : elle ne descend
 		// plus de l'appelant, donc l'invariant « jamais son propre drapeau » tient sur une
 		// cuisson HORS LIGNE, ou il se taisait faute de lignes de match.
-		TeamOf: equipes.tableDesEquipesPourLesDrapeaux(),
+		TeamOf: equipesDesBots(equipes.tableDesEquipesPourLesDrapeaux(), doc.Roster),
 	}
 	// HORS CTF, LE CALQUE S'ARRETE ICI — ET C'EST UN CORRECTIF DE PRODUCTION (2026-08-18).
 	//
@@ -208,6 +212,7 @@ func attachFlagCarries(ctx context.Context, doc *ReplayDocument, opt Options, re
 	// pas celle du film (cf. [flagFilmSignalsOf]) ; sur un film de CTF elle juge ses emissions et les compte.
 	scan.Events = objectives.NamedEventsFrom(in.Records, objectives.ObjectiveTypeFlag, opt.consultations())
 	scan.Identity = flagIdentityOf(in, opt)
+	scan.entries = flagEntryNamesOf(opt, in.Records)
 	scan.Marks = in.Marks
 	// LES VIES LIBRES ne se lisent que sur un film de CTF, pour la meme raison : hors CTF,
 	// l'identifiant du manifeste n'apparait dans aucune creation `ti=42`. Elles ne sont PAS
@@ -218,7 +223,7 @@ func attachFlagCarries(ctx context.Context, doc *ReplayDocument, opt Options, re
 		matchClock: matchClock{origin: clock.origin, step: clock.step, frames: clock.frames,
 			deathOffsetMS: reg.DeathOffsetMS()},
 		tracks: doc.Tracks, deaths: opt.Deaths,
-		slotXUID: reg.PontEpure(), slotAmbiguous: reg.SlotsAmbigus(),
+		slotXUID: reg.PontEpure(), slotAmbiguous: reg.SlotsAmbigus(), botBid: botBidsByName(doc.Roster),
 		fb: clock.fb, journal: ctx,
 	})
 	if cov != nil {

@@ -14,10 +14,12 @@ const (
 	empreinte8Et9      = 0x33c7e724716d8cc5 // HI_1_8_0 et HI_1_9_0
 	empreinte41Et33    = 0x40531a0d86ce90ce // HI_1_4_1 et majeure=33
 	empreinteMajeure31 = 0xba34fa35f781d1a7
-	// empreinteJamaisVue : mesuree le 2026-09-17 sur `58e6f72a` (build `HI_1_5_1`, 49 blocs,
-	// 1 034 slots) — le SEUL film du cache dont la grammaire de composants n est nulle part au
-	// catalogue. C est le controle positif du statut `inconnue`, et il n est pas invente.
-	empreinteJamaisVue = 0x8d6dec5f4fc182c1
+	// empreinteHI151 : mesuree sur `58e6f72a` (build `HI_1_5_1`, 49 blocs, 1 034 slots), le 2026-09-17
+	// puis le 2026-11-29.
+	empreinteHI151 = 0x8d6dec5f4fc182c1
+	// empreinteJamaisVue : une valeur absente du catalogue. Aucun film du cache n en porte une : le
+	// dernier, `58e6f72a`, a sa ligne depuis que `HI_1_5_1` est au profil.
+	empreinteJamaisVue = 0x0123456789abcdef
 )
 
 // TestClassementDuRegistreTableDeVerite : les trois cas, un par un.
@@ -33,6 +35,7 @@ func TestClassementDuRegistreTableDeVerite(t *testing.T) {
 		{"HI_1_12_0 partage l empreinte de reference", buildHI1120, 40, empreinteReference, StatutRegistreConnue},
 		{"HI_1_8_0, son empreinte", buildHI180, 37, empreinte8Et9, StatutRegistreConnue},
 		{"HI_1_9_0 partage celle de HI_1_8_0", buildHI190, 38, empreinte8Et9, StatutRegistreConnue},
+		{"HI_1_5_1, son empreinte", buildHI151, 34, empreinteHI151, StatutRegistreConnue},
 		{"HI_1_4_1, son empreinte", buildHI141, 33, empreinte41Et33, StatutRegistreConnue},
 		{"majeure 33 sans section", "", majeureSansSection33, empreinte41Et33, StatutRegistreConnue},
 		{"majeure 31 sans section", "", majeureSansSection31, empreinteMajeure31, StatutRegistreConnue},
@@ -42,7 +45,7 @@ func TestClassementDuRegistreTableDeVerite(t *testing.T) {
 		{"majeure inconnue, empreinte du catalogue", "", 29, empreinte8Et9, StatutRegistrePresumee},
 
 		{"clef connue, empreinte jamais vue", buildHI1131, 41, empreinteJamaisVue, StatutRegistreInconnue},
-		{"clef inconnue, empreinte jamais vue", "HI_1_5_1", 41, empreinteJamaisVue, StatutRegistreInconnue},
+		{"clef inconnue, empreinte jamais vue", "HI_9_99_0", 41, empreinteJamaisVue, StatutRegistreInconnue},
 	}
 	for _, c := range cas {
 		t.Run(c.nom, func(t *testing.T) {
@@ -98,7 +101,7 @@ func TestLaTableDesEmpreintesCouvreLesNeufClefs(t *testing.T) {
 		}
 	}
 	if n := len(EmpreintesRegistre()); n != len(buildsDeLaTable())+2 {
-		t.Errorf("la table porte %d clefs, %d attendues (7 builds + 2 majeures) — une clef "+
+		t.Errorf("la table porte %d clefs, %d attendues (8 builds + 2 majeures) — une clef "+
 			"ajoutee sans sa ligne ailleurs", n, len(buildsDeLaTable())+2)
 	}
 }

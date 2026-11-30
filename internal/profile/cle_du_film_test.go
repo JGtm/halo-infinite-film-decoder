@@ -111,8 +111,8 @@ func TestLesTablesDuProfilPortentLesMemesClefs(t *testing.T) {
 	}
 }
 
-// buildsDeLaTable : les sept builds que le depot connait, nommes une fois pour les gardes.
+// buildsDeLaTable : les huit builds que le depot connait, nommes une fois pour les gardes.
 func buildsDeLaTable() []string {
 	return []string{buildHI1131, buildHI1120, buildHI1110, buildHI1100, buildHI190, buildHI180,
-		buildHI141}
+		buildHI141, buildHI151}
 }

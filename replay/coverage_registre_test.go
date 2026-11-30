@@ -47,7 +47,7 @@ func TestLesSeptBobinesClassentConnue(t *testing.T) {
 // TestLeStatutDuRegistreRendLesTroisChaines : la porte de publication rend bien les TROIS
 // chaines, et ce sont celles de la couche profil — pas une seconde liste de litteraux.
 func TestLeStatutDuRegistreRendLesTroisChaines(t *testing.T) {
-	const jamaisVue = 0x8d6dec5f4fc182c1 // `58e6f72a`, build `HI_1_5_1` (recensement du 2026-09-17)
+	const jamaisVue = 0x0123456789abcdef // absente du catalogue ; aucun film du cache n en porte une
 	reference := chunk00DeLaBobine(t, miniFilmBuilds()[len(miniFilmBuilds())-1])
 	reg, err := grammar.ParseRegistryChunk(reference)
 	if err != nil {

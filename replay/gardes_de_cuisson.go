@@ -128,6 +128,7 @@ func (in *FilmInputs) restreindreAuxGardes(d GardesDeCuisson) {
 	}
 	if !d.Zones {
 		in.ZoneReads, in.ZoneKeyReads, in.ZoneScanned = nil, nil, false
+		in.ZoneMarkers = grammar.MarqueursLus{}
 	}
 	if !d.Bombe {
 		in.BombReads = nil

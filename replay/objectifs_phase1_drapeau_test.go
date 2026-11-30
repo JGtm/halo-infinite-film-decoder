@@ -337,7 +337,7 @@ func objVerifieOracle(t *testing.T, root, id string, src *objDiskFilm, res objPo
 		}
 	}
 	attendus, manquants := map[string]int{}, 0
-	for _, o := range flagOpenings(evs, identity) {
+	for _, o := range flagOpenings(evs, identity, nil) {
 		if o.xuid == "" {
 			continue
 		}

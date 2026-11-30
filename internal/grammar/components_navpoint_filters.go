@@ -113,10 +113,29 @@ func navpointFilterCount(mask uint64) int {
 	return n
 }
 
+// EquipeDeFiltre est la valeur de la PREMIERE clause d'equipe non niee d'un jeu de filtres, telle que
+// le film l'ecrit : l'indice d'equipe, ou [AucuneEquipeDeFiltre] quand le jeu n'en porte pas ou quand sa
+// valeur ecrite est zero (« aucune »). La clause d'equipe est le tag 3 ([navpointFilterTagEnumA]) ; la
+// valeur ecrite est l'indice plus un (le lecteur du jeu en retranche un).
+type EquipeDeFiltre int
+
+// AucuneEquipeDeFiltre : le jeu de filtres ne designe aucune equipe.
+const AucuneEquipeDeFiltre EquipeDeFiltre = -1
+
 // consumeFilterSet lit le bloc `FUN_140dbe400(dest, flux, v)` et rend le masque des filtres
 // presents. `ok` est faux si un tag hors [0, 14] apparait : chez le jeu il ne revient pas, ici
 // la traversee s'arrete proprement.
 func consumeFilterSet(br *Lecteur, v bool) (mask uint64, ok bool) {
+	mask, _, ok = consumeFilterSetEquipe(br, v)
+	return mask, ok
+}
+
+// consumeFilterSetEquipe est [consumeFilterSet] qui rend en plus l'equipe de la premiere clause
+// d'equipe non niee. C'est LE lecteur du bloc : la valeur d'une clause d'equipe est lue ici, une seule
+// fois, et jamais par une seconde marche.
+func consumeFilterSetEquipe(br *Lecteur, v bool) (mask uint64, equipe EquipeDeFiltre, ok bool) {
+	equipe = AucuneEquipeDeFiltre
+	premiere := true // la premiere clause d'equipe non niee decide, meme quand elle vaut « aucune »
 	mask = br.ReadBits(navpointFilterMaskBits)
 	br.ReadBits(navpointFilterFlagBits(v))
 	for i := range navpointFilterSlots {
@@ -127,12 +146,22 @@ func consumeFilterSet(br *Lecteur, v bool) (mask uint64, ok bool) {
 		if tag == navpointFilterTagVide {
 			continue // objet + 0x38 = 0 : le rappel ne construit rien et ne lit rien
 		}
-		br.ReadBit() // le R(1) commun, ecrit a `objet + 0x08`, avant l'appel virtuel +0x10
+		nie := br.ReadBit() // le R(1) commun, ecrit a `objet + 0x08`, avant l'appel virtuel +0x10
+		if tag == navpointFilterTagEnumA {
+			val := br.ReadBits(navpointFilterTagEnumBits)
+			if !nie && premiere {
+				premiere = false
+				if val != 0 {
+					equipe = EquipeDeFiltre(val) - 1
+				}
+			}
+			continue
+		}
 		if !consumeFilterPayload(br, tag) {
-			return mask, false
+			return mask, equipe, false
 		}
 	}
-	return mask, true
+	return mask, equipe, true
 }
 
 // consumeFilterPayload lit la charge d'un filtre selon son tag (table de la note § 3).
@@ -142,7 +171,7 @@ func consumeFilterPayload(br *Lecteur, tag uint64) bool { //nolint:gocyclo // un
 		br.ReadBit()
 	case navpointFilterTagMask:
 		br.ReadBits(navpointFilterTagMaskBits)
-	case navpointFilterTagEnumA, navpointFilterTagEnumB:
+	case navpointFilterTagEnumB: // le tag 3 ([navpointFilterTagEnumA]) est lu par [consumeFilterSetEquipe]
 		br.ReadBits(navpointFilterTagEnumBits)
 	case navpointFilterTagRange:
 		br.ReadBits(navpointFilterTagRangeBits)

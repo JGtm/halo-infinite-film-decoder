@@ -45,7 +45,7 @@ var registreReplayObjectifs = []Repli{
 		}},
 		DatePose:        dateAudit0E,
 		CibleRetrait:    "l equipe du porteur est lue dans le film : le silence doit disparaitre ; a defaut, " + retraitRegle4,
-		CritereRetrait:  "0 portage dont l'equipe du porteur est inconnue sur les 8 builds (coverage.flagCarries.carrierTeamUnknown a 0)",
+		CritereRetrait:  "0 portage dont l'equipe du porteur est inconnue sur les 8 builds (coverage.flagCarries.flagNotNamedByTeam a 0)",
 		CompteurBranche: true,
 	},
 	{

@@ -1,7 +1,6 @@
 package replay
 
 import (
-	"cmp"
 	"context"
 	"slices"
 	"strconv"
@@ -162,6 +161,8 @@ type FlagCarryScan struct {
 	// PORTEUR servent : c'est la sous-population que le controle 3 valide. Vides : le calque est
 	// exactement celui d'avant le schema 15.
 	Free []flagFreeLife
+	// entries nomme les prises que le pont d'identite laisse sans joueur ([flagEntryNames]). Nil : le pont seul nomme.
+	entries *flagEntryNames
 }
 
 // flagCarryCtx regroupe ce que la regle consomme en plus du balayage : l'axe de temps, les
@@ -184,22 +185,14 @@ type flagCarryCtx struct {
 	// slot que le pont n'a jamais nomme, et `coverage.flagCarries.ambiguousSlot` retomberait a
 	// zero en silence (revue DUREES-R1, C1 — le compteur est servi jusqu'au contrat).
 	slotAmbiguous map[uint32]bool
+	// botBid donne l'identifiant `bid(N.0)` de chaque bot du roster par son nom ([botBidsByName]) : une vie de bot publie son
+	// nom (`Track.Bot`) et pas d'identifiant, alors que le pont nomme le bot par son `bid`.
+	botBid map[string]string
 	// fb compte les REPLIS de cette cuisson (D14). Nil ne compte rien.
 	fb *fallback.Compteur
 	// journal est le contexte de l APPELANT de la cuisson (lot J12.3), que portent les journaux du
 	// calque. Nil dans les tests qui n en journalisent rien.
 	journal context.Context
-}
-
-// flagOpening est une prise, avant tout bornage.
-type flagOpening struct {
-	slot int
-	// round est la manche de la prise ([objectives.RoundIdentity.RoundAt]) : le slot statborg est
-	// reattribue d une manche a l autre, et les fermoirs PAR SLOT ne valent que dans la manche.
-	round int
-	xuid  string
-	t0    int64 // horloge du MATCH, ms
-	steal bool
 }
 
 // flagRoundSlot est la cle des fermoirs par slot : LA MANCHE ET LE SLOT, jamais le slot seul
@@ -249,18 +242,21 @@ func buildFlagCarries(scan FlagCarryScan, ctx flagCarryCtx) ([]FlagCarry, *FlagC
 		return nil, nil
 	}
 	cov := &FlagCarriesCoverage{
-		FlagFilm: scan.Signals.IsFlagFilm(), Bursts: scan.Signals.Bursts,
+		FlagFilm: scan.Signals.IsFlagFilm(), FlagScript: scan.Signals.FlagScript, Bursts: scan.Signals.Bursts,
 		Captures: scan.Signals.Captures, Steals: scan.Signals.Steals,
 	}
 	if !cov.FlagFilm {
 		cov.poserVariante(flagChooseSpawns(scan))
 		return nil, cov
 	}
-	openings := flagOpenings(scan.Events, scan.Identity)
+	openings := flagOpenings(scan.Events, scan.Identity, scan.entries)
 	cov.Openings = len(openings)
 	named := openings[:0:0]
 	var sansPont []int
 	for _, o := range openings {
+		if o.byEntry {
+			cov.NamedByEntry++
+		}
 		if o.xuid == "" {
 			cov.NoBridge++
 			sansPont = append(sansPont, o.slot)
@@ -284,7 +280,10 @@ func buildFlagCarries(scan FlagCarryScan, ctx flagCarryCtx) ([]FlagCarry, *FlagC
 	//
 	// LE PASSAGE DE MAIN EN MAIN SE FERME AVANT TOUTE GEOMETRIE : le drapeau est nomme par
 	// l'EQUIPE du preneur (regle du mode), pas par sa position (cf. flag_carries_handoff.go).
-	cov.CarrierTeamUnknown = closeByHandoff(raws, named, scan)
+	cov.FlagNotNamedByTeam = closeByHandoff(raws, named, scan)
+	// L ancien nom porte la meme valeur pendant toute la v1.x : un lecteur qui ne connait pas le nom
+	// neuf ne doit pas lire 0.
+	cov.CarrierTeamUnknown = cov.FlagNotNamedByTeam
 	countFlagCountUnread(scan, len(raws), ctx.fb)
 	// LE DRAPEAU RENTRE CHEZ LUI FERME AUSSI, et par les deux chaines qui le datent — le retour
 	// credite et la rentree de l'objet (cf. flag_carries_home.go).
@@ -303,48 +302,6 @@ func buildFlagCarries(scan FlagCarryScan, ctx flagCarryCtx) ([]FlagCarry, *FlagC
 	tallyFlagCarries(raws, cov)
 	cov.Overlaps, cov.ClosedOverlaps = countFlagOverlaps(raws)
 	return assembleFlagLives(raws, scan, ctx, cov), cov
-}
-
-// flagOpenings rend les prises de l'oracle, par (MANCHE, SLOT statborg), fusionnees et triees.
-func flagOpenings(evs []objectives.NamedEvent, identity objectives.RoundIdentity) []flagOpening {
-	bySlot := map[flagRoundSlot][]flagOpening{}
-	for _, e := range evs {
-		steal := e.Stat == objectives.StatFlagSteals
-		if e.Stat != objectives.StatFlagGrabs && !steal {
-			continue
-		}
-		round, ok := identity.RoundAt(e.TimeMS)
-		if !ok {
-			continue // instant anterieur a toute manche : la prise n a ni manche ni porteur
-		}
-		k := flagRoundSlot{round: round, slot: e.Slot}
-		bySlot[k] = append(bySlot[k], flagOpening{slot: e.Slot, round: k.round,
-			xuid: identity.At(e.Slot, e.TimeMS), t0: int64(e.TimeMS), steal: steal})
-	}
-	var out []flagOpening
-	for _, ops := range bySlot {
-		slices.SortStableFunc(ops, func(a, b flagOpening) int { return cmp.Compare(a.t0, b.t0) })
-		for _, o := range ops {
-			if n := len(out); n > 0 && out[n-1].slot == o.slot && out[n-1].round == o.round &&
-				o.t0-out[n-1].t0 <= flagGrabMergeMS {
-				// Un vol l'emporte sur une prise jumelle : c'est lui qui dit d'ou vient le
-				// drapeau (du socle), et l'attribution en depend.
-				out[n-1].steal = out[n-1].steal || o.steal
-				continue
-			}
-			out = append(out, o)
-		}
-	}
-	sortFlagOpenings(out)
-	return out
-}
-
-// sortFlagOpenings pose un ordre TOTAL (instant, puis slot) : sans lui, le parcours de map
-// rendrait une sortie differente a chaque execution.
-func sortFlagOpenings(ops []flagOpening) {
-	slices.SortStableFunc(ops, func(a, b flagOpening) int {
-		return cmp.Or(cmp.Compare(a.t0, b.t0), cmp.Compare(a.slot, b.slot))
-	})
 }
 
 // boundFlagCarries ferme chaque prise au PREMIER des faits qui l'interrompent. La capture et la
@@ -394,7 +351,7 @@ func nextOpeningOfSlot(ops []flagOpening) map[int]int64 {
 // la matiere existe, le calque renonce a s'en servir parce que le slot est partage (cf.
 // flag_carrier_tracks.go, garde du constat C1).
 func flagCarrierTrackIndex(ctx flagCarryCtx, cov *FlagCarriesCoverage) map[string][]Track {
-	idx, ambigus := tracksByXUID(ctx.tracks, ctx.slotXUID, ctx.slotAmbiguous, ctx.fb)
+	idx, ambigus := tracksByXUID(ctx.tracks, ctx.slotXUID, ctx.slotAmbiguous, ctx.botBid, ctx.fb)
 	cov.AmbiguousSlot = len(ambigus)
 	logFlagAmbiguousSlots(ctx.journal, ambigus)
 	return idx

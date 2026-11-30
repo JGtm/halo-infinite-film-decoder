@@ -49,7 +49,18 @@ import (
 // RELEVE A 11 Mio LE 2026-11-23 (schema 127) : la pleine cadence est toujours publiee (`tracks[].fullRate`, `projectiles[].fullRate` et `projectiles[].z`) et la coupe des points de piste, tenue a 500 ms, ne la touche pas : le jeu de huit
 // passe de 5 226 571 a 11 354 146 octets mesures (10,83 Mio), les vitalites (`vitals[]`) et leurs compteurs s'y ajoutant. Le plafond se releve de 5 a 11 Mio (valeur mesuree arrondie au demi-mebioctet superieur) ; rien n'est coupe, ni calque ni build.
 // Le poids d'un rejeu complet augmente de 24 a 39 % (compresse) : le jeu de fixtures, lui, plus du double, parce que les points de grille y sont coupes mais pas la pleine cadence.
-const contractFixturesBudget = 11 << 20
+//
+// RELEVE A 11,5 Mio LE 2026-11-29 (schema 127, sous-piste outils de la 1.7.0) : les cinq canaux du complement des entrees
+// (repliques et annonces, gestes, vitalites, projectiles colles, apparence) entrent dans les fixtures d entrees
+// (golden_canaux_test.go) et donc dans les documents de contrat : le jeu de huit passe de 11 461 967 a 11 747 969 octets
+// mesures (+286 002, dont les vitalites : 2 600 a 7 642 lectures par film). Le plafond se releve de 11 a 11,5 Mio (valeur
+// mesuree arrondie au demi-mebioctet superieur, marge 310 655 octets) ; rien n est coupe, ni calque ni build. Decision a
+// confirmer par le pilote, qui regenere les fixtures de contrat.
+//
+// MESURE A L INTEGRATION DE LA 1.7.0 (2026-11-29, schema 128) : le jeu de huit regenere apres la fusion des six sous-pistes pese
+// 11 759 705 octets (11,21 Mio ; marge 298 919 sous le plafond de 11,5 Mio) : les compteurs par famille et les champs de la 1.7.0
+// s y ajoutent (+11 736 octets) ; le plafond de 11,5 Mio est tenu.
+const contractFixturesBudget = 11<<20 + 1<<19
 
 // TestContractFixturesTiennentDansLeBudget : le jeu entier tient-il sous le plafond, et
 // combien pese chaque fixture ?

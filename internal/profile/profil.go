@@ -202,7 +202,7 @@ func (p Profile) Slots() SlotsProfile { return p.slots }
 func (p Profile) Ecriture() EcritureDuBuild { return p.ecriture }
 
 // MPP rend le decoupage du bloc `object-multiplayer-properties`. Non valide quand la version de
-// format est connue mais sa largeur indeterminee (formats 20, 21, 24, 25).
+// format est connue mais sa largeur indeterminee (formats 20, 21, 23, 24, 25).
 func (p Profile) MPP() MPPWidths { return p.mpp }
 
 // FormatVersion rend la cle de FORMAT (`chunk_00+4`), ou [FilmFormatVersionUnknown].

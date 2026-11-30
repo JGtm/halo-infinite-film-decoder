@@ -104,8 +104,9 @@ version does not separate. The decoder's *profile* is a table keyed by these thr
 key absent from the table is never read as the nearest one: the decoder returns `ErrUnknownBuild` or `ErrUnknownFormat`, counts
 it, and sets the film aside. Measured on 1,351 header chunks, (major, format) occurs as (41, 27) x 1123 `HI_1_13_0`; (40, 27) x
 146 `HI_1_12_0`; (40, 25) x 39 `HI_1_11_0`; (39, 24) x 26 `HI_1_10_0`; (37, 24) x 10 `HI_1_8_0`; (38, 24) x 1 `HI_1_9_0`;
-(33, 21) x 1 `HI_1_4_1`; and five films of format 20, which have no identity section. Major 40 occurs on two builds. Two rows of
-the game's own format table (formats 21 and 25) disagree with the measurement, and the decoder follows the measurement.
+(33, 21) x 1 `HI_1_4_1`; (34, 23) x 1 `HI_1_5_1`; and five films of format 20, which have no identity section. Major 40 occurs on two builds. Three rows of
+the game's own format table (formats 21, 23 and 25) disagree with the measurement, and the decoder follows the measurement (format 23: the film `58e6f72a`, the only one
+of that format and build, holds 119 table entries per type where the game's table predicts 118).
 
 **Registry.** A table of component names per entity type. An entity type is an *archetype*, identified by its block number `ti`
 (0 to 49). A block is 64 entries of 260 bytes: a NUL-padded ASCII component name (`0x100` bytes) then a little-endian `u32`.
@@ -138,16 +139,36 @@ from the variant, by field path:
   table), score to win, time limit, minimum respawn delay, the seconds the variant adds to a respawn after a suicide and after a
   betrayal, the friendly-fire flag (the flag numbered 3 of the set of rule flags), overtime and last-chance durations, starting
   weapons and equipment, and the option hashes with their values (the flag return delay is the option `0x2b16b76f`); with the start time and the two map-variant GUIDs of the table above.
+- the **definitions of the scoreboard slots** (the statborg): the list at path `3.21.0.i` of the variant, each element a struct: `0` the stat's id
+  (murmur3 of its name in lower case), `1` the entry kind (2 a best-of, 3 computed), `3` how rounds aggregate, `12` the sort direction (-1: lower is
+  better), `13` the display (0 a number, 1 a time, 2 a percentage), `15` the name, `17` the decimal precision of the stored value (a field at its default
+  is not written: it reads 0). The reader is `film_emplacements_du_tableau.go`; the list is `profile.InfosDeMatch.Emplacements` (persisted with the
+  identity, not published in the document). It equals libfilmshell's list on 47 films of `HI_1_12_0` and `HI_1_13_0`, and it is also found,
+  self-consistent (every id is the murmur3 of its name), on the 10 films of `HI_1_8_0` to `HI_1_11_0` where libfilmshell finds none. A film without
+  identification section has none. A definition's rank is **not** the component index of the statborg: definition 21 is `Spawns` on every film
+  measured, while component 21 side A reads `zone_secures` in zones modes.
 
 A field the film does not write is absent from the result, never zero (the writer omits an optional field equal to its
 default). If the walk cannot cross the variant (a type it cannot skip, a length that does not land on its end byte, a depth over
 32), `VarianteLue` is false and no field is returned. The field paths were measured against libfilmshell, which reads the same
 message, and were not re-read in the executable.
 
+**Variant options.** `rules.options[]` publishes every option the game variant of the film sets, in the film's order: `{hash, kind, value, name?}`.
+`hash` is `0x` and eight lowercase hexadecimal digits, the murmur3 x86 32-bit hash (seed 0) of the option's name in lowercase,
+which is all the film writes of it. `kind` is `bool` (value 0 or 1) or `number` (value a 32-bit float; a variant option of any
+other kind is not read). `name` is present only when the table of option names proves it: the hash of the name equals the hash of
+the film (`internal/variantoption/data/noms.tsv`, 98 names taken from libfilmshell, each replayed by its hash). An option the table
+does not name stays published with its hash alone. A film whose variant sets no option publishes no `options`; a film whose
+variant is not read publishes no `rules` at all. The block `rules` exists as soon as the film sets an option, even when it
+sets none of the other rules. `coverage.rules.options` is `{read, named, unnamed}`: the options read, those the table names, those that stay a hash
+(`read = named + unnamed`). `coverage.rules` is present whenever the variant is read, even with no option (`read` 0), and absent
+when the film has no identity or its variant is not read. Measured on 41 films of the park: 409 hashes read, 365 named (89.2 %); the
+44 left are 9 distinct hashes, one of them (`0x8d9d0ac5`) on 36 films.
+
 **Player table.** The body ends with 32 player records, one per slot of the match (the writer's bound, `0x28A00 / 0x1450`),
 occupied or vacant:
 
-**Appearance block.** The personalisation block of each record (1852, 1492, 1312 or 2052 bytes by build) is all zeros in the chunk 0 table and filled in the type 8 roster packets (same record body; the block ends 352 bits before the end of the entry). Read in stream byte order: a 32-bit count n (22 on every measured build), a zero word, n pairs of two little-endian 32-bit words (key, value), then the rest. The keys are the same for every player of a build; the values are per player. They are opaque codes: they are not tag ids, not fields of the module entries, and not found in the tags of the `any/globals` modules; their meaning (names) is unknown to the decoder, and a table of names is outside it. The last non-zero block of a player is the one published; a zero block never replaces a read one, and a player whose blocks are all zero has no object. The document publishes `roster[].appearance` (`size` the block width, `pairs` the n pairs as `[key, value]`, `rest` the remaining bytes in base64 without their trailing zeros, found again by completing with zeros up to `size`; every byte is published once, and when the head does not read, with a count of 0 or above 256, a non-zero word or pairs outside the block, `pairs` is absent and `rest` carries the whole block) with `coverage.appearance`: `pairs`, `raw`, `unloaded` (players read in pairs, as a whole block, or never loaded), `changed` (players whose non-zero block differs between two packets), `unknownBuild` (a build outside the profile reads nothing, with no error), `packets`, `distinct`, `refused`, `noXUID` and `unmatched` (appearances read for a player with no roster entry). A bot has no appearance. The reference decoder read nothing of it; libfilmshell skips the block. *Sources: `internal/grammar/roster_apparences.go`, `replay/document_apparence.go`.*
+**Appearance block.** The personalisation block of each record (1852, 1492, 1312, 2052 or 1868 bytes by build) is all zeros in the chunk 0 table and filled in the type 8 roster packets (same record body; the block ends 352 bits before the end of the entry). Read in stream byte order: a 32-bit count n (22 on every measured build), a zero word, n pairs of two little-endian 32-bit words (key, value), then the rest. The keys are the same for every player of a build; the values are per player. They are opaque codes: they are not tag ids, not fields of the module entries, and not found in the tags of the `any/globals` modules; their meaning (names) is unknown to the decoder, and a table of names is outside it. The last non-zero block of a player is the one published; a zero block never replaces a read one, and a player whose blocks are all zero has no object. The document publishes `roster[].appearance` (`size` the block width, `pairs` the n pairs as `[key, value]`, `rest` the remaining bytes in base64 without their trailing zeros, found again by completing with zeros up to `size`; every byte is published once, and when the head does not read, with a count of 0 or above 256, a non-zero word or pairs outside the block, `pairs` is absent and `rest` carries the whole block) with `coverage.appearance`: `pairs`, `raw`, `unloaded` (players read in pairs, as a whole block, or never loaded), `changed` (players whose non-zero block differs between two packets), `unknownBuild` (a build outside the profile reads nothing, with no error), `packets`, `distinct`, `refused`, `noXUID` and `unmatched` (appearances read for a player with no roster entry). A bot has no appearance. The reference decoder read nothing of it; libfilmshell skips the block. *Sources: `internal/grammar/roster_apparences.go`, `replay/document_apparence.go`.*
 
 ```
  85 bits    header: 3 booleans (1/0/0 when occupied), u32, signed 2-bit value, 48-bit token
@@ -157,12 +178,12 @@ occupied or vacant:
  <= 16 UTF-16 units   gamertag, ending after the NUL unit                128 bits       16 raw bytes
  32 bits    desired-representation      64 bits    a key     46 bits    six short fields (10 + 14 + 6 + 8 + 7 + 1)
  per build  personalisation block: 1852 bytes (HI_1_12_0, HI_1_13_0), 1492 (HI_1_10_0, HI_1_11_0), 1312 (HI_1_8_0, HI_1_9_0),
-            2052 (HI_1_4_1)
+            2052 (HI_1_4_1), 1868 (HI_1_5_1)
  352 bits   44 raw bytes (a second copy of the name; a bot's team sits here, section 3)       32 bits    tail
 ```
 
 A vacant record (header `0/0/0`, null XUID) has a length computed from the same grammar. The personalisation width is read from
-the executable on `HI_1_13_0` and measured elsewhere; the cause of the +200 bytes on `HI_1_4_1` is not established. The 32-slot
+the executable on `HI_1_13_0` and measured elsewhere; neither the cause of the +200 bytes on `HI_1_4_1` nor that of the +16 bytes on `HI_1_5_1` is established. The 32-slot
 bound holds on all 1,351 measured films. Players who join later appear in type 8 packets.
 
 **Seat of a table row.** The rank of a row is the participant index of its occupant on most films, not on all: on 31 of 1,606
@@ -323,15 +344,19 @@ projectile is born later and stays in `grenades[]`; the started throw and the re
 index as the message writes it, the same index space as `reloads[].place` and `roster[].filmIndex`, `kind` `melee` or `throwStart`), with
 `coverage.gestures`: `frames`, `closedFrames` and `stoppedFrames` (as for the reloads), `read`, `copies` (messages that copy a message of the
 same frame, same genre, author and references), `gated`, `withoutPlayer`, `beforeOrigin`, `afterEnd`, `published`; `read` = `copies` + `gated` +
-`withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. `gated` counts the gestures held back by the cadence gate (see *Held commands*): gestures are published
-only for films whose commands are recorded at full cadence, and `gestures[]` is empty (the coverage present) on the others. Measured on five
+`withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. `gated` is deprecated and always 0 (it counted the gestures held back by a cadence gate that v1.7.0 lifted): gestures are published on every film, the two messages being written at each gesture whatever the cadence of the recorded commands. Measured on the
+eliminations whose damage tag is the melee, for players present from the start: 1,219 of 1,229 (99.2 %) are preceded by a melee gesture of the same
+player within 2 s on 120 `HI_1_13_0` films at 60 Hz, against 228 of 229 (99.6 %) on six films at 30 Hz (`HI_1_10_0` to `HI_1_13_0`); a thrown grenade is
+preceded by a started throw in 99.8 % of cases at 60 Hz and 99.4 % at 30 Hz. Held commands (`crouchCommand`, `jumpCommand`) keep the cadence gate. The players who arrive
+during the match have no melee gesture read on the film measured (places 24 and above of `b81f6415`: 12 of its 51 melee eliminations have none); this is not the cadence (96.1 % of all players are preceded at 60 Hz, against 99.2 % of those present from the start). Measured on five
+
 recent films (about 15 to 81 strikes and 28 to 186 started throws each): the game wrote no copy of either message, and every view A was read to
 its terminator. Every one of the 508 started throws is followed by a grenade of the same player (median and
 90th percentile 0.30 s, extremes 0.07 and 0.45 s), and 3 of the 510 grenades have no started throw before them. A strike is followed by a
 melee damage message of the same player within 2 s for 60 to 78 % of the strikes (the others leave without touching, or touch something that is
 not a player).
 
-**Spartan chatter and announcements.** A genre-75 message (`AIDialog`) of view A is a line spoken by a unit: a 5-bit priority, a gated 32-bit sound id, a gated 12-bit line index, a gated 5-bit player index and 1 or 2 opaque tail bits; the speaker is reference 0 of the header. A genre-76 message (`Dialogue2D`) is an announcement: a gated 32-bit sound id, a gated opaque 32-bit value, a gated 5-bit player index and a 32-bit recipient mask. The film does not say which audio variant played, and the document does not either. The speaker of a line is the player whose track carries the unit of reference 0 at that frame (the same route as the wounded unit of a damage message): on the film measured, the unit resolves to a player for all 365 lines, over all eight players, and one sound only comes from the players of one voice group, whereas the player index of the payload (present on 199 lines, values 0 to 5) names the same player as the unit in 35 cases of 199, which is chance; it is not published. The document publishes `chatter[]` (`t` frame, `player` the speaker's xuid, absent when the unit has no human track at that frame, `sound` as eight hexadecimal digits, `priority`, `line`, `name`) with `coverage.chatter`: `frames`, `closedFrames` and `stoppedFrames` (as for reloads), `read`, `beforeOrigin` and `afterEnd` (outside the frame axis), `published`, `bySpeaker`, `withoutPlayer` (no reference, no track at that frame, or a bot's track), `bots`, `named` and `unnamed`; `read` = `beforeOrigin` + `afterEnd` + `published`, `published` = `bySpeaker` + `withoutPlayer` = `named` + `unnamed`. `name` is the line's short name (lowercase, no separator), read from the line index in the game's vocalization tables, which name each entry by a hash: it is published only for films of the builds HI_1_12_0 and HI_1_13_0, whose table layout is measured, and only for an entry whose name hashes to the recorded value (`chattername`); it is absent otherwise and the line is counted in `unnamed`. The game writes an announcement once per recipient in the same frame (one mask bit each, bits 24 to 31, bit 25 never set on the film measured); the document publishes `announcements[]` (`t`, `sound`, `mask`), one line per sound and frame whose mask is the union of the masks of the messages merged into it, with `coverage.announcements` (`merged` counts the messages folded into an earlier line; `read` = `beforeOrigin` + `afterEnd` + `merged` + `published`). No mask bit is tied to a player: the bit sets of team sounds fit both teams of the roster whichever way the bits are numbered.
+**Spartan chatter and announcements.** A genre-75 message (`AIDialog`) of view A is a line spoken by a unit: a 5-bit priority, a gated 32-bit sound id, a gated 12-bit line index, a gated 5-bit player index and 1 or 2 opaque tail bits; the speaker is reference 0 of the header. A genre-76 message (`Dialogue2D`) is an announcement: a gated 32-bit sound id, a gated opaque 32-bit value, a gated 5-bit player index and a 32-bit recipient mask. The film does not say which audio variant played, and the document does not either. The speaker of a line is the player whose track carries the unit of reference 0 at that frame (the same route as the wounded unit of a damage message): on the film measured, the unit resolves to a player for all 365 lines, over all eight players, and one sound only comes from the players of one voice group, whereas the player index of the payload (present on 199 lines, values 0 to 5) names the same player as the unit in 35 cases of 199, which is chance; it is not published. The document publishes `chatter[]` (`t` frame, `player` the speaker's xuid, absent when the unit has no human track at that frame, `sound` as eight hexadecimal digits, `priority`, `line`, `name`) with `coverage.chatter`: `frames`, `closedFrames` and `stoppedFrames` (as for reloads), `read`, `beforeOrigin` and `afterEnd` (outside the frame axis), `published`, `bySpeaker`, `withoutPlayer` (no reference, no track at that frame, or a bot's track), `bots`, `named` and `unnamed`; `read` = `beforeOrigin` + `afterEnd` + `published`, `published` = `bySpeaker` + `withoutPlayer` = `named` + `unnamed`. `name` is the line's short name (lowercase, no separator), read from the line index in the game's vocalization tables, which name each entry by a hash: it is published only for films of the builds HI_1_11_0, HI_1_12_0 and HI_1_13_0, whose table layout is measured (`HI_1_11_0` inserted a block of 205 entries before the fourth table, so the index of that table reads 205 more there and the first table does not move: the same sound is read at line L on the 57 films of `HI_1_11_0` and at line L - 205 on the films of `HI_1_12_0` and `HI_1_13_0`, for 294 couples of sound and line out of 294; the 27 films of `HI_1_10_0` recorded at 30 Hz follow the `HI_1_11_0` layout and its four films at 60 Hz the recent one, so `HI_1_10_0` and `HI_1_9_0` stay unnamed), and only for an entry whose name hashes to the recorded value (`chattername`); it is absent otherwise and the line is counted in `unnamed`. The game writes an announcement once per recipient in the same frame (one mask bit each, bits 24 to 31, bit 25 never set on the film measured); the document publishes `announcements[]` (`t`, `sound`, `mask`), one line per sound and frame whose mask is the union of the masks of the messages merged into it, with `coverage.announcements` (`merged` counts the messages folded into an earlier line; `read` = `beforeOrigin` + `afterEnd` + `merged` + `published`). No mask bit is tied to a player: the bit sets of team sounds fit both teams of the roster whichever way the bits are numbered.
 
 **Eliminations, headshots and perfect kills.** The scoreboard writes a player's elimination counter and headshot counter in the same entity
 record: on the 1,455 films of the corpus, 36,839 of the 36,847 rises of the headshot counter (99.98 %) fall on the same frame as exactly one
@@ -415,9 +440,32 @@ in `presence`), never a `cycle`, and not a pad; absent when there are none, coun
 every equipment family of the manifest except `grenade_*` and the deployed forms the host names (`LabelCatalog.DeployedEquipment`): `weaponPads[]`, and through it `padPickups[]` and the
 shared counters, include equipment pads. The translocator beacon is not left out: the film shows that these are real pad objects. The equipment pads come after the weapon pads, in the order of the manifest's chain: on a film that already published power-up pads, their rank in `weaponPads[]` (and so `padPickups[].pad`) moved by the number of equipment pads that precede them, while the ranks of the weapon pads did not; a client must not keep the rank of a power-up pad from an older artifact (the stable key is `weapon` plus the position).
 
+**Datation counters by pad family.** `coverage.padDating.families` splits the five datation counters of `coverage.padDating` (`occupations`, `dated`, `named`, `ambiguous`,
+`uncovered`) by pad family: `weapons` (a weapon family written in hexadecimal), `powerups` (a manifest family prefixed `powerup_`) and
+`equipment` (any other named family: repulsor, sensor, wall, grappling hook...). For each counter the sum over the three families is the
+total, except for an occupation whose pad is outside the pad table (counted in `uncovered` only; none measured). `firstOfCycle` is not split.
+`powerupOccupations` keeps its meaning (power-ups and equipment together). Always present.
+
+`coverage.groundWeapons.families` splits the published pads and their occupation outcomes by pad family (`weapons`, `powerups`, `equipment`, same
+families as `coverage.padDating.families`): `pads`, `occupancies`, `dated`, `unknown`, `never`. In each family `dated + unknown + never ==
+occupancies`; the sum over the families of each counter is the total (`pads` sums to `pads + powerupPads`). Always present.
+*Sources: `replay/pad_familles.go`, `replay/pad_pickup_dating.go`, `replay/ground_weapon_pads.go`.*
+
 **Detonation of a throw.** `grenades[].deto` (`t`, `x`, `y`, `z`) is the explosion (the genre-5 message `projectile_detonate`) of the projectile of a throw that has no `proj`, tied by
 the projectile handle (the message's reference + 0x400, same generation) within 8 s after the throw (the window is validated on the film). The record that creates the throw writes the
 handle at its header (`GrenadeThrow.HasLife`, `Life`), and the facts file keeps it. Absent when the throw has a `proj`.
+
+**Bodies born after the last keyframe, and bodies with no position.** The biped slot band is read at the keyframes and extended, past its largest slot, up to the largest slot whose creation record the film writes (search
+window of 64 slots, creation signature unchanged). A body born after the last keyframe of the band takes a slot beyond it: its creation and its positions
+were never read, its life was missing from `tracks[]`, and the frame axis stopped at the last position read. Measured: `220c00a6` (band 512 to 609, one
+life of a player born 230 frames before the end, now `tracks[]` slot 610), `233e34b9` (6 lives, frame axis from 13,608 to 13,834 frames).
+
+Counter: `coverage.tracks.bodiesWithoutPosition` counts the bodies (slots) whose creation record the film writes and for which no position remains after the
+position gate: such a body has no published life. A body that never moves writes no position record (its starting position is in the creation
+state, which the decoder does not read), only aim records or nothing. Measured on the 1,457 published replays: 253 films carry at least one such
+body (330 bodies); on the two films examined the body had zero position records in the film (`fb1a1a72`: one body, 150 aim records;
+`1629c1b2`: four bodies of one player who never moved). Always present, 0 when no creation record is read.
+*Sources: `internal/grammar/bande_bipede_creations.go`, `replay/positions_porte.go`, `replay/tracks_publication.go`.*
 
 **Full rate.** `tracks[].fullRate` keeps every position and aim record that the film replicates for the life, each at its own instant. `points[]` keeps one sample per frame
 of the grid (the first of the frame); `fullRate` keeps everything, with no resampling (60 or 30 per second, depending on the film). The columns are integer differences:
@@ -441,6 +489,17 @@ type: the 32-bit word of its creation (the `proj` tag id, eight hexadecimal digi
 its creation state names, resolved as the author of a damage line); absent when the creation names none or its unit holds no track at `t`. No shot and no weapon is published for a stuck projectile.
 Published once means: the first « attach » record of the projectile's life. A life ends when its slot is deleted or another entity is created under it; later « attach » records of the same life are counted in `coverage.projectiles.attach.repeats` and not published (measured: none repeats the first one exactly, 42 % name another parent). A stuck projectile whose creation was not read is published without `tag`, `by` and `attacker`. With no projectile track read, every stuck projectile is listed in `attachments[]` and counted in `coverage.projectiles.attach.noTracks`.
 `coverage.projectiles.attach` counts what the channel read and where it went. `records`: projectile records whose parent state was read to the end (stuck or not); `read`: those that open the « attach » door, which are the readings (a projectile read twice counts twice, once published, the repeats counted apart); `created`: among the readings, those of a projectile born stuck; `wideLocations`: record lists the walk had not located and that the channel recovered at a free width. Where the readings went: `outOfMatch` (before the axis origin or after its last frame), `onFlight` (put on a published flight), `listed` (published in `attachments[]`); `outOfMatch + onFlight + listed = read`. The targets: `player`, `vehicle`, `unresolved` (`player + vehicle + unresolved = onFlight + listed`). For `listed`, the types and creators read: `tagged`, `authored`, `authorNoTrack`, `authorNone`. What the channel discarded: `desynced` (records whose parent state was read before a desynchronisation) and `unreadFrames` (frames whose record list is announced and stays unreadable); `repeats` (later « attach » records of a life already read stuck) and `noTracks` (stuck projectiles published in `attachments[]` because no projectile track was read).
+
+**Handles of merged vehicle lives, and stickings left without target.** `coverage.projectiles.attach.vehicleUnpublished` is the part of `unresolved` whose parent is a vehicle whose creation record is read and which no
+published life holds at the frame of the reading (a vehicle born and destroyed between two keyframes, or without a position). It is a subset of
+`unresolved`: `player + vehicle + unresolved == onFlight + listed` still holds. No published value changes: the `target` of such a sticking stays absent.
+
+A vehicle life merged into another by the relay fusion (`coverage.vehicles.merged`: same chassis, same point, born in the unobserved interval of the
+first) is still designated by its own `(slot, gen)` handle: a handle of a merged life resolves to the vehicle that absorbed it, for the carrier of a
+mounted part (`vehicles[].carrier`, `coverage.vehicles.turretsByRead`) and for the target of a projectile sticking (`attach`, `attachments[].target`
+`vehicle`, `coverage.projectiles.attach.vehicle`). Measured on three films: `084a804d` 15 to 178 stickings on a vehicle (333 to 170 unresolved), `a808c389`
+121 to 143, `d22a5577` 20 to 58; two mounted parts of `a808c389` gain their carrier, born at 0.0 m and inside the carrier's window.
+*Sources: `replay/vehicle_relays.go`, `replay/vehicle_turrets.go`, `replay/projectiles_colles.go`.*
 
 **VIP counters.** On a VIP match (the host passes the family, `Options.Vip.Scanned`) the score table publishes three more per-player counters under `scoreTimeline.players[].stats`: `timeAsVip` (component 23 B, cumulative, in tenths of a second),
 `longestTimeAsVip` (23 A) and `maxSpreeAsVip` (22 B), maxima: per-round curves only, no total (the spree is bounded by the eliminations of the round). Their meaning depends on the mode, which is why they are read only on the host's word.
@@ -507,7 +566,7 @@ is that step (16,640 to 16,679 us at 60 Hz, 33,364 to 33,380 us at 30 Hz on the 
 no larger than 25,000 us. `crouchCommand` and `jumpCommand` are published only on a film with `fullCadence`: a press of one tick is seen once in two at 30 Hz. On the 15 films at 60 Hz,
 the ground departures (vertical speed from at most 0.6 to 2.5 to 3.5, with a continuous run of entries over 100 ms) are found within 100 ms of a published `jumpCommand` in 97.8 % of cases
 (5,302 of 5,422; the raw bit: 98.0 %), against 53.6 % at 30 Hz; the crouch bit is set at a speed that fits a crouch or a slide in 95.3 % of the stable instants and clear at a normal standing speed in 99.8 %
-(the reference is the physics read in the film, not a state the game writes). The gestures below (`gestures[]`) pass through the same gate; the reloads do not.
+(the reference is the physics read in the film, not a state the game writes).
 
 Beyond the gate, a command is not published during a vehicle ride of the occupant (`inVehicle`), and a jump whose start follows a hole is not published (`afterHole`: its start is unknown).
 `coverage.stances.control` counts the movement command with `holds` read (`withHole`, `innerHoles`), the `entries` read, those `published` (`intervals` published), and those that no published life covers
@@ -515,6 +574,12 @@ Beyond the gate, a command is not published during a vehicle ride of the occupan
 the same way, with `inVehicle`, `afterHole` and `gated` (film under the cadence); `holds` = `published` + `noTrack` + `noPlayer` + `inVehicle` + `afterHole` + `gated`.
 
 The crouch (`i29`) and slide (`i62`) states are published only where the film announces them: films of version 37 and later do not announce those two components in the biped's deltas, so `stances[]` carries no `crouch` or `slide` interval for them, and zero published does not say that nobody crouched or slid; `crouchCommand` says what the player asked, on the films at full cadence.
+
+**Limits of the held commands.** At 30 Hz a one-tick press is seen about once in two: on the same metric (a derived jump found within 100 ms of a published jump command),
+91.9 % on 120 films at 60 Hz, 50.9 % on two films at 30 Hz (`HI_1_11_0`, `HI_1_13_0`). The gate is a limit of the recording, not of the decoder.
+The crouch (`i29`) and slide (`i62`) states are announced by 6 of the 1,457 films of the park (version 31 and 33: three films with slides only, three with both) and,
+for versions 37 and later, by 5 films with one interval each of 3 to 459 s (`3274c610`, `6d07c363`, `7ef0affe`, `89f86fe4`, `b01d920b`): the states are not a reliable
+source of crouches or slides for those versions, and the slide is still not told from the crouch by any fact of the film.
 
 **Closure.** View C is the last rank, so a correct reading ends on its terminator with 0 to 7 zero bits left. A packet is *closed*
 when it ends so and no rule of the game's writer is contradicted; a reading that reaches a terminator without closing the packet
@@ -716,6 +781,18 @@ read from a NEW record in a delta packet, or, for an entity that is there when t
 names the seat the entity was created for, not the occupant at a given instant: a player who arrives and takes over a seat reads the
 index of the one who left, so a countdown is only attributed when the index has had a single occupant.
 
+**Kickoff.** The kickoff `t0FilmMs` is the instant the first round's clock starts, read on the round clock (`roundClock[]`): the first retained reading
+that runs is brought back to the instant the timer had its start value (`reading instant - elapsed time read`). When the reading before it
+is a stopped one (`coverage.t0Film.startRead` true) or when it has no elapsed time, that instant IS the start. When the first running reading
+already has elapsed time, the game writes the elapsed time in whole quanta of 36000/65534 s (0.55 s) rounded up, so each reading gives a start that falls
+before the real one by up to one quantum: the kickoff is then the latest of the starts deduced from the readings of the same run (same limit,
+elapsed time increasing, a deduced start no more than one quantum after the previous latest, at most 32 readings: the film's timer drifts from the
+game clock by about 1 ms per reading, and without that bound 138 of 148 films whose start is read, with their first readings masked, fall more than 33 ms after the start
+they read). On the 12 films of the reference park whose first reading already has elapsed time (five without a build,
+one `HI_1_4_1`, six `HI_1_8_0`), the kickoff moves 0.29 to 0.44 s later; the first movement of the tracks follows it by 0.5 s instead of 0.8 to 0.9 s
+(0.23 to 0.33 s on films whose start is read). About 0.2 s of advance remains: the floor of the rounding. A film's timer that drifts is a property of the film,
+not of the decoder: a reader that compares two readings far apart must know it.
+
 **Return gauge of a dropped flag.** The managed objects of a mode (`ti=13`, "managed-object property") carry named network
 properties; a delta packet writes one only when it changes. A dropped flag's return gauge is the scalar value (`i1`, a variant of tag 3,
 24 bits quantised over -100..+100, read as a fraction of 0 to 1) of the property of one such object. The decoder reads it from the
@@ -731,6 +808,69 @@ one and the pass's otherwise. The values of a zone's state (owner, capture gauge
 Strongholds films the pass finds all of the 335 captures that the statborg names, within three frames, the walk 333.
 
 The gauge is one per TEAM, not one per flag: the property carries no flag identifier nor position. A slot is matched to a team by the share of its samples that fall in a drop of ANY flag of that team (0.80 minimum, 8 samples minimum), then each sample is placed on the flag of the team that is on the ground at its instant; when two flags of the team are on the ground at once the sample belongs to neither and is counted (`gaugeReadsAmbiguous`). Every series read and not published is counted under its reason, over the two readings (the pass and the walk, each matched on its own): `gaugeSlotsFewReads` (slot under the sample floor), `gaugeSlotsOffDrops` (no team holds the share), `gaugeSlotsTeamTaken` (holds the share for a team whose slot is another one, or for another team), with their samples in `gaugeReadsUnpublished`; `gaugeReadsOffDrops` counts the samples of a matched slot that fall outside every drop of its team. `gaugePaired` counts the flags whose team has a matched slot. For each reading, the samples of its slots are exactly those unpublished, off drops, ambiguous, and those placed on a flag (of which the published points are a thinned subset).
+
+**Flag film verdict.** `coverage.flagCarries.flagFilm` says the film is a capture-the-flag match, and `flagScript` says why: the
+film declares a flag event script (`arenaflagevents.lua`, `btbflagevents.lua`; any script whose name ends with `flagevents.lua`)
+in its chunk 0 (`internal/grammar/film_scripts.go`). The scripts are a fact of the film that assumes nothing of the counters:
+a flag match declares one, and no other mode does (236 films of the park declare one, 179 arena and 57 big battle; none of the other 1,221). When the scripts are not read (no readable chunk 0), the verdict falls back on
+the three counters published with it (`bursts`, `captures`, `steals`: a capture burst, a capture and a steal read, captures
+not above bursts), and `flagScript` is false.
+
+**Who holds a pick-up.** A pick-up of the flag is named by the identity bridge of the scoreboard slots (death instants, then the
+match sheet). The ones the bridge leaves without a player are named by the entry of their entity and the listing ranges of the
+players (`namedByEntry`), the reading that names the players of the score timeline; a pick-up the bridge names keeps its name.
+`noBridge` counts what stays unnamed. A bot is named `bid(N.0)` by the bridge; its published lives carry the name of the bot
+(`tracks[].bot`), and the carry is placed on them when that name is unique in the roster (two bots of the same name place none). The team the film writes for a bot enters the flag layer's team table under its `bid`.
+
+**Counters of the flag layer.** `flagNotNamedByTeam` counts the carries whose carrier's team does not designate one flag (team not read, no team, no base kept,
+or several enemy flags on the map). The rules that name the flag taken by the team (hand-over, credited return, credited
+fall) abstain on them; it is their denominator. It does not say the team is unknown: on a map with three flags per team the
+team is read for every player and the counter equals the number of carries. `carrierTeamUnknown` is its former name: deprecated, and written with the same value as
+`flagNotNamedByTeam` during the whole v1.x, so that a reader that ignores the new name does not read 0. `gaugeReads` counts the samples of the pass only; `gaugeWalkReads` those of the walk of the frames. `gaugeReadsPlaced` counts
+the samples placed on a flag (before thinning; `gaugePoints` is the published, thinned count). For the two readings:
+`gaugeReads + gaugeWalkReads = gaugeReadsUnpublished + gaugeReadsOffDrops + gaugeReadsAmbiguous + gaugeReadsPlaced`.
+
+**Screen markers of the zones.** Each zone of a held-zones mode (Strongholds) has a navpoint on screen: an entity of the
+archetype `managed-navpoint` (ti=12). A film replicates its **visual state groups**, components `i20` to `i27`
+(`managed-navpoint-visual-state-groups-component-0` to `-7`), one reader for the eight (the game's `FUN_140dbe1bc`): `R(1)`
+presence, `R(32)` the group's name (a string id), the filter block (`consumeFilterSet`), `R(32)` the group's **state** (a
+string id), one `R(32)` per filter present and one 3-bit order entry per filter present. The group's **team** is the first
+non-negated clause of kind 3 in its filter block: the written value is the team index plus one, 0 meaning none.
+
+The groups read by name (`i21` and `i22` swap from one marker to another, so a group is never read by its place) are the ones
+libfilmshell reads (`src/navpoint.rs`, `src/zones.rs`):
+
+| Group | Name (murmur3, lower case) | What its team and state say |
+|---|---|---|
+| the first group (`i20`), read by its place | any | its team holds the zone |
+| `has_progress` | `0x0b556074` | its team is the team capturing; its state `contested` (`0x63e8e53f`) says the zone is contested |
+| `control_point` | `0x29460f42` | its state is the **letter** of the zone: the string id of `a`, `b`, `c`... |
+
+A marker writes its letter once, in the record that creates it (a delta packet); the owner and capture groups are rewritten at
+each change. The keyframe walk of ti=12 stops at the component `i19` (`managed-navpoint-visual-states-component`, not ported):
+no marker is read from a keyframe, and 11,530 keyframe records of markers are not walked on the parc (width not proven; the
+control does not need them, a change reads in the deltas).
+
+The walk of the frames returns every set group with its slot and generation, the packet's clock, the group's index, name,
+state and team (`grammar.MarqueursLus`); the facts carry them (section 1, file schema 32) under the zones guard. The document
+publishes them as `zoneMarkers[]`, one entry per marker that carries a capture group or a letter: its `letter` (0 = A) when it
+has one, and its `states[]`, one state per frame where what the marker shows changes (`t`, `owner`, `capturing`, `contested`;
+`null` = no team). A marker is **not tied to a zone**: the film writes no identifier of the link (the marker's property
+references are empty). The only link is a concordance: a marker changes owner at the instants the zone it designates does.
+
+**Control of the letter rank.** `zoneStates[].letterRank` stays the published value; it is *checked* against the letters of the
+markers. The control (`replay/zone_lettres_controle.go`) takes, per film, the single clock shift between the markers and the
+zones (the mode of the gaps between a marker's owner changes and a zone's, same team, in 1.5 s bins, ties broken by the
+smallest absolute gap), ties a marker to a zone only when that zone is its single best score (strictly above all others and
+non-zero) and no other marker has the same best zone, and counts. `coverage.zones` gains `lettersRead` (distinct letters the
+markers carry), `lettersAgreed` (markers tied to a zone whose published rank is their letter), `lettersUnmatched` (markers
+with a letter and no unambiguous tie) and `markers` (markers published). The control never changes a value: a disagreement
+shows in the counts.
+
+On the 24 Strongholds films measured for v1.7.0 (23 maps): `lettersRead` 3, `lettersAgreed` 3, `lettersUnmatched` 0, that is 72
+letters of 72 equal to the published rank (231 of 231 on the 77 films of the 2026-11-22 measure, same rule). Films without
+zones (flag, slayer): no counter, the document is byte-identical to v1.6.1. King of the Hill: markers published, letters 0.
+
 
 **Status.** Read: record type, id, mask, and the components with a ported reader, in NEW and DELTA records. Recovered: the
 archetype of a slot with no NEW in view, from the bindings above; records anchored by header patterns where a body cannot be
@@ -897,6 +1037,9 @@ skipped by width. The profile holds values read from the executable only for `HI
 they are measured on witness films. Fallbacks and recoveries still fire on films of every build. The fallback registry
 (`internal/facts/fallback/`) holds about 130 entries across all layers (128 declarations at the time of writing); each fallback
 that fired is counted in the replay document.
+
+**View A payloads opened build by build.** Four short payloads of view A are read only on the builds where their closure at the bit is proven (at least five occurrences, all in a frame that closes): genre 13 (`motor_system_interruption`) on `HI_1_11_0`; genre 27 (`controlToggleResponse`) on `HI_1_11_0` and `HI_1_13_0`; genre 93 (`activate_spartan_ability`, the inhibited payload only) on `HI_1_11_0`, `HI_1_12_0` and `HI_1_13_0`; genre 117 (`EquipmentTranslocatorTeleportEffects`) on `HI_1_11_0` (since v1.7.0: charge closed, the 37 frames of 12 films that stopped on it all close at the bit and no frame of those films stays stopped), `HI_1_12_0` and `HI_1_13_0`. On any other build, and for a genre not open on its build, the first message of the genre stops the frame (`stoppedFrames`) and the messages after it are lost. Genre 27 on `HI_1_12_0` stays shut (three frames over 145 films, under the rule of five). The widths of genres 13, 27 and 117 are those of libfilmshell (Den, MIT), the witness of the reading.
+
 
 **Open questions**, as the code leaves them:
 - the width of the entity id's low part is presumed 13 on every film (section 5); the meaning of the `u32` after each registry

@@ -61,7 +61,13 @@ func TestLookupNeNommeQueLesBuildsMesures(t *testing.T) {
 		{build112, 2788, "shieldsdepleted", true},
 		{build113, 2926, "seeingenemynearby", true},
 		{build113, 2897, "lamentsquaddeath", true},
-		{"HI_1_11_0", 2926, "", false}, // l autre disposition : l indice y vaut 205 de plus
+		{build111, 850, "shieldbreak", true},        // premier tableau : meme indice dans 1.11
+		{build111, 3131, "seeingenemynearby", true}, // quatrieme tableau : l indice vaut 205 de plus (2926 + 205)
+		{build111, 3102, "lamentsquaddeath", true},  // 2897 + 205
+		{build111, 2926, "", false},                 // dans le bloc insere de 1.11 : aucun nom
+		{build111, 3027, "", false},                 // 2822 + 205 : l entree n a pas de nom prouve
+		{"HI_1_10_0", 2926, "", false},              // disposition non ouverte : une partie des films suit 1.11, une autre 1.13
+		{"HI_1_10_0", 850, "", false},
 		{"HI_1_14_0", 2926, "", false}, // build non mesure
 		{"", 2926, "", false},          // film sans build lu
 		{build113, 2822, "", false},    // entree dont le nom n est pas prouve
@@ -83,6 +89,41 @@ func TestLeFichierNePorteAucunTexteDuJeu(t *testing.T) {
 		}
 		if strings.ContainsAny(l, " .!?'\"") {
 			t.Errorf("ligne avec ponctuation ou espace : %q", l)
+		}
+	}
+}
+
+// TestLesBuildsRecentsGardentLIndiceTelQuel : pour 1.12 et 1.13 le nom d un indice est celui de la table, pour tous les
+// indices a douze bits (la disposition de ces builds est la reference de la table).
+// MUTATION : un decalage non nul pour 1.12 ou 1.13 -> ROUGE.
+func TestLesBuildsRecentsGardentLIndiceTelQuel(t *testing.T) {
+	for _, build := range []string{build112, build113} {
+		for ligne := 0; ligne <= 0xFFF; ligne++ {
+			nom, ok := Lookup(build, ligne)
+			e, dans := table[ligne]
+			if ok != dans || nom != e.nom {
+				t.Fatalf("Lookup(%q, %d) = %q, %v ; la table dit %q, %v", build, ligne, nom, ok, e.nom, dans)
+			}
+		}
+	}
+}
+
+// TestLeBuild111DecaleLeQuatriemeTableauDe205 : toute entree du premier et du quatrieme tableau se lit en 1.11 a son
+// indice (premier tableau) ou a son indice plus 205 (quatrieme) ; rien ne se lit dans le bloc insere ni entre les tableaux.
+// MUTATIONS : le decalage change, ou ne vaut pas aussi au quatrieme tableau, ou le bloc insere est nomme -> ROUGE.
+func TestLeBuild111DecaleLeQuatriemeTableauDe205(t *testing.T) {
+	for indice, e := range table {
+		ligne := indice
+		if indice > finPremierTableau {
+			ligne = indice + 205
+		}
+		if nom, ok := Lookup(build111, ligne); !ok || nom != e.nom {
+			t.Errorf("Lookup(%q, %d) = %q, %v ; attendu %q (indice %d)", build111, ligne, nom, ok, e.nom, indice)
+		}
+	}
+	for ligne := finPremierTableau + 1; ligne < debutQuatriemeTableau+205; ligne++ {
+		if nom, ok := Lookup(build111, ligne); ok {
+			t.Errorf("Lookup(%q, %d) = %q : un indice entre les tableaux ne porte pas de nom", build111, ligne, nom)
 		}
 	}
 }

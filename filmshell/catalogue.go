@@ -56,6 +56,13 @@ const (
 	WeaponNameGravityHammer = "Gravity Hammer"
 )
 
+// Les deux familles du Stalker Rifle : le nom nu est celui de la premiere, la seconde porte `(standard)` et fusionne vers la
+// premiere.
+const (
+	nomStalkerRifle         = "Stalker Rifle"
+	nomStalkerRifleStandard = "Stalker Rifle (standard)"
+)
+
 // ══════════════════════════════════════════════════════════════════════════════
 //  Weapon ID Map (hex filmshell → nom anglais)
 // ══════════════════════════════════════════════════════════════════════════════
@@ -138,7 +145,10 @@ func init() {
 		{h("9387a8b942c9679f"), "Shock Rifle"},
 		{h("1a22fee642c9679f"), "Shock Rifle (Ranked)"},
 		{h("0d20c46942c9679f"), "Skewer"},
-		{h("daf193c742c9679f"), "Stalker Rifle"},
+		{h("daf193c742c9679f"), nomStalkerRifle},
+		// Seconde famille du Stalker Rifle : le nom nu appartient a daf193c7, et les tables indexees par
+		// nom restent uniques (comme `Shock Rifle (Ranked)`) ; elle fusionne vers `Stalker Rifle`.
+		{h("adb7822542c9679f"), nomStalkerRifleStandard},
 		{h("3e07021742c9679f"), "Vestige Carbine"},
 		{h("fd98554c42c9679f"), "VK78 Commando"},
 		// Energy Sword family
@@ -230,7 +240,8 @@ var weaponTimingByName = map[string]WeaponTiming{
 	"MLRS-2 Hydra":          {650, 2000},
 	"Ravager":               {650, 5000},
 	"S7 Sniper":             {900, 300},
-	"Stalker Rifle":         {900, 300},
+	nomStalkerRifle:         {900, 300},
+	nomStalkerRifleStandard: {900, 300},
 	"Mutilator":             {900, 300},
 	"Skewer":                {900, 3000},
 	"Sentinel Beam":         {900, 500},
@@ -278,6 +289,7 @@ var weaponFusionMap = map[string]string{
 	"M392 Bandit":           "Bandit Evo",
 	"Fuel Rod SPNKr":        "M41 SPNKr",
 	"Shock Rifle (Ranked)":  "Shock Rifle",
+	nomStalkerRifleStandard: nomStalkerRifle,
 	"Vestige Carbine":       "Pulse Carbine",
 	"Duelist Energy Sword":  WeaponNameEnergySword,
 	"Elite Bloodblade":      WeaponNameEnergySword,

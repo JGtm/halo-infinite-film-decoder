@@ -208,7 +208,8 @@ func (w bipedCreationWalk) scanPayloadJusqua(pay []byte, pk FilmPacket, chunk, f
 	var out []BipedCreation
 	total := len(pay) * 8
 	limit := total - woNewHeaderBits - bipedCreationPrologueBits
-	for p := 0; p <= limit && p < fin; p++ {
+	haut := min(limit, fin-1)
+	for p := prochaineEnTeteNEW(pay, 0, haut, BipedTypeIndex); p <= haut; p = prochaineEnTeteNEW(pay, p+1, haut, BipedTypeIndex) {
 		slot, gen, ok := matchWorldObjectNewHeaderIn(pay, p, w.band.Has, BipedTypeIndex)
 		if !ok || (rendu != nil && !rendu(slot, p)) {
 			continue

@@ -60,6 +60,7 @@ func encodeGardesDeMode(w *gwriter, in FilmInputs) {
 		w.byte8(b.Q)
 		w.bool8(b.Chained)
 	}
+	encodeZoneMarkers(w, in.ZoneMarkers)
 }
 
 func decodeGardesDeMode(r *greader, in *FilmInputs) {
@@ -80,6 +81,44 @@ func decodeGardesDeMode(r *greader, in *FilmInputs) {
 	if len(in.BombReads) == 0 {
 		in.BombReads = nil
 	}
+	in.ZoneMarkers = decodeZoneMarkers(r)
+}
+
+// encodeZoneMarkers / decodeZoneMarkers serialisent les groupes d etats des marqueurs d ecran des zones et leurs
+// denominateurs (schema des faits 32). Sans les denominateurs, une liste vide ne dit pas si la marche a lu des
+// trames.
+func encodeZoneMarkers(w *gwriter, m grammar.MarqueursLus) {
+	w.u(uint64(m.Stats.Trames))
+	w.u(uint64(m.Stats.TramesNonLues))
+	w.u(uint64(m.Stats.Records))
+	w.u(uint64(len(m.Lectures)))
+	for _, l := range m.Lectures {
+		w.u(uint64(l.Slot))
+		w.byte8(l.Gen)
+		w.u(l.TimestampUS)
+		w.u(uint64(l.Group))
+		w.u(uint64(l.Name))
+		w.u(uint64(l.State))
+		w.i(int64(l.Team))
+		w.bool8(l.Chained)
+	}
+}
+
+func decodeZoneMarkers(r *greader) grammar.MarqueursLus {
+	var m grammar.MarqueursLus
+	m.Stats = grammar.StatsDesMarqueurs{Trames: int(r.u()), TramesNonLues: int(r.u()), Records: int(r.u())}
+	n := r.compte(8)
+	m.Lectures = make([]grammar.EtatDeMarqueurLu, 0, n)
+	for k := 0; k < n && r.err == nil; k++ {
+		m.Lectures = append(m.Lectures, grammar.EtatDeMarqueurLu{
+			Slot: uint32(r.u()), Gen: r.byte8(), TimestampUS: r.u(), Group: int(r.u()),
+			Name: uint32(r.u()), State: uint32(r.u()), Team: grammar.EquipeDeFiltre(r.i()), Chained: r.bool8(),
+		})
+	}
+	if len(m.Lectures) == 0 {
+		m.Lectures = nil
+	}
+	return m
 }
 
 // encodeCarrierMarkScan / decodeCarrierMarkScan : les marques de portage du drapeau ET leur

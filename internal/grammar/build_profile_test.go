@@ -83,7 +83,7 @@ func TestBuildProfileRefuseUnBuildInconnu(t *testing.T) {
 // connait pas n'herite PAS du decoupage du 27 : il est mis de cote. Le 26 non plus, alors qu'il
 // est ENTRE deux formats connus — c'est exactement le cas ou l'interpolation serait tentante.
 func TestBuildProfileRefuseUnFormatInconnu(t *testing.T) {
-	for _, f := range []int{0, 19, 22, 23, 26, 28, 40} {
+	for _, f := range []int{0, 19, 22, 26, 28, 40} {
 		if _, err := profile.BuildProfileFor("HI_1_13_0", f); !errors.Is(err, profile.ErrUnknownFormat) {
 			t.Errorf("format %d : erreur %v, profile.ErrUnknownFormat attendue", f, err)
 		}

@@ -1,5 +1,7 @@
 package objectives
 
+import "strings"
+
 // flagfilm.go — LE FILM EST-IL UNE PARTIE DE CTF ? La reponse par le SEUL film.
 //
 // # Pourquoi cette question se pose, alors que la base y repond
@@ -42,6 +44,15 @@ package objectives
 // CE QU'ELLE NE DIT PAS : une partie de CTF ou personne ne capture ne produit aucun burst et
 // sera ECARTEE. Le rejeu publie alors un calque de drapeau vide, et sa couverture le dit — un
 // silence, jamais un calque invente.
+//
+// # La regle par les scripts du film, quand ils sont lus
+//
+// Le chunk 0 du film declare les scripts de mode que la partie a charges (`grammar.ScanScriptsDuFilm`).
+// Une partie de drapeau charge un script d'evenements de drapeau (`arenaflagevents.lua`,
+// `btbflagevents.lua`) et aucune autre n'en charge : c'est un fait du film, qui ne suppose rien des
+// compteurs. [FlagFilmSignals.WithScripts] le pose, et le verdict devient ce fait seul : un film de drapeau
+// dont la table de score retransmet ses paliers par rafales periodiques, ou n'en emet aucune, est reconnu comme
+// les autres, et aucun film d'un autre mode ne declare ce script.
 
 // FlagFilmSignals porte les comptes qui fondent le verdict. Ils se publient AVEC lui : un
 // « ce film n'est pas du CTF » sans ses comptes ne se verifie pas.
@@ -51,6 +62,9 @@ type FlagFilmSignals struct {
 	// Captures / Steals / Grabs : les comptes de la table DRAPEAU appliquee au film, quel que
 	// soit son vrai mode. Hors CTF ils n'ont aucun sens — c'est tout l'objet du verdict.
 	Captures, Steals, Grabs int
+	// ScriptsRead dit que les scripts du film sont connus ([FlagFilmSignals.WithScripts]) ; FlagScript dit que
+	// l'un est un script d'evenements de drapeau. Sans scripts lus, le verdict reste celui des trois signaux.
+	ScriptsRead, FlagScript bool
 }
 
 // FlagFilmSignalsFrom compte les signaux a partir de deux lectures deja faites : les instants
@@ -74,8 +88,31 @@ func FlagFilmSignalsFrom(bursts []int, evs []NamedEvent) FlagFilmSignals {
 	return s
 }
 
-// IsFlagFilm applique la regle mesuree (cf. en-tete de fichier).
+// suffixeDeScriptDeDrapeau termine le nom de fichier des scripts d'evenements de drapeau du jeu
+// (`arenaflagevents.lua`, `btbflagevents.lua`) ; `flageventstubs.lua` n'est pas du nombre.
+const suffixeDeScriptDeDrapeau = "flagevents.lua"
+
+// WithScripts rend les signaux avec les scripts de mode que le film declare ([grammar.ScanScriptsDuFilm]).
+// Une liste vide ne dit rien du film (il n'a pas de chunk 0 lisible) : les signaux restent ceux des trois comptes.
+func (s FlagFilmSignals) WithScripts(scripts []string) FlagFilmSignals {
+	if len(scripts) == 0 {
+		return s
+	}
+	s.ScriptsRead = true
+	for _, nom := range scripts {
+		if strings.HasSuffix(nom, suffixeDeScriptDeDrapeau) {
+			s.FlagScript = true
+		}
+	}
+	return s
+}
+
+// IsFlagFilm rend le verdict : le script d'evenements de drapeau que le film declare quand ses scripts sont lus,
+// sinon la regle des trois comptes (cf. en-tete de fichier).
 func (s FlagFilmSignals) IsFlagFilm() bool {
+	if s.ScriptsRead {
+		return s.FlagScript
+	}
 	return s.Bursts > 0 && s.Captures > 0 && s.Captures <= s.Bursts && s.Steals > 0
 }
 

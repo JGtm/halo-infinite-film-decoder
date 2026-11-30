@@ -54,7 +54,7 @@ package profile
 
 import "fmt"
 
-// LES SEPT BUILDS CONNUS DU CACHE, NOMMES UNE FOIS. Ils servent DEUX fois chacun — la table
+// LES HUIT BUILDS CONNUS DU CACHE, NOMMES UNE FOIS. Ils servent DEUX fois chacun — la table
 // de personnalisation et la table MPP — et la regle 6 du depot veut qu a la troisieme copie on
 // centralise. Les TESTS, eux, gardent leurs litteraux : un test qui relit la constante qu il
 // verifie ne verifie rien.
@@ -66,9 +66,10 @@ const (
 	buildHI190  = "HI_1_9_0"
 	buildHI180  = "HI_1_8_0"
 	buildHI141  = "HI_1_4_1"
+	buildHI151  = "HI_1_5_1"
 )
 
-// LES CINQ VERSIONS DE FORMAT DE `chunk_00` MESUREES SUR LE CACHE (1 351 films, 2026-09-15),
+// LES SIX VERSIONS DE FORMAT DE `chunk_00` MESUREES SUR LE CACHE,
 // nommees une fois. Elles se lisent a `chunk_00+4` ([FilmFormatVersionFromHeader]) et NE
 // DEPENDENT PAS de la section d identification.
 const (
@@ -83,6 +84,8 @@ const (
 	formatAnciens24 = 24
 	// formatAnciens21 : `HI_1_4_1` (1 film, `a521164d`) — 49 blocs, 116 entrees.
 	formatAnciens21 = 21
+	// formatAnciens23 : `HI_1_5_1` (1 film, `58e6f72a`) — 49 blocs, 119 entrees mesurees.
+	formatAnciens23 = 23
 	// formatAnciens20 : les CINQ films sans section d identification (`03af54c3`, `13b00e35`,
 	// `47d20b5d`, `50247b26`, `a349fea8`). La section apparait au format 21 : leur absence de
 	// chaine de build n est pas une anomalie de fichier, c est un format anterieur.
@@ -156,6 +159,13 @@ func PersonnalisationOctets(build string) (int, bool) {
 		// 1 312, transposition -4 320 bits, valeur unique sur les 10 films `HI_1_8_0` du
 		// cache ; coupe verifiee sur `0a247154`.
 		return 1312, true
+	case buildHI151:
+		// 1 868 = 1 852 + 16. MESUREE sur l unique film `HI_1_5_1` du cache (`58e6f72a`) : de
+		// 800 a 2 600 octets, 1 868 est la SEULE largeur dont la marche ferme la table a 32 slots en
+		// visitant les 24 enregistrements du balayage (oracle de [ReadPlayerTable]). Le meme
+		// balayage rend 2 052 seul sur `a521164d` et 1 312 seul sur `60ae07c4`, les valeurs de
+		// leur ligne. Le rejeu de ce film porte les 25 joueurs du match, ni plus ni moins.
+		return 1868, true
 	case buildHI141:
 		// 2 052 = 1 852 + 200. Transposition +1 600 bits, valeur unique sur l'unique film
 		// `HI_1_4_1` du cache (`a521164d`), coupe verifiee sur ce film. CE +200 NE FERME SUR
@@ -250,7 +260,7 @@ func MPPPourFormat(format int) (MPPWidths, bool) {
 		// bloc : son seul `if` runtime (`DAT_145121140 == 1`) ne consomme aucun bit.
 		// L oracle `n2` le confirme independamment : part modale 1,000 sur les trois archetypes.
 		return MPPWidths{Lead: 9, Index: 5}, true
-	case formatAnciens20, formatAnciens21, formatAnciens24, formatAnciens25:
+	case formatAnciens20, formatAnciens21, formatAnciens23, formatAnciens24, formatAnciens25:
 		// LE FORMAT NE DECIDE PAS (cf. le bloc de fin de fichier) : le decoupage de ces films est
 		// celui que chacun DECLARE par la taille d etat de creation de ses objets
 		// ([MPPPourTailleDeclaree]). `MPPWidths{}` n est pas valide : le FORMAT est connu (ce
@@ -299,7 +309,7 @@ func BuildProfileFor(build string, format int) (BuildProfile, error) {
 // `50247b26`, `a349fea8`) rend [ErrUnknownBuild] avec un build VIDE — et le compteur
 // [UnknownBuildExpvarPairs] le range sous `sans_section`. Se comporter comme `HI_1_4_1` n est
 
-// LE DECOUPAGE MPP DES FORMATS 20, 21, 24 ET 25 NE SE LIT PAS AU FORMAT : LE FILM LE DECLARE.
+// LE DECOUPAGE MPP DES FORMATS 20, 21, 23, 24 ET 25 NE SE LIT PAS AU FORMAT : LE FILM LE DECLARE.
 //
 // L executable courant lit le bloc `object-multiplayer-properties` par des largeurs litterales
 // (9/5, `FUN_14080cfe8`), et rien ne le lui fait lire autrement : ni la version de format (ses

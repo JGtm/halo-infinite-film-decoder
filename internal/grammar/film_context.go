@@ -152,9 +152,9 @@ type FilmContext struct {
 	recup memoDesRecuperations
 	// diag : les DIAGNOSTICS de ce film (diagnostic.go, lot J12.3) — ce que la couche journalisait,
 	// rendu a l orchestrateur qui l a ouvert ([FilmContext.Diagnostics]).
-	diag constat.Diagnostics
-	// fils : nombre de fils permis a ce decodage, au moins 1 ([FilmContext.PoserFils]).
-	fils  int
+	diag  constat.Diagnostics
+	fils  int             // nombre de fils permis a ce decodage, au moins 1 ([FilmContext.PoserFils])
+	jeu   chan struct{}   // jetons de calcul libres, partages avec les voies ; nil a un fil ([FilmContext.PoserFils])
 	suivi func(delta int) // observateur des fils qui calculent ([FilmContext.PoserLeSuiviDuCalcul]), nul en production
 	// voie : non nil sur un contexte de voie ([FilmContext.Deriver]), qui garde le lien vers son parent.
 	voie *etatDeVoie
@@ -386,7 +386,7 @@ func (c *FilmContext) BipedSlots() SlotBand {
 	}
 	if !c.slotsLus {
 		if nums := c.ChunkNumbers(); len(nums) > 0 {
-			c.slots = bipedSlotBand(c, nums)
+			c.slots = bandeBipedeEtendue(c, bipedSlotBand(c, nums))
 		}
 		c.slotsLus = true
 	}

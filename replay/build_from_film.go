@@ -83,6 +83,11 @@ func BuildFromFilmAvecFaits(ctx context.Context, matchID, titleSlug string, film
 	// nommees du drapeau (`drapeauBalayable`), et ses lectures tombent dans le meme ensemble que celles
 	// de l assemblage.
 	opt.ReplisHorsBalayage.Consultations = opt.enregistreurDesConsultations()
+	// LES SCRIPTS DE MODE DU FILM FONDENT LE VERDICT DU DRAPEAU : poses ici, avant les gardes du balayage, des faits a
+	// inscrire et de l assemblage, qui lisent tous le meme verdict.
+	if len(opt.Flag.Scripts) == 0 {
+		opt.Flag.Scripts = ScriptsDuFilm(film)
+	}
 	// L AVERTISSEMENT UNIQUE PAR FILM quand la version de format de `chunk_00` est inconnue de
 	// la table de profil (lot 1.9.1 ter) : ici, avant tout balayage, pour que la ligne PRECEDE
 	// les consequences qu elle explique. Les COMPTEURS, eux, tombent aux deux sites du repli.

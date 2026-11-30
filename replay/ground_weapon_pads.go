@@ -147,6 +147,9 @@ type GroundWeaponCoverage struct {
 	// raison que les autres compteurs de la voie `ti=37`.
 	Candidates        int `json:"candidates"`
 	PowerupCandidates int `json:"powerupCandidates"`
+	// Families ventile par famille de socle (armes, power-ups, équipements) les socles et les
+	// compteurs d'occupation ci-dessus, qui additionnent toutes les familles (pad_familles.go).
+	Families GroundWeaponFamilies `json:"families"`
 }
 
 // Balanced vérifie les deux invariants du calque : toute création acceptée est retenue ou
@@ -338,6 +341,9 @@ func gwBuildPad(
 	// vrai par construction et ne contrôlait rien. Un statut inattendu déséquilibre désormais la
 	// couverture au lieu d'être silencieusement compté comme « sans passage ».
 	cov.Occupancies += len(ms)
+	fam := cov.Families.of(padFamilleDe(out.Weapon))
+	fam.Pads++
+	fam.Occupancies += len(ms)
 	for _, i := range ms {
 		o := objs[i]
 		low, high := gwFrameOf(o.Bounds.LowUS, clock), gwFrameOf(o.Bounds.HighUS, clock)
@@ -349,11 +355,14 @@ func gwBuildPad(
 		switch o.Status {
 		case gwPickupStatusNever:
 			cov.Never++
+			fam.Never++
 			continue // le socle ne s'est jamais vidé : aucune occupation achevée
 		case gwPickupStatusDated:
 			cov.Dated++
+			fam.Dated++
 		case gwPickupStatusUnknown:
 			cov.Unknown++
+			fam.Unknown++
 		}
 		picks = append(picks, PadPickup{TLow: low, THigh: high, tLowUS: o.Bounds.LowUS, tHighUS: o.Bounds.HighUS})
 	}

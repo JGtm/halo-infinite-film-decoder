@@ -219,7 +219,15 @@ package profile
 //
 // `grammar.Rev` monte derriere cette ligne (entree `grammar-2026-11-24`).
 
-const Rev = "profile-2026-11-24"
+// ENTREE `profile-2026-11-29` (2026-11-29, version v1.7.0 : le genre 117 s ouvre sur HI_1_11_0, un build et un format de plus, les definitions d emplacements du tableau) : LA TABLE GAGNE DES LIGNES ET UN CHAMP D IDENTITE ; AUCUNE LARGEUR NI BORNE EXISTANTE NE CHANGE.
+//
+// (1) `ecriture.go` : `TeleportationDuTranslocateurLue` (genre 117) s ouvre aussi sur HI_1_11_0, la ou les 37 trames arretees de 12 films se ferment toutes au bit une fois la charge lue. Genre 27 sur HI_1_12_0 reste ferme (trois trames sur 145 films, sous la regle des cinq occurrences).
+// (2) Le build `HI_1_5_1` et la version de format 23 entrent dans la table : largeur de personnalisation de 1 868 octets (la seule qui ferme la table du film `58e6f72a`), amorce de grenade de `HI_1_4_1`, empreinte de registre `0x8d6dec5f4fc182c1`. Un film de cette cle n est plus mis de cote. La table des grenades sort de `profile_table.go` pour `profile_table_grenade.go` sans changer de ligne.
+// (3) `infos_de_match.go` : [InfosDeMatch] porte `Emplacements` (type [DefinitionDEmplacement]), les definitions d emplacements du tableau des scores lues dans la variante de `chunk_00` (liste au chemin 3.21.0.i), egales a la liste du temoin libfilmshell (Den, MIT) sur 47 films de HI_1_12_0 et HI_1_13_0 et lues aussi sur dix films de HI_1_8_0 a HI_1_11_0. L identite est persistee avec les faits du film (section 2 du fichier de faits, `replay.SchemaDesFaits` 32).
+//
+// `grammar.Rev` monte derriere cette ligne (entree `grammar-2026-11-29`).
+
+const Rev = "profile-2026-11-29"
 
 // L EMPREINTE DES SOURCES DE LA COUCHE VIT DANS UN GOLDEN, A COTE DE CETTE REVISION :
 // `testdata/profile_rev.golden` porte le couple (revision, empreinte) avec son historique, et

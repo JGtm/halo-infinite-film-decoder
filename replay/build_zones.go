@@ -143,6 +143,7 @@ func attachZoneStates(ctx context.Context, doc *ReplayDocument, opt Options, reg
 	if doc.Coverage != nil {
 		doc.Coverage.Zones = cov
 	}
+	attachZoneMarkers(ctx, doc, opt.Zone, zc)
 	logZoneStatesCoverage(ctx, doc.MatchID, cov)
 }
 

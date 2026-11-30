@@ -152,6 +152,8 @@ the term is visible. [`FORMAT.md`](FORMAT.md) explains the format these terms de
 | compte à rebours de réapparition | respawn countdown | The `player-respawn-timer-component` (`ti=5 i1`): seconds left and seconds in all of a dead player's wait, one write per second. | respawn countdown (`RespawnCountdown`) | `replay/document_horloges.go` |
 | jauge de retour du drapeau | flag return gauge | The scalar value (`ti=13 i1`, tag 3, a fraction of 0 to 1) of the property that fills while a dropped flag waits to return; it fills at one unit over the flag return delay. | the gauge is not read; the delay is the option `CTFOptions_FlagReturnTime` | `internal/grammar/canal_des_proprietes_gerees_trames.go`, `replay/flag_return_gauge.go` |
 | délai de retour du drapeau | flag return delay | The variant option `0x2b16b76f` (`CTFOptions_FlagReturnTime`): seconds before a dropped flag returns to its base by itself. | `CTFOptions_FlagReturnTime` | `internal/profile/infos_de_match.go`, `replay/document_regles.go` |
+| groupe d'états visuels | visual state group | One of the eight groups (`i20` to `i27`) a navpoint (ti=12) replicates: a name and a state (two string ids) and a filter whose first team clause says for which team the group applies. Published as `zoneMarkers[]` for the markers of zones. | visual state groups (`navpoint.rs`) | `internal/grammar/components_navpoint_suite.go` (`decodeNavpointStateGroup`), `internal/grammar/canal_des_etats_de_marqueur.go` |
+| lettre d'un marqueur | marker letter | The state of the `control_point` group of a zone's marker: the string id (murmur3, lower case) of `a`, `b`, `c`. Used only to check `zoneStates[].letterRank` (`coverage.zones.lettersRead`, `lettersAgreed`, `lettersUnmatched`). | `control_point` (`zones.rs`) | `replay/zone_lettres_lecture.go`, `replay/zone_lettres_controle.go` |
 
 ## Positions
 
@@ -179,6 +181,9 @@ the term is visible. [`FORMAT.md`](FORMAT.md) explains the format these terms de
 | écrivain, lecteur (du jeu) | the game's writer, reader | The serialiser that produces the film and the function that reads it back. The decoder ports the reader and relies on the writer for invariants. | the game's writers and readers | `internal/grammar/ecrivain_invariants.go` |
 | FUN_, DAT_ | Ghidra auto-names | Names of functions and globals of `HaloInfinite.exe` (image base `0x140000000`). | game function names | `internal/grammar/lecteur_position.go` |
 | témoin | witness | A film chosen to check a change; also the reference decoder a reading is compared with. | no equivalent | `replay/testdata/` |
+| définition d'emplacement | stat definition | The declaration, in the game variant of chunk 0, of one scoreboard slot: name, id, kind, aggregation, sort direction, display, precision (`profile.DefinitionDEmplacement`). Its rank is not the statborg component index. | stat definitions (`variant_stats.rs`) | `internal/profile/infos_de_match.go`, `internal/grammar/film_emplacements_du_tableau.go` |
+| option de variante | variant option | One option of the game variant (a score per kill, a flag return time...): the film writes its hash, a 32-bit murmur3 of the lowercase name, a kind (boolean or number) and a value. Published as `rules.options[]`, named when the table of option names proves the name by its hash. | `OPTION_NAMES` (`options_data.rs`) | `internal/variantoption/table.go`, `replay/document_regles.go` |
+| seconde famille du Stalker Rifle | second Stalker Rifle family | The weapon identifier `0xadb7822542c9679f`, a second identifier of the Stalker Rifle (the standard one); it is named `Stalker Rifle (standard)` in the catalogue, timed like the first family and merged into `Stalker Rifle`. | none | `filmshell/catalogue.go` |
 
 ## Recovery, fallbacks and measurement
 

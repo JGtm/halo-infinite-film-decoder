@@ -56,7 +56,7 @@ func TestFermoirsDuSlotNeFranchissentPasLaManche(t *testing.T) {
 	} {
 		t.Run(cas.nom, func(t *testing.T) {
 			scan := flagRoundsScan(t, cas.suite...)
-			ops := flagOpenings(scan.Events, scan.Identity)
+			ops := flagOpenings(scan.Events, scan.Identity, nil)
 			raws := boundFlagCarries(ops, scan, flagTestCtx(nil, nil, 4000))
 			if len(raws) == 0 || raws[0].xuid != identiteXUIDManche0 {
 				t.Fatalf("portages %+v : le premier doit etre celui de %s", raws, identiteXUIDManche0)
@@ -75,7 +75,7 @@ func TestFermoirsDuSlotNeFranchissentPasLaManche(t *testing.T) {
 func TestFermoirsDuSlotDansLaMemeManche(t *testing.T) {
 	scan := flagRoundsScan(t, objectives.NamedEvent{
 		TimeMS: 160_000, Slot: identiteSlotReattribue, Stat: objectives.StatFlagCaptures})
-	raws := boundFlagCarries(flagOpenings(scan.Events, scan.Identity), scan, flagTestCtx(nil, nil, 4000))
+	raws := boundFlagCarries(flagOpenings(scan.Events, scan.Identity, nil), scan, flagTestCtx(nil, nil, 4000))
 	if len(raws) != 1 || raws[0].t1 != 160_000 || !raws[0].captured {
 		t.Fatalf("portages %+v : attendu un portage capture a 160 000 ms", raws)
 	}

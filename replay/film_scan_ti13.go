@@ -28,6 +28,8 @@ func (s *filmScan) balayerProprietesTi13() {
 	s.in.ZoneScanned = zones
 	s.opt.observe(s.ctx, "zoneReads", s.in.ZoneReads)
 	s.opt.observe(s.ctx, "zoneKeyReads", s.in.ZoneKeyReads)
+	s.in.ZoneMarkers = decodeFilmZoneMarkers(s.ctx, s.matchID, s.marche.Marqueurs, s.errMarche, zones)
+	s.opt.observe(s.ctx, "zoneMarkers", s.in.ZoneMarkers)
 	s.in.FlagGauge = decodeFilmFlagReturnGauge(s.ctx, &partage, jauge)
 	s.in.FlagGaugeScanned = jauge
 	s.opt.observe(s.ctx, "flagGauge", s.in.FlagGauge)

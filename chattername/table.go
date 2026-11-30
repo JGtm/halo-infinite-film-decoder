@@ -12,14 +12,22 @@
 // lecture du jeu reste le fait du mainteneur. Le hachage est dans le fichier :[TestChaqueNomEstProuveParSonHachage] le recalcule. Un nom n entre dans la table qu avec cette egalite ET
 // des mots qui se lisent ; une ressemblance de texte ne prouve rien et n est pas utilisee.
 //
-// CE QUE LA TABLE NE DIT PAS. (1) L indice n a de sens que pour la disposition des tables du build qui a ecrit le film :
-// les builds anterieurs ont insere un bloc de 205 entrees avant le quatrieme, et l indice y vaut 205 de plus. La table ne
-// sert donc qu aux builds de [layoutsConnus], ceux dont la disposition a ete mesuree sur des films reels (la priorite
-// ecrite par le film egale celle de la table pour 99 % des repliques). Un autre build, ou un film sans build lu, ne recoit
-// AUCUN nom. (2) Une entree dont le nom n est pas prouve n est pas dans la table : la replique se publie sans nom.
+// CE QUE LA TABLE NE DIT PAS. (1) L indice n a de sens que pour la disposition des tables du build qui a ecrit le film : le
+// build `HI_1_11_0` a insere un bloc de 205 entrees avant le quatrieme tableau, et l indice y vaut 205 de plus pour toutes
+// les entrees de ce tableau ; les trois premiers tableaux ne bougent pas. La table ne sert donc qu aux builds de
+// [dispositions], ceux dont la disposition a ete mesuree sur des films reels. Un autre build, ou un film sans build lu, ne
+// recoit AUCUN nom. (2) Une entree dont le nom n est pas prouve n est pas dans la table : la replique se publie sans nom.
 // (3) Seules les entrees 0 a 914 et 2732 a 2956 sont nommees : l ordre des deuxieme et troisieme tables n est pas etabli,
 // et avec lui l indice de toutes celles qui les suivent jusqu a 2731.
 //
+// LA MESURE DES DISPOSITIONS. Pour 1.12 et 1.13 : la priorite ecrite par le film egale celle de la table (162 sur 165, 363
+// sur 365, 414 sur 418 ; les ecarts sont tous la meme entree, `knockback`, dont la priorite est reecrite). Pour 1.11 : le
+// meme son (identifiant de son, un par voix et par variante) se lit a la ligne L des films 1.11 et a la ligne L - 205 des
+// films 1.12 et 1.13, pour les 294 couples (son, ligne) de 50 lignes du quatrieme tableau sur 57 films dont le son compte au
+// moins cinq lectures en 1.12 et 1.13 ; aucun couple ne dit le contraire. Les trois entrees du premier tableau que ces films
+// lisent (850, 893, 897) ont la meme ligne dans tous les builds. Les builds 1.9 et 1.10 ne sont pas ouverts : en 1.10, vingt-sept
+// films sur trente et un suivent la disposition de 1.11, quatre (meme build, meme jour) la disposition des builds recents,
+// et en 1.9 aucun des deux.
 // AUCUN FICHIER DU JEU N EST REPRODUIT, ni aucun texte prononce : la table est le resultat d une recherche, un nom court
 // par indice.
 package chattername
@@ -35,17 +43,23 @@ import (
 //go:embed data/names.tsv
 var brut string
 
-// layoutsConnus sont les builds dont la disposition des tables de vocalisation est celle que la table suppose : 1.12 et
-// 1.13, mesures sur trois films (priorite du film egale a celle de la table : 162 sur 165, 363 sur 365, 414 sur 418 ; les
-// ecarts sont tous la meme entree, `knockback`, dont la priorite est reecrite). Les builds 1.10 et 1.11 ont l autre
-// disposition (un bloc de 205 entrees insere), les builds plus anciens et les plus recents sont non mesures.
-// Les builds de [layoutsConnus].
+// Les builds dont la disposition est mesuree.
 const (
+	build111 = "HI_1_11_0"
 	build112 = "HI_1_12_0"
 	build113 = "HI_1_13_0"
 )
 
-var layoutsConnus = map[string]bool{build112: true, build113: true}
+// Les plages de la table : le premier tableau finit a l indice [finPremierTableau] ; le quatrieme commence a
+// [debutQuatriemeTableau] dans la disposition des builds recents.
+const (
+	finPremierTableau     = 914
+	debutQuatriemeTableau = 2732
+)
+
+// dispositions rend, par build mesure, le nombre d entrees inserees avant le quatrieme tableau : zero pour 1.12 et 1.13,
+// 205 pour 1.11.
+var dispositions = map[string]int{build111: 205, build112: 0, build113: 0}
 
 // Colonnes d une ligne du fichier.
 const (
@@ -91,13 +105,22 @@ func charger(texte string) map[int]entree {
 }
 
 // Lookup rend le nom court de la replique d indice `line` pour un film du build `build`, et `false` quand le build n est
-// pas de ceux dont la disposition est mesuree ([layoutsConnus]), ou que l indice n a pas de nom prouve. Un refus N EST PAS
-// une erreur : la replique se publie sans nom, et le document la compte.
+// pas de ceux dont la disposition est mesuree ([dispositions]), que l indice tombe entre le premier tableau et le quatrieme
+// decale (les deuxieme et troisieme tableaux ne sont pas nommes, et le bloc insere d un ancien build n est pas dans la table :
+// le decaler le ferait retomber sur le premier tableau) ou qu il n a pas de nom prouve. Un refus N EST PAS une erreur : la replique se publie sans nom, et le document la compte.
 func Lookup(build string, line int) (string, bool) {
-	if !layoutsConnus[build] {
+	insere, connu := dispositions[build]
+	if !connu {
 		return "", false
 	}
-	e, ok := table[line]
+	indice := line
+	if line > finPremierTableau {
+		if line < debutQuatriemeTableau+insere {
+			return "", false
+		}
+		indice -= insere
+	}
+	e, ok := table[indice]
 	return e.nom, ok
 }
 
