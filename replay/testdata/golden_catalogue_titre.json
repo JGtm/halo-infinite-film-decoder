@@ -75,6 +75,11 @@
       "fr": "Rayon de Sentinelle",
       "fx": "light"
     },
+    "2914484773": {
+      "en": "Stalker Rifle",
+      "fr": "Fusil traqueur",
+      "fx": "ballistic"
+    },
     "3040056702": {
       "en": "Needler",
       "fr": "Needler",
@@ -329,6 +334,7 @@
     "2475141305": "hinf_shock_rifle",
     "2641014482": "hinf_fuel_rod_spnkr",
     "2694143646": "hinf_sentinel_beam",
+    "2914484773": "hinf_stalker_rifle",
     "3040056702": "hinf_needler",
     "3055147082": "hinf_cqs48_bulldog",
     "3067865816": "hinf_frag_grenade",
