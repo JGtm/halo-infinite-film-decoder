@@ -45,10 +45,15 @@ func U32LE(d []byte, off int) uint32 { return binary.LittleEndian.Uint32(d[off:]
 // U64LE : cf. [U16LE].
 func U64LE(d []byte, off int) uint64 { return binary.LittleEndian.Uint64(d[off:]) }
 
-// U32BE : le seul entier BIG-endian du film, et il a un lecteur unique — l horodatage du bloc
+// U32BE : un entier BIG-endian du film (avec [U64BE]), lu par un lecteur unique — l horodatage du bloc
 // d evenement du chunk des temps forts (`highlight_events.go`), que le format Python d origine
 // lisait en `uint:32` big-endian. Meme absence de garde de bornes que [U16LE].
 func U32BE(d []byte, off int) uint32 { return binary.BigEndian.Uint32(d[off:]) }
+
+// U64BE : le mot de 64 bits BIG-endian qui commence a l octet `off` (octets 0 a 7 du mot, le premier en tete). Le mot
+// que les recherches par positions de bit decalent (`grammar.prochaineEnTeteNEW`) ; la lecture est la meme que celle de
+// [BitsAt] dans son cas dominant. Meme absence de garde de bornes que [U16LE] : l appelant garantit `off+8 <= len(d)`.
+func U64BE(d []byte, off int) uint64 { return binary.BigEndian.Uint64(d[off:]) }
 
 // OctetAuBit lit UN octet a un offset exprime en BITS, alignement quelconque. ZERO quand
 // l octet ne tient pas entierement dans le tampon — c est la garde du lecteur du pied de film,
