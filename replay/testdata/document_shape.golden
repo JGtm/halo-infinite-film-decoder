@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
 schema 128
-empreinte-stockee 818b4847fba3f211
-empreinte-servie 818b4847fba3f211
-empreinte-cuite 0d2b5a08827baeec
+empreinte-stockee e25ce8da6dc25bba
+empreinte-servie e25ce8da6dc25bba
+empreinte-cuite 39a3219350a22e26
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -1037,7 +1037,7 @@ MatchRules
   FlagReturnS json:"flagReturnS,omitempty" *float64
   FriendlyFire json:"friendlyFire,omitempty" *bool
   MinRespawnS json:"minRespawnS,omitempty" *int64
-  Options json:"options,omitempty" []RuleOption
+  Options json:"options,omitempty" *[]RuleOption
   SuicidePenaltyS json:"suicidePenaltyS,omitempty" *int64
 Medal
   ID json:"id" int
