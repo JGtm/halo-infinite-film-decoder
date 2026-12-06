@@ -114,12 +114,20 @@ func (r *EntryResolver) holderAt(id int, us uint64) (uint64, bool) {
 // Holder rend le joueur de la ligne du slot de record `slot` (le double du slot d'entite) a l'instant
 // `timeMS` d'un enregistrement, la manche commencant a `roundStartMS`.
 func (r *EntryResolver) Holder(slot, timeMS, roundStartMS int) (uint64, bool) {
-	us := r.instantUS(timeMS)
-	id, ok := r.idAt(slot/2, us, r.instantUS(roundStartMS))
+	id, us, ok := r.SeatAt(slot, timeMS, roundStartMS)
 	if !ok {
 		return 0, false
 	}
 	return r.holderAt(id, us)
+}
+
+// SeatAt rend l'identifiant moteur (le siege) de la ligne du slot de record `slot` a l'instant `timeMS`, la manche
+// commencant a `roundStartMS`, et cet instant sur l'horloge des paquets. Faux quand l'entite n'a aucune entree lue.
+// Un siege que les plages ne listent pas peut etre celui d'un bot, que BOT_METADATA declare sous le meme index.
+func (r *EntryResolver) SeatAt(slot, timeMS, roundStartMS int) (int, uint64, bool) {
+	us := r.instantUS(timeMS)
+	id, ok := r.idAt(slot/2, us, r.instantUS(roundStartMS))
+	return id, us, ok
 }
 
 // instantUS pose un instant d'enregistrement (ms) sur l'horloge des paquets.

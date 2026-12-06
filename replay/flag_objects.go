@@ -367,67 +367,6 @@ func flagFreeDropInside(r flagCarryRaw, ctx flagCarryCtx, tracks []Track,
 	return 0, false
 }
 
-// repositionFlagDrops remplace la position de LACHER par le dernier point de la piste LIBRE.
-//
-// POURQUOI CE N'EST PAS LA MEME POSITION. `dropped` valait la derniere position du PORTEUR :
-// c'est la ou il est mort, pas la ou l'objet repose. Un drapeau tombe, roule et s'immobilise ;
-// sa piste libre le suit jusqu'a ce qu'il cesse d'emettre, c'est-a-dire jusqu'a son repos.
-//
-// UNE FIN CHEZ LUI N'EST PAS UN LACHER : capture, retour credite ou rentree de l'objet, le
-// drapeau rentre a sa base et sa position vient du socle. Elle n'est donc jamais repositionnee.
-func repositionFlagDrops(raws []flagCarryRaw, ctx flagCarryCtx, scan FlagCarryScan) int {
-	if len(scan.Free) == 0 {
-		return 0
-	}
-	moved := 0
-	for i := range raws {
-		if !raws[i].closed || raws[i].endsHome() {
-			continue
-		}
-		l, ok := flagFreeAtDrop(raws[i], ctx, scan)
-		if !ok {
-			continue
-		}
-		x, y := l.Last()
-		if x == raws[i].x1 && y == raws[i].y1 {
-			continue
-		}
-		raws[i].x1, raws[i].y1 = x, y
-		moved++
-	}
-	return moved
-}
-
-// flagFreeAtDrop rend la vie libre qui EXPLIQUE ce lacher : nee dans la seconde qui l'entoure, a
-// moins de `originDropMaxDist` du point de lacher publie, et pas a un socle. La plus proche en
-// temps l'emporte.
-//
-// LA FENETRE EST SYMETRIQUE : on ne suppose pas l'ordre entre l'instant que les compteurs du
-// statborg datent et celui ou le film cree l'objet, on mesure leur voisinage.
-func flagFreeAtDrop(r flagCarryRaw, ctx flagCarryCtx, scan FlagCarryScan) (flagFreeLife, bool) {
-	var best flagFreeLife
-	bestGap, found := int64(math.MaxInt64), false
-	for _, l := range scan.Free {
-		at := ctx.matchMSOfUS(l.T0US)
-		gap := at - r.t1
-		if gap < 0 {
-			gap = -gap
-		}
-		if gap > flagFreeDropWindowMS || gap >= bestGap {
-			continue
-		}
-		x, y := l.First()
-		if flagFreeAtSpawn(scan.Spawns, x, y) {
-			continue
-		}
-		if sqDist(r.x1, r.y1, x, y) > originDropMaxDist*originDropMaxDist {
-			continue
-		}
-		best, bestGap, found = l, gap, true
-	}
-	return best, found
-}
-
 // flagHomecoming est LE DRAPEAU QUI RENTRE, DATE ET NOMME : la naissance d'une vie libre A UN
 // SOCLE.
 //

@@ -23,26 +23,83 @@ type flagOpening struct {
 	steal bool
 	// byEntry dit que le joueur est nomme par l'entree de l'entite ([flagEntryNames]) et non par le pont d'identite.
 	byEntry bool
+	// byBotEntry dit que cette entree designe le siege d'un bot, nomme par sa declaration ([flagEntryNames.botAt]).
+	byBotEntry bool
 }
 
 // flagEntryNames nomme une prise par l'ENTREE de son entite et les plages de listage des joueurs ([objectives.EntryResolver]) :
 // la meme lecture que celle qui nomme les joueurs du tableau des scores. Elle ne COMPLETE que le pont d'identite, jamais ne
 // le contredit : une prise qu'il nomme garde son nom.
+//
+// Les plages ne listent que les humains. Un siege qu'aucune plage ne couvre a l'instant se nomme par le bot que BOT_METADATA
+// declare sous ce meme index a cet instant ([BotIdentity.Declarations]), quand il est le seul et que son identifiant est lu.
 type flagEntryNames struct {
 	entries      *objectives.EntryResolver
 	roundStartMS map[int]int
+	// bots : les bots declares, par index (siege).
+	bots map[int][]BotIdentity
 }
 
-// holder rend le joueur (xuid decimal) que l'entree de l'entite `slot` nomme a `timeMS` dans la manche `round`, ou vide.
+// holder rend le joueur (xuid decimal, ou `bid(N.0)` d'un bot) que l'entree de l'entite `slot` nomme a `timeMS` dans la
+// manche `round`, ou vide.
 func (n *flagEntryNames) holder(slot, timeMS, round int) string {
+	x, _ := n.holderEtSource(slot, timeMS, round)
+	return x
+}
+
+// holderEtSource rend le joueur que l'entree nomme et dit s'il est un bot nomme par sa declaration.
+func (n *flagEntryNames) holderEtSource(slot, timeMS, round int) (string, bool) {
 	if n == nil || n.entries == nil {
+		return "", false
+	}
+	debut := n.roundStartMS[round]
+	if x, ok := n.entries.Holder(slot, timeMS, debut); ok && x != 0 {
+		return strconv.FormatUint(x, 10), false
+	}
+	siege, us, ok := n.entries.SeatAt(slot, timeMS, debut)
+	if !ok {
+		return "", false
+	}
+	bid := n.botAt(siege, us)
+	return bid, bid != ""
+}
+
+// botAt rend le `bid` du SEUL bot que BOT_METADATA declare sur le siege `siege` a l'instant `us` (horloge des paquets), ou
+// vide : aucun bot, plusieurs, ou un identifiant non lu.
+func (n *flagEntryNames) botAt(siege int, us uint64) string {
+	var trouve []BotIdentity
+	for _, b := range n.bots[siege] {
+		if declareA(b, us) {
+			trouve = append(trouve, b)
+		}
+	}
+	if len(trouve) != 1 {
 		return ""
 	}
-	x, ok := n.entries.Holder(slot, timeMS, n.roundStartMS[round])
-	if !ok || x == 0 {
-		return ""
+	return trouve[0].Bid()
+}
+
+// declareA dit qu'une declaration du bot couvre l'instant `us` : premier paquet inclus, fin exclue, fin nulle = encore
+// declare au dernier paquet.
+func declareA(b BotIdentity, us uint64) bool {
+	for _, d := range b.Declarations {
+		if d[0] <= us && (d[1] == 0 || us < d[1]) {
+			return true
+		}
 	}
-	return strconv.FormatUint(x, 10)
+	return false
+}
+
+// botsParSiege range les bots declares par index (siege).
+func botsParSiege(bots []BotIdentity) map[int][]BotIdentity {
+	if len(bots) == 0 {
+		return nil
+	}
+	out := map[int][]BotIdentity{}
+	for _, b := range bots {
+		out[b.FilmIndex] = append(out[b.FilmIndex], b)
+	}
+	return out
 }
 
 // flagOpenings rend les prises de l'oracle, par (MANCHE, SLOT statborg), fusionnees et triees.
@@ -60,7 +117,7 @@ func flagOpenings(evs []objectives.NamedEvent, identity objectives.RoundIdentity
 		k := flagRoundSlot{round: round, slot: e.Slot}
 		o := flagOpening{slot: e.Slot, round: k.round, xuid: identity.At(e.Slot, e.TimeMS), t0: int64(e.TimeMS), steal: steal}
 		if o.xuid == "" {
-			o.xuid = names.holder(e.Slot, e.TimeMS, round)
+			o.xuid, o.byBotEntry = names.holderEtSource(e.Slot, e.TimeMS, round)
 			o.byEntry = o.xuid != ""
 		}
 		bySlot[k] = append(bySlot[k], o)
@@ -98,5 +155,5 @@ func flagEntryNamesOf(opt Options, recs []types.StatRecord) *flagEntryNames {
 	if r == nil {
 		return nil
 	}
-	return &flagEntryNames{entries: r, roundStartMS: objectives.RoundStartsMS(recs)}
+	return &flagEntryNames{entries: r, roundStartMS: objectives.RoundStartsMS(recs), bots: botsParSiege(opt.Bots)}
 }
