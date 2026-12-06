@@ -1220,7 +1220,7 @@ grenadeReads : n=768 · 1f4bc58500df
 ammoReads : n=647 · d0231d989835
 abilityLabels : n=7 · 6d9cbaadb2e7
 equipmentEpisodes : n=0 · 74234e98afe7
-stances : n=3566 · d144c8c0c9ef
+stances : n=5681 · e23df00b1c7a
 grappleLines : n=59 · 31397df524da
 equipmentPlacements : n=591 · 1a6adb300169
 weaponChanges : n=84 · d85573d0316f
@@ -1277,7 +1277,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : eb9e0e94b2b4
+coverage : e373ee9b97ec
 coverage.shots : c8d7a994054b
 coverage.shots.available : 3540 · 1df8153c919b
 coverage.shots.attached : 3458 · ee43ec7cc83b
@@ -1440,17 +1440,17 @@ coverage.equipment.camoEpisodes : 0 · 5feceb66ffc8
 coverage.equipment.overshieldLives : 0 · 5feceb66ffc8
 coverage.equipment.overshieldEpisodes : 0 · 5feceb66ffc8
 coverage.equipment.killsRead : false · fcbcf165908d
-coverage.stances : f74b6dfe9e2f
+coverage.stances : d7a10ff1ca61
 coverage.stances.scanned : true · b5bea41b6c62
 coverage.stances.absent : false · fcbcf165908d
 coverage.stances.records : 280516 · aa7a8d428aec
 coverage.stances.desyncs : 0 · 5feceb66ffc8
 coverage.stances.reads : 8871 · 3b5ec9aa4fc9
-coverage.stances.intervals : 3566 · 7d2371aaf1df
+coverage.stances.intervals : 5681 · 45b120bb0885
 coverage.stances.jumpEpisodes : 4040 · b411746bdf09
 coverage.stances.jumpsDerived : 1532 · f76cb816b3f7
-coverage.stances.byKind : n=3 · 65e2a02ec902
-coverage.stances.lives : 211 · 093434a3ee9e
+coverage.stances.byKind : n=4 · 792b0c675ed8
+coverage.stances.lives : 212 · fa2b7af0a811
 coverage.stances.tracksTotal : 213 · d48ff4b2f68a
 coverage.stances.dropped : 0 · 5feceb66ffc8
 coverage.stances.eventPacketsUnlocated : 208 · 8df66f64b574
@@ -1459,39 +1459,39 @@ coverage.stances.refusedNews : 1 · 6b86b273ff34
 coverage.stances.refusedNewFalseReads : 0 · 5feceb66ffc8
 coverage.stances.refusedNewLostCreations : 0 · 5feceb66ffc8
 coverage.stances.refusedNewUndecided : 1 · 6b86b273ff34
-coverage.stances.control : 61523e539142
-coverage.stances.control.holds : 0 · 5feceb66ffc8
-coverage.stances.control.withHole : 0 · 5feceb66ffc8
-coverage.stances.control.innerHoles : 0 · 5feceb66ffc8
-coverage.stances.control.entries : 0 · 5feceb66ffc8
-coverage.stances.control.published : 0 · 5feceb66ffc8
-coverage.stances.control.intervals : 0 · 5feceb66ffc8
+coverage.stances.control : a8c96a45dde7
+coverage.stances.control.holds : 1841 · 9e645831962e
+coverage.stances.control.withHole : 792 · 74332c78b10e
+coverage.stances.control.innerHoles : 2533 · 4d939723aee5
+coverage.stances.control.entries : 299701 · 10a9a27e159b
+coverage.stances.control.published : 1838 · 23765fc69c4e
+coverage.stances.control.intervals : 2115 · 4459b2909cef
 coverage.stances.control.noTrack : 0 · 5feceb66ffc8
-coverage.stances.control.noPlayer : 0 · 5feceb66ffc8
-coverage.stances.control.stepUs : 0 · 5feceb66ffc8
+coverage.stances.control.noPlayer : 3 · 4e07408562be
+coverage.stances.control.stepUs : 33393 · 49b5b0231898
 coverage.stances.control.fullCadence : false · fcbcf165908d
-coverage.stances.control.crouchCommand : df650a99230c
-coverage.stances.control.crouchCommand.holds : 0 · 5feceb66ffc8
-coverage.stances.control.crouchCommand.withHole : 0 · 5feceb66ffc8
-coverage.stances.control.crouchCommand.innerHoles : 0 · 5feceb66ffc8
+coverage.stances.control.crouchCommand : e04714f1cd1b
+coverage.stances.control.crouchCommand.holds : 337 · 8ede6b263433
+coverage.stances.control.crouchCommand.withHole : 93 · 6e4001871c0c
+coverage.stances.control.crouchCommand.innerHoles : 154 · 1d0ebea552eb
 coverage.stances.control.crouchCommand.published : 0 · 5feceb66ffc8
 coverage.stances.control.crouchCommand.intervals : 0 · 5feceb66ffc8
 coverage.stances.control.crouchCommand.noTrack : 0 · 5feceb66ffc8
 coverage.stances.control.crouchCommand.noPlayer : 0 · 5feceb66ffc8
 coverage.stances.control.crouchCommand.inVehicle : 0 · 5feceb66ffc8
 coverage.stances.control.crouchCommand.afterHole : 0 · 5feceb66ffc8
-coverage.stances.control.crouchCommand.gated : 0 · 5feceb66ffc8
-coverage.stances.control.jumpCommand : df650a99230c
-coverage.stances.control.jumpCommand.holds : 0 · 5feceb66ffc8
-coverage.stances.control.jumpCommand.withHole : 0 · 5feceb66ffc8
-coverage.stances.control.jumpCommand.innerHoles : 0 · 5feceb66ffc8
+coverage.stances.control.crouchCommand.gated : 337 · 8ede6b263433
+coverage.stances.control.jumpCommand : 0ff43a4cc550
+coverage.stances.control.jumpCommand.holds : 1918 · 54e87e278337
+coverage.stances.control.jumpCommand.withHole : 66 · 3ada92f28b4c
+coverage.stances.control.jumpCommand.innerHoles : 15 · e629fa6598d7
 coverage.stances.control.jumpCommand.published : 0 · 5feceb66ffc8
 coverage.stances.control.jumpCommand.intervals : 0 · 5feceb66ffc8
 coverage.stances.control.jumpCommand.noTrack : 0 · 5feceb66ffc8
 coverage.stances.control.jumpCommand.noPlayer : 0 · 5feceb66ffc8
 coverage.stances.control.jumpCommand.inVehicle : 0 · 5feceb66ffc8
 coverage.stances.control.jumpCommand.afterHole : 0 · 5feceb66ffc8
-coverage.stances.control.jumpCommand.gated : 0 · 5feceb66ffc8
+coverage.stances.control.jumpCommand.gated : 1918 · 54e87e278337
 coverage.stances.mapWidths : [15,15,17] · 31e6a3e0e793
 coverage.grapple : d46fddbf70bb
 coverage.grapple.lightReads : 74 · eb624dbe56eb

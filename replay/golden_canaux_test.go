@@ -1,10 +1,10 @@
 package replay
 
-// golden_canaux_test.go — LES CINQ CANAUX DU COMPLEMENT DES ENTREES, FIGES A COTE DES HUIT BUILDS.
+// golden_canaux_test.go — LES SIX CANAUX DU COMPLEMENT DES ENTREES, FIGES A COTE DES HUIT BUILDS.
 //
-// Les repliques et annonces, les gestes, les vitalites, les projectiles colles et l apparence voyagent dans le
-// COMPLEMENT de la section 1 du fichier de faits, pas dans le blob des entrees : les `inputs_<short8>.bin.gz` sont relus
-// sans eux, et les goldens d assemblage ne publiaient donc aucun de ces cinq calques. Meme forme que les horloges
+// Les repliques et annonces, les gestes, les vitalites, les projectiles colles, l apparence et les commandes tenues (avec le pas
+// des entrees de controle) voyagent dans le COMPLEMENT de la section 1 du fichier de faits, pas dans le blob des entrees : les
+// `inputs_<short8>.bin.gz` sont relus sans eux, et les goldens d assemblage ne publiaient donc aucun de ces calques. Meme forme que les horloges
 // (golden_horloges_test.go) : un fichier par build et par canal, `<canal>_<short8>.bin.gz`, encode par le codec de
 // production (celui du fichier de faits), pose sur les entrees relues par [chargerCanauxFigesDuBuild].
 //
@@ -51,9 +51,10 @@ type canalFige struct {
 	remplacer func(g *FilmFacts, table map[uint64]uint64) int
 }
 
-// canauxFiges est la table des cinq canaux, dans l ordre du format.
+// canauxFiges est la table des six canaux, dans l ordre du format.
 func canauxFiges() []canalFige {
-	return []canalFige{canalFigeRepliques, canalFigeGestes, canalFigeVitalites, canalFigeCollages, canalFigeApparence}
+	return []canalFige{canalFigeRepliques, canalFigeGestes, canalFigeVitalites, canalFigeCollages, canalFigeApparence,
+		canalFigeCommandesTenues}
 }
 
 // chemin est le fichier d un canal pour un build.
@@ -115,7 +116,7 @@ func (c canalFige) ecrireLeFichier(t *testing.T, short8 string, g *FilmFacts) in
 	return out.Len()
 }
 
-// chargerCanauxFigesDuBuild pose sur `g` les cinq canaux figes d un build.
+// chargerCanauxFigesDuBuild pose sur `g` les six canaux figes d un build.
 func chargerCanauxFigesDuBuild(t *testing.T, short8 string, g *FilmFacts) {
 	t.Helper()
 	for _, c := range canauxFiges() {
@@ -123,7 +124,7 @@ func chargerCanauxFigesDuBuild(t *testing.T, short8 string, g *FilmFacts) {
 	}
 }
 
-// suivreLesCanauxFiges fait suivre a `dst` les cinq canaux de `src` : ils voyagent hors du blob des entrees, donc des entrees
+// suivreLesCanauxFiges fait suivre a `dst` les six canaux de `src` : ils voyagent hors du blob des entrees, donc des entrees
 // relues d un aller-retour du blob ne les portent pas.
 func suivreLesCanauxFiges(dst, src *FilmFacts) {
 	dst.Repliques = src.Repliques
@@ -131,9 +132,10 @@ func suivreLesCanauxFiges(dst, src *FilmFacts) {
 	dst.Vitals, dst.VitalStats = src.Vitals, src.VitalStats
 	dst.ProjectileAttaches, dst.ProjectileAttachStats = src.ProjectileAttaches, src.ProjectileAttachStats
 	dst.Appearances, dst.AppearanceStats = src.Appearances, src.AppearanceStats
+	dst.ControlHolds, dst.ControlHoldStats = src.ControlHolds, src.ControlHoldStats
 }
 
-// TestGoldenCanauxRegenerate : LA SEULE PORTE D ECRITURE des cinq canaux figes (cf. l en-tete).
+// TestGoldenCanauxRegenerate : LA SEULE PORTE D ECRITURE des six canaux figes (cf. l en-tete).
 func TestGoldenCanauxRegenerate(t *testing.T) {
 	cache := os.Getenv(miniFilmCacheEnv)
 	switch {
