@@ -47,6 +47,7 @@ func attachScoreTimeline(ctx context.Context, doc *ReplayDocument, opt Options, 
 		c.family = objectives.ObjectiveTypeVip
 	}
 	c.cons = opt.consultations() // l enregistreur du document (lot J8.7-bis) suit l horloge du calque, comme `fb`
+	c.teamRows = teamRowsOf(opt.StatborgEntries, opt.StatborgEntryStats)
 	tl, cov, seuil := assembleScoreTimeline(in, opt.Deaths, entryResolverOf(opt), c, opt.Fallbacks)
 	doc.ScoreTimeline = tl
 	if cov != nil {
