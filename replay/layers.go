@@ -209,7 +209,7 @@ var couchesDesCalques = map[string]string{
 	"equipmentEpisodes": killsource.Rev, // build_pistes.go : les episodes sortent de la grammaire, mais `attachAllEquipmentKills` y ECRIT `k`/`a` depuis opt.Kills (killsource)
 	"objectives":        objectives.Rev, // objectives.go <- opt.Objectives (`objectives.IdentifiedEvent`)
 	"scoreTimeline":     objectives.Rev, // build_score.go <- opt.Score.Records (enregistrements d entite du statborg)
-	"eliminations":      objectives.Rev, // eliminations.go <- `scoreTimeline` (pas des compteurs d eliminations et de tirs a la tete) ; la victime et la medaille viennent de `scoreActions` et `medals`
+	"eliminations":      objectives.Rev, // eliminations.go <- `scoreTimeline` (pas des compteurs d eliminations et de tirs a la tete) ; la victime et la medaille viennent de `scoreActions` et `medals`, la victime faute d action de opt.MatchKills (killsource, qui ne fait que la nommer, comme pour `bombStats`)
 	"flagCarries":       objectives.Rev, // build_objectives_live.go <- opt.Flag.Records (statborg) ; la jauge de retour vient de la grammaire (`FilmInputs.FlagGauge` et `FlagGaugeWalk`), mais les LACHERS auxquels elle s apparie sortent du statborg — la revision la plus tardive gagne
 	"flagReturnZone":    objectives.Rev, // build_objectives_live.go, meme entree que `flagCarries`
 	"vipCrown":          objectives.Rev, // vip_crown.go <- opt.Vip.Records (statborg)
