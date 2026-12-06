@@ -47,14 +47,14 @@ func charger(texte string) map[uint32]string {
 		}
 		c := strings.Split(l, "\t")
 		if len(c) != colonnes || c[colNom] == "" {
-			panic("variantoption : ligne mal formee : " + l)
+			panic("variantoption: malformed line: " + l)
 		}
 		h, err := strconv.ParseUint(c[colHachage], 16, 32)
 		if err != nil {
-			panic("variantoption : hachage mal forme : " + l)
+			panic("variantoption: malformed hash: " + l)
 		}
 		if _, deja := out[uint32(h)]; deja {
-			panic("variantoption : hachage en double : " + l)
+			panic("variantoption: duplicate hash: " + l)
 		}
 		out[uint32(h)] = c[colNom]
 	}
@@ -79,7 +79,7 @@ func Len() int { return len(noms) }
 func verifier() error {
 	for h, n := range noms {
 		if Hash(n) != h {
-			return fmt.Errorf("le hachage de %q est %08x, le fichier porte %08x", n, Hash(n), h)
+			return fmt.Errorf("the hash of %q is %08x, the file holds %08x", n, Hash(n), h)
 		}
 	}
 	return nil
