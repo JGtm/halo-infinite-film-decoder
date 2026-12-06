@@ -126,7 +126,7 @@ func TestChaqueVieDesFixturesEstNommeeAuSync(t *testing.T) {
 				Identite: IdentityInput{Positions: g.Positions, BipedCreations: g.BipedCreations, Deaths: g.Deaths,
 					PlayerIndices: g.PlayerIndices, Bots: botsDuFixture(t, b.Short8)}}
 			opt := e.optionsDuRegistre(nil, siegesEtOccupants{table: g.FilmTable, equipes: g.PlayerTeams,
-				rapport: g.TeamScan, entites: g.PlayerEntities})
+				rapport: g.TeamScan, entites: g.PlayerEntities}, 0)
 			opt.documentInterne = true
 			exigerViesNommees(t, b.Short8+" (document interne du sync)",
 				BuildFromPositions(context.Background(), b.Short8, "", g.Positions, nil, opt))

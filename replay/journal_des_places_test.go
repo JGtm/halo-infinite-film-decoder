@@ -77,7 +77,7 @@ func TestPortagesAuSync_LeDocumentInterneNeJournalisePasLesPlaces(t *testing.T) 
 	// dont chaque entree presente est sans equipe — ce que le journal des places ecrit en ERREUR.
 	var temoin ReplayDocument
 	journalDe(t, func() {
-		temoin = BuildFromPositions(context.Background(), e.MatchID, "", e.Identite.Positions, nil, e.optionsDuRegistre(nil, siegesEtOccupants{}))
+		temoin = BuildFromPositions(context.Background(), e.MatchID, "", e.Identite.Positions, nil, e.optionsDuRegistre(nil, siegesEtOccupants{}, 0))
 	})
 	if s := temoin.Coverage.Seats; s == nil || s.SansEquipe != joueursSansEquipe {
 		t.Fatalf("couverture des places du temoin %+v : attendu %d entrees presentes sans equipe", s, joueursSansEquipe)
