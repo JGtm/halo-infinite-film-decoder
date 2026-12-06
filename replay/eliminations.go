@@ -1,8 +1,9 @@
 package replay
 
 // eliminations.go — LA CONSTRUCTION DU CALQUE DES ÉLIMINATIONS, PURE : elle lit des calques déjà publiés (le tableau des
-// scores, les actions de score, les médailles) et n'ouvre ni film ni base. Le contrat de forme, les états et leurs
-// conditions sont dans document_eliminations.go.
+// scores, les actions de score, les médailles) et les couples du fil des kills que l'appelant fournit
+// (eliminations_fil.go), et n'ouvre ni film ni base. Le contrat de forme, les états et leurs conditions sont dans
+// document_eliminations.go.
 
 import (
 	"cmp"
@@ -47,6 +48,9 @@ type eliminationInput struct {
 	HeadshotsGuarded bool
 	// StepMS est le pas de temps du document (`frameIntervalMs`) ; 0 : la grille par défaut.
 	StepMS int
+	// Feed : les couples du fil des kills posés sur l'axe des images (eliminations_fil.go) ; FeedRead dit que le fil est lu.
+	Feed     []feedKill
+	FeedRead bool
 }
 
 // elimStep est un pas d'une courbe cumulée : à l'image t, la valeur monte de n unités.
@@ -362,12 +366,13 @@ func eliminationsOfPlayer(p PlayerScore, actions []ScoreAction, medalFrames []in
 			poserLaVictime(&out[i], actions[j], cov)
 		}
 	}
+	victimesDuFil(out, frames, plusieurs, in, cov)
 	return out
 }
 
 // buildEliminations assemble le calque des éliminations et sa couverture. Les lignes sont triées par image, tueur, victime.
 func buildEliminations(in eliminationInput) ([]Elimination, EliminationCoverage) {
-	var cov EliminationCoverage
+	cov := EliminationCoverage{FeedRead: in.FeedRead}
 	actionsBy := map[string][]ScoreAction{}
 	for _, a := range in.Actions {
 		if a.Name == killScoreActionName {
@@ -410,6 +415,7 @@ func (a *assemblage) poserLesEliminations() {
 	if sc := a.doc.Coverage.Score; sc != nil {
 		in.HeadshotsGuarded = sc.StatsGuarded[objectives.StatHeadshots] > 0
 	}
+	in.Feed, in.FeedRead = feedDuMatch(a.opt.MatchKills, a.doc.OriginMs, a.doc.FrameIntervalMS)
 	elims, cov := buildEliminations(in)
 	a.doc.Eliminations = elims
 	a.doc.Coverage.Eliminations = &cov

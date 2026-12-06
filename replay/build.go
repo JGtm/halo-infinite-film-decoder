@@ -107,6 +107,7 @@ func BuildFromPositions(ctx context.Context, matchID, titleSlug string, pos []gr
 	a.poserLesVitalites()
 	a.poserLesCommandes()
 	a.poserLesEliminations()
+	a.poserLesCausesDeFin()
 	a.poserLesTouches()
 	a.poserLibellesEtInventaire()
 	a.poserCapacitesEtTranslocations()
@@ -165,12 +166,14 @@ type assemblage struct {
 	tirsAttribues      []grammar.FireEvent
 	tirsAttribuesPoses bool
 	trackCov           TrackCoverage
-	unnamed            unnamedLivesReport
-	equipes            teamPublication
-	viesTotal          int
-	viesNommees        int
-	viesSlotAmbigu     int
-	siegeCov           SeatCoverage
+	// finsLues : la fin lue du corps de chaque piste publiee, dans l ordre des pistes ; nil sans lecture de commande.
+	finsLues       []finLue
+	unnamed        unnamedLivesReport
+	equipes        teamPublication
+	viesTotal      int
+	viesNommees    int
+	viesSlotAmbigu int
+	siegeCov       SeatCoverage
 	// apparenceCov : ce que la lecture de l apparence a rencontre ([assemblage.poserLesApparences]), posee dans `doc.Coverage` a la composition de la couverture ; nil sans lecture.
 	apparenceCov *AppearanceCoverage
 
