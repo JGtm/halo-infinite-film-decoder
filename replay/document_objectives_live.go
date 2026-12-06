@@ -234,6 +234,9 @@ type FlagCarriesCoverage struct {
 	// nomme les joueurs du tableau des scores). Elles ne sont plus comptees dans NoBridge ; une prise nommee par le pont garde
 	// son nom. Zero quand les entrees du tableau ne se lisent pas.
 	NamedByEntry int `json:"namedByEntry"`
+	// NamedByBotEntry : parmi NamedByEntry, les prises dont l'entree designe un siege qu'aucune plage ne liste et que BOT_METADATA
+	// declare a un seul bot a cet instant : le porteur est ce bot (`bid(N.0)`).
+	NamedByBotEntry int `json:"namedByBotEntry"`
 	// NoTrack : le porteur est nomme, mais aucune trajectoire publiee ne couvre l'instant de la
 	// prise — le drapeau n'aurait pas de position a dessiner.
 	NoTrack int `json:"noTrack"`

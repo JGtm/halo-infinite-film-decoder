@@ -257,6 +257,9 @@ func buildFlagCarries(scan FlagCarryScan, ctx flagCarryCtx) ([]FlagCarry, *FlagC
 		if o.byEntry {
 			cov.NamedByEntry++
 		}
+		if o.byBotEntry {
+			cov.NamedByBotEntry++
+		}
 		if o.xuid == "" {
 			cov.NoBridge++
 			sansPont = append(sansPont, o.slot)
