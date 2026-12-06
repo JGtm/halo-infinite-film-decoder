@@ -25,7 +25,9 @@ import "sort"
 //	(b) LA SOMME DES FRAGS. A egalite de scores (ou sans scores du tout), le slot d'equipe
 //	    porte en `comp 2 A` le total de frags de son camp — acquis mesure a la phase 0-bis du
 //	    lot A. On le compare a la somme des frags des joueurs IDENTIFIES de chaque camp.
-//	(c) AUCUNE DES TROIS : refus explicite. Les courbes sortent sans `teamId`.
+//	(e) L'ENTREE DE LA LIGNE. Quand les trois se taisent, le numero d'equipe que l'entree de
+//	    chaque ligne d'equipe porte designe son camp, par lecture (score_team_identity_entries.go).
+//	(c) AUCUNE : refus explicite. Les courbes sortent sans `teamId`.
 //
 // # LA REGLE DE PRUDENCE EST LA MEME QU'AILLEURS
 //
@@ -33,22 +35,23 @@ import "sort"
 // egalite de frags ne prouvent rien : les apparier revient a tirer a pile ou face, et se
 // taire vaut mieux que colorer au hasard.
 
-// resolveTeamIdentity applique D3 et rend (slot d'entite -> camp, methode retenue).
+// resolveTeamIdentity applique D3 et rend (slot d'entite -> camp, methode retenue). `teamRows`
+// porte les numeros d'equipe lus aux entrees ([teamRowsOf]), nil quand elles ne se lisent pas.
 //
 // Une carte vide avec la methode `unresolved` n'est PAS un echec du calque : les courbes sont
 // publiees, seulement sans camp.
 func resolveTeamIdentity(in *ScoreInput, slots []int, score, teamFrags, playerFrags scoreSeriesSet,
-	identity map[int]string) (map[int]int, string) {
+	identity map[int]string, teamRows map[int]int) (map[int]int, string) {
 	if in == nil || len(slots) == 0 || len(slots) > 2 {
 		return nil, ScoreIdentityUnresolved
 	}
-	// UN SEUL SLOT VU : le camp muet n'a rien emis du tout, ni score ni frags. Seule (a0) peut
-	// trancher — (a) et (b) exigent les deux slots.
+	// UN SEUL SLOT VU : le camp muet n'a rien emis du tout, ni score ni frags. (a) et (b) exigent
+	// les deux slots ; (a0) et la lecture de l'entree tranchent seules.
 	if len(slots) == 1 {
 		if m := identityByOneSidedScore(in.TeamScores, slots, score); m != nil {
 			return m, ScoreIdentityFinalOneSided
 		}
-		return nil, ScoreIdentityUnresolved
+		return identityOrUnresolved(identityByEntries(teamRows, slots), ScoreIdentityEntry)
 	}
 	if m := identityByFinalScore(in.TeamScores, slots, score); m != nil {
 		return m, ScoreIdentityFinal
@@ -59,7 +62,15 @@ func resolveTeamIdentity(in *ScoreInput, slots []int, score, teamFrags, playerFr
 	if m := identityByFrags(in.TeamByXUID, slots, teamFrags, playerFrags, identity); m != nil {
 		return m, ScoreIdentityFrags
 	}
-	return nil, ScoreIdentityUnresolved
+	return identityOrUnresolved(identityByEntries(teamRows, slots), ScoreIdentityEntry)
+}
+
+// identityOrUnresolved rend la carte avec sa methode, ou le refus quand la carte est vide.
+func identityOrUnresolved(m map[int]int, method string) (map[int]int, string) {
+	if m == nil {
+		return nil, ScoreIdentityUnresolved
+	}
+	return m, method
 }
 
 // identityByFinalScore est la preuve (a) : le score final de chaque slot contre les scores du
