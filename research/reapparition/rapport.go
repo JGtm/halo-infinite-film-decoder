@@ -60,7 +60,7 @@ func Calibrer(ex *Executable, w io.Writer) error {
 	}
 	fmt.Fprintf(w, "\n")
 	if rates > 0 {
-		return fmt.Errorf("%d calibration(s) en echec : aucune adresse neuve n'est publiee", rates)
+		return fmt.Errorf("%d calibration(s) failed: no new address is published", rates)
 	}
 	return nil
 }

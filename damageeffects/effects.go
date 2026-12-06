@@ -143,11 +143,11 @@ func charger(texte string) map[uint32]Effet {
 		}
 		c := strings.Split(l, "\t")
 		if len(c) != colonnes {
-			panic("damageeffects : ligne mal formee : " + l)
+			panic("damageeffects: malformed line: " + l)
 		}
 		tag, err := strconv.ParseUint(c[0], 16, 32)
 		if err != nil || c[1] == "" {
-			panic("damageeffects : ligne mal formee : " + l)
+			panic("damageeffects: malformed line: " + l)
 		}
 		e := Effet{Cause: Cause(c[1]), APoints: c[2] != ""}
 		if e.APoints {
@@ -164,13 +164,13 @@ func lireLesMontants(e Effet, c []string, ligne string) Effet {
 	for i, s := range []string{c[2], c[3], c[4], c[5], c[6], c[8]} {
 		v, err := strconv.ParseFloat(s, 64)
 		if err != nil {
-			panic("damageeffects : montant mal forme : " + ligne)
+			panic("damageeffects: malformed amount: " + ligne)
 		}
 		f[i] = v
 	}
 	drapeaux, err := strconv.ParseUint(c[7], 16, 32)
 	if err != nil {
-		panic("damageeffects : drapeaux mal formes : " + ligne)
+		panic("damageeffects: malformed flags: " + ligne)
 	}
 	e.Bas, e.Haut, e.CoeffBouclier, e.CoeffCorps, e.Rayon = f[0], [2]float64{f[1], f[2]}, f[3], f[4], f[5]
 	e.Drapeaux = drapeaux

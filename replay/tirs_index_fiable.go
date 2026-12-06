@@ -70,7 +70,7 @@ func (m accordIndexUnite) journaliser(ctx context.Context, matchID string) {
 	if m.estLaPlace() {
 		return
 	}
-	slog.WarnContext(ctx, "rejeu : l index de tireur n est pas la place sur ce film — seule la reference 0 pose les tirs",
+	slog.WarnContext(ctx, "replay: the shooter index is not the seat in this film — only reference 0 places the shots",
 		"match_id", matchID, "accord", m.accord, "tirs", m.total, "seuil", seuilAccordIndexUnite)
 }
 

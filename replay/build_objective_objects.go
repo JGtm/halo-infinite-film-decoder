@@ -184,7 +184,7 @@ func logObjectiveObjectsCoverage(ctx context.Context, cov *ObjectiveObjectsCover
 	if cov == nil {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : objets d objectif libres",
+	slog.InfoContext(ctx, "replay: free objective objects",
 		"balaye", cov.Scanned, "declares", cov.Declared, "vies", cov.Lives,
 		"points", cov.Points, "immobiles", cov.Motionless, "horsAxe", cov.OutOfAxis)
 }

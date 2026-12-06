@@ -69,7 +69,7 @@ func (c *Compteur) DeclencheN(nom Nom, k int) {
 	}
 	if _, ok := Lire(nom); !ok {
 		c.diag.Signaler(constat.Diagnostic{Code: DiagRepliHorsRegistre, Niveau: constat.NiveauError,
-			Message: "repli hors registre declenche — le compte ne se rattache a aucune entree",
+			Message: "out-of-registry fallback triggered — the count attaches to no entry",
 			Attrs:   []any{"repli", string(nom), "declenchements", k}})
 	}
 	c.mu.Lock()

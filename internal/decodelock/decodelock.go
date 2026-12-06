@@ -44,7 +44,7 @@ type soloHolder struct {
 }
 
 // errOccupe : un autre decodage tient le verrou.
-var errOccupe = errors.New("un decodage de film est deja en cours sur cette machine")
+var errOccupe = errors.New("a film decode is already running on this machine")
 
 // attente : cadence des nouvelles tentatives de [PrendreEnAttendant].
 const attente = 500 * time.Millisecond
@@ -71,11 +71,11 @@ func PrendreEnAttendant(ctx context.Context, t testing.TB, cacheRoot, outil, mat
 			return
 		}
 		if !errors.Is(err, errOccupe) || !time.Now().Before(limite) {
-			t.Fatalf("verrou de decodage (apres %s d'attente au plus) : %v", max, err)
+			t.Fatalf("decode lock (after waiting at most %s): %v", max, err)
 		}
 		select {
 		case <-ctx.Done():
-			t.Fatalf("attente du verrou de decodage interrompue (%v) : %v", ctx.Err(), err)
+			t.Fatalf("wait for the decode lock interrupted (%v): %v", ctx.Err(), err)
 		case <-time.After(attente):
 		}
 	}
@@ -91,10 +91,10 @@ type verrou struct {
 // nomme) ou l'erreur de la prise.
 func tenter(cacheRoot, outil, matchID string) (*verrou, error) {
 	if cacheRoot == "" {
-		return nil, errors.New("racine de cache vide")
+		return nil, errors.New("empty cache root")
 	}
 	if err := os.MkdirAll(cacheRoot, 0o755); err != nil {
-		return nil, fmt.Errorf("creation de %s : %w", cacheRoot, err)
+		return nil, fmt.Errorf("creating %s: %w", cacheRoot, err)
 	}
 	holderPath := filepath.Join(cacheRoot, soloHolderFileName)
 	lock, err := filelock.TryLock(filepath.Join(cacheRoot, soloFileName))
@@ -111,7 +111,7 @@ func tenter(cacheRoot, outil, matchID string) (*verrou, error) {
 		err = atomicfile.WriteFileStrict(holderPath, b, 0o644)
 	}
 	if err != nil {
-		return nil, errors.Join(fmt.Errorf("description du detenteur : %w", err), lock.Unlock())
+		return nil, errors.Join(fmt.Errorf("holder description: %w", err), lock.Unlock())
 	}
 	return &verrou{lock: lock, holderPath: holderPath}, nil
 }
@@ -123,7 +123,7 @@ func rendre(t testing.TB, l *verrou) {
 		t.Logf("description du detenteur non retiree : %v", err)
 	}
 	if err := l.lock.Unlock(); err != nil {
-		t.Logf("verrou de decodage non rendu : %v", err)
+		t.Logf("decode lock not released: %v", err)
 	}
 }
 
@@ -135,7 +135,7 @@ func occupe(holderPath string) error {
 		err = json.Unmarshal(b, &h)
 	}
 	if err != nil {
-		return fmt.Errorf("%w : detenteur non decrit (%v), %s", errOccupe, err, holderPath)
+		return fmt.Errorf("%w: holder not described (%v), %s", errOccupe, err, holderPath)
 	}
-	return fmt.Errorf("%w : %s (pid %d) decode %q depuis %s", errOccupe, h.Tool, h.PID, h.MatchID, h.StartedAt)
+	return fmt.Errorf("%w: %s (pid %d) has been decoding %q since %s", errOccupe, h.Tool, h.PID, h.MatchID, h.StartedAt)
 }

@@ -89,15 +89,15 @@ func charger(texte string) map[int]entree {
 		}
 		c := strings.Split(l, "\t")
 		if len(c) != colonnes || c[colNom] == "" {
-			panic("chattername : ligne mal formee : " + l)
+			panic("chattername: malformed line: " + l)
 		}
 		i, errI := strconv.Atoi(c[colIndice])
 		h, errH := strconv.ParseUint(c[colHachage], 16, 32)
 		if errI != nil || errH != nil || i < 0 || i > 0xFFF {
-			panic("chattername : indice ou hachage mal forme : " + l)
+			panic("chattername: malformed index or hash: " + l)
 		}
 		if _, deja := out[i]; deja {
-			panic("chattername : indice en double : " + l)
+			panic("chattername: duplicate index: " + l)
 		}
 		out[i] = entree{hachage: uint32(h), nom: c[colNom]}
 	}
@@ -160,7 +160,7 @@ func Hash(nom string) uint32 {
 func verifier() error {
 	for i, e := range table {
 		if Hash(e.nom) != e.hachage {
-			return fmt.Errorf("indice %d : le hachage de %q est %08x, le fichier porte %08x", i, e.nom, Hash(e.nom), e.hachage)
+			return fmt.Errorf("index %d: the hash of %q is %08x, the file holds %08x", i, e.nom, Hash(e.nom), e.hachage)
 		}
 	}
 	return nil

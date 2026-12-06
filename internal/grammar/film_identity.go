@@ -88,14 +88,14 @@ func (e chunk00Error) Error() string { return string(e) }
 // reste INCONNU (leur table des slots se comporte comme celle de `HI_1_4_1`, mais se comporter
 // comme n'est pas etre : D-4 d'ADR 0034 interdit de lire un film au profil du build voisin).
 const ErrNoFilmIdentity = chunk00Error(
-	"filmdec: chunk_00 sans section d'identification (aucune chaine de build apres le registre)")
+	"filmdec: chunk_00 without identification section (no build string after the registry)")
 
 // ErrChunk00Truncated : le tampon s'arrete avant la fin de la section que le lecteur doit lire.
 //
 // Un `chunk_00` coupe ne fait JAMAIS paniquer ces lecteurs et ne rend jamais une identite
 // partielle en silence (lecon du lot 1.2 : `zeroTail` paniquait sur un bloc incomplet).
 const ErrChunk00Truncated = chunk00Error(
-	"filmdec: chunk_00 tronque avant la fin de la section d'identification")
+	"filmdec: chunk_00 truncated before the end of the identification section")
 
 const (
 	// identBuildPrefix : l'ancre. Toutes les chaines de build mesurees commencent par `HI_`.

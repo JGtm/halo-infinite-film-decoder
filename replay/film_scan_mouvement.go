@@ -38,18 +38,18 @@ func (s *filmScan) balayerEtatsDeMouvement() {
 	m, err := s.marche, s.errMarche
 	st, tc := m.MovementStateStats, m.ContinuousFireStats
 	if err != nil {
-		slog.WarnContext(s.ctx, "etats de mouvement et tir continu illisibles — rejeu sans intervalles d etat ni rafales",
+		slog.WarnContext(s.ctx, "movement states and sustained fire unreadable — replay without state intervals or bursts",
 			"err", err, "match_id", s.matchID)
 		m, st, tc = grammar.MarcheDesTrames{}, types.MovementStateStats{}, types.ContinuousFireStats{}
 	} else {
-		slog.InfoContext(s.ctx, "etats de mouvement lus",
+		slog.InfoContext(s.ctx, "movement states read",
 			"records", st.Records, "desyncs", st.Desyncs, "lectures", st.Read,
 			"paquets", st.Packets, "paquetsEvenements", st.EventPackets,
 			"paquetsEvenementsLocalises", st.EventPacketsLocated,
 			"paquetsEvenementsNonLocalises", st.EventPacketsUnlocated,
 			"slotNonLie", st.SlotUnbound, "doublons", st.Duplicates, "liaisonsOubliees", st.LiaisonsOubliees, "neufsContreUnVivant", st.NeufsContreUnVivant,
 			"largeursCarte", st.MapWidths, "absent", st.Absent)
-		slog.InfoContext(s.ctx, "tir continu lu (vue de controle)",
+		slog.InfoContext(s.ctx, "sustained fire read (control view)",
 			"paquets", tc.Packets, "vueCFermee", tc.Closed, "trous", tc.Holes, "suitesDeTrous", tc.HoleRuns,
 			"rafales", tc.Bursts, "rafalesTouchees", tc.BurstsWithHole, "tirTenuTuMs", tc.HeldHoleMS,
 			"match_id", s.matchID)

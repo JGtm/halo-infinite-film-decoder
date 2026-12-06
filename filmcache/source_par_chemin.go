@@ -19,7 +19,7 @@ import (
 func ParseManifest(raw []byte) ([]types.ChunkMeta, error) {
 	var mf manifestJSON
 	if err := json.Unmarshal(raw, &mf); err != nil {
-		return nil, fmt.Errorf("filmcache: manifeste de film invalide : %w", err)
+		return nil, fmt.Errorf("filmcache: invalid film manifest: %w", err)
 	}
 	return mf.source("", "", "").chunks, nil
 }
@@ -40,7 +40,7 @@ func NewSource(chunks []types.ChunkMeta, chunkDir string) *Source {
 func OpenManifest(raw []byte, chunkDir string) (*Source, error) {
 	var mf manifestJSON
 	if err := json.Unmarshal(raw, &mf); err != nil {
-		return nil, fmt.Errorf("filmcache: manifeste de film invalide : %w", err)
+		return nil, fmt.Errorf("filmcache: invalid film manifest: %w", err)
 	}
 	return mf.source("", "", chunkDir), nil
 }

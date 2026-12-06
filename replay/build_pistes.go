@@ -254,7 +254,7 @@ func (a *assemblage) poserTirsProjectilesEtGrenades() {
 		if projTronquees > 0 {
 			// JOURNALISE, JAMAIS AVALE (regle n°3) : une coupure protege le rendu, elle ne
 			// repare pas la dequantification qui la cause.
-			slog.InfoContext(a.ctx, "rejeu : trajectoires de projectile coupees a un pas impossible",
+			slog.InfoContext(a.ctx, "replay: projectile tracks cut at an impossible step",
 				"match_id", a.matchID, "tronquees", projTronquees, "pistes", len(a.opt.Projectiles),
 				"seuil_mps", projectileMaxSpeedMPS)
 		}
@@ -298,7 +298,7 @@ func (a *assemblage) poserEpisodesDEquipement() {
 	a.doc.EquipmentEpisodes, camoNonBinary = buildEquipmentEpisodes(a.sorted, a.opt.CamoStates, a.origin, a.step,
 		a.doc.Tracks, a.clotureesParMort)
 	if camoNonBinary > 0 {
-		slog.WarnContext(a.ctx, "rejeu : lectures camo NON BINAIRES ignorees — l'interrupteur mesure ne connait que 0 et 4095",
+		slog.WarnContext(a.ctx, "replay: NON-BINARY camo readings ignored — the measured switch only knows 0 and 4095",
 			"lectures", camoNonBinary)
 	}
 	// Les FRAGS SOUS EFFET ACTIF : jointure des episodes avec les kills resolus par
@@ -313,7 +313,7 @@ func (a *assemblage) poserEpisodesDEquipement() {
 		origin: a.origin, step: a.step, tracks: a.doc.Tracks,
 		closedByDeath: a.clotureesParMort,
 	})
-	slog.InfoContext(a.ctx, "rejeu : etats de mouvement",
+	slog.InfoContext(a.ctx, "replay: movement states",
 		"balaye", a.stanceCov.Scanned, "absent", a.stanceCov.Absent,
 		"records", a.stanceCov.Records, "desyncs", a.stanceCov.Desyncs,
 		"lectures", a.stanceCov.Reads, "intervalles", a.stanceCov.Intervals,

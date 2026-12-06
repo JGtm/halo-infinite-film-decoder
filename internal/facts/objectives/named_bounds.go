@@ -133,7 +133,7 @@ func (b *eventBudget) rejeter(key statSlotKey, p types.ScorePoint, n int64) {
 	}
 	b.journalises++
 	b.diag.Signaler(constat.Diagnostic{Code: DiagDeroulageRejete, Niveau: constat.NiveauWarn,
-		Message: "objectives: deroulage aberrant rejete (dernier rempart memoire)",
+		Message: "objectives: aberrant unroll rejected (last memory safeguard)",
 		Attrs: []any{"passe", b.origine, "comp", key.Comp, "cote", key.Side, "slot", p.Slot,
 			"time_ms", p.TimeMS, "deroulage", n, "borne", maxUnrollPerStep}})
 }
@@ -143,7 +143,7 @@ func (b *eventBudget) rejeter(key statSlotKey, p types.ScorePoint, n int64) {
 func (b *eventBudget) epuiser(key statSlotKey, p types.ScorePoint, n int64) {
 	b.tronque = true
 	b.diag.Signaler(constat.Diagnostic{Code: DiagPlafondEvenements, Niveau: constat.NiveauWarn,
-		Message: "objectives: plafond d'evenements du film atteint, deroulage interrompu",
+		Message: "objectives: per-film event ceiling reached, unroll interrupted",
 		Attrs: []any{"passe", b.origine, "comp", key.Comp, "cote", key.Side, "slot", p.Slot,
 			"time_ms", p.TimeMS, "deroulage", n, "reste", b.reste, "plafond", maxNamedEventsPerFilm}})
 }
@@ -156,7 +156,7 @@ func (b *eventBudget) resume() {
 		return
 	}
 	b.diag.Signaler(constat.Diagnostic{Code: DiagBornesAppliquees, Niveau: constat.NiveauWarn,
-		Message: "objectives: bornes de deroulage appliquees sur ce film",
+		Message: "objectives: unroll bounds applied on this film",
 		Attrs: []any{"passe", b.origine, "deroulages_rejetes", b.rejetes, "tronque", b.tronque,
 			"evenements_emis", maxNamedEventsPerFilm - b.reste, "plafond", maxNamedEventsPerFilm}})
 }

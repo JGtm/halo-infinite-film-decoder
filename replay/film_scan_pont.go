@@ -116,7 +116,7 @@ func journaliserSieges(ctx context.Context, matchID string, lu lectureSieges) si
 		statsEntrees:  lu.statsEntrees,
 	}
 	if lu.table.Corriges > 0 {
-		slog.InfoContext(ctx, "rejeu : sieges de la table du film lus aux listes de la session", "match_id", matchID,
+		slog.InfoContext(ctx, "replay: film table seats read from the session lists", "match_id", matchID,
 			"sieges", lu.table.Corriges, "occupants", len(lu.table.Table.Seats))
 	}
 	return so
@@ -204,12 +204,12 @@ func (s *filmScan) publierLIndexDesJoueurs() {
 	if len(s.in.Deaths) > 0 {
 		idx, err := s.pont.Index, s.pont.ErrIndex
 		if err != nil {
-			slog.WarnContext(s.ctx, "index de joueur illisible — les tireurs ne seront nommes que par les autres "+
-				"lectures du registre (table des sieges du film)", "err", err, "match_id", s.matchID)
+			slog.WarnContext(s.ctx, "player index unreadable — shooters will only be named by the other "+
+				"reads of the registry (film seat table)", "err", err, "match_id", s.matchID)
 		}
 		table, collisions := injectiveOrEmpty(idx)
 		if collisions > 0 {
-			slog.WarnContext(s.ctx, "index de joueur NON INJECTIF — table ecartee",
+			slog.WarnContext(s.ctx, "player index NOT INJECTIVE — table discarded",
 				"collisions", collisions, "match_id", s.matchID)
 		}
 		s.in.PlayerIndices = table
@@ -223,7 +223,7 @@ func (s *filmScan) publierLIndexDesJoueurs() {
 func (s *filmScan) publierLOrigineDHorloge() {
 	clockUS, err := s.pont.OrigineUS, s.pont.ErrOrigine
 	if err != nil {
-		slog.WarnContext(s.ctx, "origine d'horloge illisible — rejeu sans origine publiee", "err", err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "clock origin unreadable — replay without a published origin", "err", err, "match_id", s.matchID)
 		clockUS = 0
 	}
 	s.in.FilmClockOriginUS = clockUS
@@ -249,7 +249,7 @@ func lireLesGrenades(fc *grammar.FilmContext) lectureGrenades {
 func (s *filmScan) publierGrenades(lu lectureGrenades) {
 	grenades := lu.lancers
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "paquets delta illisibles — rejeu sans lancers de grenade", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "delta packets unreadable — replay without grenade throws", "err", lu.err, "match_id", s.matchID)
 		grenades = nil
 	}
 	s.in.Grenades = grenades
@@ -275,7 +275,7 @@ func lireLesProjectiles(fc *grammar.FilmContext, wr *profile.Vec3Range) lectureP
 func (s *filmScan) publierProjectiles(lu lectureProjectiles) {
 	proj := lu.pistes
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "projectiles illisibles — rejeu sans trajectoires", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "projectiles unreadable — replay without tracks", "err", lu.err, "match_id", s.matchID)
 		proj = nil
 	}
 	s.in.Projectiles = proj
@@ -334,11 +334,11 @@ func (s *filmScan) poserLeFilDesMorts(deaths []types.Death, err error) {
 	s.in.DeathsFeed = verdictDeLaLecture(deaths, err)
 	switch s.in.DeathsFeed.Verdict {
 	case DeathsFeedUnreadable:
-		slog.WarnContext(s.ctx, "fil des morts illisible — ni calage d horloge des morts, ni table d index, ni "+
-			"pont par morts (coverage.bridge.deathsFeed = unreadable)", "err", err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "deaths feed unreadable — neither death clock calibration, nor index table, nor "+
+			"deaths bridge (coverage.bridge.deathsFeed = unreadable)", "err", err, "match_id", s.matchID)
 		deaths = nil
 	case DeathsFeedEmpty:
-		slog.InfoContext(s.ctx, "fil des morts lu et VIDE — aucune mort a nommer (coverage.bridge.deathsFeed = empty)",
+		slog.InfoContext(s.ctx, "death feed read and EMPTY — no death to name (coverage.bridge.deathsFeed = empty)",
 			"err", err, "match_id", s.matchID)
 		deaths = nil
 	}

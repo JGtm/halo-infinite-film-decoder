@@ -35,7 +35,7 @@ func entreeDuNiveau(cat *profile.MapQuantCatalog, niveau string) (*profile.MapQu
 			return &e, nil
 		}
 	}
-	return nil, fmt.Errorf("aucune entree de catalogue pour le niveau %q", niveau)
+	return nil, fmt.Errorf("no catalog entry for level %q", niveau)
 }
 
 // ouvrirFilm ouvre le contexte du film `id` sous la racine, avec ou sans catalogue.
@@ -44,7 +44,7 @@ func ouvrirFilm(racine, id, niveau string, cat *profile.MapQuantCatalog) (*gramm
 	if cat == nil {
 		fc, _, err := grammar.ContexteDeFilm(dir)
 		if fc == nil {
-			return nil, fmt.Errorf("film illisible : %w", err)
+			return nil, fmt.Errorf("unreadable film: %w", err)
 		}
 		return fc, nil
 	}

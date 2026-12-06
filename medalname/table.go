@@ -68,16 +68,16 @@ func charger(texte string) map[medalKey]string {
 		}
 		c := strings.Split(l, "\t")
 		if len(c) != colonnes || c[colNom] == "" {
-			panic("medalname : ligne mal formee : " + l)
+			panic("medalname: malformed line: " + l)
 		}
 		th, errTh := strconv.Atoi(c[colTypeHint])
 		mt, errMt := strconv.Atoi(c[colMedalType])
 		if errTh != nil || errMt != nil {
-			panic("medalname : couple mal forme : " + l)
+			panic("medalname: malformed pair: " + l)
 		}
 		k := medalKey{typeHint: th, medalType: mt}
 		if _, deja := out[k]; deja {
-			panic("medalname : couple en double : " + l)
+			panic("medalname: duplicate pair: " + l)
 		}
 		out[k] = c[colNom]
 	}

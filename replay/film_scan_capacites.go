@@ -42,10 +42,10 @@ func (s *filmScan) lireRangsDeCapacite() lectureStats[[]types.AbilityRank, types
 func (s *filmScan) publierRangsDeCapacite(lu lectureStats[[]types.AbilityRank, types.AbilityRankStats]) {
 	abilityRanks, aStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "identites de capacite illisibles — rejeu sans rang complet", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "ability identities unreadable — replay without a complete rank", "err", lu.err, "match_id", s.matchID)
 		abilityRanks = nil
 	} else {
-		slog.InfoContext(s.ctx, "capacites : lectures d i48",
+		slog.InfoContext(s.ctx, "abilities: i48 readings",
 			"recordsDelta", aStats.Records, "masqueAvecI48", aStats.WithI48,
 			"lues", aStats.Read, "illisibles", aStats.Unread, "sansIdentite", aStats.Gated)
 	}
@@ -67,11 +67,11 @@ func (s *filmScan) lireChangementsDEquipement(naissance func(uint32) (uint64, bo
 func (s *filmScan) publierChangementsDEquipement(lu lectureStats[[]types.EquipmentChange, types.EquipmentChangeStats]) {
 	equipChanges, eStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "changements d equipement illisibles — rejeu sans ramassages d equipement",
+		slog.WarnContext(s.ctx, "equipment changes unreadable — replay without equipment pickups",
 			"err", lu.err, "match_id", s.matchID)
 		equipChanges, eStats = nil, types.EquipmentChangeStats{}
 	} else {
-		slog.InfoContext(s.ctx, "equipement : changements lus",
+		slog.InfoContext(s.ctx, "equipment: changes read",
 			"emissions", eStats.Walk.Read, "vies", eStats.Lives,
 			"ramassages", eStats.Taken, "consommations", eStats.Spent,
 			"reapparitions", eStats.Spawned, "manqueesEstimees", eStats.MissedEstimate)
@@ -99,10 +99,10 @@ func (s *filmScan) lireCamouflage() lectureStats[[]types.CamoRead, grammar.CamoS
 func (s *filmScan) publierCamouflage(lu lectureStats[[]types.CamoRead, grammar.CamoStateStats]) {
 	camoStates, cStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "etat de camouflage illisible — rejeu sans episodes de camo", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "camouflage state unreadable — replay without camo episodes", "err", lu.err, "match_id", s.matchID)
 		camoStates = nil
 	} else {
-		slog.InfoContext(s.ctx, "camouflage : lectures d i28 queue[1]",
+		slog.InfoContext(s.ctx, "camouflage: i28 queue[1] readings",
 			"recordsDelta", cStats.Records, "masqueAvecI28", cStats.WithI28,
 			"lues", cStats.Read, "illisibles", cStats.Unread, "sansVoie", cStats.NoChannel)
 	}
@@ -122,10 +122,10 @@ func (s *filmScan) lireGrappin() lectureStats[[]types.GrappleRead, grammar.Grapp
 func (s *filmScan) publierGrappin(lu lectureStats[[]types.GrappleRead, grammar.GrappleStats]) {
 	grappleReads, gStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "evenements de grappin illisibles — rejeu sans tractions", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "grapple events unreadable — replay without tugs", "err", lu.err, "match_id", s.matchID)
 		grappleReads = nil
 	} else {
-		slog.InfoContext(s.ctx, "grappin : lectures d i59 tag==3",
+		slog.InfoContext(s.ctx, "grapple: i59 tag==3 readings",
 			"recordsDelta", gStats.Records, "masqueAvecI59", gStats.WithI59,
 			"lues", gStats.Read, "illisibles", gStats.Unread,
 			"tag3", gStats.Tag3, "corpsCasses", gStats.BodyBroken)
@@ -154,10 +154,10 @@ func (s *filmScan) lireImpulsions() lectureStats[[]types.AbilityImpulse, types.A
 func (s *filmScan) publierImpulsions(lu lectureStats[[]types.AbilityImpulse, types.AbilityImpulseStats]) {
 	impulses, iStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "impulsions de capacite illisibles — rejeu sans impulsions", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "ability impulses unreadable — replay without impulses", "err", lu.err, "match_id", s.matchID)
 		impulses, iStats = nil, types.AbilityImpulseStats{}
 	} else {
-		slog.InfoContext(s.ctx, "capacites : lectures de tag d i57/i59",
+		slog.InfoContext(s.ctx, "abilities: i57/i59 tag readings",
 			"recordsDelta", iStats.Records, "masqueAvecI57", iStats.WithI57,
 			"masqueAvecI59", iStats.WithI59, "lues", iStats.Read, "illisibles", iStats.Unread,
 			"tag1", iStats.Tag1, "composantAbsent", iStats.Absent)
@@ -178,10 +178,10 @@ func (s *filmScan) lireCharges() lectureStats[[]types.AbilityCharge, types.Abili
 func (s *filmScan) publierCharges(lu lectureStats[[]types.AbilityCharge, types.AbilityChargeStats]) {
 	charges, chStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "charges d equipement illisibles — rejeu sans releve de charges", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "equipment charges unreadable — replay without charge readings", "err", lu.err, "match_id", s.matchID)
 		charges, chStats = nil, types.AbilityChargeStats{}
 	} else {
-		slog.InfoContext(s.ctx, "capacites : lectures d i56",
+		slog.InfoContext(s.ctx, "abilities: i56 readings",
 			"recordsDelta", chStats.Records, "masqueAvecI56", chStats.WithI56,
 			"lues", chStats.Read, "illisibles", chStats.Unread,
 			"emplacementsArmes", chStats.Armed, "composantAbsent", chStats.Absent)

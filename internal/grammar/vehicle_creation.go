@@ -111,7 +111,7 @@ func ScanVehicleCreationsForBand(
 ) ([]types.EquipmentCreation, types.EquipmentCreationStats, error) {
 	var st types.EquipmentCreationStats
 	if wr == nil {
-		return nil, st, fmt.Errorf("bornes absentes : sans elles le decodeur ne rend que des quanta")
+		return nil, st, fmt.Errorf("bounds missing: without them the decoder only yields quanta")
 	}
 	if len(fc.ChunkNumbers()) == 0 {
 		return nil, st, ErrNoFilmChunk
@@ -133,7 +133,7 @@ func (c *FilmContext) vehicleArchetype() (Archetype, error) {
 		return Archetype{}, err
 	}
 	if !ok {
-		return Archetype{}, fmt.Errorf("archetype vehicule %d absent du registre", VehicleTypeIndex)
+		return Archetype{}, fmt.Errorf("vehicle archetype %d missing from the registry", VehicleTypeIndex)
 	}
 	return arch, nil
 }

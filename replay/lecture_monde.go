@@ -77,16 +77,16 @@ func journaliserPoses(ctx context.Context, matchID string, lu lecturePoses,
 	}
 	switch {
 	case lu.err != nil:
-		slog.WarnContext(ctx, "poses d'equipement illisibles — rejeu sans equipement pose",
+		slog.WarnContext(ctx, "equipment placements unreadable — replay without placed equipment",
 			"err", lu.err, "match_id", matchID)
 		return nil, st
 	case !st.Calibration.Widths.Valid():
-		slog.WarnContext(ctx, "poses d'equipement : le decoupage du bloc de replication n'a pas ete tranche"+
-			" sur ce film — AUCUNE pose publiee plutot que du bruit",
+		slog.WarnContext(ctx, "equipment placements: the split of the replication block was not settled"+
+			" on this film — NO placement published rather than noise",
 			"match_id", matchID, "ancres", st.Calibration.Anchors,
 			"vies", st.Calibration.Lives, "chunksLus", st.Calibration.Chunks)
 	default:
-		slog.InfoContext(ctx, "poses d'equipement : records de creation ti=37",
+		slog.InfoContext(ctx, "equipment placements: ti=37 creation records",
 			"decoupage", st.Calibration.Widths.String(), "accords", st.Calibration.Agree,
 			"ancres", st.Anchors, "acceptes", st.Accepted,
 			"confirmes", st.Confirmed, "poses", st.Placements)
@@ -117,11 +117,11 @@ func journaliserEvenementsPiece(ctx context.Context, matchID string, lu lectureE
 ) ([]types.EquipmentSpawnEvent, types.EquipmentSpawnStats) {
 	st := lu.stats
 	if lu.err != nil {
-		slog.WarnContext(ctx, "evenements de piece engendree illisibles — l'origine des poses retombe sur ses replis",
+		slog.WarnContext(ctx, "spawned-piece events unreadable — the origin of the placements falls back to its fallbacks",
 			"err", lu.err, "match_id", matchID)
 		return nil, st
 	}
-	slog.InfoContext(ctx, "poses d'equipement : evenements 103 (piece engendree)",
+	slog.InfoContext(ctx, "equipment placements: event 103 (spawned piece)",
 		"match_id", matchID, "chunks", st.Chunks, "paquetsDelta", st.Packets,
 		"listesNonVides", st.Lists, "evenements", st.Events,
 		"refSource", st.WithSource, "refEngendree", st.WithSpawned, "ref2", st.Ref2)
@@ -200,20 +200,20 @@ func journaliserSocle(ctx context.Context, fc *grammar.FilmContext, matchID stri
 	lu.mpp.verser(fc)
 	switch lu.issue {
 	case lectureBandeVide:
-		slog.WarnContext(ctx, "socles : aucun slot de l archetype aux images-cles — rejeu sans ce calque",
+		slog.WarnContext(ctx, "pads: no archetype slot in the keyframes — replay without this layer",
 			"archetype", lu.arch.label, "match_id", matchID, "imagesCles", len(lu.kf.TimesUS))
 		return WorldObjectScan{}
 	case lectureCreationsIllisibles:
-		slog.WarnContext(ctx, "socles : records de creation illisibles — rejeu sans ce calque",
+		slog.WarnContext(ctx, "pads: unreadable creation records — replay without this layer",
 			"archetype", lu.arch.label, "err", lu.err, "match_id", matchID)
 		return WorldObjectScan{}
 	case lecturePistesIllisibles:
-		slog.WarnContext(ctx, "socles : pistes delta illisibles — AUCUN socle publie (sans elles, toute"+
-			" apparition passerait pour un objet apparu au repos)",
+		slog.WarnContext(ctx, "pads: delta tracks unreadable — NO pad published (without them, every"+
+			" appearance would pass for an object that appeared at rest)",
 			"archetype", lu.arch.label, "err", lu.err, "match_id", matchID)
 		return WorldObjectScan{}
 	}
-	slog.InfoContext(ctx, "socles : balayage d archetype",
+	slog.InfoContext(ctx, "pads: archetype sweep",
 		"archetype", lu.arch.label, "slots", lu.st.Slots, "ancres", lu.st.Anchors, "acceptees", lu.st.Accepted,
 		"imagesCles", len(lu.kf.TimesUS), "viesRecensees", len(lu.kf.SeenUS), "pistesDelta", len(lu.tracks))
 	return WorldObjectScan{Scanned: true, Creations: lu.cre, Stats: lu.st, Keyframes: lu.kf, Tracks: lu.tracks}
@@ -306,15 +306,15 @@ func journaliserVehicules(ctx context.Context, fc *grammar.FilmContext, matchID 
 	var out VehicleScan
 	switch lu.issue {
 	case lectureBandeVide:
-		slog.InfoContext(ctx, "vehicules : aucun slot ti=40 aux images-cles — film lu, aucun vehicule",
+		slog.InfoContext(ctx, "vehicles: no ti=40 slot in the keyframes — film read, no vehicle",
 			"match_id", matchID, "imagesCles", len(lu.kf.TimesUS))
 		out = scanBandeVide(lu.kf)
 	case lectureCreationsIllisibles:
-		slog.WarnContext(ctx, "vehicules : records de creation illisibles — rejeu sans ce calque",
+		slog.WarnContext(ctx, "vehicles: unreadable creation records — replay without this layer",
 			"err", lu.err, "match_id", matchID)
 	case lectureNuageIllisible:
-		slog.WarnContext(ctx, "vehicules : nuage de positions illisible — AUCUN vehicule publie (sans lui, une"+
-			" vie recensee n aurait ni trajectoire ni cap)", "err", lu.err, "match_id", matchID)
+		slog.WarnContext(ctx, "vehicles: position cloud unreadable — NO vehicle published (without it, a"+
+			" listed life would have neither trajectory nor heading)", "err", lu.err, "match_id", matchID)
 	default:
 		out = calqueDesVehicules(ctx, matchID, lu)
 	}
@@ -327,11 +327,11 @@ func journaliserVehicules(ctx context.Context, fc *grammar.FilmContext, matchID 
 // le cap du chassis, et les tirs gardent la visee de leur record).
 func viseesSansPositionLues(ctx context.Context, matchID string, lu lectureVehicules) []grammar.BipedAim {
 	if lu.errVisees != nil {
-		slog.WarnContext(ctx, "visees sans position illisibles — episodes d occupation sans serie de visee, tirs"+
-			" sans les visees des records sans position", "err", lu.errVisees, "match_id", matchID)
+		slog.WarnContext(ctx, "aims without position unreadable — occupation episodes without aim series, shots"+
+			" without the aims of records without position", "err", lu.errVisees, "match_id", matchID)
 		return nil
 	}
-	slog.InfoContext(ctx, "visees sans position lues", "match_id", matchID, "viseesSansPosition", len(lu.visees))
+	slog.InfoContext(ctx, "aimings without position read", "match_id", matchID, "viseesSansPosition", len(lu.visees))
 	return lu.visees
 }
 
@@ -340,12 +340,12 @@ func calqueDesVehicules(ctx context.Context, matchID string, lu lectureVehicules
 	out := VehicleScan{Scanned: true, Keyframes: lu.kf, Creations: lu.cre, Stats: lu.st, Positions: lu.pos}
 	// ADDITIFS ET NON FATAUX : leur absence rend les episodes d occupation au seul trou de position.
 	if lu.errEvents != nil {
-		slog.WarnContext(ctx, "vehicules : liste d evenements illisible — episodes d occupation bornes par le"+
-			" seul trou de position", "err", lu.errEvents, "match_id", matchID)
+		slog.WarnContext(ctx, "vehicles: event list unreadable — occupation episodes bounded by the"+
+			" position gap alone", "err", lu.errEvents, "match_id", matchID)
 	} else {
 		out.Events = lu.evenements
 	}
-	slog.InfoContext(ctx, "vehicules : balayage ti=40",
+	slog.InfoContext(ctx, "vehicles: ti=40 sweep",
 		"slots", lu.st.Slots, "ancres", lu.st.Anchors, "creationsAcceptees", lu.st.Accepted,
 		"imagesCles", len(lu.kf.TimesUS), "viesRecensees", len(lu.kf.SeenUS),
 		"echantillons", len(lu.pos), "evenements", len(out.Events))

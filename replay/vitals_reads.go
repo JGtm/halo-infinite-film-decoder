@@ -173,7 +173,7 @@ func (a *assemblage) poserLesVitalites() {
 		axeDeFrames{a.origin, a.step, a.doc.FrameCount}, true)
 	a.doc.Vitals = vitals
 	a.doc.Coverage.Vitals = &cov
-	slog.InfoContext(a.ctx, "rejeu : vitalites", "lues", cov.Read, "naissances", cov.Births, "inchangees", cov.Unchanged,
+	slog.InfoContext(a.ctx, "replay: vitals", "lues", cov.Read, "naissances", cov.Births, "inchangees", cov.Unchanged,
 		"avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "sansPiste", cov.NoTrack, "apresMort", cov.AfterDeath,
 		"rampes", cov.Ramp, "publiees", cov.Published, "morts", cov.Deaths)
 }

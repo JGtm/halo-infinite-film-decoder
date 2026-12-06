@@ -26,7 +26,7 @@ type LigneDeGeometrieError struct {
 }
 
 func (e *LigneDeGeometrieError) Error() string {
-	return fmt.Sprintf("geometrie de carte : %s ligne %d, colonne %q : valeur %q illisible : %v",
+	return fmt.Sprintf("map geometry: %s line %d, column %q: value %q unreadable: %v",
 		e.Fichier, e.Ligne, e.Colonne, e.Valeur, e.Err)
 }
 
@@ -140,7 +140,7 @@ func readCSV(path string) ([]ligneCSV, error) {
 	rd.FieldsPerRecord = -1
 	head, err := rd.Read()
 	if err != nil {
-		return nil, fmt.Errorf("en-tête %s: %w", path, err)
+		return nil, fmt.Errorf("header %s: %w", path, err)
 	}
 	cols := make(map[string]int, len(head))
 	for i, h := range head {
@@ -153,7 +153,7 @@ func readCSV(path string) ([]ligneCSV, error) {
 			break
 		}
 		if err != nil {
-			return nil, fmt.Errorf("lecture %s: %w", path, err)
+			return nil, fmt.Errorf("reading %s: %w", path, err)
 		}
 		numero, _ := rd.FieldPos(0)
 		lignes = append(lignes, ligneCSV{fichier: path, numero: numero, rec: rec, cols: cols})

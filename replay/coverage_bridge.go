@@ -294,7 +294,7 @@ func (b BridgeHealth) warnIfCalageEtroit(ctx context.Context) {
 		b.DeathOffsetMatched >= deathOffsetMargeMin*b.DeathOffsetRunnerUp {
 		return
 	}
-	slog.WarnContext(ctx, "rejeu : calage du fil des morts trop peu distinct du bruit — nommage et origine suspects",
+	slog.WarnContext(ctx, "replay: death feed calibration too close to the noise — naming and origin suspect",
 		"apparies", b.DeathOffsetMatched, "second_candidat", b.DeathOffsetRunnerUp,
 		"marge_minimale", deathOffsetMargeMin, "vies", b.LivesTotal, "slots", b.Slots)
 }

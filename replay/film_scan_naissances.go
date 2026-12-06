@@ -32,11 +32,11 @@ func (s *filmScan) lireNaissances(creations []grammar.BipedCreation,
 func (s *filmScan) publierNaissances(lu lectureStats[[]types.BirthLoadout, types.BirthLoadoutStats]) {
 	births, st := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "dotations de naissance illisibles — rejeu sans armes de naissance",
+		slog.WarnContext(s.ctx, "birth loadouts unreadable — replay without birth weapons",
 			"err", lu.err, "match_id", s.matchID)
 		births, st = nil, types.BirthLoadoutStats{Creations: len(s.in.BipedCreations)}
 	} else {
-		slog.InfoContext(s.ctx, "naissance : dotations lues",
+		slog.InfoContext(s.ctx, "birth: loadouts read",
 			"creations", st.Creations, "lues", st.Read, "desynchronisees", st.Desync,
 			"debordantes", st.Overflow, "nonConfirmees", st.Unconfirmed,
 			"sansEmplacement", st.NoWeaponComponent, "fermeesParDelta", st.ClosedByDelta,

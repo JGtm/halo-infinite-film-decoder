@@ -80,7 +80,7 @@ import (
 // grammaire sort du tampon avant le 32e slot. Erreur typee, jamais de panique ni de table
 // partielle rendue en silence.
 const ErrPlayerTableNotFound = chunk00Error(
-	"filmdec: aucune table de 32 slots dans le corps de chunk_00")
+	"filmdec: no 32-slot table in the body of chunk_00")
 
 const (
 	// playerTableSlots : la borne de l'ecrivain, `0x28A00 / 0x1450`.

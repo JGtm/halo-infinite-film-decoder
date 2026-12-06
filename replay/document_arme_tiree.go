@@ -114,7 +114,7 @@ func (a *assemblage) poserLesArmesTirees() {
 	armes, cov := buildDrawnWeapons(a.opt.DrawnWeapons, publishedSlots(a.doc.Tracks), axeDeFrames{a.origin, a.step, a.doc.FrameCount})
 	a.doc.DrawnWeapons = armes
 	a.doc.Coverage.DrawnWeapons = &cov
-	slog.InfoContext(a.ctx, "rejeu : armes tirees", "lues", cov.Read, "slotNonLie", cov.SlotUnbound, "doublons", cov.Duplicates,
+	slog.InfoContext(a.ctx, "replay: fired weapons", "lues", cov.Read, "slotNonLie", cov.SlotUnbound, "doublons", cov.Duplicates,
 		"sansPiste", cov.NoTrack, "avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "publiees", cov.Published,
 		"composantAbsent", cov.ComponentAbsent)
 }

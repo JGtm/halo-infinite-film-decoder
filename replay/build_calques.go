@@ -26,12 +26,12 @@ func (a *assemblage) poserGrappinEtPoses() {
 		var grapCov *GrappleCoverage
 		a.doc.GrappleLines, grapCov = buildGrappleLines(a.opt.GrappleReads, *a.opt.MapQuant, a.origin, a.step, a.doc.Tracks)
 		a.doc.Coverage.Grapple = grapCov
-		slog.InfoContext(a.ctx, "rejeu : tractions de grappin",
+		slog.InfoContext(a.ctx, "replay: grapple tugs",
 			"tirs", grapCov.LightReads, "accroches", grapCov.HeavyReads,
 			"tractions", grapCov.Pulls, "vies", grapCov.PullLives,
 			"rates", grapCov.UnpairedFires, "corpsCasses", grapCov.BrokenBodies)
 	case len(a.opt.GrappleReads) > 0:
-		slog.WarnContext(a.ctx, "rejeu : lectures de grappin sans bornes de carte — aucune traction publiee",
+		slog.WarnContext(a.ctx, "replay: grapple readings without map bounds — no tug published",
 			"lectures", len(a.opt.GrappleReads))
 	}
 	// Les POSES d'equipement : famille par le manifeste du titre, poseur et cap MESURES sur le
@@ -62,7 +62,7 @@ func (a *assemblage) poserPrisesEtSocles() {
 	var wcCov WeaponChangeCoverage
 	a.doc.WeaponChanges, wcCov = buildWeaponChanges(a.opt.WeaponChanges, a.origin, a.step)
 	a.doc.Coverage.WeaponChanges = &wcCov
-	slog.InfoContext(a.ctx, "rejeu : prises et lachers d arme",
+	slog.InfoContext(a.ctx, "replay: weapon pickups and drops",
 		"decodes", wcCov.Decoded, "publies", wcCov.Published,
 		"prises", wcCov.Taken, "lachers", wcCov.Dropped, "echanges", wcCov.Swapped,
 		"reannonces", wcCov.Restated, "avantOrigine", wcCov.BeforeOrigin)
@@ -77,7 +77,7 @@ func (a *assemblage) poserPrisesEtSocles() {
 		pickupInputs{occupant: a.reg.XUIDNumAt, st: a.opt.PickupStats,
 			weaponKeys: a.opt.Labels.Keys, judge: judge})
 	a.doc.Coverage.Pickups = &pkCov
-	slog.InfoContext(a.ctx, "rejeu : ramassages natifs",
+	slog.InfoContext(a.ctx, "replay: native pickups",
 		"decodes", pkCov.Decoded, "publies", pkCov.Published, "nommes", pkCov.Named,
 		"armes", pkCov.Weapons, "objets", pkCov.Items,
 		"origineSocle", pkCov.OriginSpawner, "origineSol", pkCov.OriginGround,
@@ -102,7 +102,7 @@ func (a *assemblage) poserPrisesEtSocles() {
 	padDating := datation.trancherParLeCycle(localiserParLeCanalNatif(judge.positionDe))
 	a.opt.Fallbacks.DeclencheN(fallback.NomPriseDeSoclePremiereDuCycle, padDating.FirstOfCycle)
 	a.doc.Coverage.PadDating = &padDating
-	slog.InfoContext(a.ctx, "rejeu : datation des occupations de socle",
+	slog.InfoContext(a.ctx, "replay: dating of pad occupations",
 		"occupations", padDating.Occupations, "datees", padDating.Dated, "nommees", padDating.Named,
 		"premieresDuCycle", padDating.FirstOfCycle,
 		"ambigues", padDating.Ambiguous, "nonCouvertes", padDating.Uncovered)
@@ -121,7 +121,7 @@ func (a *assemblage) releverLesSocles(judge *pickupOriginJudge) {
 		clock: replayClock{origin: a.origin, step: a.step, frames: a.doc.FrameCount},
 	}, cov)
 	a.opt.Fallbacks.DeclencheN(fallback.NomSocleHorsEmpriseAuLieuDesPrises, n)
-	slog.InfoContext(a.ctx, "rejeu : socles d arme hors de l emprise jouee",
+	slog.InfoContext(a.ctx, "replay: weapon pads outside the played footprint",
 		"horsEmprise", cov.HorsEmprise, "releves", cov.Releves, "plusieursLieux", cov.PlusieursLieux)
 }
 
@@ -216,7 +216,7 @@ func (a *assemblage) poserObjectifsVivants() {
 	// nommées et le recalage d'horloge. Aucun balayage de plus, aucune étape observée de plus
 	// (cf. bomb_stats_document.go).
 	attachBombStats(a.ctx, &a.doc, a.opt, a.reg, bombCarry)
-	slog.InfoContext(a.ctx, "rejeu : episodes d'equipement actif",
+	slog.InfoContext(a.ctx, "replay: active equipment episodes",
 		"viesPubliees", a.doc.Coverage.Equipment.TracksTotal,
 		"viesCamo", a.doc.Coverage.Equipment.CamoLives,
 		"episodesCamo", a.doc.Coverage.Equipment.CamoEpisodes,

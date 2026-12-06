@@ -146,7 +146,7 @@ func (a *assemblage) poserLesGestes() {
 	gestes, cov := buildGestures(a.opt.Gestures, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
 	a.doc.Gestures = gestes
 	a.doc.Coverage.Gestures = &cov
-	slog.InfoContext(a.ctx, "rejeu : gestes", "lus", cov.Read, "copies", cov.Copies, "sansJoueur", cov.WithoutPlayer,
+	slog.InfoContext(a.ctx, "replay: gestures", "lus", cov.Read, "copies", cov.Copies, "sansJoueur", cov.WithoutPlayer,
 		"avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "publies", cov.Published,
 		"tramesArretees", cov.StoppedFrames, "trames", cov.Frames)
 }

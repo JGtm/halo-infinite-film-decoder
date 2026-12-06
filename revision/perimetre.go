@@ -72,7 +72,7 @@ func (c Couche) PaquetsAssocies() []string { return strings.Fields(c.Associes) }
 
 // ErrPerimetre : la declaration d une couche et sa fermeture ne s accordent pas (couche inconnue,
 // valeur amont manquante ou superflue). C est une faute de DECLARATION, jamais un resultat.
-var ErrPerimetre = errors.New("perimetre de couche incoherent")
+var ErrPerimetre = errors.New("incoherent layer perimeter")
 
 // Module : le module Go qui borne la fermeture — sa racine sur le disque et son chemin
 // d import, lu dans `go.mod`.
@@ -107,13 +107,13 @@ func ModuleDe(dossier string) (Module, error) {
 		if errLire == nil {
 			chemin := cheminDuModule(string(blob))
 			if chemin == "" {
-				return Module{}, fmt.Errorf("%w : %s/go.mod sans directive `module`", ErrPerimetre, dir)
+				return Module{}, fmt.Errorf("%w: %s/go.mod without a `module` directive", ErrPerimetre, dir)
 			}
 			return Module{Racine: dir, Chemin: chemin}, nil
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return Module{}, fmt.Errorf("%w : aucun go.mod au-dessus de %s", ErrPerimetre, dossier)
+			return Module{}, fmt.Errorf("%w: no go.mod above %s", ErrPerimetre, dossier)
 		}
 		dir = parent
 	}
@@ -133,7 +133,7 @@ func cheminDuModule(gomod string) string {
 func (m Module) Fermeture(nom string, couches []Couche) (Perimetre, error) {
 	propre, ok := coucheNommee(nom, couches)
 	if !ok {
-		return Perimetre{}, fmt.Errorf("%w : couche %q absente de la liste des couches", ErrPerimetre, nom)
+		return Perimetre{}, fmt.Errorf("%w: layer %q absent from the layer list", ErrPerimetre, nom)
 	}
 	file, vus, err := m.paquetsDeDepart(propre, couches)
 	if err != nil {
@@ -161,7 +161,7 @@ func (m Module) paquetsDeDepart(propre Couche, couches []Couche) ([]string, map[
 		return nil, nil, err
 	}
 	if len(file) == 0 {
-		return nil, nil, fmt.Errorf("%w : %s", ErrRacineSansSource, propre.Racine)
+		return nil, nil, fmt.Errorf("%w: %s", ErrRacineSansSource, propre.Racine)
 	}
 	vus := map[string]bool{}
 	for _, p := range file {
@@ -211,12 +211,12 @@ func (m Module) fermerLesImports(nom string, file []string, vus map[string]bool,
 func (m Module) paquetsAssocies(propre Couche, couches []Couche) ([]string, error) {
 	for _, rel := range propre.PaquetsAssocies() {
 		if autre := coucheDuPaquet(rel, couches); autre != "" {
-			return nil, fmt.Errorf("%w : le paquet associe %s a la couche %s est de la couche %s, qui entre par sa valeur",
+			return nil, fmt.Errorf("%w: the associated package %s of layer %s belongs to layer %s, which enters by its value",
 				ErrPerimetre, rel, propre.Nom, autre)
 		}
 		noms, err := sourcesDuDossier(m.SurDisque(rel))
 		if err != nil || len(noms) == 0 {
-			return nil, fmt.Errorf("%w : paquet associe %s a la couche %s (%v)", ErrRacineSansSource, rel, propre.Nom, err)
+			return nil, fmt.Errorf("%w: package %s associated with layer %s (%v)", ErrRacineSansSource, rel, propre.Nom, err)
 		}
 	}
 	return propre.PaquetsAssocies(), nil
@@ -312,12 +312,12 @@ func (m Module) importsDuPaquet(rel string) ([]string, error) {
 	for _, nom := range noms {
 		f, err := parser.ParseFile(token.NewFileSet(), filepath.Join(dossier, nom), nil, parser.ImportsOnly)
 		if err != nil {
-			return nil, fmt.Errorf("imports de %s/%s : %w", rel, nom, err)
+			return nil, fmt.Errorf("imports of %s/%s: %w", rel, nom, err)
 		}
 		for _, imp := range f.Imports {
 			chemin, err := strconv.Unquote(imp.Path.Value)
 			if err != nil {
-				return nil, fmt.Errorf("imports de %s/%s : %w", rel, nom, err)
+				return nil, fmt.Errorf("imports of %s/%s: %w", rel, nom, err)
 			}
 			courant, ok := strings.CutPrefix(chemin, prefixe)
 			if !ok {
@@ -377,15 +377,15 @@ func valeursDesAmonts(nom string, rencontrees []string, valeurs map[string]strin
 	for _, a := range rencontrees {
 		v, ok := valeurs[a]
 		if !ok || v == "" {
-			return nil, fmt.Errorf("%w : la couche %s importe la couche %s, dont la valeur n est pas "+
-				"fournie", ErrPerimetre, nom, a)
+			return nil, fmt.Errorf("%w: layer %s imports layer %s, whose value is not "+
+				"provided", ErrPerimetre, nom, a)
 		}
 		out = append(out, v)
 	}
 	for a := range valeurs {
 		if !slices.Contains(rencontrees, a) {
-			return nil, fmt.Errorf("%w : valeur amont fournie pour %s, que la fermeture de %s ne "+
-				"rencontre pas (rencontrees : %v)", ErrPerimetre, a, nom, rencontrees)
+			return nil, fmt.Errorf("%w: upstream value provided for %s, which the closure of %s does not "+
+				"meet (met: %v)", ErrPerimetre, a, nom, rencontrees)
 		}
 	}
 	return out, nil

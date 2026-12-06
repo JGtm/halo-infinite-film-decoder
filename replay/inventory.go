@@ -286,7 +286,7 @@ func attachInventoryCoverage(ctx context.Context, doc *ReplayDocument, decoded [
 	}
 	cov := buildInventoryCoverage(decoded, built, doc.Inventory, droppedBeforeOrigin)
 	doc.Coverage.Inventory = cov
-	slog.InfoContext(ctx, "rejeu : couverture inventaire",
+	slog.InfoContext(ctx, "replay: inventory coverage",
 		"decodees", cov.Decoded,
 		"ecarteesAvantOrigine", cov.DroppedBeforeOrigin,
 		"ecarteesSansPiste", cov.Unpublished,

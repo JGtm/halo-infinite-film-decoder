@@ -97,7 +97,7 @@ func (a *assemblage) poserLesRechargements() {
 	reloads, cov := buildReloads(a.opt.Reloads, a.opt.ReloadStats, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
 	a.doc.Reloads = reloads
 	a.doc.Coverage.Reloads = &cov
-	slog.InfoContext(a.ctx, "rejeu : rechargements", "lus", cov.Read, "copies", cov.Copies, "sansJoueur", cov.WithoutPlayer,
+	slog.InfoContext(a.ctx, "replay: reloads", "lus", cov.Read, "copies", cov.Copies, "sansJoueur", cov.WithoutPlayer,
 		"avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "publies", cov.Published,
 		"tramesArretees", cov.StoppedFrames, "trames", cov.Frames)
 }

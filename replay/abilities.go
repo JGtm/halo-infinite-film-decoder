@@ -200,7 +200,7 @@ func buildAbilityCoverage(raw, clean, published []AbilityRead, noise int) Abilit
 // logAbilityCoverage journalise la couverture du calque — un rejet compté mais jamais
 // journalisé serait à moitié muet.
 func logAbilityCoverage(ctx context.Context, cov AbilityCoverage) {
-	slog.InfoContext(ctx, "rejeu : identite de capacite portee",
+	slog.InfoContext(ctx, "replay: carried ability identity",
 		"lectures", cov.Reads, "bruitDeBalayage", cov.ScanNoise,
 		"sansTrajectoirePubliee", cov.Unpublished, "publiees", cov.Published)
 }

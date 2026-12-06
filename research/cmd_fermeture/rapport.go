@@ -118,10 +118,10 @@ func (r *rapport) ouvrirFermeture() error {
 func creerTSV(dir, nom, entete string) (*os.File, error) {
 	f, err := os.Create(filepath.Join(dir, nom)) //nolint:gosec // repertoire verifie hors de data/
 	if err != nil {
-		return nil, fmt.Errorf("creation de %s : %w", nom, err)
+		return nil, fmt.Errorf("creating %s: %w", nom, err)
 	}
 	if _, err := fmt.Fprintln(f, entete); err != nil {
-		return nil, errors.Join(fmt.Errorf("ecriture de %s : %w", nom, err), f.Close())
+		return nil, errors.Join(fmt.Errorf("writing %s: %w", nom, err), f.Close())
 	}
 	return f, nil
 }

@@ -48,17 +48,17 @@ type FuncRange struct {
 func Charger(chemin string) (*Executable, error) {
 	brut, err := os.ReadFile(chemin) //nolint:gosec // chemin fourni par l'operateur, lecture seule
 	if err != nil {
-		return nil, fmt.Errorf("lecture de %s : %w", chemin, err)
+		return nil, fmt.Errorf("reading %s: %w", chemin, err)
 	}
 	f, err := pe.NewFile(newLecteurAt(brut))
 	if err != nil {
-		return nil, fmt.Errorf("format PE de %s : %w", chemin, err)
+		return nil, fmt.Errorf("PE format of %s: %w", chemin, err)
 	}
 	defer func() { _ = f.Close() }()
 
 	oh, ok := f.OptionalHeader.(*pe.OptionalHeader64)
 	if !ok {
-		return nil, fmt.Errorf("%s n'est pas un PE 64 bits", chemin)
+		return nil, fmt.Errorf("%s is not a 64-bit PE", chemin)
 	}
 	ex := &Executable{Base: oh.ImageBase}
 	for _, s := range f.Sections {
@@ -155,7 +155,7 @@ func newLecteurAt(b []byte) *lecteurAt { return &lecteurAt{b: b} }
 
 func (l *lecteurAt) ReadAt(p []byte, off int64) (int, error) {
 	if off < 0 || off >= int64(len(l.b)) {
-		return 0, fmt.Errorf("lecture hors image a %d", off)
+		return 0, fmt.Errorf("read outside the image at %d", off)
 	}
 	n := copy(p, l.b[off:])
 	return n, nil
