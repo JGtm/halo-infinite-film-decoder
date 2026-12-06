@@ -83,20 +83,20 @@ func logRoundBounds(ctx context.Context, matchID string, in *ScoreInput, cov *Sc
 	// exactement le cas que `logKeptSegments` vient de nommer. Trancher sur le compte faisait
 	// alors emettre « aucune borne posee » a la ligne suivante, contredisant le diagnostic fin.
 	if !bornes.Posed() {
-		slog.WarnContext(ctx, "rejeu : AUCUNE borne de manche posee sur un film a plusieurs manches — le numero "+
-			"de manche ne suit pas l'horloge, les compteurs restent ceux d'avant",
+		slog.WarnContext(ctx, "replay: NO round bound set on a multi-round film — the round number "+
+			"does not follow the clock, the counters stay those of before",
 			"match_id", matchID, "manches", cov.Rounds, "enregistrements", len(in.Records))
 		return
 	}
 	n := bornes.Outliers(in.Records)
 	if n > objectives.OutliersNominalMax {
-		slog.WarnContext(ctx, "rejeu : enregistrements hors de la fenetre de leur manche declaree AU-DELA DU "+
-			"NOMINAL — l'etiquetage de manche de ce film est a regarder",
+		slog.WarnContext(ctx, "replay: records outside the window of their declared round BEYOND THE "+
+			"NOMINAL — the round labelling of this film needs a look",
 			"match_id", matchID, "ecartes", n, "nominal_max", objectives.OutliersNominalMax,
 			"enregistrements", len(in.Records), "manches", cov.Rounds)
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : enregistrements hors de la fenetre de leur manche declaree, ecartes",
+	slog.InfoContext(ctx, "replay: records outside their declared round window, discarded",
 		"match_id", matchID, "ecartes", n, "enregistrements", len(in.Records),
 		"manches", cov.Rounds, "blocs_gardes", len(bornes.KeptSegments()))
 }
@@ -108,8 +108,8 @@ func logRoundBounds(ctx context.Context, matchID string, in *ScoreInput, cov *Sc
 // le consensus et ce slot ne s'accordent pas sur les bornes de la manche.
 func logKeptSegments(ctx context.Context, matchID string, bornes objectives.RoundBounds) {
 	for _, s := range bornes.KeptSegments() {
-		slog.WarnContext(ctx, "rejeu : bloc de manche GARDE hors de la fenetre consensuelle — le slot et le "+
-			"consensus ne s'accordent pas sur les bornes de cette manche",
+		slog.WarnContext(ctx, "replay: round block KEPT outside the consensus window — the slot and the "+
+			"consensus disagree on the bounds of this round",
 			"match_id", matchID, "slot", s.Slot, "manche", s.Round,
 			"debut_ms", s.FromMS, "fin_ms", s.ToMS, "ecart_ms", s.GapMS, "enregistrements", s.Records)
 	}
@@ -125,14 +125,14 @@ func logScoreCoverage(ctx context.Context, matchID string, cov *ScoreCoverage, t
 		teams, players = len(tl.Teams), len(tl.Players)
 	}
 	if cov.TeamIdentity == ScoreIdentityUnresolved {
-		slog.WarnContext(ctx, "rejeu : identite des camps NON RESOLUE — courbes de score publiees sans equipe",
+		slog.WarnContext(ctx, "replay: camp identity NOT RESOLVED — score curves published without teams",
 			"match_id", matchID, "equipes", teams, "joueurs", players, "manches", cov.Rounds)
 	}
 	if cov.Truncated {
-		slog.WarnContext(ctx, "rejeu : lecture des enregistrements TRONQUEE — courbes de score incompletes",
+		slog.WarnContext(ctx, "replay: record reading TRUNCATED — incomplete score curves",
 			"match_id", matchID, "points", cov.Points)
 	}
-	slog.InfoContext(ctx, "rejeu : courbe de score",
+	slog.InfoContext(ctx, "replay: score curve",
 		"match_id", matchID, "identiteEquipes", cov.TeamIdentity, "manches", cov.Rounds,
 		"modePorte", cov.ModeSupported, "equipes", teams, "joueurs", players, "points", cov.Points)
 }
@@ -150,9 +150,9 @@ func logHoldThreshold(ctx context.Context, matchID string, r *holdThresholdReadi
 		"ecartes", r.rejected, "table", r.table, "tableContredite", r.tableDisagrees,
 		"unTicParPoint", r.oneTickPerPoint}
 	if r.tableDisagrees {
-		slog.WarnContext(ctx, "rejeu : seuil de garde de la colline — la table de la variante "+
-			"contredit le film, le film prime", attrs...)
+		slog.WarnContext(ctx, "replay: hill guard threshold — the variant table "+
+			"contradicts the film, the film wins", attrs...)
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : seuil de garde de la colline", attrs...)
+	slog.InfoContext(ctx, "replay: hill hold threshold", attrs...)
 }

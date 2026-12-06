@@ -124,7 +124,7 @@ func traiter(racine, id string, opt grenadeids.Options, rg reglages) error {
 	}
 	dec, st, err := grenadeids.LireDecrements(racine, id)
 	if err != nil {
-		return fmt.Errorf("inventaire i22 : %w", err)
+		return fmt.Errorf("inventory i22: %w", err)
 	}
 	occ := grenadeids.FiltrerParTi(rel.Occurrences, rg.ti)
 	app := grenadeids.Apparier(occ, dec, rg.toleranceUS)

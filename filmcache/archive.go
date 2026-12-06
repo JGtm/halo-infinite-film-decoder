@@ -64,7 +64,7 @@ func MesurerOccupation(ctx context.Context, root string) (Occupation, error) {
 			return occ, nil
 		}
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return occ, fmt.Errorf("filmcache: mesure de %s : %w", dossier, err)
+			return occ, fmt.Errorf("filmcache: sizing of %s: %w", dossier, err)
 		}
 	}
 	return occ, nil

@@ -16,10 +16,10 @@ import (
 func LoadMapQuantCatalogBytes(origine string, octets []byte) (*MapQuantCatalog, error) {
 	var c MapQuantCatalog
 	if err := json.Unmarshal(octets, &c); err != nil {
-		return nil, fmt.Errorf("catalogue de bornes invalide (%s) : %w", origine, err)
+		return nil, fmt.Errorf("bounds catalog invalid (%s): %w", origine, err)
 	}
 	if c.SchemaVersion != MapQuantSchemaVersion {
-		return nil, fmt.Errorf("catalogue de bornes en version %d, attendu %d (%s)",
+		return nil, fmt.Errorf("bounds catalog is version %d, expected %d (%s)",
 			c.SchemaVersion, MapQuantSchemaVersion, origine)
 	}
 	return &c, nil

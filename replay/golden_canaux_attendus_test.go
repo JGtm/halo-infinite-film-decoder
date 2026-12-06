@@ -1,9 +1,9 @@
 package replay
 
-// golden_canaux_attendus_test.go — CE QUE LES CINQ CANAUX FIGES RENDENT, BUILD PAR BUILD.
+// golden_canaux_attendus_test.go — CE QUE LES SIX CANAUX FIGES RENDENT, BUILD PAR BUILD.
 //
 // Chaque entree dit les lectures du canal et ce que le document en publie. Ces nombres se REMESURENT avec les fichiers
-// (`go test ./replay/ -run 'TestGolden(Repliques|Gestes|Vitalites|Collages|Apparence)Fige' -v`), jamais a la main.
+// (`go test ./replay/ -run 'TestGolden(Repliques|Gestes|Vitalites|Collages|Apparence|CommandesTenues)Fige' -v`), jamais a la main.
 
 // attendusRepliques : lectures (repliques et annonces), puis `chatter` et `announcements` publies.
 var attendusRepliques = map[string]attenduCanal{
@@ -39,4 +39,12 @@ var attendusApparence = map[string]attenduCanal{
 	"000d5950": {8, [2]int{8, 0}}, "a521164d": {28, [2]int{28, 0}}, "60ae07c4": {8, [2]int{8, 0}},
 	"11de8353": {28, [2]int{28, 0}}, "111fa685": {25, [2]int{25, 0}}, "e5adf7b2": {28, [2]int{28, 0}},
 	"bcb6d393": {11, [2]int{11, 0}}, "fb1a1a72": {8, [2]int{8, 0}},
+}
+
+// attendusCommandesTenues : commandes tenues lues, puis le pas des entrees (`coverage.stances.control.stepUs`, microsecondes)
+// et `coverage.stances.control.published`.
+var attendusCommandesTenues = map[string]attenduCanal{
+	"000d5950": {1465, [2]int{16679, 955}}, "a521164d": {1, [2]int{0, 1}}, "60ae07c4": {2500, [2]int{16678, 1148}},
+	"11de8353": {3449, [2]int{33372, 1708}}, "111fa685": {4096, [2]int{33393, 1838}}, "e5adf7b2": {3748, [2]int{33360, 1961}},
+	"bcb6d393": {1034, [2]int{16678, 568}}, "fb1a1a72": {1600, [2]int{16672, 1002}},
 }

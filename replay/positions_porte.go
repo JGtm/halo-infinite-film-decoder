@@ -239,7 +239,7 @@ func (c couverturePorte) poserSur(ctx context.Context, tc *TrackCoverage, matchI
 		return
 	}
 	// JOURNALISE, JAMAIS AVALE (regle n° 3 du depot) : ces positions ne sont pas publiees.
-	slog.InfoContext(ctx, "rejeu : porte des positions de bipede",
+	slog.InfoContext(ctx, "replay: carrying of biped positions",
 		"match_id", matchID, "avantCreation", c.AvantCreation,
 		"viesAvantPremiereCreation", c.ViesAvantPremiereCreation, "horsEmprise", c.HorsEmprise,
 		"slotsArmes", c.SlotsArmes, "slotsDesarmes", c.SlotsDesarmes)

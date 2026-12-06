@@ -277,7 +277,7 @@ func logPlacementCoverage(ctx context.Context, c *EquipmentPlacementCoverage) {
 	if c == nil {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : poses d'equipement",
+	slog.InfoContext(ctx, "replay: equipment placements",
 		"balaye", c.Scanned, "calibre", c.Calibrated, "decoupage", c.Widths, "poses", c.Placements,
 		"nommees", c.Named, "autres", c.Other,
 		"avecPoseur", c.WithOwner, "avecCap", c.WithHeading,

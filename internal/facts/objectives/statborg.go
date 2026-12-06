@@ -95,18 +95,18 @@ func diagnosticsDuStatborg(l signaux.LectureDuStatborg, film *source.Film, match
 	var diag constat.Diagnostics
 	if l.ChunksDatables == 0 {
 		diag.Signaler(constat.Diagnostic{Code: DiagFilmSansManifeste, Niveau: constat.NiveauInfo,
-			Message: "objectives: film sans chunk decrit par le manifeste — rien a dater",
+			Message: "objectives: film without a chunk described by the manifest — nothing to date",
 			Attrs:   []any{"match_id", matchID, "chunks_du_film", filmChunkCount(film)}})
 	}
 	if l.Tronque {
 		diag.Signaler(constat.Diagnostic{Code: DiagStatborgTronque, Niveau: constat.NiveauWarn,
-			Message: "statborg: plafond d'enregistrements atteint, lecture tronquee",
+			Message: "statborg: record ceiling reached, read truncated",
 			Attrs: []any{"match_id", matchID, "records", len(l.Records),
 				"limite", signaux.StatborgEnregistrementsMax, "chunk", l.ChunkTronque}})
 	}
 	if l.BandeParDefaut {
 		diag.Signaler(constat.Diagnostic{Code: DiagStatborgBandeParDefaut, Niveau: constat.NiveauWarn,
-			Message: "statborg: aucune table de datums ne porte la bande des joueurs, lecture limitee aux huit premiers",
+			Message: "statborg: no datum table carries the players band, read limited to the first eight",
 			Attrs: []any{"match_id", matchID, "blocs_refuses", l.BlocsDeDatumsRefuses,
 				"slot_max", signaux.StatborgSlotBandeSure}})
 	}

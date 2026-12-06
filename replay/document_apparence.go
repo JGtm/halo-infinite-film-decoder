@@ -70,7 +70,7 @@ func (a *assemblage) poserLesApparences() {
 		a.doc.Roster[i].Appearance = appearanceDuDocument(ap)
 	}
 	a.apparenceCov = &cov
-	slog.InfoContext(a.ctx, "rejeu : apparence", "paires", cov.Pairs, "brut", cov.Raw, "nonChargees", cov.Unloaded,
+	slog.InfoContext(a.ctx, "replay: appearance", "paires", cov.Pairs, "brut", cov.Raw, "nonChargees", cov.Unloaded,
 		"changees", cov.Changed, "buildInconnu", cov.UnknownBuild, "sansEntree", cov.Unmatched)
 }
 

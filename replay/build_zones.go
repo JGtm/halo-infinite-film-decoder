@@ -62,11 +62,11 @@ func (p *ti13Partage) lire(ctx context.Context) {
 	p.fait = true
 	sc, err := grammar.ScanManagedProperties(p.fc)
 	if err != nil {
-		slog.InfoContext(ctx, "rejeu : proprietes ti=13 illisibles — rejeu sans etat de zone ni jauge de retour",
+		slog.InfoContext(ctx, "replay: unreadable ti=13 properties — replay without zone state or return gauge",
 			"err", err, "match_id", p.matchID)
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : proprietes ti=13 balayees",
+	slog.InfoContext(ctx, "replay: ti=13 properties swept",
 		"match_id", p.matchID, "slots", sc.Slots, "records", sc.Records, "marches", sc.Walked,
 		"cassees", sc.Broken, "chainees", sc.Chained, "lectures", len(sc.Reads),
 		"recordsImageCle", sc.KeyRecords, "fermesImageCle", sc.KeyClosed,
@@ -87,7 +87,7 @@ func (p *ti13Partage) lire(ctx context.Context) {
 // zones, arrivent ici SANS catalogue et ne paient rien de ce cote.
 func decodeFilmZoneReads(ctx context.Context, p *ti13Partage, garde bool) (reads, keyReads []grammar.ManagedPropertyRead) {
 	if !garde {
-		slog.DebugContext(ctx, "rejeu : aucune zone au catalogue — proprietes ti=13 non consommees par les zones",
+		slog.DebugContext(ctx, "replay: no zone in the catalog — ti=13 properties not consumed by zones",
 			"match_id", p.matchID)
 		return nil, nil
 	}
@@ -115,11 +115,11 @@ func decodeFilmFlagGaugeWalk(ctx context.Context, matchID string, m grammar.Prop
 		return nil
 	}
 	if err != nil {
-		slog.InfoContext(ctx, "rejeu : marche des trames illisible — jauge de retour du drapeau lue par la passe seule",
+		slog.InfoContext(ctx, "replay: frame walk unreadable — flag-return gauge read by the standalone pass",
 			"err", err, "match_id", matchID)
 		return nil
 	}
-	slog.InfoContext(ctx, "rejeu : proprietes ti=13 lues par la marche",
+	slog.InfoContext(ctx, "replay: ti=13 properties read by the walk",
 		"match_id", matchID, "trames", m.Stats.Trames, "tramesNonLues", m.Stats.TramesNonLues,
 		"records", m.Stats.Records, "lectures", len(m.Lectures))
 	return m.Lectures
@@ -163,20 +163,20 @@ func logZoneStatesCoverage(ctx context.Context, matchID string, cov *ZonesCovera
 		// qu'aucune capture ne rattache, des rampes que la grappe ne localise pas, ou des
 		// periodes designees que la grappe ne localise pas. La methode voyage donc DANS le
 		// message — sans elle, le meme chiffre se lirait de trois facons.
-		slog.WarnContext(ctx, "rejeu : appariements ECARTES — zones absentes de l'etat publie",
+		slog.WarnContext(ctx, "replay: pairings DISCARDED — zones absent from the published state",
 			"match_id", matchID, "methode", cov.Method, "nonApparies", cov.Unpaired,
 			"apparies", cov.Paired, "captures", cov.Captures, "attribuees", cov.Attributed)
 	}
 	if cov.OwnerUnpaired > 0 {
-		slog.WarnContext(ctx, "rejeu : zones SANS canal de proprietaire elu — zones absentes de l'etat publie",
+		slog.WarnContext(ctx, "replay: zones WITHOUT an elected owner channel — zones absent from the published state",
 			"match_id", matchID, "sansProprietaire", cov.OwnerUnpaired, "apparies", cov.Paired,
 			"seuilAccord", zoneOwnerMinAgreements)
 	}
 	if cov.UnknownOwner > 0 {
-		slog.WarnContext(ctx, "rejeu : valeurs de proprietaire INCONNUES — intervalles non ouverts",
+		slog.WarnContext(ctx, "replay: UNKNOWN owner values — intervals not opened",
 			"match_id", matchID, "valeurs", cov.UnknownOwner)
 	}
-	slog.InfoContext(ctx, "rejeu : etat des zones",
+	slog.InfoContext(ctx, "replay: zone state",
 		"match_id", matchID, "methode", cov.Method, "catalogue", cov.Catalog,
 		"slots", cov.Slots, "apparies", cov.Paired, "nonApparies", cov.Unpaired,
 		"sansProprietaire", cov.OwnerUnpaired, "intervalles", cov.Spans,

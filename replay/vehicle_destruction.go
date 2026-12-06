@@ -338,7 +338,7 @@ func logVehicleDestructions(ctx context.Context, c VehicleDestructionCoverage) {
 	if c.Destroyed == 0 && c.Pieces == 0 {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : destructions de vehicule",
+	slog.InfoContext(ctx, "replay: vehicle destructions",
 		"detruits", c.Destroyed, "pieces", c.Pieces, "publiees", c.Published,
 		"parHumain", c.ByHuman, "parBot", c.ByBot, "destructeurAbsent", c.KillerAbsent,
 		"destructeurHorsRoster", c.KillerOutOfRoster, "destructeurAmbigu", c.KillerAmbiguous,

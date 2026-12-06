@@ -175,7 +175,7 @@ func logVehicleDeathTally(ctx context.Context, t vehicleDeathTally) {
 	if t.unmatched > 0 {
 		niveau = slog.LevelWarn
 	}
-	slog.Log(ctx, niveau, "rejeu : attribution des morts de vehicule",
+	slog.Log(ctx, niveau, "replay: attribution of vehicle deaths",
 		"lues", t.read, "appariees", t.matched, "viesFermees", t.closed,
 		"nonAppariees", t.unmatched, "queueRompue", t.tailDesync,
 		"perdues_slotAbsent", t.noSlot, "perdues_generationAbsente", t.noGen,

@@ -43,7 +43,7 @@ type chunk3 struct {
 }
 
 // errSansTempsForts : aucun chunk n est type « temps forts » au manifeste.
-var errSansTempsForts = errors.New("aucun chunk type temps forts au manifeste")
+var errSansTempsForts = errors.New("no highlights-type chunk in the manifest")
 
 // mesurerChunk3 recharge le film de `dir` AVEC son manifeste (`filmcache.LoadFilmDir`, le chemin
 // de la cuisson : `<racine>/film_manifests/<short8>.json` type chaque chunk) et confronte le compte

@@ -131,11 +131,11 @@ func mesurerGB1(fc *grammar.FilmContext) (mesureGB1, error) {
 	}
 	lay, err := fc.I0Layout()
 	if err != nil {
-		return m, fmt.Errorf("decoupage i0 illisible : %w", err)
+		return m, fmt.Errorf("unreadable i0 split: %w", err)
 	}
 	cre, _, err := fc.CreationsDeBipede() // memorisees : le filtre de production les relit
 	if err != nil {
-		return m, fmt.Errorf("creations : %w", err)
+		return m, fmt.Errorf("creations: %w", err)
 	}
 	m.compterCreations(cre)
 	if err := m.mesurerProd(fc, lay); err != nil {
@@ -231,7 +231,7 @@ func (m *mesureGB1) mesurerProd(fc *grammar.FilmContext, lay profile.I0Layout) e
 	opt.IsolationGapMS = 0
 	lus, tags, err := balayerAvecTags(fc, lay, opt)
 	if err != nil {
-		return fmt.Errorf("positions prod : %w", err)
+		return fmt.Errorf("production positions: %w", err)
 	}
 	prod := grammar.DropIsolated(lus, isolement)
 	m.positionsProd = len(prod)
@@ -249,7 +249,7 @@ func (m *mesureGB1) mesurerProd(fc *grammar.FilmContext, lay profile.I0Layout) e
 		}
 	}
 	if j != len(prod) {
-		return fmt.Errorf("%w : %d positions gardees par l isolement, %d rattachees", errEnTeteIntrouvable, len(prod), j)
+		return fmt.Errorf("%w: %d positions kept by the isolation, %d attached", errEnTeteIntrouvable, len(prod), j)
 	}
 	return nil
 }
@@ -325,7 +325,7 @@ const (
 )
 
 // errEnTeteIntrouvable : la reconstitution de l en-tete ne retombe pas sur le record publie.
-var errEnTeteIntrouvable = errors.New("en-tete reconstitue divergent du record publie par le marcheur")
+var errEnTeteIntrouvable = errors.New("rebuilt header differs from the record published by the walker")
 
 // balayerBrut joue le marcheur des positions filtre LEVE (`grammar.ToutesLesGenerations`, saturation
 // ecartee, aucun isolement) et rend, pour chaque record, son tag.
@@ -334,7 +334,7 @@ func balayerBrut(fc *grammar.FilmContext, lay profile.I0Layout) ([]grammar.Biped
 		Generations: grammar.ToutesLesGenerations()}
 	brut, tags, err := balayerAvecTags(fc, lay, opt)
 	if err != nil {
-		return nil, nil, fmt.Errorf("positions brutes : %w", err)
+		return nil, nil, fmt.Errorf("raw positions: %w", err)
 	}
 	return brut, tags, nil
 }
@@ -369,11 +369,11 @@ func balayerAvecTags(fc *grammar.FilmContext, lay profile.I0Layout, opt grammar.
 		return nil, nil, err
 	}
 	if len(brut) != len(tags) {
-		return nil, nil, fmt.Errorf("%w : %d records, %d appels du crochet", errEnTeteIntrouvable, len(brut), len(tags))
+		return nil, nil, fmt.Errorf("%w: %d records, %d hook calls", errEnTeteIntrouvable, len(brut), len(tags))
 	}
 	for i, p := range brut {
 		if slots[i] != p.Slot {
-			return nil, nil, fmt.Errorf("%w : record %d, slot %d relu %d", errEnTeteIntrouvable, i, p.Slot, slots[i])
+			return nil, nil, fmt.Errorf("%w: record %d, slot %d re-read as %d", errEnTeteIntrouvable, i, p.Slot, slots[i])
 		}
 	}
 	return brut, tags, nil

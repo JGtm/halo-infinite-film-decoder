@@ -71,7 +71,7 @@ func ouvrirTemoin(chemin string) (*lecteurTemoin, error) {
 	l := &lecteurTemoin{f: f, r: bufio.NewReaderSize(f, 1<<20)}
 	if _, err := l.lireLigne(); err != nil { // en-tete de colonnes
 		_ = f.Close()
-		return nil, fmt.Errorf("temoin %s : en-tete illisible : %w", chemin, err)
+		return nil, fmt.Errorf("witness %s: unreadable header: %w", chemin, err)
 	}
 	return l, nil
 }
@@ -106,7 +106,7 @@ func (l *lecteurTemoin) suivant() (*paquetTemoin, error) {
 	}
 	p, err := nouveauPaquetTemoin(cols)
 	if err != nil {
-		return nil, fmt.Errorf("ligne %d : %w", l.ligne, err)
+		return nil, fmt.Errorf("line %d: %w", l.ligne, err)
 	}
 	for {
 		c, err := l.lireLigne()
@@ -124,7 +124,7 @@ func (l *lecteurTemoin) suivant() (*paquetTemoin, error) {
 			return p, nil
 		}
 		if err := p.ajouter(c); err != nil {
-			return nil, fmt.Errorf("ligne %d : %w", l.ligne, err)
+			return nil, fmt.Errorf("line %d: %w", l.ligne, err)
 		}
 	}
 }
@@ -169,7 +169,7 @@ func nouveauPaquetTemoin(c []string) (*paquetTemoin, error) {
 		p.repriseCause, p.repriseDepart = cause, atoi(depart)
 	}
 	if p.taille < 0 || p.chunk < 0 || p.paquet < 0 {
-		return nil, fmt.Errorf("ligne P incomplete : %q", strings.Join(c, "\t"))
+		return nil, fmt.Errorf("incomplete P line: %q", strings.Join(c, "\t"))
 	}
 	return p, nil
 }

@@ -59,10 +59,10 @@ func Load(path string) (*Catalog, error) {
 	}
 	var c Catalog
 	if err := json.Unmarshal(raw, &c); err != nil {
-		return nil, fmt.Errorf("catalogue de l energie des equipements %s : %w", path, err)
+		return nil, fmt.Errorf("equipment energy catalog %s: %w", path, err)
 	}
 	if c.SchemaVersion != SchemaVersion {
-		return nil, fmt.Errorf("catalogue de l energie des equipements %s : version %d, %d attendue", path,
+		return nil, fmt.Errorf("equipment energy catalog %s: version %d, %d expected", path,
 			c.SchemaVersion, SchemaVersion)
 	}
 	return &c, nil

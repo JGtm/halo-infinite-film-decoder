@@ -35,7 +35,7 @@ func lireLesVerdicts(fc *grammar.FilmContext) (map[cleDePaquet]verdictNous, erro
 		out[cleDePaquet{d.Chunk, d.Index}] = verdictNous{fermee: d.Fermee, cause: d.Cause}
 	})
 	if err != nil {
-		return nil, fmt.Errorf("carte de fermeture detaillee : %w", err)
+		return nil, fmt.Errorf("detailed closure map: %w", err)
 	}
 	return out, nil
 }

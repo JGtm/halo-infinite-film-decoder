@@ -366,7 +366,7 @@ func trierLesPoses(p []RiftPose) {
 
 // logCarriedEquipmentCoverage sort la couverture du calque.
 func logCarriedEquipmentCoverage(ctx context.Context, cov CarriedEquipmentCoverage) {
-	slog.InfoContext(ctx, "rejeu : equipement porte",
+	slog.InfoContext(ctx, "replay: carried equipment",
 		"crees", cov.Created, "attaches", cov.Attached, "publies", cov.Published, "sansIdentite", cov.NoIdentity,
 		"avantOrigine", cov.BeforeOrigin, "finisAvantOrigine", cov.EndedBeforeOrigin,
 		"lecturesAvantOrigine", cov.ReadsBeforeOrigin, "sansIdentifiant", cov.NoGlobalID, "grenades", cov.Grenades,

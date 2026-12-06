@@ -65,11 +65,11 @@ import (
 )
 
 // errVoieInterrompue signale une voie arretee sans panique (runtime.Goexit) avant la fin de ses lectures.
-var errVoieInterrompue = errors.New("voie du balayage interrompue avant la fin de ses lectures")
+var errVoieInterrompue = errors.New("scan lane interrupted before the end of its reads")
 
 // errVoieArretee est ce que rend une valeur qu une voie n a pas lue parce que le balayage l a arretee :
 // personne ne l attend plus, c est une garde.
-var errVoieArretee = errors.New("voie du balayage arretee avant cette lecture")
+var errVoieArretee = errors.New("scan lane stopped before this read")
 
 // voie est une file serielle de lectures, sur sa goroutine et son contexte derive.
 type voie struct {
@@ -155,7 +155,7 @@ func (s *filmScan) demarrerLesVoies() *voiesDuBalayage {
 	}
 	if err := s.fc.Chauffer(); err != nil {
 		// Memorisee : les lectures des voies et de la chaine retrouvent la meme erreur, comme a un fil.
-		slog.DebugContext(s.ctx, "contexte chauffe avec un decoupage ou un registre illisible", "err", err)
+		slog.DebugContext(s.ctx, "context warmed up with an unreadable layout or registry", "err", err)
 	}
 	if !s.fc.EstChaud() {
 		return nil

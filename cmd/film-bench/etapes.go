@@ -66,11 +66,11 @@ func ecrireSuite(w io.Writer, film string, suite []Etape) error {
 // ecrireEtapes range, pour chaque film dans l'ordre du jeu, la suite de ses etapes sous `opt.etapes`.
 func ecrireEtapes(ctx context.Context, opt options, cs []Cible, stderr io.Writer) error {
 	if err := os.MkdirAll(filepath.Dir(opt.etapes), 0o750); err != nil {
-		return fmt.Errorf("dossier des etapes : %w", err)
+		return fmt.Errorf("steps directory: %w", err)
 	}
 	f, err := os.Create(opt.etapes) //nolint:gosec // sortie choisie par l'operateur
 	if err != nil {
-		return fmt.Errorf("etapes : %w", err)
+		return fmt.Errorf("steps: %w", err)
 	}
 	if err := ecrireToutesLesSuites(ctx, f, opt, cs, stderr); err != nil {
 		_ = f.Close()

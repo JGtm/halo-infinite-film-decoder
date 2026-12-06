@@ -400,7 +400,7 @@ func logVehicleShots(ctx context.Context, cov *VehicleCoverage, published int) {
 	if cov == nil {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : tirs en vehicule",
+	slog.InfoContext(ctx, "replay: vehicle shots",
 		"publies", published, "poses", cov.Shots, "ambigus", cov.ShotsAmbiguous,
 		"sansPosition", cov.ShotsUnplaced, "orphelinsHorsEpisode", cov.ShotsNoRide)
 }

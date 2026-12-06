@@ -51,7 +51,7 @@ const envRacineCache = "RDATA_SCAN_CACHE"
 func racineCache() string {
 	r := os.Getenv(envRacineCache)
 	if r == "" {
-		panic(envRacineCache + " absente : poser la racine du cache film (le dossier qui contient film_chunks/)")
+		panic(envRacineCache + " missing: set the film cache root (the directory that contains film_chunks/)")
 	}
 	return r
 }

@@ -337,7 +337,7 @@ func poserLesTraces(ctx context.Context, doc *ReplayDocument, sorted []grammar.B
 	// JOURNALISE, JAMAIS AVALE (regle n°3 du depot). Un artefact de decodage qui passe la
 	// porte des bornes n est pas un detail : il decadre la scene et fait disparaitre le fond
 	// de carte. Le compte doit se voir en production, meme quand le correctif marche.
-	slog.InfoContext(ctx, "rejeu : echantillons aberrants ecartes des bornes",
+	slog.InfoContext(ctx, "replay: outlier samples discarded from the bounds",
 		"match_id", doc.MatchID, "ecartes", ecartes, "seuil_etendues", boundsRejectSpreads)
 	return trackCov
 }
@@ -439,14 +439,14 @@ type TrackCoverage struct {
 func logTrackCoverage(ctx context.Context, matchID string, c TrackCoverage) {
 	c.journaliser(ctx, matchID)
 	if c.Gaps > 0 {
-		slog.InfoContext(ctx, "rejeu : lacunes de replication DANS une vie",
+		slog.InfoContext(ctx, "replay: replication gaps INSIDE a life",
 			"match_id", matchID, "lacunes", c.Gaps, "duree_ms", c.GapMS,
 			"vies", c.Published, "seuil_ms", lifeGapUS/1000)
 	}
 	if c.RefusedMinPoints == 0 {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : vies refusees par le seuil de publication",
+	slog.InfoContext(ctx, "replay: lives refused by the publication threshold",
 		"match_id", matchID, "vies", c.RefusedMinPoints, "points", c.RefusedPoints,
 		"seuil", c.MinPoints, "viesPubliees", c.Published)
 }

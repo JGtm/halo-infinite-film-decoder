@@ -57,7 +57,7 @@ type tableLueDAvance struct {
 
 // errFondInterrompu signale une tache de fond arretee sans panique (runtime.Goexit) avant d avoir
 // rendu toutes ses valeurs.
-var errFondInterrompu = errors.New("tache de fond du balayage interrompue avant la fin de ses lectures")
+var errFondInterrompu = errors.New("scan background task interrupted before the end of its reads")
 
 // attendue est une valeur que la tache rend. `pret` se ferme une fois, par la tache seule, apres
 // l ecriture de `val` ou de `panique` : un lecteur qui a recu de `pret` voit l une ou l autre.

@@ -35,7 +35,7 @@ func lireDenominateurFixe(chemin string) (map[string]int, error) {
 	}
 	f, err := os.Open(chemin) //nolint:gosec // chemin donne par l operateur, lu seulement
 	if err != nil {
-		return nil, fmt.Errorf("-denominateur-fixe : %w", err)
+		return nil, fmt.Errorf("-denominateur-fixe: %w", err)
 	}
 	defer func() { _ = f.Close() }()
 	sc := bufio.NewScanner(f)
@@ -52,7 +52,7 @@ func lireDenominateurFixe(chemin string) (map[string]int, error) {
 				}
 			}
 			if colFilm < 0 || colFixe < 0 {
-				return nil, errors.New("-denominateur-fixe : colonnes `film` et `fixe` absentes de l en-tete")
+				return nil, errors.New("-denominateur-fixe: columns `film` and `fixe` missing from the header")
 			}
 			continue
 		}
@@ -61,7 +61,7 @@ func lireDenominateurFixe(chemin string) (map[string]int, error) {
 		}
 		n, err := strconv.Atoi(champs[colFixe])
 		if err != nil {
-			return nil, fmt.Errorf("-denominateur-fixe : film %s : %w", champs[colFilm], err)
+			return nil, fmt.Errorf("-denominateur-fixe: film %s: %w", champs[colFilm], err)
 		}
 		out[champs[colFilm]] = n
 	}

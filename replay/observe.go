@@ -125,7 +125,7 @@ type stepClock struct{ last time.Time }
 // entre les deux appels.
 func (o Options) observe(ctx context.Context, step string, v any) {
 	if o.clock != nil && !strings.HasSuffix(step, ".stats") {
-		slog.DebugContext(ctx, "replay: balayage", "step", step, "duration", time.Since(o.clock.last))
+		slog.DebugContext(ctx, "replay: sweep", "step", step, "duration", time.Since(o.clock.last))
 		o.clock.last = time.Now()
 	}
 	if o.Observe != nil {

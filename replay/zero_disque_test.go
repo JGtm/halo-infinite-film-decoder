@@ -127,7 +127,7 @@ func TestZeroDisqueBuildFromFilm(t *testing.T) {
 	entrerDansUnRepertoireVide(t)
 
 	_, err = BuildFromFilm(context.Background(), "minifilm", "halo_infinite", film, Options{MapQuant: &entry})
-	attendu := fmt.Sprintf("aucun slot biped (ti=%d) dans les keyframes du film", grammar.BipedTypeIndex)
+	attendu := fmt.Sprintf("no biped slot (ti=%d) in the film keyframes", grammar.BipedTypeIndex)
 	switch {
 	case err == nil:
 		t.Fatal("BuildFromFilm a rendu un document sur la mini-bobine : elle n'a aucune image-cle " +

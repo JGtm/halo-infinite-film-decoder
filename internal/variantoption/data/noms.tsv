@@ -113,3 +113,59 @@ fcbeec04	FirefightOptions_teamRespawnCount
 fe0fb57c	MinigameOptions_ScorePerDeath
 fe38d1be	BastionOptions_controlAreaAttributeHealthMultiplier
 ff5aeb0c	FirefightOptions_reviveTimeSec
+#
+# SECOND BLOCK: THE OPTION KEYS OF THE SOURCE'S `MODES` TABLE. The same file of libfilmshell (`src/game/options_data.rs`, same licence,
+# same credit) lists, in its `MODES` table, the options of the Extraction, Gun Game and VIP modes by name; `OPTION_NAMES` does not name
+# them. Each name of that table (its `name:` field, or its only spelling when no `name:` field carries it) was hashed with the function
+# above and kept only when the hash is one that a film of the park writes and this table did not yet name; 50 names were kept this way.
+# The lines below are ordered by hash. The test of this package replays each of them like the 98 above.
+0718a665	VIPOptions_AutomaticVIPSelectionEnabled
+0c7cb72d	ExtractionOptions_ConcurrentActiveSites
+1a8aa563	VIPOptions_UseVIPScreenVFX
+1f7cf005	ExtractionOptions_ConversionPausesExtraction
+37753a1b	VIPOptions_ScorePerKillAsVIP
+3f6487ae	VIPOptions_NonVIPTraitSprintFullSpeed
+3fe3ecb8	VIPOptions_VIPTraitCamoIntensity
+4289ebee	ExtractionOptions_extractionConversionTimeSec
+42ed7948	ExtractionOptions_ConversionProgressAudio
+49901bd5	VIPOptions_ScorePerNonVIPKill
+4b7c8521	VIPOptions_NonVIPTraitMovementSpeedScalar
+5d5fc2f9	ExtractionOptions_DiscloseInteractions
+5fa31154	GunGameOptions_BackSmackDelevel
+615b3ec3	ExtractionOptions_siteIncomingTime
+629f7a1d	GunGameOptions_IgnoreMeleeKills
+6530be6a	VIPOptions_NonVIPTraitCamoIntensity
+74f5be07	VIPOptions_VIPTraitMovementSpeedScalar
+75345eef	ExtractionOptions_AlternateSiteOwnership
+7c0401c3	ExtractionOptions_NearCompletionMessageTime
+7f596cfa	ExtractionOptions_siteOwnershipEnum
+82aa8851	ExtractionOptions_extractionInitializationTimeSec
+8a42b959	GunGameOptions_belowLevelModifierPercent
+8cdfb5cc	VIPOptions_VIPTraitSprintEnabled
+9820e04a	VIPOptions_NonVIPTraitGravityScalar
+a0f95b15	ExtractionOptions_CheckpointIncrements
+a1130e22	ExtractionOptions_RetainExtractionProgress
+a4b415cc	VIPOptions_NonVIPTraitBottomlessClip
+a694733e	GunGameOptions_EnableBelowLevelModifier
+a6c9aa92	VIPOptions_NonVIPTraitShieldMultiplier
+a6e7e9e4	VIPOptions_VIPTraitSprintFullSpeed
+ab844bda	VIPOptions_VIPNavpointIgnoresCamo
+ac007ae9	VIPOptions_VIPTraitInfiniteAmmo
+ade92eca	VIPOptions_NonVIPTraitItemPickupAllowed
+aef75395	VIPOptions_VIPTraitBottomlessClip
+b03b84a2	VIPOptions_NonVIPTraitJumpScalar
+b174b418	VIPOptions_VIPTraitItemPickupAllowed
+b2766cc2	GunGameOptions_TeamLeveling
+b5c3bda1	ExtractionOptions_NearCompletionMessageEnabled
+c7432c2b	VIPOptions_ScorePerVIPKillAsVIP
+cc54662d	ExtractionOptions_SiteOrdering
+cf096c01	VIPOptions_VIPTraitJumpScalar
+d1195b26	VIPOptions_VIPTraitShieldMultiplier
+d233b04f	VIPOptions_NonVIPTraitInfiniteAmmo
+d5061f66	GunGameOptions_ExperienceIncrementPerLevel
+d5c9b7de	ExtractionOptions_SitesSpawnInSets
+dd37d3d5	VIPOptions_ScorePerVIPKill
+df670624	VIPOptions_NonVIPTraitSprintEnabled
+e183935e	ExtractionOptions_pauseTimeWhenObjectiveActive
+e925e582	VIPOptions_VIPTraitGravityScalar
+f72657a1	VIPOptions_occludeVIPNavpoint

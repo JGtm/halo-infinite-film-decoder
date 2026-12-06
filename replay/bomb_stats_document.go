@@ -122,7 +122,7 @@ func bombArmingsRead(doc *ReplayDocument) bool {
 // est journalisé ici, au même endroit et au même instant que le dénominateur `kills` qu'il
 // complète, donc jamais tu.
 func logBombStats(ctx context.Context, matchID string, c BombStatsCoverage, killsEcartes int) {
-	slog.InfoContext(ctx, "rejeu : statistiques d'objectif de l'Assaut",
+	slog.InfoContext(ctx, "replay: Assault objective statistics",
 		"match_id", matchID, "joueurs", c.Players, "explosions", c.Detonations,
 		"armements", c.Armings, "attribues", c.ArmingsAttributed,
 		"parLacher", c.ArmingsByDrop, "parRepli", c.ArmingsByActiveCarry,

@@ -40,13 +40,13 @@ func Racine(t testing.TB) string {
 		}
 		info, err := os.Stat(abs)
 		if err != nil || !info.IsDir() {
-			t.Fatalf("%s=%q ne designe pas un dossier existant (err=%v)", EnvRacineDonnees, dir, err)
+			t.Fatalf("%s=%q does not name an existing directory (err=%v)", EnvRacineDonnees, dir, err)
 		}
 		return abs
 	}
 	_, ce, _, ok := runtime.Caller(0)
 	if !ok {
-		t.Skip("racine des donnees de test indeductible (runtime.Caller a echoue)")
+		t.Skip("test data root cannot be deduced (runtime.Caller failed)")
 	}
 	for dir := filepath.Dir(ce); ; {
 		if _, err := os.Stat(filepath.Join(dir, "go.work")); err == nil {
@@ -54,7 +54,7 @@ func Racine(t testing.TB) string {
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			t.Skipf("%s absente et aucun go.work au-dessus de %s : brique prise seule", EnvRacineDonnees, filepath.Dir(ce))
+			t.Skipf("%s missing and no go.work above %s: brick taken alone", EnvRacineDonnees, filepath.Dir(ce))
 		}
 		dir = parent
 	}

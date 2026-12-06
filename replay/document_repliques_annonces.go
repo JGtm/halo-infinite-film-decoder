@@ -108,6 +108,6 @@ func (a *assemblage) poserLesAnnonces(in grammar.RepliquesLues, axe axeDeFrames)
 	ann, cov := buildAnnouncements(in, axe)
 	a.doc.Announcements = ann
 	a.doc.Coverage.Announcements = &cov
-	slog.InfoContext(a.ctx, "rejeu : annonces", "lues", cov.Read, "avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd,
+	slog.InfoContext(a.ctx, "replay: announcements", "lues", cov.Read, "avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd,
 		"reprises", cov.Merged, "publiees", cov.Published, "tramesArretees", cov.StoppedFrames, "trames", cov.Frames)
 }

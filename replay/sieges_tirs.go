@@ -65,7 +65,7 @@ func (pp *poseDesPlaces) lireLesPlacesDansLesTirs(ctx context.Context, fire []Fi
 		lues++
 	}
 	if contredits > 0 {
-		slog.InfoContext(ctx, "rejeu : tirs de place dont la vie qui tire n est pas l arrivant deduit — sans vote",
+		slog.InfoContext(ctx, "replay: seat shots whose shooting life is not the deduced arriving one — without a vote",
 			"tirs", contredits)
 	}
 	return lues, contestes, false

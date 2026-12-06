@@ -51,7 +51,7 @@ const MapCalloutsSchemaVersion = 1
 // (Lookup) ou map_id inconnu (LookupByID). Cas COURANT : toutes les cartes Forge ne sont pas
 // extraites, et une carte hors rotation n'a jamais été vue. L'appelant dégrade, il n'échoue
 // pas.
-var ErrCalloutsUnknownMap = errors.New("replay: carte absente du catalogue de callouts")
+var ErrCalloutsUnknownMap = errors.New("replay: map absent from the callouts catalog")
 
 // Provenance du polygone livré pour une carte.
 const (
@@ -153,14 +153,14 @@ type CalloutZone struct {
 func LoadMapCallouts(path string) (*MapCalloutsCatalog, error) {
 	blob, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("catalogue de callouts illisible (%s) : %w", path, err)
+		return nil, fmt.Errorf("callouts catalog unreadable (%s): %w", path, err)
 	}
 	var c MapCalloutsCatalog
 	if err := json.Unmarshal(blob, &c); err != nil {
-		return nil, fmt.Errorf("catalogue de callouts invalide (%s) : %w", path, err)
+		return nil, fmt.Errorf("callouts catalog invalid (%s): %w", path, err)
 	}
 	if c.SchemaVersion != MapCalloutsSchemaVersion {
-		return nil, fmt.Errorf("catalogue de callouts en version %d, attendu %d (%s)",
+		return nil, fmt.Errorf("callouts catalog is version %d, expected %d (%s)",
 			c.SchemaVersion, MapCalloutsSchemaVersion, path)
 	}
 	return &c, nil
@@ -176,7 +176,7 @@ func (c *MapCalloutsCatalog) Lookup(module string) (MapCalloutsEntry, error) {
 	}
 	e, ok := c.Maps[module]
 	if !ok {
-		return MapCalloutsEntry{}, fmt.Errorf("%w : %q", ErrCalloutsUnknownMap, module)
+		return MapCalloutsEntry{}, fmt.Errorf("%w: %q", ErrCalloutsUnknownMap, module)
 	}
 	return e, nil
 }
@@ -192,7 +192,7 @@ func (c *MapCalloutsCatalog) LookupByID(mapID string) (MapCalloutsEntry, error) 
 	}
 	e, ok := c.MapsByID[mapID]
 	if !ok {
-		return MapCalloutsEntry{}, fmt.Errorf("%w : map_id %q", ErrCalloutsUnknownMap, mapID)
+		return MapCalloutsEntry{}, fmt.Errorf("%w: map_id %q", ErrCalloutsUnknownMap, mapID)
 	}
 	return e, nil
 }

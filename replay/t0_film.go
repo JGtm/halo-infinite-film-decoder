@@ -366,7 +366,7 @@ func DetectT0Film(ctx context.Context, tracks []T0FilmTrack, frameIntervalMS int
 func t0FilmRefuse(ctx context.Context, cov *T0FilmCoverage, reason, matchID string) (*int64, *T0FilmCoverage) {
 	cov.Detected, cov.Reason = false, reason
 	slog.WarnContext(ctx,
-		"rejeu : premier mouvement NON date par le detecteur deprecie",
+		"replay: first movement NOT dated by the deprecated detector",
 		"match_id", matchID, "raison", reason, "pistes", cov.Tracks, "pistesEnMouvement",
 		cov.Moving, "rafale", cov.Burst, "margeMs", cov.MarginMs)
 	return nil, cov

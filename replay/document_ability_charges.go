@@ -212,7 +212,7 @@ func (b *abilityChargeBuilder) resolve(r types.AbilityCharge) (AbilityCharge, bo
 // logAbilityImpulseCoverage : un journal qui ne dirait que les publiées laisserait croire
 // que le canal n'a rien refusé.
 func logAbilityChargeCoverage(ctx context.Context, cov AbilityChargeCoverage) {
-	slog.InfoContext(ctx, "rejeu : charges d equipement",
+	slog.InfoContext(ctx, "replay: equipment charges",
 		"lectures", cov.Reads, "publiees", cov.Published,
 		"sansIdentite", cov.NoIdentity, "familleNonMesuree", cov.OtherFamily,
 		"attributionIndisponible", cov.NoResolver,

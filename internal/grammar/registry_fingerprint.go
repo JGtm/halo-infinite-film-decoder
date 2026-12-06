@@ -134,8 +134,8 @@ func DiagnosticRegistreInconnu(reg *Registry) (constat.Diagnostic, bool) {
 		return constat.Diagnostic{}, false
 	}
 	return constat.Diagnostic{Code: DiagRegistreInconnu, Niveau: constat.NiveauWarn,
-		Message: "empreinte du registre ECS du film INCONNUE — grammaire des composants suspecte " +
-			"(mise a jour du jeu ?) ; le film reste decode",
+		Message: "fingerprint of the film's ECS registry UNKNOWN — component grammar suspect " +
+			"(game update?); the film is still decoded",
 		Attrs: []any{"empreinte", reg.fingerprint, "empreinte_connue", KnownRegistryFingerprint,
 			"blocs", len(reg.Archetypes), "slots_non_vides", reg.namedSlots}}, true
 }

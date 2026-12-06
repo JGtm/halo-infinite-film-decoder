@@ -166,7 +166,7 @@ func (a *assemblage) poserLesRepliques() {
 	chatter, cov := buildChatter(in, a.doc.Tracks, axe, build)
 	a.doc.Chatter = chatter
 	a.doc.Coverage.Chatter = &cov
-	slog.InfoContext(a.ctx, "rejeu : repliques", "lues", cov.Read, "avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd,
+	slog.InfoContext(a.ctx, "replay: chatter lines", "lues", cov.Read, "avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd,
 		"publiees", cov.Published, "parLocuteur", cov.BySpeaker, "sansJoueur", cov.WithoutPlayer,
 		"bots", cov.Bots, "nommees", cov.Named, "sansNom", cov.Unnamed, "tramesArretees", cov.StoppedFrames, "trames", cov.Frames)
 	a.poserLesAnnonces(in, axe)

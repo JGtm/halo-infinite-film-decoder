@@ -192,7 +192,7 @@ func ScanManagedProperties(fc *FilmContext) (ManagedPropertyScan, error) {
 	}
 	band := observedSlotBand(fc, ManagedPropertyTypeIndex)
 	if len(band) == 0 {
-		return sc, fmt.Errorf("aucun slot d'archetype ti=%d dans les keyframes du film",
+		return sc, fmt.Errorf("no archetype slot ti=%d in the film keyframes",
 			ManagedPropertyTypeIndex)
 	}
 	sc.Slots = len(band)
@@ -229,7 +229,7 @@ func (c *FilmContext) managedPropertyArchetype() (Archetype, error) {
 		return Archetype{}, err
 	}
 	if !ok {
-		return Archetype{}, fmt.Errorf("archetype ti=%d absent du registre", ManagedPropertyTypeIndex)
+		return Archetype{}, fmt.Errorf("archetype ti=%d missing from the registry", ManagedPropertyTypeIndex)
 	}
 	return arch, nil
 }

@@ -75,7 +75,7 @@ func MarqueurDe(ti int) uint64 {
 // fausse et la mesure ne vaut rien.
 func VerifierMarqueurDeProduction() error {
 	if got := MarqueurDe(grammar.ProjectileTypeIndex); got != marqueurDeProduction {
-		return fmt.Errorf("derivation du marqueur fausse : MarqueurDe(%d) = 0x%06X, attendu 0x%06X",
+		return fmt.Errorf("wrong marker derivation: MarqueurDe(%d) = 0x%06X, expected 0x%06X",
 			grammar.ProjectileTypeIndex, got, marqueurDeProduction)
 	}
 	return nil
@@ -100,7 +100,7 @@ func AmbiguitesDuMarqueur(ti, blocs int) []int {
 func Ouvrir(racine, id string) (*Bobine, error) {
 	film, err := source.LoadDir(cheminFilm(racine, id), nil)
 	if err != nil {
-		return nil, fmt.Errorf("film illisible : %w", err)
+		return nil, fmt.Errorf("unreadable film: %w", err)
 	}
 	b := &Bobine{ID: id, film: film, TiProjectile: -1, MarqueurProd: marqueurDeProduction}
 	if v, lue := grammar.FilmMajorVersion(film); lue {

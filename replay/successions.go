@@ -103,7 +103,7 @@ func attributeSuccessions(ctx context.Context, tracks []Track, successions []Suc
 		}
 	}
 	c.fb.DeclencheN(fallback.NomVieDeBotParRelaisDeLaBase, claimed)
-	slog.InfoContext(ctx, "rejeu : fermetures par relais", "successions", len(successions),
+	slog.InfoContext(ctx, "replay: relay closures", "successions", len(successions),
 		"viesAttribuees", claimed, "chainesArretees", halted, "contestationsLeveesParTir", liftedByFire)
 }
 
