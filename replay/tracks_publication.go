@@ -412,6 +412,8 @@ type TrackCoverage struct {
 	// LifeEnds dit comment les pistes publiees finissent, lu dans le film (schema 123, tracks_fin_par_commande.go). Absent
 	// quand la lecture du joueur aux commandes n a pas eu lieu.
 	LifeEnds *LifeEndCoverage `json:"lifeEnds,omitempty"`
+	// EndCauses compte les causes de fin des pistes publiees (tracks_cause_de_fin.go) ; absent sans piste.
+	EndCauses *EndCauseCoverage `json:"endCauses,omitempty"`
 	// LA PLEINE CADENCE (cf. tracks_plein_debit.go) : trois compteurs, publies sur tout document.
 	//
 	//	FullRateSamples     les positions publiees dans `tracks[].fullRate`, toutes vies publiees

@@ -80,6 +80,9 @@ type finLue struct {
 	raison string
 	// relache est la frame du lacher de commande, pour [EndReasonReleased] seulement.
 	relache int
+	// ouverteALaFin : le corps est encore commande quand le film cesse d ecrire ([LifeEndCoverage.FilmEnd], ou
+	// [LifeEndCoverage.Open] sans piste suivante du slot).
+	ouverteALaFin bool
 }
 
 // finNature distingue les trois evenements qui ferment un corps ; [finAucune] : le corps est ouvert.
@@ -149,11 +152,11 @@ func finDeLaPiste(corps []corpsCommande, debut, suivante, frames int, cov *LifeE
 	}
 	if c.nature == finAucune || c.fin > suivante {
 		cov.Open++
-		return finLue{}
+		return finLue{ouverteALaFin: c.nature == finAucune && suivante == math.MaxInt}
 	}
 	if c.fin >= frames {
 		cov.FilmEnd++
-		return finLue{}
+		return finLue{ouverteALaFin: true}
 	}
 	switch c.nature {
 	case finRelache:
@@ -248,4 +251,5 @@ func (a *assemblage) poserLesFinsParCommande() {
 		}
 	}
 	a.trackCov.LifeEnds = &cov
+	a.finsLues = fins
 }
