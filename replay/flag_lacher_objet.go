@@ -25,7 +25,7 @@ func repositionFlagDrops(raws []flagCarryRaw, ctx flagCarryCtx, scan FlagCarrySc
 	// pour un lacher que la piste ne date pas ([flagFreeAtUnreadDrop]).
 	moved, prises := 0, map[types.LifeKey]bool{}
 	for i := range raws {
-		if !raws[i].closed || raws[i].endsHome() || raws[i].lacherNonLu {
+		if !raws[i].finSansRetour() || raws[i].lacherNonLu {
 			continue
 		}
 		if l, ok := flagFreeAtDrop(raws[i], ctx, scan); ok {
@@ -35,12 +35,12 @@ func repositionFlagDrops(raws []flagCarryRaw, ctx flagCarryCtx, scan FlagCarrySc
 	}
 	var finsNonLues []int64
 	for _, r := range raws {
-		if r.closed && !r.endsHome() && r.lacherNonLu {
+		if r.finSansRetour() && r.lacherNonLu {
 			finsNonLues = append(finsNonLues, r.t1)
 		}
 	}
 	for i := range raws {
-		if !raws[i].closed || raws[i].endsHome() || !raws[i].lacherNonLu {
+		if !raws[i].finSansRetour() || !raws[i].lacherNonLu {
 			continue
 		}
 		if l, ok := flagFreeAtUnreadDrop(raws[i], finsNonLues, ctx, scan, prises); ok {
@@ -50,6 +50,9 @@ func repositionFlagDrops(raws []flagCarryRaw, ctx flagCarryCtx, scan FlagCarrySc
 	}
 	return moved
 }
+
+// finSansRetour dit que le portage est clos par un lacher : ni capture, ni retour, ni rentree de l objet.
+func (r flagCarryRaw) finSansRetour() bool { return r.closed && !r.endsHome() }
 
 // reposeLeLacher pose le lacher au dernier point de la vie libre ; rend 1 quand la position change.
 func reposeLeLacher(r *flagCarryRaw, l flagFreeLife) int {

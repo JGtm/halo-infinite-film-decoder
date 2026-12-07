@@ -92,13 +92,10 @@ func causesDeFin(in causeDeFinInput) ([]string, EndCauseCoverage) {
 	victimes := victimesParJoueur(in.Eliminations)
 	derniere := dernieresVies(in.Tracks)
 	partis := joueursPartis(in)
-	avecLigne := make(map[string]bool, len(in.Players))
-	for _, p := range in.Players {
-		avecLigne[p.XUID] = true
-	}
+	avecLigne := joueursAvecLigne(in.Players)
 	out := make([]string, len(in.Tracks))
 	for i, t := range in.Tracks {
-		ouverte := in.OpenAtFilmEnd != nil && in.OpenAtFilmEnd[i] && derniere[i]
+		ouverte := in.ouverteALaFin(i) && derniere[i]
 		switch {
 		case montees[i] >= 0 && prendreUneVictime(victimes[t.XUID], montees[i]):
 			out[i] = EndCauseKilled
@@ -119,6 +116,20 @@ func causesDeFin(in causeDeFinInput) ([]string, EndCauseCoverage) {
 		cov.compter(out[i])
 	}
 	return out, cov
+}
+
+// joueursAvecLigne rend les joueurs qui ont une ligne au tableau des scores.
+func joueursAvecLigne(players []PlayerScore) map[string]bool {
+	avecLigne := make(map[string]bool, len(players))
+	for _, p := range players {
+		avecLigne[p.XUID] = true
+	}
+	return avecLigne
+}
+
+// ouverteALaFin dit que le corps de la piste `i` est encore commande quand le film cesse d ecrire.
+func (in causeDeFinInput) ouverteALaFin(i int) bool {
+	return in.OpenAtFilmEnd != nil && in.OpenAtFilmEnd[i]
 }
 
 // compter ajoute une cause a son compte.

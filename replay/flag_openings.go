@@ -40,13 +40,6 @@ type flagEntryNames struct {
 	bots map[int][]BotIdentity
 }
 
-// holder rend le joueur (xuid decimal, ou `bid(N.0)` d'un bot) que l'entree de l'entite `slot` nomme a `timeMS` dans la
-// manche `round`, ou vide.
-func (n *flagEntryNames) holder(slot, timeMS, round int) string {
-	x, _ := n.holderEtSource(slot, timeMS, round)
-	return x
-}
-
 // holderEtSource rend le joueur que l'entree nomme et dit s'il est un bot nomme par sa declaration.
 func (n *flagEntryNames) holderEtSource(slot, timeMS, round int) (string, bool) {
 	if n == nil || n.entries == nil {

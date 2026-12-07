@@ -17,6 +17,13 @@ import (
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
+// holder rend le joueur (xuid decimal, ou `bid(N.0)` d'un bot) que l'entree de l'entite `slot` nomme a `timeMS` dans la
+// manche `round`, ou vide : la lecture de [flagEntryNames.holderEtSource] sans sa source, que seuls les tests demandent.
+func (n *flagEntryNames) holder(slot, timeMS, round int) string {
+	x, _ := n.holderEtSource(slot, timeMS, round)
+	return x
+}
+
 // resolveurDuSiegeHuit : la ligne de l'entite 8 (slot de record 16) est celle du siege 8 depuis 1 s de film.
 func resolveurDuSiegeHuit(plages []types.RosterListing) *objectives.EntryResolver {
 	return objectives.NewEntryResolver(
