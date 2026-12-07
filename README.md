@@ -95,7 +95,7 @@ The readings are in `bench/releves/v1.5.0.tsv` and `bench/releves/v1.6.0.tsv` (p
 ## Install
 
 ```
-go get github.com/JGtm/halo-infinite-film-decoder@v1.7.0
+go get github.com/JGtm/halo-infinite-film-decoder@v1.9.0
 ```
 
 Works from any Go module; no `replace` directive is needed. The module requires
@@ -175,8 +175,8 @@ the table does not know.
 
 ## Credits
 
-- **Den** (libfilmshell, OpenSpartan, MIT): the tables of the score responses, of the medals, of the damage effects and of the variant option names, the width of several view A messages, the reading of the zone markers and of the stat definitions as a witness, and two methods (how a life ends, how a hit is applied). The credit header and the licence text sit next to each table; see [`NOTICE.md`](NOTICE.md).
-- **llampwall** (GitHub, repository `llampwall/installation-08`): the readings of the player's gestures and of the crouch and jump commands, of the shooter by control place, of the aims without a position, of the weapon in hand, of the ammunition carried, of the positions and aim at full rate, of the projectiles that stick to another entity, of the pad candidates and equipment pads, of the offset of a shot in its frame and of the slots on a damage line, all written again under this module's rules, the 3D replay reader built on this decoder, and the English wording of most error and log messages (translations of the contributor's copy, see [`NOTICE.md`](NOTICE.md)).
+- **Den** (libfilmshell, OpenSpartan, MIT): the tables of the score responses, of the medals, of the damage effects (with the weapon that owns each effect) and of the variant option names, the width of several view A messages, the reading of the zone markers and of the stat definitions as a witness, and two methods (how a life ends, how a hit is applied). The credit header and the licence text sit next to each table; see [`NOTICE.md`](NOTICE.md).
+- **llampwall** (GitHub, repository `llampwall/installation-08`): the readings of the player's gestures and of the crouch and jump commands, of the shooter by control place, of the aims without a position, of the weapon in hand, of the ammunition carried, of the positions and aim at full rate, of the projectiles that stick to another entity, of the pad candidates and equipment pads, of the offset of a shot in its frame, of the slots on a damage line and of the offsets of the barrels block of a weapon tag (`weaponcanon`, read with `hiweapon`), all written again under this module's rules, the 3D replay reader built on this decoder, and the English wording of most error and log messages (translations of the contributor's copy, see [`NOTICE.md`](NOTICE.md)).
 - **nuzzles** (the Rust parser `halo_api`): the method of reading a film's chunks on several threads, behind the parallelism of `replay.Options.Vitesse`; no code taken.
 
 ## License

@@ -1589,8 +1589,12 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	//   flag object. (4) `coverage.score.teamIdentity` `entry`: the camp of a team curve read from its scoreboard entry. (5) 50 more variant option
 	//   names. Baked content changes and fields are added. No layer revision goes up and `SchemaDesFaits` stays 32: a v128 artifact is republished
 	//   from its facts. Detail: `document_chronicle.go`.
-	if SchemaVersion != 129 {
-		t.Fatalf("SchemaVersion = %d, attendu 129 : incrémenter exige une raison écrite ci-dessus "+
+	// - 130 (2026-12-07, v1.9.0 : precision per weapon) : `shotStats[].weapons[]` (shots and hits per weapon), `offUnitDamage[]` (damage on vehicles and
+	//   objects, with the nature of an object), `projectileCreations[]` (the creation of every projectile), the weapon of a hit read from its damage
+	//   effect, and new counting rules; `coverage` and `sufficient` change meaning (coverage over the ordinary weapons, threshold 0.9). `grammar.Rev`
+	//   goes to `grammar-2026-12-07` and `SchemaDesFaits` 32 -> 34. Detail: `document_chronicle.go`.
+	if SchemaVersion != 130 {
+		t.Fatalf("SchemaVersion = %d, attendu 130 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)
 	}
 }

@@ -5084,3 +5084,24 @@ package replay
 // WITH IT        `SchemaDesFaits` stays 32: the facts file does not change. A schema 128 artifact whose layer revisions are the current ones is republished from its facts.
 //
 // THE PARK        a 128 artifact: verdict `republier` (or `redecoder` without its facts file). Regenerating is the user's decision.
+
+// v130 (2026-12-07, version v1.9.0, precision per weapon: the weapon of a hit read from its damage effect, the damage on vehicles and objects with the nature of an object, the creation of every projectile, the per-weapon bill of shots and hits, new counting rules, a sufficiency verdict on the ordinary weapons). Measured on films of Fiesta (and the other modes of the park) against the Halo API's own per-player figures: shots and hits within about 1.5 points for the bullet weapons when enough is read.
+//
+// FIRST: THE WEAPON OF A HIT. `hits[].w` is the weapon that the damage effect names (the weapon name of its label in `damagetag`, turned into an id by the weapon catalogue), else the weapon of the effect's single owner (`damageeffects.Effet.Proprietaire`, from the table taken from libfilmshell), else the weapon of the attacker's last shot in the two seconds before. Weapons are compared on the tag (the high 32 bits of the id). `coverage.hits` gains `weaponByEffect`, `weaponByOwner`, `weaponByLastShot`, `weaponNone` (sum = `published`) and `weaponShotDisagrees`. Before, only the last shot decided.
+//
+// SECOND: HITS ON BOTS. A hit whose victim is a bot is published in `hits[]` with `victimSlot` (the slot of the bot's track, no `victim`); `coverage.hits.botVictims` counts them. A bot has its own `shotStats[]` entry (`bot`, `bid`), wholly approximate, never sufficient.
+//
+// THIRD: OFF-TRACK DAMAGE. New layer `offUnitDamage[]`: one row per damage message whose unit hit has no player or bot track (`t`, `attacker`, `by`, `effect`, `w`, `target` = `vehicle` or `object`, `slot`, `gen`, `vehicle`, `part`, `objectKind`, `objectTag`, `objectName`), produced when the damage messages are read (same guard as `hits`). `coverage.hits` gains `offUnitVehicle`, `offUnitObject`, `offUnitPublished`, `offUnitOutOfAxis`, `offUnitObjectNoCreation`, `offUnitObjectKinded`, `offUnitObjectTagged`, `offUnitObjectNamed`, `objectCreations`, `objectCreationsDesynced`. The nature of an object is read at its creation by a new walk channel (`grammar-2026-12-07`).
+//
+// FOURTH: THE CREATION OF EVERY PROJECTILE. New layer `projectileCreations[]` (`t`, `tag`, `by`, `attacker`, `via`, `end`) and `coverage.projectiles.creations`. A secondary projectile of the Cremateur with no creator is attached to the chain of its unit by a fixed rule (`via: "cadence"`).
+//
+// FIFTH: THE BILL PER WEAPON AND THE COUNTING RULES. `shotStats[].weapons[]` (`shots`, `hits` to the hundredth, `shotsApprox`, `hitsApprox`); `shotStats[].hits` is the rounded sum of the per-weapon hits and `shots` follows the per-weapon rules of the tables `weaponcanon` (what a weapon's barrel fires, offsets measured by llampwall) and `precisionrules` (weapon roles, projectile types that count as a shot, damage-effect groups, coefficients measured on 2026-12-06): nothing written from the film's end minus 229 images on counts, melee, sword, grenades, collisions and the Disruptor's damage over time are no hits, the Energy Sword has no shot, secondary projectiles of the Cindershot, the Mangler and the Gravity Hammer count per projectile created. `Options.RandomStarts` (an INPUT of the caller: Fiesta, Castle Wars, Husky Raid) turns on the adjusted coefficients; false, only the physical rules apply.
+//
+// SIXTH: THE MEANING OF `coverage` AND `sufficient` CHANGES. `shotStats[].coverage` is the written shots of the ordinary weapons (one projectile per shot, every shot written) over their counted shots, not `shotEvents / shots`; a player with no ordinary weapon has a coverage of 0 and is never sufficient. `sufficient` needs a coverage of at least 0.9 (it was 0.7) and duplicates below 1.2.
+//
+// WHY THE VERSION GOES UP. Fields and layers are added and published values change (hits, shots, coverage, sufficiency, damage rows). The host decides the reprocessing of its replays on `SchemaVersion`.
+//
+// WHAT GOES UP    `SchemaVersion` 129 -> 130, and with it `publication-130`. `grammar.Rev` -> `grammar-2026-12-07` (two walk channels). `source`, `killsource` and `objectives` keep their revision (their fingerprints move because `types` and `grammar` gained types and channels they read; their output does not change), `profile` is untouched.
+// WITH IT        `SchemaDesFaits` 32 -> 34: the facts carry the projectile creations (33) and the object creations (34); older facts are refused.
+//
+// THE PARK        a 129 artifact: verdict `a redecoder` (the facts and the layer revision are older). Regenerating is the user's decision.
