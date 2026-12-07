@@ -158,6 +158,10 @@ stores decoded facts can compare the revision it stored with the current one (`d
 kill-feed revision) to know what to decode again. `revision` is the mechanism; `go test ./revision/` plays
 it.
 
+`decfilm.GrammarRev` and `decfilm.ProfileRev` give the revisions of the grammar and profile layers. A
+consumer that keeps decoded facts should compare them as well as `decfilm.Rev`: a grammar or profile
+change can alter the facts without moving the kill-feed revision.
+
 A film of a build, or of a chunk format, that the profile table does not list is never read as the nearest
 build: the decoder returns an error that names the build (`ErrUnknownBuild`, wrapped with it), counts it
 (`decfilm.UnknownBuildExpvarPairs`) and leaves the film aside. Supporting a new build means adding a
@@ -172,7 +176,7 @@ the table does not know.
 ## Credits
 
 - **Den** (libfilmshell, OpenSpartan, MIT): the tables of the score responses, of the medals, of the damage effects and of the variant option names, the width of several view A messages, the reading of the zone markers and of the stat definitions as a witness, and two methods (how a life ends, how a hit is applied). The credit header and the licence text sit next to each table; see [`NOTICE.md`](NOTICE.md).
-- **llampwall** (GitHub, repository `llampwall/installation-08`): the readings of the player's gestures and of the crouch and jump commands, of the shooter by control place, of the aims without a position, of the weapon in hand, of the ammunition carried, of the positions and aim at full rate, of the projectiles that stick to another entity, of the pad candidates and equipment pads, of the offset of a shot in its frame and of the slots on a damage line, all written again under this module's rules, and the 3D replay reader built on this decoder.
+- **llampwall** (GitHub, repository `llampwall/installation-08`): the readings of the player's gestures and of the crouch and jump commands, of the shooter by control place, of the aims without a position, of the weapon in hand, of the ammunition carried, of the positions and aim at full rate, of the projectiles that stick to another entity, of the pad candidates and equipment pads, of the offset of a shot in its frame and of the slots on a damage line, all written again under this module's rules, the 3D replay reader built on this decoder, and the English wording of most error and log messages (translations of the contributor's copy, see [`NOTICE.md`](NOTICE.md)).
 - **nuzzles** (the Rust parser `halo_api`): the method of reading a film's chunks on several threads, behind the parallelism of `replay.Options.Vitesse`; no code taken.
 
 ## License

@@ -157,13 +157,16 @@ message, and were not re-read in the executable.
 `hash` is `0x` and eight lowercase hexadecimal digits, the murmur3 x86 32-bit hash (seed 0) of the option's name in lowercase,
 which is all the film writes of it. `kind` is `bool` (value 0 or 1) or `number` (value a 32-bit float; a variant option of any
 other kind is not read). `name` is present only when the table of option names proves it: the hash of the name equals the hash of
-the film (`internal/variantoption/data/noms.tsv`, 98 names taken from libfilmshell, each replayed by its hash). An option the table
+the film (`internal/variantoption/data/noms.tsv`, 148 names taken from libfilmshell, the 98 of its `OPTION_NAMES` table and 50 more
+from its `MODES` table, each replayed by its hash). An option the table
 does not name stays published with its hash alone. A film whose variant sets no option publishes no `options`; a film whose
 variant is not read publishes no `rules` at all. The block `rules` exists as soon as the film sets an option, even when it
 sets none of the other rules. `coverage.rules.options` is `{read, named, unnamed}`: the options read, those the table names, those that stay a hash
 (`read = named + unnamed`). `coverage.rules` is present whenever the variant is read, even with no option (`read` 0), and absent
-when the film has no identity or its variant is not read. Measured on 41 films of the park: 409 hashes read, 365 named (89.2 %); the
-44 left are 9 distinct hashes, one of them (`0x8d9d0ac5`) on 36 films.
+when the film has no identity or its variant is not read. Measured with the 98 names of v1.7.0 on 41 films of the park: 409 hashes
+read, 365 named (89.2 %); the 44 left are 9 distinct hashes, one of them (`0x8d9d0ac5`) on 36 films. With the 148 names of v1.8.0,
+the distinct hashes left without a name on the replays of the maintainer's park (2,979 files) fall from 64 to 14; `0x8d9d0ac5` is
+still one of them (no source for its name was found).
 
 **Player table.** The body ends with 32 player records, one per slot of the match (the writer's bound, `0x28A00 / 0x1450`),
 occupied or vacant:
@@ -508,6 +511,17 @@ Against the API on the three VIP films of the corpus (24 players): time as VIP 2
 **Ambiguous victim.** A `killPersonalScore` action is given to an elimination only if no other frame claims it and the candidate actions of the window (the same frame, then the neighbouring one) do not exceed the rows of the frame, unless they all name the same victim;
 otherwise the elimination has no `victim` and `coverage.eliminations.victimAmbiguous` counts the row (the victim is never matched to the nearest one); the candidates are set aside so that no other elimination receives them silently. On 27 films the ambiguity is zero.
 
+**Victim from the kill feed.** An elimination that no `killPersonalScore` action names (the modes whose score responses carry
+no kill action: Big Team Battle flag, Total Control, Extraction, VIP) takes its victim from the film's kill feed, the (killer,
+victim) couples the host passes (`Options.MatchKills`), placed on the frame axis by `originMs`: when the feed names exactly one
+kill of the same killer within one frame, that kill's victim is published (added in v1.8.0). A score action keeps priority, and
+a row the actions leave ambiguous is never resolved by the feed. Several feed kills with different victims leave the row without
+a victim. `coverage.eliminations` gains `feedRead` (the feed was read and the document's origin is established), `victimFeed`
+(the part of `withVictim` the feed named) and `victimFeedAmbiguous` (rows the feed leaves without a victim). On 9 films of the
+park: 534 to 1,089 rows with a victim out of 1,144, none lost or changed; for each of the 555 victims added the victim's deaths
+counter rises on the scoreboard within 3 frames of the elimination. A film whose kill feed the host does not pass line by line
+keeps its rows without a victim.
+
 **Health and shield.** `vitals[]` publishes the health and the shield of each life at every change, one row per (instant, slot): `t` the frame, `ms` the instant in milliseconds
 from frame 0, `slot` the track slot, `sh` the shield as a fraction of a full shield (1 is full, up to 4; to the thousandth), `hp` the health as a fraction (0 to 1; to the thousandth) and
 `dead` on the first row of a life whose health is zero, written after the end of the track. They are the same fractions as `tracks[].points[].sh` and `.hp`, but `sh` is not capped at 1
@@ -734,6 +748,18 @@ domain: a record whose kills or deaths (2A, 2B) or assists (3A) channel is negat
 channel C, is misaligned and dropped; the signed points of the assists component (3B, 3D) are legitimate negatives. The identity
 bridge does not apply this rule: a film named by the bridge reads those components as they are.
 
+**Camp of a team score curve.** `scoreTimeline.teams[].teamId` names the camp behind each team row of the scoreboard;
+`coverage.score.teamIdentity` says which proof decided it, tried in this order: `a` (each row's final score equals one
+of the two registry scores, which differ), `a0` (one row only carries a score, the registry says X-0 and the row ends at
+exactly X), `b` (each row's frag total equals the frag sum of the identified players of one camp), `entry` (added in v1.8.0:
+the row's entry, component 57 above, is a team row and carries its team number; the entries must prove the scoreboard layout,
+each row must carry a single number and two rows two different numbers), `unresolved` (no proof: the curves are published
+without `teamId`). `entry` is read in the film and borrows nothing from the registry; it is tried last, so a document that `a`,
+`a0` or `b` resolves does not change. Before v1.8.0, a tied score with a bot or an unidentified player in a camp left the
+curves without a camp (`b` falls short of the camp's total): on the maintainer's park, 28 replays out of 1,457 had team curves
+without a camp, 22 of them Big Team Battle; `entry` gives a camp to 20 of the 28. The 8 left are 6 films of old builds whose
+entries do not prove the layout and 2 free-for-all matches.
+
 **Rounds played.** Component 56 of the same archetype (`statborg-round-outcomes`) is 64 bits, 32 two-bit round outcomes, zero until the
 round is played. The reader keeps the mask of rounds that ever show a non-zero outcome at a keyframe (`StatborgEntryStats.DecidedRounds`).
 A round is played when its number is at most the last decided round plus one (the round in progress). Records of a round beyond that
@@ -761,7 +787,7 @@ the biped archetype, so the decoder keeps each read until the end of the packet 
 biped. On 21 films, 3,230 lives are named by their controller as they are by the published tracks and none by a different human; the
 film `4f77afc1` shows lives of a bot (seat 1 from 1,101 s) published under the human who left that seat at 86 s.
 
-**How a body ends.** The same component tells how a life ends, and a second record tells the other way. A player who dies gives the body up (the closing read above); the game deletes the body some seconds later. A body that a round's end or a reset removes is deleted while a player still controls it, with no closing read. The decoder reads both, and does not judge them: the replay document publishes `tracks[].endReason`, `released` when the controller gives the body up (with `releaseFrame`, the frame of that read, on the document's axis), `deleted` when the body is deleted still controlled or when another player's read takes the slot with no deletion read in between, and nothing when no read says it, or when the body ends at the film's last frame or past it (the film stops writing and lets its lives go: not a life end, counted in `coverage.tracks.lifeEnds.filmEnd`). An end on the very frame where the slot's next track opens belongs to the track before. A DEL record is kept only when the walk saw its slot carry a biped of the record's generation (the two top bits of the id) and the packet's list start is proven; a DEL of a walk that starts at an unproven point does not unbind the world and is only counted (`coverage.tracks.lifeEnds.deletionsUnproven`). A body opens at the first read that puts a player in control and closes at the first release, deletion of the slot or read of another player; a track belongs to the last body opened at its first point, so the first `unit-control` read of the body bounds its birth with no time window. Measured on 99 films (18,006 tracks): 15,905 released, 546 deleted (37 of them by a taken slot), 906 with no controlled read (bots and old builds, mostly), 120 controlled with no end before the slot's next track, 529 ending at the film's last frame or past it, 96 unproven DELs. Of the 15,290 closed lives a kill claims, 15,113 end in a release from 2 frames before to 6 frames after the track's end and none beyond; of 653 closed lives with neither kill nor respawn countdown whose body is controlled to the end of the reads, 495 are deleted (16 by a taken slot), 158 have no published end (film end, no end read before the slot's next track, or no controlled read) and none is released. Whether a release is a death is the consumer's reading: a release also follows the end of a match, and libfilmshell counts a release as a death only where its scoreboard counts one.
+**How a body ends.** The same component tells how a life ends, and a second record tells the other way. A player who dies gives the body up (the closing read above); the game deletes the body some seconds later. A body that a round's end or a reset removes is deleted while a player still controls it, with no closing read. The decoder reads both, and does not judge them: the replay document publishes `tracks[].endReason`, `released` when the controller gives the body up (with `releaseFrame`, the frame of that read, on the document's axis), `deleted` when the body is deleted still controlled or when another player's read takes the slot with no deletion read in between, and nothing when no read says it, or when the body ends at the film's last frame or past it (the film stops writing and lets its lives go: not a life end, counted in `coverage.tracks.lifeEnds.filmEnd`). An end on the very frame where the slot's next track opens belongs to the track before. A DEL record is kept only when the walk saw its slot carry a biped of the record's generation (the two top bits of the id) and the packet's list start is proven; a DEL of a walk that starts at an unproven point does not unbind the world and is only counted (`coverage.tracks.lifeEnds.deletionsUnproven`). A body opens at the first read that puts a player in control and closes at the first release, deletion of the slot or read of another player; a track belongs to the last body opened at its first point, so the first `unit-control` read of the body bounds its birth with no time window. Measured on 99 films (18,006 tracks): 15,905 released, 546 deleted (37 of them by a taken slot), 906 with no controlled read (bots and old builds, mostly), 120 controlled with no end before the slot's next track, 529 ending at the film's last frame or past it, 96 unproven DELs. Of the 15,290 closed lives a kill claims, 15,113 end in a release from 2 frames before to 6 frames after the track's end and none beyond; of 653 closed lives with neither kill nor respawn countdown whose body is controlled to the end of the reads, 495 are deleted (16 by a taken slot), 158 have no published end (film end, no end read before the slot's next track, or no controlled read) and none is released. A release is not a death by itself: a release also follows the end of a round or of the match. The replay document decides each life's cause of end, `tracks[].endCause` (added in v1.8.0), with libfilmshell's rule: a life ends in a death only where the scoreboard counts one. The player's deaths counter must rise within 5 frames of the life's read end (`releaseFrame`, else `endFrame`); the life is then `killed` when an elimination names the player victim within one frame of the rise, `died` otherwise. With no counted death, the life is `filmEnd` when it ends on the last frame, or when it is the player's last life and its body is still controlled when the film stops; `left` when its body is deleted still controlled, it is the player's last life and the player is no longer listed; `roundEnd` when its body is released or deleted while the round clock is stopped; `unknown` otherwise. A counter rise goes to one life only, the nearest, and an elimination names one death only. `coverage.tracks.endCauses` counts each cause (the six counts sum to the published tracks), `unknownNoCounter` (unknown lives whose player has no scoreboard line: bots, unnamed lives), `deathsWithoutLife` (counter rises no life takes) and `deathsRead` (the scoreboard publishes a player). Measured on 15 films of the park (3,353 lives): 2,697 `killed`, 221 `died`, 134 `filmEnd`, 35 `left`, 187 `roundEnd`, 79 `unknown` (18 of them with no scoreboard line), no counter rise without a life.
 
 **Death and parenting.** An entity that dies writes its own dead-state component (`object-dead-state`, `i11` on archetypes 35 and 40) in the packet where it dies: a vehicle's carries the killer's player index and the damage effect, a biped's also the victim's player index. A biped inside a vehicle is not linked to it from the vehicle side; the biped's own parent-state component (`object-parent-state`, `i10`) is a transition, attached to a parent entity or free, and the last one before the biped's death says what it was in. A player killed with a destroyed vehicle is therefore read from two facts, with no time window: the biped's dead-state is written in the vehicle's death packet (or in a later packet that also writes the biped's free read), and the biped's last parent state before it was attached to the vehicle or to a part mounted on it. A death whose damage effect is the end-of-round cleanup (4208020) is not counted.
 
@@ -819,6 +845,10 @@ not above bursts), and `flagScript` is false.
 **Who holds a pick-up.** A pick-up of the flag is named by the identity bridge of the scoreboard slots (death instants, then the
 match sheet). The ones the bridge leaves without a player are named by the entry of their entity and the listing ranges of the
 players (`namedByEntry`), the reading that names the players of the score timeline; a pick-up the bridge names keeps its name.
+The listing ranges list humans only. When the entry designates a seat that no range covers at the instant of the
+pick-up, the pick-up is named by the bot that `BOT_METADATA` declares under the same index at that instant, when it is
+the only one and its identifier is read (`bid(N.0)`); two bots declared on the seat at once name none. These pick-ups
+are counted in `namedByEntry` and, among them, in `namedByBotEntry` (added in v1.8.0).
 `noBridge` counts what stays unnamed. A bot is named `bid(N.0)` by the bridge; its published lives carry the name of the bot
 (`tracks[].bot`), and the carry is placed on them when that name is unique in the roster (two bots of the same name place none). The team the film writes for a bot enters the flag layer's team table under its `bid`.
 
