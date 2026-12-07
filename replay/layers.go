@@ -143,7 +143,7 @@ var couchesDesCalques = map[string]string{
 	"frameCount":          grammar.Rev, // build.go `ouvrir` <- `frameSpan` sur les positions
 	"durationMs":          grammar.Rev, // build.go `ouvrir` <- frameCount x pas de temps
 	"bounds":              grammar.Rev, // tracks_publication.go `poserLesTraces` <- positions
-	"tracks":              grammar.Rev, // tracks_publication.go `poserLesTraces` <- FilmInputs.Positions ; tracks_fin_par_commande.go <- FilmInputs.UnitControls + BipedDeletions (la fin du corps)
+	"tracks":              grammar.Rev, // tracks_publication.go `poserLesTraces` <- FilmInputs.Positions ; tracks_fin_par_commande.go <- FilmInputs.UnitControls + BipedDeletions (la fin du corps) ; tracks_cause_de_fin.go `causesDeFin` judges `endCause` from `scoreTimeline` and `eliminations` (objectives) without decoding them: the substance stays the grammar's, and the recook verdict stays safe through `identity` (objectives), which is never guarded
 	"originMs":            grammar.Rev, // build_pistes.go `resolveOriginMs` <- FilmInputs.FilmClockOriginUS + fil des morts
 	"t0FilmMs":            grammar.Rev, // t0_horloge.go `poserLeCoupDEnvoi` <- FilmInputs.Horloges (ti=0 i5), premiere lecture qui court
 	"shots":               grammar.Rev, // build_pistes.go + vehicle_shots.go <- FilmInputs.Fire

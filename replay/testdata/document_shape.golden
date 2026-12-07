@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
-schema 128
-empreinte-stockee e25ce8da6dc25bba
-empreinte-servie e25ce8da6dc25bba
-empreinte-cuite 39a3219350a22e26
+schema 129
+empreinte-stockee c449d19670caefe8
+empreinte-servie c449d19670caefe8
+empreinte-cuite 374f11feb3279deb
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -524,6 +524,7 @@ Elimination
 EliminationCoverage
   BotEliminations json:"botEliminations,omitempty" int
   Eliminations json:"eliminations" int
+  FeedRead json:"feedRead,omitempty" bool
   HeadAmbiguous json:"headAmbiguous" int
   HeadGuarded json:"headGuarded" int
   HeadNo json:"headNo" int
@@ -536,8 +537,20 @@ EliminationCoverage
   PerfectUnknown json:"perfectUnknown" int
   PerfectYes json:"perfectYes" int
   VictimAmbiguous json:"victimAmbiguous,omitempty" int
+  VictimFeed json:"victimFeed,omitempty" int
+  VictimFeedAmbiguous json:"victimFeedAmbiguous,omitempty" int
   VictimPlaces json:"victimPlaces,omitempty" int
   WithVictim json:"withVictim" int
+EndCauseCoverage
+  DeathsRead json:"deathsRead" bool
+  DeathsWithoutLife json:"deathsWithoutLife" int
+  Died json:"died" int
+  FilmEnd json:"filmEnd" int
+  Killed json:"killed" int
+  Left json:"left" int
+  RoundEnd json:"roundEnd" int
+  Unknown json:"unknown" int
+  UnknownNoCounter json:"unknownNoCounter" int
 EquipmentChange
   From json:"from" int
   Gap json:"gap,omitempty" int
@@ -684,6 +697,7 @@ FlagCarriesCoverage
   HomeByObject json:"homeByObject" int
   MarkerConfirmed json:"markerConfirmed" int
   MarkerObserved json:"markerObserved" int
+  NamedByBotEntry json:"namedByBotEntry" int
   NamedByEntry json:"namedByEntry" int
   NeutralBirths json:"neutralBirths" int
   NeutralFlag json:"neutralFlag" bool
@@ -1627,6 +1641,7 @@ TeamScore
   Total json:"total,omitempty" []ScoreTick
 Track
   Bot json:"bot,omitempty" string
+  EndCause json:"endCause,omitempty" string
   EndFrame json:"endFrame,omitempty" int
   EndReason json:"endReason,omitempty" string
   FullRate json:"fullRate,omitempty" *FullRateTrack
@@ -1640,6 +1655,7 @@ Track
 TrackCoverage
   AvantCreation json:"avantCreation" int
   BodiesWithoutPosition json:"bodiesWithoutPosition" int
+  EndCauses json:"endCauses,omitempty" *EndCauseCoverage
   FullRateAimSamples json:"fullRateAimSamples" int
   FullRateSamples json:"fullRateSamples" int
   GapMS json:"gapMs" int
