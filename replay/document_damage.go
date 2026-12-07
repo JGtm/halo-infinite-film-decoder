@@ -24,7 +24,8 @@ package replay
 // inférieure à son total.
 //
 // UNE UNITE SANS PISTE N'EST PAS UN JOUEUR. Un message dont l'unité blessée n'a pas de piste à cette frame (un véhicule, un
-// objet) n'est ni publié ni compté : il n'est pas du dégât fait à un joueur. Une victime dont la piste n'a pas de xuid est un
+// objet) n'est pas une ligne de `damage[]` ni du dégât compté : il n'est pas du dégât fait à un joueur. Il est publié à part, dans
+// `offUnitDamage[]` (document_off_unit.go). Une victime dont la piste n'a pas de xuid est un
 // bot : la ligne n'a pas de `victim`, et le dégât compte pour l'auteur mais pour personne côté subi. Un auteur que le roster
 // ne résout pas (le décor, un bot) n'a pas de `attacker`. Un joueur qui se blesse lui-même ne se compte pas en infligé.
 

@@ -125,12 +125,12 @@ type Options struct {
 	Reloads     []types.ReloadRead
 	ReloadStats types.ReloadStats
 	// Repliques, Gestures, DrawnWeapons, Vitals : repliques, gestes, arme tiree, vitalites de la marche des trames et ce que leur canal a vu.
-	Repliques    grammar.RepliquesLues
-	Gestures     GestureInput
-	DrawnWeapons DrawnWeaponInput
-	Vitals       VitalsInput
-	// ProjectileAttaches : les projectiles qui se collent et ce que leur canal a vu (projectiles_colles.go).
-	ProjectileAttaches ProjectileAttachInput
+	Repliques           grammar.RepliquesLues
+	Gestures            GestureInput
+	DrawnWeapons        DrawnWeaponInput
+	Vitals              VitalsInput
+	ProjectileAttaches  ProjectileAttachInput   // les projectiles qui se collent et ce que leur canal a vu (projectiles_colles.go)
+	ProjectileCreations ProjectileCreationInput // les creations de tous les projectiles et ce que leur canal a vu (projectiles_crees.go)
 	// ControlHolds / ControlHoldStats : les commandes tenues de la vue de controle, en `stances[]` (document_stances_commandes.go).
 	ControlHolds     []types.ControlHold
 	ControlHoldStats types.ControlHoldStats
@@ -247,10 +247,10 @@ type Options struct {
 	// table du film est celle du DÉBUT du film. Vide = le registre retombe entièrement sur
 	// `PlayerIndices`, et le publie (`coverage.identity.filmTable.refus`).
 	FilmTable grammar.FilmPlayerTable
-	// TeamSize : la TAILLE D'EQUIPE officielle de la playlist du match (`regulation.toml
-	// [team_size]`), que le film n'ecrit pas (`repli_taille_d_equipe_du_mode`). 0 = non declaree :
+	// TeamSize : la TAILLE D'EQUIPE officielle de la playlist (`regulation.toml [team_size]`), que le film n'ecrit pas ; 0 = non declaree :
 	// la pose des places garde sa capacite estimee. Entree de DONNEES, comme ScoreboardTeams.
-	TeamSize int
+	TeamSize     int
+	RandomStarts bool // mode a armes aleatoires, pose par l'appelant : coefficients ajustes des touches (touches_regles.go)
 	// PlayerTeams est l'ÉQUIPE DE CHAQUE JOUEUR telle que le film l'écrit : `index de joueur ->
 	// désignateur` (`-1` = aucune équipe), lue par [grammar.ScanPlayerTeams] dans le composant
 	// i0 de ti=9.

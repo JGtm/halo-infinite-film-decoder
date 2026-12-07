@@ -1,0 +1,348 @@
+package replay
+
+// bilan_tirs.go — LE BILAN DES TIRS D'UN JOUEUR, PAR ARME : CE QUE L'API COMPTE, RAMENE DEPUIS CE QUE LE FILM ECRIT.
+//
+// Le film n'ecrit pas le nombre de tirs que l'API compte. Le jeu numerote les tirs de chaque joueur modulo 256, a CHAQUE tir, ecrit
+// ou non (document_numerotation.go) ; l'API compte un tir par projectile sorti du canon. Le bilan par joueur et par arme
+// ([ShotStat.Weapons]) tient les deux ensemble, selon la REGLE COMMUNE A TOUS LES MODES :
+//
+//	tirs = numerotation, moins les sauts attribues au Rayon de Sentinelle, plus ses coups (chargeur ou rafales),
+//	       plus les tirs que les armes a plusieurs projectiles tirent de plus (canon ou projectiles crees),
+//	       plus les projectiles secondaires du Marteau.
+//
+// Pour une arme ordinaire (un projectile par tir, tous ses tirs ecrits) le terme ajoute est nul : le total est la numerotation. Les
+// regles par arme sont dans `precisionrules/data/regles.tsv` ; ce fichier les applique :
+//
+//   - UN TIR ECRIT = UN TIR, range sous l'arme du tir ; un trou de numerotation (des tirs que le film n'ecrit pas) va a l'arme du tir
+//     qui le revele, l'arme tenue ;
+//   - le Rayon de Sentinelle (aucun tir ecrit) : les sauts de numerotation qu'une de ses rafales recouvre lui reviennent ; ses coups
+//     se lisent ensuite sur les baisses du chargeur (bilan_munitions.go), a defaut sur les rafales (approximatif) ;
+//   - le Calcineur : tirs ecrits fois les projectiles par tir du canon ([weaponcanon]) ;
+//   - une arme dont le film ecrit les projectiles crees (Cremateur, Dechiqueteur, Marteau) compte un tir par projectile cree
+//     (bilan_creations.go) ; le Pistolet a plasma compte un tir par projectile cree quand le tir en cree, sinon un ;
+//   - l'Epee n'a aucun tir ;
+//   - aucun tir ecrit apres le debut de la queue du film ([axeDeFrames.finDuMatchUS]) : l'API ne le compte pas.
+//
+// CE QUI EST APPROXIMATIF EST DIT. Une regle qui repose sur un repli (les rafales a defaut du chargeur, la batterie du Marteau a
+// defaut des projectiles crees, les tirs ecrits d'une arme dont les projectiles ne se lisent pas) porte ses tirs dans
+// [WeaponStat.ShotsApprox] ; un bot est approximatif en entier. Le bilan publie la part, jamais un verdict.
+
+import (
+	"cmp"
+	"fmt"
+	"math"
+	"slices"
+
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
+	"github.com/JGtm/halo-infinite-film-decoder/precisionrules"
+	"github.com/JGtm/halo-infinite-film-decoder/weaponcanon"
+)
+
+// queueDuFilmUS est la duree, en microsecondes, que l'API retranche a la fin du film : un tir ecrit apres elle n'est pas compte.
+// Mesure : la queue vaut 229 images de 33 ms (7,6 s) sur 1 170 matchs sur 1 362.
+const queueDuFilmUS = 7_557_000
+
+// finDuMatchUS rend l'instant du film (microsecondes) a partir duquel un tir ou une touche n'est plus compte : la fin de l'axe moins
+// la queue du film. Un axe sans pas, ou aussi court que la queue, n'a pas de fin : rien n'est retranche.
+func (a axeDeFrames) finDuMatchUS() uint64 {
+	duree := uint64(max(a.frames, 0)) * a.step //nolint:gosec // frames positif
+	if a.step == 0 || duree <= queueDuFilmUS {
+		return math.MaxUint64
+	}
+	return a.origin + duree - queueDuFilmUS
+}
+
+// WeaponStat est le bilan d'une arme d'un joueur : ses tirs et ses touches, et la part de chacun qui vient d'une regle ajustee ou
+// d'un repli. Un lecteur qui veut la precision de l'arme divise `hits` par `shots` ; il lit `shotsApprox` et `hitsApprox` pour
+// savoir ce que la valeur doit a une approximation.
+type WeaponStat struct {
+	// Weapon est l'identifiant global de l'arme, meme forme que [Shot.Weapon] ; absent pour les touches dont aucune source ne nomme l'arme.
+	Weapon string `json:"w,omitempty"`
+	// Shots est le nombre de tirs de l'arme (regle commune, cf. l'en-tete) ; Hits celui de ses touches, au centieme, coefficients compris
+	// (touches_regles.go).
+	Shots int     `json:"shots"`
+	Hits  float64 `json:"hits"`
+	// ShotsApprox est la part des tirs qui vient d'un repli, HitsApprox celle des touches qui vient d'un coefficient ajuste, d'une cible
+	// bot, objet ou vehicule, ou d'un projectile cree compte par un coefficient. Zero : le compte de l'arme n'en depend pas.
+	ShotsApprox int     `json:"shotsApprox,omitempty"`
+	HitsApprox  float64 `json:"hitsApprox,omitempty"`
+}
+
+// armeDuBilan est le bilan en cours d'une arme (par tag) d'un joueur.
+type armeDuBilan struct {
+	id                 uint64
+	shots, shotsApprox int
+	hits, hitsApprox   float64
+	// ecrits est le nombre de tirs ecrits de l'arme, instants leurs instants (microsecondes du film).
+	ecrits   int
+	instants []uint64
+}
+
+// armesDuJoueur range le bilan en cours de chaque arme d'un joueur, par tag d'arme (32 bits hauts de l'identifiant ; zero : aucune arme
+// nommee).
+type armesDuJoueur map[uint32]*armeDuBilan
+
+// total rend le nombre de tirs d'un joueur : la somme des tirs de ses armes.
+func (m armesDuJoueur) total() int {
+	n := 0
+	for _, a := range m {
+		n += a.shots
+	}
+	return n
+}
+
+// ordinaires rend, pour les armes que le film ecrit tir pour tir (celles dont le role est vide dans `regles.tsv` : un projectile par tir, tous
+// ecrits), les tirs ecrits et les tirs comptes. Le Rayon (aucun tir ecrit), l'Epee, le Calcineur et les armes dont les tirs se lisent sur les
+// projectiles crees n'y sont pas : leur compte ne se compare pas aux tirs ecrits.
+func (m armesDuJoueur) ordinaires() (ecrits, tirs int) {
+	for tag, a := range m {
+		if _, aRole := precisionrules.RoleDeLArme(tag); aRole {
+			continue
+		}
+		ecrits += a.ecrits
+		tirs += a.shots
+	}
+	return ecrits, tirs
+}
+
+// totalDesTouches rend les touches d'un joueur : la somme des touches de ses armes, coefficients compris.
+func (m armesDuJoueur) totalDesTouches() float64 {
+	n := 0.0
+	for _, a := range m {
+		n += a.hits
+	}
+	return n
+}
+
+// armesDuBilan range le bilan en cours de chaque arme, par joueur.
+type armesDuBilan map[string]armesDuJoueur
+
+// arme rend le bilan de l'arme `id` du joueur `cle`, cree au premier appel ; l'identifiant garde est celui du premier tir lu.
+func (b armesDuBilan) arme(cle string, id uint64) *armeDuBilan {
+	m := b[cle]
+	if m == nil {
+		m = armesDuJoueur{}
+		b[cle] = m
+	}
+	tag := tagDeLArme(id)
+	if id == 0 {
+		tag = 0
+	}
+	a := m[tag]
+	if a == nil {
+		a = &armeDuBilan{id: id}
+		m[tag] = a
+	}
+	return a
+}
+
+// bilanDesTirs compte, par joueur resolu, les tirs ecrits, la numerotation des tirs et les messages et touches.
+type bilanDesTirs map[string]*ShotStat
+
+func (b bilanDesTirs) de(cle string) *ShotStat {
+	if b[cle] == nil {
+		b[cle] = &ShotStat{XUID: cle}
+	}
+	return b[cle]
+}
+
+// bot marque la fiche de `cle` comme celle d'un bot de bid `bid` : elle n'a pas d'identifiant de joueur.
+func (b bilanDesTirs) bot(cle, bid string) *ShotStat {
+	s := b.de(cle)
+	s.XUID, s.Bid, s.Bot = "", bid, true
+	return s
+}
+
+// cleDuTireur rend la cle de bilan du joueur que l'index `i` designe a l'instant `ts` : son xuid pour un humain, la cle de son
+// entree de roster pour un bot (`bot`), faux quand l'index ne resout personne.
+func (r resolveurDeTouches) cleDuTireur(i int, ts uint64) (cle string, bot, ok bool) {
+	xuid, res := xuidALaFrame(r.humains, i, r.frameBornee(ts))
+	switch {
+	case res == destinataireResolu:
+		return xuid, false, true
+	case res == destinataireSansHumain:
+		if b, trouve := r.bots[i]; trouve {
+			return b.cle, true, true
+		}
+	}
+	return "", false, false
+}
+
+// botDuRoster est l'identite d'un bot du roster : la cle de son bilan et son identifiant stable.
+type botDuRoster struct{ cle, bid string }
+
+// botsDuRoster rend, par index de joueur du film, le bot que le roster y place.
+func botsDuRoster(roster []RosterEntry) map[int]botDuRoster {
+	out := map[int]botDuRoster{}
+	for _, e := range roster {
+		if !e.Bot {
+			continue
+		}
+		cle := "bot:" + e.Bid
+		if e.Bid == "" {
+			cle = fmt.Sprintf("bot#%d", e.FilmIndex)
+		}
+		out[e.FilmIndex] = botDuRoster{cle: cle, bid: e.Bid}
+	}
+	return out
+}
+
+// fiche rend la fiche de bilan de `cle`, marquee bot quand `bot`.
+func (b bilanDesTirs) fiche(cle string, bot bool, r resolveurDeTouches, i int) *ShotStat {
+	if bot {
+		return b.bot(cle, r.bots[i].bid)
+	}
+	return b.de(cle)
+}
+
+// compteurDeTirs porte ce que le compte des tirs d'un film lit et tient a jour.
+type compteurDeTirs struct {
+	r       resolveurDeTouches
+	in      HitInput
+	bilan   bilanDesTirs
+	armes   armesDuBilan
+	fin     uint64
+	numeros map[string]*numerotationDuTireur
+	// dernier est l'instant du dernier evenement de chaque joueur : un saut de numerotation s'etend de la depuis l'evenement qui le revele.
+	dernier map[string]uint64
+	rayons  map[string][]intervalleDeRafale
+}
+
+// compterLesTirs ajoute au bilan les tirs ecrits et la numerotation des tirs de chaque joueur, par arme, puis applique les regles par
+// arme que la numerotation ne suffit pas a donner (cf. l'en-tete du fichier).
+func compterLesTirs(fire []grammar.FireEvent, r resolveurDeTouches, in HitInput, bilan bilanDesTirs, armes armesDuBilan) {
+	c := &compteurDeTirs{r: r, in: in, bilan: bilan, armes: armes, fin: r.axe.finDuMatchUS(),
+		numeros: map[string]*numerotationDuTireur{}, dernier: map[string]uint64{}, rayons: rafalesDuRayon(in.Bursts, r)}
+	// LA NUMEROTATION EST CELLE D UN JOUEUR, pas celle d un index : deux humains successifs sur le meme index (un remplacant) ont chacun la leur,
+	// et le saut du premier numero du remplacant ne se compte pas contre le dernier du partant.
+	tries := slices.Clone(fire)
+	slices.SortStableFunc(tries, func(a, b grammar.FireEvent) int { return cmp.Compare(a.TimestampUS, b.TimestampUS) })
+	for _, e := range tries {
+		if e.HasShooter && e.TimestampUS < c.fin {
+			c.unTir(e)
+		}
+	}
+	c.appliquerLesRoles()
+}
+
+// unTir compte l'evenement de tir `e` : son saut de numerotation, rendu a l'arme du tir, sauf la part que le Rayon recouvre.
+func (c *compteurDeTirs) unTir(e grammar.FireEvent) {
+	cle, bot, ok := c.r.cleDuTireur(e.FilmIndex, e.TimestampUS)
+	if !ok {
+		return
+	}
+	if role, aRole := precisionrules.RoleDeLArme(tagDeLArme(e.WeaponID)); aRole && role == precisionrules.RoleEpee {
+		return
+	}
+	if c.numeros[cle] == nil {
+		c.numeros[cle] = &numerotationDuTireur{}
+	}
+	s := c.bilan.fiche(cle, bot, c.r, e.FilmIndex)
+	s.ShotEvents++
+	n := c.numeros[cle].saut(int(e.FireNumber), e.Unit.Slot, e.TimestampUS)
+	if trou := n - 1; trou > 0 && c.rayons[cle] != nil && recouvre(c.rayons[cle], c.dernier[cle], e.TimestampUS) {
+		rayon := c.armes.arme(cle, rayonDuCatalogue())
+		rayon.shots += trou
+		rayon.shotsApprox += trou
+		n -= trou
+	}
+	c.dernier[cle] = e.TimestampUS
+	a := c.armes.arme(cle, e.WeaponID)
+	a.shots += n
+	a.ecrits++
+	a.instants = append(a.instants, e.TimestampUS)
+}
+
+// rayonDuCatalogue rend l'identifiant du Rayon de Sentinelle tel que le catalogue des canons le donne.
+func rayonDuCatalogue() uint64 {
+	return weaponcanon.IDCatalogue(precisionrules.ArmesDuRole(precisionrules.RoleRayon)[0])
+}
+
+// appliquerLesRoles applique a chaque arme de chaque joueur la regle de son role : Epee sans tir, Calcineur par ses projectiles, les armes
+// dont les projectiles crees se lisent par ces projectiles.
+func (c *compteurDeTirs) appliquerLesRoles() {
+	creations := compterLesCreations(c.in, c.r, c.fin)
+	for cle, m := range c.armes {
+		for tag, a := range m {
+			role, ok := precisionrules.RoleDeLArme(tag)
+			if !ok {
+				continue
+			}
+			switch role {
+			case precisionrules.RoleMultiProjectile:
+				if canon, trouve := weaponcanon.Lookup(a.id); trouve && canon.ProjectilesParTir > 1 {
+					a.shots *= canon.ProjectilesParTir
+				}
+			case precisionrules.RoleCremateur, precisionrules.RoleDechiqueteur, precisionrules.RoleMarteau:
+				creations.remplacer(cle, role, a)
+			case precisionrules.RolePlasma:
+				creations.completerLePlasma(cle, a, c.r.axe)
+			}
+		}
+	}
+	creations.ajouterLesArmesSansTir(c.armes, c.bilan)
+	if c.in.RandomStarts {
+		creations.ajouterLesTouchesDuCremateur(c.armes)
+	}
+}
+
+// arreterLesBilans pose les armes de chaque joueur, calcule les deux rapports et le verdict, trie le bilan par xuid (les bots d'abord, sans xuid, par
+// identifiant) et complete la couverture de leur compte. Un bot n'est jamais suffisant.
+func arreterLesBilans(bilan bilanDesTirs, armes armesDuBilan, lecturePleine bool, cov *HitCoverage) []ShotStat {
+	stats := make([]ShotStat, 0, len(bilan))
+	for cle, s := range bilan {
+		s.Weapons = fichesDesArmes(armes[cle], s.Bot)
+		s.Shots = armes[cle].total()
+		s.Hits = int(math.Round(armes[cle].totalDesTouches()))
+		s.ecritsOrdinaires, s.tirsOrdinaires = armes[cle].ordinaires()
+		evaluerLaSuffisance(s, lecturePleine)
+		if s.Sufficient {
+			cov.Sufficient++
+		}
+		stats = append(stats, *s)
+	}
+	slices.SortFunc(stats, func(a, b ShotStat) int {
+		return cmp.Or(cmp.Compare(a.XUID, b.XUID), cmp.Compare(a.Bid, b.Bid))
+	})
+	cov.Players = len(stats)
+	return stats
+}
+
+// evaluerLaSuffisance calcule les rapports d'un joueur et son verdict de suffisance, sur ses tirs et ses touches du moment. La couverture
+// se mesure sur les seules armes ordinaires ([armesDuJoueur.ordinaires]) ; un joueur sans arme ordinaire a une couverture de 0 et n'est pas
+// suffisant : tout son compte repose sur des regles par arme, que la couverture ne peut pas controler.
+func evaluerLaSuffisance(s *ShotStat, lecturePleine bool) {
+	s.DamageDealt, s.DamageTaken = math.Round(s.DamageDealt*10)/10, math.Round(s.DamageTaken*10)/10
+	s.Coverage, s.Duplicates = 0, 0
+	if s.tirsOrdinaires > 0 {
+		s.Coverage = float64(s.ecritsOrdinaires) / float64(s.tirsOrdinaires)
+	}
+	if s.Hits > 0 {
+		s.Duplicates = float64(s.Messages) / float64(s.Hits)
+	}
+	s.Sufficient = !s.Bot && lecturePleine && s.tirsOrdinaires > 0 && s.Hits > 0 && s.Coverage >= minCouvertureDesTirs && s.Duplicates < maxDoublonsDeTouches
+}
+
+// fichesDesArmes rend les lignes publiees des armes d'un joueur, triees par identifiant ; une arme sans tir ni touche n'en a pas. Un
+// bot est approximatif en entier.
+func fichesDesArmes(m armesDuJoueur, bot bool) []WeaponStat {
+	var out []WeaponStat
+	for _, a := range m {
+		if a.shots == 0 && a.hits == 0 {
+			continue
+		}
+		w := WeaponStat{Shots: a.shots, Hits: arrondiAuCentieme(a.hits), ShotsApprox: a.shotsApprox, HitsApprox: arrondiAuCentieme(a.hitsApprox)}
+		if a.id != 0 {
+			w.Weapon = formatWeaponID(a.id)
+		}
+		if bot {
+			w.ShotsApprox, w.HitsApprox = w.Shots, w.Hits
+		}
+		out = append(out, w)
+	}
+	slices.SortFunc(out, func(a, b WeaponStat) int { return cmp.Compare(a.Weapon, b.Weapon) })
+	return out
+}
+
+// arrondiAuCentieme arrondit un compte de touches au centieme : les coefficients s'additionnent en flottants.
+func arrondiAuCentieme(v float64) float64 { return math.Round(v*100) / 100 }

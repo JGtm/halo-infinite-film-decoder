@@ -5,8 +5,9 @@ package replay
 // CE QUE C'EST. Une touche est un message `damage_aftermath` (genre 0 de la vue A) dont l'effet de dégât est un
 // effet d'arme ([damageeffects.EstUneTouche]), compté une fois par (auteur, unité blessée, trame) : une rafale de
 // plomb d'un fusil à pompe qui touche la même unité dans la même trame est une touche. Les projectiles sont
-// compris : leur effet est un effet d'arme comme un autre. L'arme est celle du dernier tir de l'auteur dans les
-// deux secondes qui précèdent (`w`) ; l'effet de dégât, lui, est toujours publié (`effect`). L'auteur d'un tir et celui
+// compris : leur effet est un effet d'arme comme un autre. L'arme (`w`) est celle que l'effet nomme, ou à défaut celle de son
+// propriétaire, ou à défaut celle du dernier tir de l'auteur dans les deux secondes qui précèdent (document_hits_arme.go) ; l'effet de
+// dégât, lui, est toujours publié (`effect`). L'auteur d'un tir et celui
 // d'une touche ou d'un dégât se résolvent pareil, à l'instant de chacun : le joueur que l'index nomme alors, ou l'index
 // seul quand aucun humain ne le porte (un bot). Un remplaçant sur le même index ne hérite donc jamais de l'arme du partant.
 //
@@ -19,8 +20,9 @@ package replay
 // non : la somme des sauts de ce numéro est le nombre de tirs ([ShotStat.Shots]), alors que les événements de tir
 // du film n'en écrivent qu'une part ([ShotStat.ShotEvents]). Trois critères, mesurés, disent si les données d'un
 // joueur suffisent :
-//   - la couverture, `shotEvents / shots`, au moins [minCouvertureDesTirs] : sous elle, l'arme et les tirs continus
-//     manquent trop pour que les touches se comparent aux tirs ;
+//   - la couverture, tirs écrits sur tirs comptés des seules armes ordinaires (un projectile par tir, tous écrits ; hors Rayon, Épée,
+//     Calcineur et armes à projectiles créés), au moins [minCouvertureDesTirs] : sous elle, l'arme et les tirs continus manquent trop
+//     pour que les touches se comparent aux tirs. Un joueur sans arme ordinaire n'est pas suffisant ;
 //   - les doublons, `messages / hits`, sous [maxDoublonsDeTouches] : un joueur dont les touches s'écrivent en plusieurs messages par
 //     trame (fusil à pompe, rafale de plusieurs effets) se compte moins bien ;
 //   - la lecture : la vue A ne s'arrête sur un message non lu, et les records de vie des bipèdes ne restent illisibles, que sur au plus
@@ -46,16 +48,16 @@ package replay
 import (
 	"cmp"
 	"fmt"
-	"math"
 	"slices"
 
 	"github.com/JGtm/halo-infinite-film-decoder/damageeffects"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
+	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
 // Seuils de suffisance des données d'un joueur, mesurés (annexe du seuil, chronique v125).
 const (
-	minCouvertureDesTirs    = 0.7
+	minCouvertureDesTirs    = 0.9
 	maxDoublonsDeTouches    = 1.2
 	maxPartDeTramesArretees = 0.005
 )
@@ -74,10 +76,13 @@ type Hit struct {
 	// Shooter et Victim sont les joueurs, en décimal — même forme que Track.XUID.
 	Shooter string `json:"shooter"`
 	Victim  string `json:"victim"`
+	// VictimSlot est le slot de la piste de la victime quand c'est un bot (Victim est alors vide) : une touche sur un bot est publiee.
+	VictimSlot uint32 `json:"victimSlot,omitempty"`
 	// Effect est l'identifiant de l'effet de dégât (le tag `jpt!`), en hexadécimal sur huit chiffres.
 	Effect string `json:"effect"`
-	// Weapon est l identifiant global de l arme du dernier tir de l auteur dans les deux secondes qui précèdent,
-	// même forme que Shot.Weapon (clé de metadata.weapon_labels.weapon_id). Absent quand l auteur n a pas tiré à ce moment.
+	// Weapon est l identifiant global de l arme de la touche, même forme que Shot.Weapon (clé de metadata.weapon_labels.weapon_id) :
+	// celle que le nom de l effet désigne, à défaut celle de son propriétaire, à défaut celle du dernier tir de l auteur dans les deux
+	// secondes qui précèdent (document_hits_arme.go). Absent quand aucune des trois n existe. `coverage.hits` compte les touches par source.
 	Weapon string `json:"w,omitempty"`
 }
 
@@ -92,7 +97,10 @@ type ShotStat struct {
 	// unité blessée et trame).
 	Messages int `json:"messages"`
 	Hits     int `json:"hits"`
-	// Coverage vaut ShotEvents / Shots, Duplicates vaut Messages / Hits ; zéro quand leur dénominateur l'est.
+	// Coverage vaut les tirs écrits des armes ordinaires sur leurs tirs comptés, et non ShotEvents / Shots : une arme ordinaire est une arme
+	// à un projectile par tir, tous écrits ; le Rayon, l'Épée, le Calcineur et les armes à projectiles créés n'y sont pas, leur compte ne se
+	// comparant pas aux tirs écrits. Duplicates vaut Messages / Hits. Zéro quand leur dénominateur l'est : un joueur sans arme ordinaire a
+	// une couverture de 0.
 	// DamageDealt et DamageTaken sont les points de dégât infligés à d autres joueurs ou à des bots (hors soi-même) et subis, au dixième près
 	// (cf. document_damage.go) ; ils couvrent TOUT le film, alors que `damage[]` ne porte que l instant tenant dans l axe ; Sufficient les couvre aussi.
 	DamageDealt float64 `json:"damageDealt"`
@@ -102,6 +110,17 @@ type ShotStat struct {
 	// Sufficient : les données du joueur suffisent (cf. l'en-tête du fichier). Faux, le consommateur n'affiche
 	// aucun chiffre de tir ni de touche.
 	Sufficient bool `json:"sufficient"`
+	// Weapons est le bilan du joueur arme par arme (bilan_tirs.go) : ses tirs, ses touches et la part de chacun qui est approximative.
+	// Shots est la somme de leurs tirs.
+	Weapons []WeaponStat `json:"weapons,omitempty"`
+	// Bot dit que la fiche est celle d'un bot du roster (XUID est alors vide, Bid son identifiant stable) : tout son compte est
+	// approximatif, et il n'est jamais suffisant.
+	Bot bool   `json:"bot,omitempty"`
+	Bid string `json:"bid,omitempty"`
+
+	// ecritsOrdinaires et tirsOrdinaires sont les tirs écrits et les tirs comptés des armes ordinaires du joueur : le numérateur et le
+	// dénominateur de Coverage. Hors du document ; les munitions ne corrigent que des armes à rôle, ils restent justes au recalcul.
+	ecritsOrdinaires, tirsOrdinaires int
 }
 
 // HitInput est ce que l'assemblage reçoit des dégâts : les messages `damage_aftermath` lus dans le film et le
@@ -113,6 +132,23 @@ type HitInput struct {
 	// Points : ce que chaque message retire a son unite blessee, dans le meme ordre ([PointsDeDegat]) ; plus court que Messages, les
 	// messages au-dela ne retirent rien.
 	Points []PointsDeDegat
+	// Vehicles : les vies de véhicule déjà publiées, que l'assemblage pose avant d'appeler [buildHits] ; elles typent les cibles de
+	// `offUnitDamage[]`.
+	Vehicles []VehicleTrack
+	// Creations : les creations de projectile deja publiees, que l'assemblage pose avant d'appeler [buildHits] ; CreationsLues dit que leur
+	// couche a ete lue (faux : aucune regle de creation ne s'applique, bilan_creations.go). Bursts : les rafales publiees, qui situent les
+	// coups du Rayon de Sentinelle (bilan_rayon.go).
+	Creations     []ProjectileCreation
+	CreationsLues bool
+	Bursts        []FireBurst
+	// RandomStarts dit que le mode donne des armes aleatoires au depart (Fiesta, Castle Wars, Husky Raid) : les coefficients ajustes de
+	// precisionrules s'y appliquent, chaque touche qu'ils comptent est approximative. Le film ne dit pas le mode, l'appelant le pose
+	// ([Options.RandomStarts]) ; faux, seules les regles physiques s'appliquent.
+	RandomStarts bool
+	// Objects et ObjectStats : les creations d objet du monde et ce que leur canal a vu ; elles donnent leur nature aux cibles `object` de
+	// `offUnitDamage[]`.
+	Objects     []types.ObjectCreation
+	ObjectStats types.ObjectCreationStats
 }
 
 // HitCoverage dit ce que le calque a lu, publié et écarté.
@@ -137,7 +173,9 @@ type HitCoverage struct {
 	Hits           int `json:"hits"`
 	// Published est le nombre de touches posées sur l'axe ; les quatre suivants, celles qui ne le sont pas :
 	// auteur sans humain présent au roster, victime sans piste à cette frame, avant la frame 0, après la dernière.
-	Published    int `json:"published"`
+	Published int `json:"published"`
+	// BotVictims est la part des touches posees dont la victime est un bot (`victimSlot`, sans `victim`).
+	BotVictims   int `json:"botVictims"`
 	NoShooter    int `json:"noShooter"`
 	NoVictim     int `json:"noVictim"`
 	BeforeOrigin int `json:"beforeOrigin"`
@@ -145,7 +183,7 @@ type HitCoverage struct {
 	// Sufficient est le nombre de joueurs dont les données suffisent, sur Players joueurs au bilan.
 	Sufficient int `json:"sufficient"`
 	// Damages est le nombre de lignes de `damage[]` posées QUI RETIRENT DES POINTS, DamagesMeasured celles dont les points viennent de la vie lue autour du coup, DamagesOffUnit les
-	// messages dont l unite blessee n a pas de piste a cette frame (un vehicule, un objet) : ni publies ni comptes.
+	// messages dont l unite blessee n a pas de piste a cette frame (un vehicule, un objet) : pas des lignes de `damage[]` (ils sont ceux de `offUnitDamage[]`, document_off_unit.go).
 	Damages         int `json:"damages"`
 	DamagesMeasured int `json:"damagesMeasured"`
 	DamagesOffUnit  int `json:"damagesOffUnit"`
@@ -160,6 +198,31 @@ type HitCoverage struct {
 	SelfHits    int `json:"selfHits"`
 	SelfDamages int `json:"selfDamages"`
 	Players     int `json:"players"`
+	// WeaponByEffect, WeaponByOwner, WeaponByLastShot et WeaponNone partagent les touches posées (`published`) selon la source de leur
+	// arme `w` : le nom de l effet, son propriétaire, le dernier tir de l auteur, aucune. WeaponShotDisagrees compte, parmi les deux
+	// premières, les touches dont l arme n est pas celle du dernier tir de l auteur dans les deux secondes (quand il y en a un).
+	WeaponByEffect      int `json:"weaponByEffect"`
+	WeaponByOwner       int `json:"weaponByOwner"`
+	WeaponByLastShot    int `json:"weaponByLastShot"`
+	WeaponNone          int `json:"weaponNone"`
+	WeaponShotDisagrees int `json:"weaponShotDisagrees"`
+	// OffUnitVehicle et OffUnitObject partagent les messages de dégât dont l unité blessée n a ni piste de joueur ni piste de bot, selon le
+	// type de leur cible ; OffUnitPublished sont ceux posés dans `offUnitDamage[]`, OffUnitOutOfAxis ceux dont l instant tombe avant la
+	// frame 0 ou après la dernière (sans ligne) : OffUnitVehicle + OffUnitObject = OffUnitPublished + OffUnitOutOfAxis.
+	OffUnitVehicle   int `json:"offUnitVehicle"`
+	OffUnitObject    int `json:"offUnitObject"`
+	OffUnitPublished int `json:"offUnitPublished"`
+	OffUnitOutOfAxis int `json:"offUnitOutOfAxis"`
+	// Parmi les cibles `object` posees : OffUnitObjectNoCreation, celles dont aucune creation de la cle n est lue avant le message ; OffUnitObjectKinded, celles
+	// dont la famille est publiee ; OffUnitObjectTagged, celles dont le type l est aussi ; OffUnitObjectNamed, celles dont le nom d arme l est. Les cibles
+	// hors de l axe sont comptees aussi (la nature se lit avant la pose).
+	OffUnitObjectNoCreation int `json:"offUnitObjectNoCreation"`
+	OffUnitObjectKinded     int `json:"offUnitObjectKinded"`
+	OffUnitObjectTagged     int `json:"offUnitObjectTagged"`
+	OffUnitObjectNamed      int `json:"offUnitObjectNamed"`
+	// ObjectCreations et ObjectCreationsDesynced : les creations d objet que le canal a lues, et les records de creation desalignes qu il a ecartes.
+	ObjectCreations         int `json:"objectCreations"`
+	ObjectCreationsDesynced int `json:"objectCreationsDesynced"`
 }
 
 // auteurDArme désigne celui dont on cherche le dernier tir : le joueur que l'index résout à l'instant (xuid), ou, quand aucun humain ne le résout
@@ -197,6 +260,14 @@ func rangerLesTirs(fire []grammar.FireEvent, r resolveurDeTouches) armesDesTirs 
 // auteur que celui des tirs rangés ([rangerLesTirs]) : un tir réattribué par la place lue se retrouve sous le joueur qu'il publie, pas sous
 // l'index que le message de dégât porte.
 func (a armesDesTirs) derniereArme(tireur string, joueur int, ts uint64) string {
+	if id, ok := a.dernierTir(tireur, joueur, ts); ok {
+		return formatWeaponID(id)
+	}
+	return ""
+}
+
+// dernierTir rend l'identifiant de l'arme du dernier tir cherché par [armesDesTirs.derniereArme], et s'il existe.
+func (a armesDesTirs) dernierTir(tireur string, joueur int, ts uint64) (uint64, bool) {
 	cle := auteurDArme{xuid: tireur}
 	if tireur == "" {
 		cle = a.r.auteur(joueur, ts)
@@ -204,9 +275,9 @@ func (a armesDesTirs) derniereArme(tireur string, joueur int, ts uint64) string 
 	s := a.tirs[cle]
 	i, _ := slices.BinarySearchFunc(s, ts, func(e grammar.FireEvent, ts uint64) int { return cmp.Compare(e.TimestampUS, ts+1) })
 	if i == 0 || ts-s[i-1].TimestampUS > fenetreDeLArmeUS {
-		return ""
+		return 0, false
 	}
-	return formatWeaponID(s[i-1].WeaponID)
+	return s[i-1].WeaponID, true
 }
 
 // resolveurDeTouches résout les index de joueur et les unités d'un film en xuid, à une frame.
@@ -214,6 +285,12 @@ type resolveurDeTouches struct {
 	humains map[int][]RosterEntry
 	tracks  []Track
 	axe     axeDeFrames
+	// vehicles sont les vies de véhicule publiées : elles typent une cible hors piste ([resolveurDeTouches.vehiculeDeLUnite]).
+	vehicles []VehicleTrack
+	// bots sont les bots du roster par index de joueur du film : un index sans humain que tient un bot est un tireur du bilan.
+	bots map[int]botDuRoster
+	// objets sont les creations d objet du monde par cle : elles donnent leur nature aux cibles `object` ([poserLaNature]).
+	objets objetsParCle
 }
 
 // frameBornee rend la frame de l'instant `ts`, ramenée dans l'axe pour la RESOLUTION d'un joueur (jamais pour la
@@ -265,40 +342,6 @@ func (r resolveurDeTouches) auteurDuMessage(d grammar.DegatLu, t int) (string, i
 	return xuidALaFrame(r.humains, int(d.Joueur), t)
 }
 
-// bilanDesTirs compte, par joueur résolu, les tirs écrits, la numérotation des tirs et les messages et touches.
-type bilanDesTirs map[string]*ShotStat
-
-func (b bilanDesTirs) de(xuid string) *ShotStat {
-	if b[xuid] == nil {
-		b[xuid] = &ShotStat{XUID: xuid}
-	}
-	return b[xuid]
-}
-
-// compterLesTirs ajoute au bilan les tirs écrits et la numérotation des tirs de chaque joueur.
-func compterLesTirs(fire []grammar.FireEvent, r resolveurDeTouches, bilan bilanDesTirs) {
-	// LA NUMEROTATION EST CELLE D UN JOUEUR, pas celle d un index : deux humains successifs sur le meme index (un remplacant) ont chacun la leur,
-	// et le saut du premier numero du remplacant ne se compte pas contre le dernier du partant.
-	numeros := map[string]*numerotationDuTireur{}
-	tries := slices.Clone(fire)
-	slices.SortStableFunc(tries, func(a, b grammar.FireEvent) int { return cmp.Compare(a.TimestampUS, b.TimestampUS) })
-	for _, e := range tries {
-		if !e.HasShooter {
-			continue
-		}
-		xuid, res := xuidALaFrame(r.humains, e.FilmIndex, r.frameBornee(e.TimestampUS))
-		if res != destinataireResolu {
-			continue
-		}
-		if numeros[xuid] == nil {
-			numeros[xuid] = &numerotationDuTireur{}
-		}
-		s := bilan.de(xuid)
-		s.ShotEvents++
-		s.Shots += numeros[xuid].saut(int(e.FireNumber), e.Unit.Slot, e.TimestampUS)
-	}
-}
-
 // cleDeTouche identifie une touche : l'auteur, l'unité blessée, la trame.
 type cleDeTouche struct {
 	joueur int
@@ -308,14 +351,16 @@ type cleDeTouche struct {
 
 // buildHits pose les touches du film sur l'axe de frames et dresse le bilan de tirs de chaque joueur. Les touches
 // rendues sont triées par frame, auteur, victime et effet ; le bilan, par xuid.
-func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, tracks []Track, axe axeDeFrames) ([]Hit, []Damage, []ShotStat, HitCoverage) {
+func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, tracks []Track, axe axeDeFrames) ([]Hit, []Damage, []ShotStat, []OffUnitDamage, HitCoverage) {
 	cov := HitCoverage{Estimated: true, MinCoverage: minCouvertureDesTirs, MaxDuplicates: maxDoublonsDeTouches, MaxStoppedShare: maxPartDeTramesArretees,
 		Messages: len(in.Messages), Frames: in.Stats.Trames, StoppedFrames: in.Stats.Arretees, VitalsUnread: in.Stats.VitalesNonLues}
-	r := resolveurDeTouches{humains: humainsParIndex(roster), tracks: tracks, axe: axe}
-	bilan := bilanDesTirs{}
-	compterLesTirs(fire, r, bilan)
+	r := resolveurDeTouches{humains: humainsParIndex(roster), bots: botsDuRoster(roster), tracks: tracks, axe: axe, vehicles: in.Vehicles, objets: rangerLesObjets(in.Objects)}
+	cov.ObjectCreations, cov.ObjectCreationsDesynced = in.ObjectStats.Read, in.ObjectStats.Desynced
+	bilan, armesBilan := bilanDesTirs{}, armesDuBilan{}
+	compterLesTirs(fire, r, in, bilan, armesBilan)
 	armes := rangerLesTirs(fire, r)
 	msgs := messagesParInstant(in)
+	compterLesTouches(msgs, r, in, armes, bilan, armesBilan)
 	vues := map[cleDeTouche]bool{}
 	var hits []Hit
 	for _, m := range msgs {
@@ -343,7 +388,6 @@ func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, trac
 		vues[cle] = true
 		cov.Hits++
 		if res == destinataireResolu {
-			bilan.de(tireur).Hits++
 		}
 		if h, ok := poserUneTouche(d, tireur, res, r, armes, &cov); ok {
 			hits = append(hits, h)
@@ -351,12 +395,13 @@ func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, trac
 	}
 	cov.Published = len(hits)
 	slices.SortStableFunc(hits, func(a, b Hit) int {
-		return cmp.Or(cmp.Compare(a.T, b.T), cmp.Compare(a.Shooter, b.Shooter), cmp.Compare(a.Victim, b.Victim), cmp.Compare(a.Effect, b.Effect))
+		return cmp.Or(cmp.Compare(a.T, b.T), cmp.Compare(a.Shooter, b.Shooter), cmp.Compare(a.Victim, b.Victim), cmp.Compare(a.VictimSlot, b.VictimSlot), cmp.Compare(a.Effect, b.Effect))
 	})
 	lecturePleine := cov.Frames > 0 && float64(cov.StoppedFrames+cov.VitalsUnread) <= maxPartDeTramesArretees*float64(cov.Frames)
 	damages := poserLesDegats(msgs, r, armes, bilan, &cov)
-	stats := arreterLesBilans(bilan, lecturePleine, &cov)
-	return hits, damages, stats, cov
+	horsPiste := poserLesDegatsHorsPiste(msgs, r, armes, &cov)
+	stats := arreterLesBilans(bilan, armesBilan, lecturePleine, &cov)
+	return hits, damages, stats, horsPiste, cov
 }
 
 // poserUneTouche pose la touche du message `d` sur l'axe, ou compte pourquoi elle n'y est pas.
@@ -370,37 +415,42 @@ func poserUneTouche(d grammar.DegatLu, tireur string, res issueDuDestinataire, r
 	case refus == refusSansOrigine || res != destinataireResolu:
 		cov.NoShooter++
 	default:
-		victime, _ := r.victime(d.Victime, t)
-		if victime == "" {
+		victime, piste := r.victime(d.Victime, t)
+		if victime == "" && !piste {
 			cov.NoVictim++
 			return Hit{}, false
 		}
-		return Hit{T: t, Shooter: tireur, Victim: victime, Effect: formaterLEffet(d.Tag), Weapon: armes.derniereArme(tireur, int(d.Joueur), d.TS)}, true
+		dernier, aTir := armes.dernierTir(tireur, int(d.Joueur), d.TS)
+		id, src := armeDeLaTouche(d.Tag, dernier, aTir)
+		cov.compterLArme(id, src, dernier, aTir)
+		h := Hit{T: t, Shooter: tireur, Victim: victime, Effect: formaterLEffet(d.Tag)}
+		if victime == "" {
+			h.VictimSlot = uint32(d.Victime) + decalageDesSlotsDUnite
+			cov.BotVictims++
+		}
+		if src != armeAucune {
+			h.Weapon = formatWeaponID(id)
+		}
+		return h, true
 	}
 	return Hit{}, false
 }
 
-// arreterLesBilans calcule les deux rapports et le verdict de chaque joueur, trie le bilan par xuid et complète la
-// couverture de leur compte.
-func arreterLesBilans(bilan bilanDesTirs, lecturePleine bool, cov *HitCoverage) []ShotStat {
-	stats := make([]ShotStat, 0, len(bilan))
-	for _, s := range bilan {
-		if s.Shots > 0 {
-			s.Coverage = float64(s.ShotEvents) / float64(s.Shots)
-		}
-		s.DamageDealt, s.DamageTaken = math.Round(s.DamageDealt*10)/10, math.Round(s.DamageTaken*10)/10
-		if s.Hits > 0 {
-			s.Duplicates = float64(s.Messages) / float64(s.Hits)
-		}
-		s.Sufficient = lecturePleine && s.Shots > 0 && s.Hits > 0 && s.Coverage >= minCouvertureDesTirs && s.Duplicates < maxDoublonsDeTouches
-		if s.Sufficient {
-			cov.Sufficient++
-		}
-		stats = append(stats, *s)
+// compterLArme compte une touche posée selon la source de son arme.
+func (cov *HitCoverage) compterLArme(id uint64, src sourceDeLArme, dernier uint64, aTir bool) {
+	switch src {
+	case armeParEffet:
+		cov.WeaponByEffect++
+	case armeParProprietaire:
+		cov.WeaponByOwner++
+	case armeParDernierTir:
+		cov.WeaponByLastShot++
+	default:
+		cov.WeaponNone++
 	}
-	slices.SortFunc(stats, func(a, b ShotStat) int { return cmp.Compare(a.XUID, b.XUID) })
-	cov.Players = len(stats)
-	return stats
+	if desaccordDuTir(id, src, dernier, aTir) {
+		cov.WeaponShotDisagrees++
+	}
 }
 
 // poserLesTouches publie les calques : seulement quand les messages de dégât ont été lus, et APRES le roster et ses
@@ -409,8 +459,12 @@ func (a *assemblage) poserLesTouches() {
 	if !a.opt.Damages.Read {
 		return
 	}
-	hits, damages, stats, cov := buildHits(a.opt.Damages, a.tirsDuCombat(), a.doc.Roster, a.doc.Tracks, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
-	a.doc.Hits, a.doc.Damage, a.doc.ShotStats = hits, damages, stats
+	in := a.opt.Damages
+	in.Vehicles = a.doc.Vehicles
+	in.Creations, in.CreationsLues, in.Bursts = a.doc.ProjectileCreations, a.opt.ProjectileCreations.Stats.Scanned, a.doc.Bursts
+	in.RandomStarts = a.opt.RandomStarts
+	hits, damages, stats, horsPiste, cov := buildHits(in, a.tirsDuCombat(), a.doc.Roster, a.doc.Tracks, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
+	a.doc.Hits, a.doc.Damage, a.doc.ShotStats, a.doc.OffUnitDamage = hits, damages, stats, horsPiste
 	a.doc.Coverage.Hits = &cov
 }
 

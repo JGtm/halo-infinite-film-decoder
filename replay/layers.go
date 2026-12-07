@@ -173,10 +173,12 @@ var couchesDesCalques = map[string]string{
 	"hits":                grammar.Rev, // document_hits.go <- FilmInputs.Damages + Fire (messages damage_aftermath, genre 0 de la vue A)
 	"shotStats":           grammar.Rev, // document_hits.go <- FilmInputs.Damages + Fire
 	"damage":              grammar.Rev, // document_damage.go <- FilmInputs.Damages + DamagePoints + Fire
+	"offUnitDamage":       grammar.Rev, // document_off_unit.go <- FilmInputs.Damages + Fire + les vies de vehicule publiees
 	"weaponPads":          grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads (ti=42 et ti=37)
 	"padPickups":          grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads
 	"padCandidates":       grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads (grappes a une seule apparition, ti=42 et ti=37)
 	"attachments":         grammar.Rev, // projectiles_colles_calque.go <- FilmInputs.ProjectileAttaches (collages de projectile sans vol publie)
+	"projectileCreations": grammar.Rev, // projectiles_crees.go <- FilmInputs.ProjectileCreations (creation de tous les projectiles : type, createur, fin de vie)
 	"groundWeapons":       grammar.Rev, // build_calques.go `buildGroundWeaponItems` <- FilmInputs.Pads + WeaponChanges
 	"objectiveObjects":    grammar.Rev, // build_objective_objects.go <- FilmInputs.Pads.Weapons SEUL : son en-tete mesure « aucune lecture de film ajoutee », ni statborg ni morts
 	etapeVehicles:         grammar.Rev, // build_vehicles.go <- FilmInputs.Vehicles
@@ -316,6 +318,8 @@ var gardesDeProduction = map[string]func(doc *ReplayDocument, opt Options) bool{
 	"attachments": func(_ *ReplayDocument, opt Options) bool {
 		return opt.ProjectileAttaches.Stats.Scanned && !opt.ProjectileAttaches.Stats.Absent
 	},
+	// La marche des trames n a pas tourne : aucune creation de projectile ne se lit (projectiles_crees.go, `poserLesProjectilesCrees`).
+	"projectileCreations": func(_ *ReplayDocument, opt Options) bool { return opt.ProjectileCreations.Stats.Scanned },
 	// La marche des trames n a lu aucune trame : ni replique ni annonce ne se lit (document_repliques.go, `poserLesRepliques`).
 	"chatter":           func(_ *ReplayDocument, opt Options) bool { return opt.Repliques.Stats.Trames > 0 },
 	"announcements":     func(_ *ReplayDocument, opt Options) bool { return opt.Repliques.Stats.Trames > 0 },
@@ -332,9 +336,10 @@ var gardesDeProduction = map[string]func(doc *ReplayDocument, opt Options) bool{
 	// produit pas plutot que d affirmer « aucun score » (document_score_actions.go, `poserLesScoresParAction`).
 	"scoreActions": func(_ *ReplayDocument, opt Options) bool { return opt.ScoreActions.Read },
 	// Messages de degat non lus : aucune touche ne se lit, et les calques ne se produisent pas plutot que d affirmer « aucune touche ».
-	"hits":      func(_ *ReplayDocument, opt Options) bool { return opt.Damages.Read },
-	"shotStats": func(_ *ReplayDocument, opt Options) bool { return opt.Damages.Read },
-	"damage":    func(_ *ReplayDocument, opt Options) bool { return opt.Damages.Read },
+	"hits":          func(_ *ReplayDocument, opt Options) bool { return opt.Damages.Read },
+	"shotStats":     func(_ *ReplayDocument, opt Options) bool { return opt.Damages.Read },
+	"damage":        func(_ *ReplayDocument, opt Options) bool { return opt.Damages.Read },
+	"offUnitDamage": func(_ *ReplayDocument, opt Options) bool { return opt.Damages.Read },
 }
 
 // calquesProduits rend, pour CETTE cuisson, les calques produits et la revision de la couche qui

@@ -37,7 +37,7 @@ The four lower layers live under `internal/`, so the compiler closes them. What 
 - the shared vocabulary: `types`, `highlightevent`, `objectiveevent`, `playerposition`, `identity`.
 - the embedded name tables, offline and with no game file: `damagetag` (damage source of a death),
   `killicon` (kill-feed icon of a source), `medalname` (medal identity), `chattername` (short name of a Spartan's spoken line), `filmshell` (weapons as the film
-  names them), `equipenergy` (equipment energy).
+  names them), `equipenergy` (equipment energy), `weaponcanon` (what a weapon's barrel fires: shots per trigger pull, projectiles per shot, rate of fire, number of barrels), `precisionrules` (the dated rules that bring shots and hits to the API's count: weapon roles, coefficients, provenance).
 - `filmcache` (read side of an on-disk film cache), `filmobs` (counters), `memguard` (a memory ceiling
   for one decode, with the caller's callback), `revision` (layer fingerprints), `finalise`.
 

@@ -142,6 +142,8 @@ type ProjectileCoverage struct {
 	FullRateSamples int `json:"fullRateSamples"`
 	// Attach est la couverture des projectiles colles (cf. projectiles_colles.go) ; absent quand leur lecture n a pas eu lieu.
 	Attach *ProjectileAttachCoverage `json:"attach,omitempty"`
+	// Creations est la couverture des projectiles crees (cf. projectiles_crees.go) ; absente quand leur lecture n a pas eu lieu.
+	Creations *ProjectileCreationCoverage `json:"creations,omitempty"`
 }
 
 // slotFor rend le slot du joueur pi à l'instant tUS, et la cause du rejet le cas échéant.

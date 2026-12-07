@@ -78,7 +78,7 @@ var buildFromFilmSteps = []string{
 	// L ARME TIREE EN MAIN (jeu d armes desire i42) : la MEME marche, les trames delta du bipede.
 	"drawnWeapons", "drawnWeapons.stats",
 	// LES PROJECTILES QUI SE COLLENT (`i10` ouvert sur la branche attache) : la MEME marche, les records de projectile.
-	"projectileAttaches", "projectileAttaches.stats", "filmScripts",
+	"projectileAttaches", "projectileAttaches.stats", "projectileCreations", "projectileCreations.stats", "objectCreations", "objectCreations.stats", "filmScripts",
 	// LES MORTS DE VEHICULE ET L OCCUPATION : la MEME marche, le canal des morts ; vides quand le
 	// calque des vehicules n a pas ete balaye.
 	"vehicleDeaths", "vehicleDeaths.stats",
