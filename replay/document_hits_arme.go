@@ -60,8 +60,11 @@ func (s sourceDeLArme) String() string {
 	case armeParDernierTir:
 		return "dernier tir"
 	}
-	return "aucune"
+	return sourceAucune
 }
+
+// sourceAucune est le nom de la source quand aucune ne nomme l'arme.
+const sourceAucune = "aucune"
 
 // separateurDeNoms sépare les noms d'une étiquette d'effet partagé.
 const separateurDeNoms = " / "

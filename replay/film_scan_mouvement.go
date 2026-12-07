@@ -42,17 +42,7 @@ func (s *filmScan) balayerEtatsDeMouvement() {
 			"err", err, "match_id", s.matchID)
 		m, st, tc = grammar.MarcheDesTrames{}, types.MovementStateStats{}, types.ContinuousFireStats{}
 	} else {
-		slog.InfoContext(s.ctx, "movement states read",
-			"records", st.Records, "desyncs", st.Desyncs, "lectures", st.Read,
-			"paquets", st.Packets, "paquetsEvenements", st.EventPackets,
-			"paquetsEvenementsLocalises", st.EventPacketsLocated,
-			"paquetsEvenementsNonLocalises", st.EventPacketsUnlocated,
-			"slotNonLie", st.SlotUnbound, "doublons", st.Duplicates, "liaisonsOubliees", st.LiaisonsOubliees, "neufsContreUnVivant", st.NeufsContreUnVivant,
-			"largeursCarte", st.MapWidths, "absent", st.Absent)
-		slog.InfoContext(s.ctx, "sustained fire read (control view)",
-			"paquets", tc.Packets, "vueCFermee", tc.Closed, "trous", tc.Holes, "suitesDeTrous", tc.HoleRuns,
-			"rafales", tc.Bursts, "rafalesTouchees", tc.BurstsWithHole, "tirTenuTuMs", tc.HeldHoleMS,
-			"match_id", s.matchID)
+		s.journaliserLesEtatsDeMouvement(st, tc)
 	}
 	s.opt.Fallbacks.DeclencheN(fallback.NomLiaisonParAnticipation, m.LiaisonsParRepliDAnticipation)
 	s.opt.Fallbacks.DeclencheN(fallback.NomDebutDeListeFermeAuBit, m.DebutsDeListeParRepliFermeAuBit)
@@ -118,6 +108,21 @@ func (s *filmScan) balayerEtatsDeMouvement() {
 	s.opt.observe(s.ctx, "filmScripts", s.in.Scripts)
 	s.opt.observe(s.ctx, "vehicleDeaths", mortsEtOccupation{Deaths: s.in.Vehicles.Deaths, Occupancy: s.in.Vehicles.Occupancy})
 	s.opt.observe(s.ctx, "vehicleDeaths.stats", s.in.Vehicles.DeathStats)
+}
+
+// journaliserLesEtatsDeMouvement ecrit au journal ce que la marche a lu des etats de mouvement et du tir continu.
+func (s *filmScan) journaliserLesEtatsDeMouvement(st types.MovementStateStats, tc types.ContinuousFireStats) {
+	slog.InfoContext(s.ctx, "movement states read",
+		"records", st.Records, "desyncs", st.Desyncs, "lectures", st.Read,
+		"paquets", st.Packets, "paquetsEvenements", st.EventPackets,
+		"paquetsEvenementsLocalises", st.EventPacketsLocated,
+		"paquetsEvenementsNonLocalises", st.EventPacketsUnlocated,
+		"slotNonLie", st.SlotUnbound, "doublons", st.Duplicates, "liaisonsOubliees", st.LiaisonsOubliees, "neufsContreUnVivant", st.NeufsContreUnVivant,
+		"largeursCarte", st.MapWidths, "absent", st.Absent)
+	slog.InfoContext(s.ctx, "sustained fire read (control view)",
+		"paquets", tc.Packets, "vueCFermee", tc.Closed, "trous", tc.Holes, "suitesDeTrous", tc.HoleRuns,
+		"rafales", tc.Bursts, "rafalesTouchees", tc.BurstsWithHole, "tirTenuTuMs", tc.HeldHoleMS,
+		"match_id", s.matchID)
 }
 
 // messagesDeDialogue est ce que l etape `repliques` observe : les repliques et les annonces lues, sans leurs comptes.

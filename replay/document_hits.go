@@ -387,8 +387,6 @@ func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, trac
 		}
 		vues[cle] = true
 		cov.Hits++
-		if res == destinataireResolu {
-		}
 		if h, ok := poserUneTouche(d, tireur, res, r, armes, &cov); ok {
 			hits = append(hits, h)
 		}

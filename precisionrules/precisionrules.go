@@ -189,37 +189,53 @@ func (t *table) ligne(l string) error {
 	}
 	switch f[0] {
 	case "arme":
-		role, ok := roleConnu(f[2])
-		if !ok {
-			return fmt.Errorf("role %q inconnu", f[2])
-		}
-		if _, deja := t.armes[uint32(tag)]; deja {
-			return fmt.Errorf("arme %s en double", f[1])
-		}
-		t.armes[uint32(tag)] = role
-		t.prov.Armes++
+		return t.ligneDArme(f, uint32(tag))
 	case "projectile":
-		p, ok := projectileLu(f[2])
-		if !ok {
-			return fmt.Errorf("projectile %q : role:nature attendu", f[2])
-		}
-		if _, deja := t.projectiles[uint32(tag)]; deja {
-			return fmt.Errorf("projectile %s en double", f[1])
-		}
-		t.projectiles[uint32(tag)] = p
-		t.prov.Projectiles++
+		return t.ligneDeProjectile(f, uint32(tag))
 	case "effet":
-		if _, ok := t.groupes[f[2]]; !ok {
-			return fmt.Errorf("effet %s : groupe %q inconnu (le groupe se declare avant ses effets)", f[1], f[2])
-		}
-		if _, deja := t.effets[uint32(tag)]; deja {
-			return fmt.Errorf("effet %s en double", f[1])
-		}
-		t.effets[uint32(tag)] = f[2]
-		t.prov.Effets++
-	default:
-		return fmt.Errorf("section %q inconnue", f[0])
+		return t.ligneDEffet(f, uint32(tag))
 	}
+	return fmt.Errorf("section %q inconnue", f[0])
+}
+
+// ligneDArme lit une ligne `arme` : le role de l'arme de tag `tag`.
+func (t *table) ligneDArme(f []string, tag uint32) error {
+	role, ok := roleConnu(f[2])
+	if !ok {
+		return fmt.Errorf("role %q inconnu", f[2])
+	}
+	if _, deja := t.armes[tag]; deja {
+		return fmt.Errorf("arme %s en double", f[1])
+	}
+	t.armes[tag] = role
+	t.prov.Armes++
+	return nil
+}
+
+// ligneDeProjectile lit une ligne `projectile` : le role et la nature du projectile de tag `tag`.
+func (t *table) ligneDeProjectile(f []string, tag uint32) error {
+	p, ok := projectileLu(f[2])
+	if !ok {
+		return fmt.Errorf("projectile %q : role:nature attendu", f[2])
+	}
+	if _, deja := t.projectiles[tag]; deja {
+		return fmt.Errorf("projectile %s en double", f[1])
+	}
+	t.projectiles[tag] = p
+	t.prov.Projectiles++
+	return nil
+}
+
+// ligneDEffet lit une ligne `effet` : le groupe de l'effet de tag `tag`, declare avant lui.
+func (t *table) ligneDEffet(f []string, tag uint32) error {
+	if _, ok := t.groupes[f[2]]; !ok {
+		return fmt.Errorf("effet %s : groupe %q inconnu (le groupe se declare avant ses effets)", f[1], f[2])
+	}
+	if _, deja := t.effets[tag]; deja {
+		return fmt.Errorf("effet %s en double", f[1])
+	}
+	t.effets[tag] = f[2]
+	t.prov.Effets++
 	return nil
 }
 

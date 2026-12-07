@@ -44,12 +44,12 @@ const queueDuFilmUS = 7_557_000
 
 // finDuMatchUS rend l'instant du film (microsecondes) a partir duquel un tir ou une touche n'est plus compte : la fin de l'axe moins
 // la queue du film. Un axe sans pas, ou aussi court que la queue, n'a pas de fin : rien n'est retranche.
-func (a axeDeFrames) finDuMatchUS() uint64 {
-	duree := uint64(max(a.frames, 0)) * a.step //nolint:gosec // frames positif
-	if a.step == 0 || duree <= queueDuFilmUS {
+func (axe axeDeFrames) finDuMatchUS() uint64 {
+	duree := uint64(max(axe.frames, 0)) * axe.step //nolint:gosec // frames positif
+	if axe.step == 0 || duree <= queueDuFilmUS {
 		return math.MaxUint64
 	}
-	return a.origin + duree - queueDuFilmUS
+	return axe.origin + duree - queueDuFilmUS
 }
 
 // WeaponStat est le bilan d'une arme d'un joueur : ses tirs et ses touches, et la part de chacun qui vient d'une regle ajustee ou
@@ -163,10 +163,10 @@ func (b bilanDesTirs) bot(cle, bid string) *ShotStat {
 // entree de roster pour un bot (`bot`), faux quand l'index ne resout personne.
 func (r resolveurDeTouches) cleDuTireur(i int, ts uint64) (cle string, bot, ok bool) {
 	xuid, res := xuidALaFrame(r.humains, i, r.frameBornee(ts))
-	switch {
-	case res == destinataireResolu:
+	switch res {
+	case destinataireResolu:
 		return xuid, false, true
-	case res == destinataireSansHumain:
+	case destinataireSansHumain:
 		if b, trouve := r.bots[i]; trouve {
 			return b.cle, true, true
 		}

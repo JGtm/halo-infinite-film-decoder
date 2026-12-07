@@ -99,30 +99,66 @@ type tirsDesMunitions struct {
 	coupsDuMarteau  int
 }
 
-// lireLesMunitions range par xuid ce que `ammoReads[]` donne, sous la regle de l'en-tete.
-func lireLesMunitions(doc *ReplayDocument) map[string]*tirsDesMunitions {
+// cleDeLecture designe une main d'un slot : le slot et le rang de l'emplacement.
+type cleDeLecture struct {
+	slot uint32
+	rang int
+}
+
+// lecturePrecedente est la derniere lecture de munitions d'une main : ce qu'elle portait et l'arme (rang et tag) qu'elle montrait.
+type lecturePrecedente struct {
+	mag     *uint32
+	jauge   *float32
+	rangDeL int
+	tag     uint32
+	vu      bool
+}
+
+// retenir range la lecture `r` de l'arme (`rangDeL`, `tag`) comme la derniere de la main.
+func (p *lecturePrecedente) retenir(r AmmoRead, rangDeL int, tag uint32) {
+	if r.Mag != nil {
+		p.mag = r.Mag
+	}
+	if r.Gauge != nil {
+		p.jauge = r.Gauge
+	}
+	p.rangDeL, p.tag, p.vu = rangDeL, tag, true
+}
+
+// compter ajoute la lecture `r` de l'arme `tag` au compte de son joueur : une lecture et les baisses du chargeur du Rayon, ou les coups du
+// Marteau que la hausse de sa batterie donne. `memeArme` dit que la main montrait la meme arme a la lecture precedente `p`.
+func (t *tirsDesMunitions) compter(r AmmoRead, tag uint32, p *lecturePrecedente, memeArme bool) {
+	switch {
+	case slices.Contains(precisionrules.ArmesDuRole(precisionrules.RoleRayon), tag) && r.Src == GrenadeSrcDelta && r.Mag != nil:
+		t.lecturesDuRayon++
+		if memeArme && p.mag != nil && *r.Mag < *p.mag {
+			t.baissesDuRayon += int(*p.mag - *r.Mag)
+		}
+	case slices.Contains(precisionrules.ArmesDuRole(precisionrules.RoleMarteau), tag) && r.Gauge != nil:
+		if memeArme && p.jauge != nil && float64(*r.Gauge-*p.jauge) >= plancherDeCoupDuMarteau {
+			t.coupsDuMarteau += int(math.Round(float64(*r.Gauge-*p.jauge) / pasDeBatterieDuMarteau))
+		}
+	}
+}
+
+// xuidsParSlot rend le xuid de la piste de chaque slot, sans les pistes sans xuid.
+func xuidsParSlot(doc *ReplayDocument) map[uint32]string {
 	xuids := map[uint32]string{}
 	for _, tr := range doc.Tracks {
 		if tr.XUID != "" {
 			xuids[tr.Slot] = tr.XUID
 		}
 	}
+	return xuids
+}
+
+// lireLesMunitions range par xuid ce que `ammoReads[]` donne, sous la regle de l'en-tete.
+func lireLesMunitions(doc *ReplayDocument) map[string]*tirsDesMunitions {
+	xuids := xuidsParSlot(doc)
 	emplacements := armesDesEmplacements(doc)
 	reads := slices.Clone(doc.AmmoReads)
 	slices.SortStableFunc(reads, func(a, b AmmoRead) int { return cmp.Or(cmp.Compare(a.Ms, b.Ms), cmp.Compare(a.T, b.T)) })
-	type cle struct {
-		slot uint32
-		rang int
-	}
-	type precedent struct {
-		mag     *uint32
-		jauge   *float32
-		rangDeL int
-		tag     uint32
-		vu      bool
-	}
-	avant := map[cle]*precedent{}
-	rayon, marteau := precisionrules.ArmesDuRole(precisionrules.RoleRayon), precisionrules.ArmesDuRole(precisionrules.RoleMarteau)
+	avant := map[cleDeLecture]*lecturePrecedente{}
 	out := map[string]*tirsDesMunitions{}
 	for _, r := range reads {
 		xuid, e := xuids[r.Slot], emplacements[r.Slot][r.W]
@@ -133,36 +169,19 @@ func lireLesMunitions(doc *ReplayDocument) map[string]*tirsDesMunitions {
 		if !ok {
 			continue
 		}
-		k := cle{r.Slot, r.W}
+		k := cleDeLecture{r.Slot, r.W}
 		p := avant[k]
 		if p == nil {
-			p = &precedent{}
+			p = &lecturePrecedente{}
 			avant[k] = p
 		}
-		memeArme := p.vu && p.rangDeL == rangDeL
 		sortie := out[xuid]
 		if sortie == nil {
 			sortie = &tirsDesMunitions{}
 			out[xuid] = sortie
 		}
-		switch {
-		case slices.Contains(rayon, tag) && r.Src == GrenadeSrcDelta && r.Mag != nil:
-			sortie.lecturesDuRayon++
-			if memeArme && p.mag != nil && *r.Mag < *p.mag {
-				sortie.baissesDuRayon += int(*p.mag - *r.Mag)
-			}
-		case slices.Contains(marteau, tag) && r.Gauge != nil:
-			if memeArme && p.jauge != nil && float64(*r.Gauge-*p.jauge) >= plancherDeCoupDuMarteau {
-				sortie.coupsDuMarteau += int(math.Round(float64(*r.Gauge-*p.jauge) / pasDeBatterieDuMarteau))
-			}
-		}
-		if r.Mag != nil {
-			p.mag = r.Mag
-		}
-		if r.Gauge != nil {
-			p.jauge = r.Gauge
-		}
-		p.rangDeL, p.tag, p.vu = rangDeL, tag, true
+		sortie.compter(r, tag, p, p.vu && p.rangDeL == rangDeL)
+		p.retenir(r, rangDeL, tag)
 	}
 	return out
 }

@@ -291,10 +291,7 @@ func marcherPourLaCuisson(fc *FilmContext, l LecturesDeLaMarche, invites []Canal
 		*st = types.MovementStateStats{MapWidths: st.MapWidths, Absent: true, Scanned: true}
 		return m, morts, nil
 	}
-	sc.deriverLesSauts()
-	sc.publier()
-	st.Scanned = true
-	m.MovementStates = sc.out
+	m.publierLesEtatsDeMouvement(sc)
 	return m, morts, nil
 }
 
