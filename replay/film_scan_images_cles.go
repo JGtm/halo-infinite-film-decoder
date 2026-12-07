@@ -47,7 +47,7 @@ func (s *filmScan) publierLesImagesCles(lu lectureImagesCles) {
 	s.etats, s.errEtats = lu.etats, lu.err
 	a := s.etats.Admission
 	r := recuperesParMethode(s.etats.Recuperes)
-	slog.InfoContext(s.ctx, "image-cle : etat complet des bipedes lu par la grammaire",
+	slog.InfoContext(s.ctx, "keyframe: full biped state read by the grammar",
 		"match_id", s.matchID, "bipedes", a.Bipedes, "admis", a.Admis, "sansCorps", a.SansCorps,
 		"refusNiFermeNiI22", a.RefusNiFermeNiI22, "refusT1", a.RefusT1, "refusT2", a.RefusT2,
 		"refusDebordement", a.RefusDebordement,
@@ -65,13 +65,13 @@ func (s *filmScan) publierLesImagesCles(lu lectureImagesCles) {
 func (s *filmScan) publierLesLoadouts() {
 	loadouts, marche, err := s.etats.Loadouts, s.etats.Marche, s.errEtats
 	if err != nil {
-		slog.WarnContext(s.ctx, "keyframes illisibles — rejeu sans armes portées", "err", err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "keyframes unreadable — replay without carried weapons", "err", err, "match_id", s.matchID)
 		loadouts = nil
 	}
 	s.in.Loadouts, s.in.KeyframeWalk = loadouts, marche
 	s.opt.Fallbacks.DeclencheN(fallback.NomAncreDImageCleParElection, marche.Elections)
 	if marche.BipedesAbsentsEncadres > 0 {
-		slog.InfoContext(s.ctx, "image-cle : bipedes manques par la marche entre deux images-cles qui les portent",
+		slog.InfoContext(s.ctx, "keyframe: bipeds missed by the walk between two keyframes carrying them",
 			"match_id", s.matchID, "absentsEncadres", marche.BipedesAbsentsEncadres,
 			"elections", marche.Elections, "recalages", marche.Recalages)
 	}

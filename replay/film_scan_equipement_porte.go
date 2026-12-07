@@ -20,7 +20,7 @@ func (s *filmScan) lireEquipementPorte() lectureStats[[]types.CarriedEquipmentRe
 func (s *filmScan) publierEquipementPorte(lu lectureStats[[]types.CarriedEquipmentRead, types.CarriedEquipmentStats]) {
 	reads, st := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "equipement porte illisible — rejeu sans energie d equipement ni pose de faille",
+		slog.WarnContext(s.ctx, "carried equipment unreadable — replay without equipment energy or flaw placement",
 			"err", lu.err, "match_id", s.matchID)
 		reads, st = nil, types.CarriedEquipmentStats{}
 	}

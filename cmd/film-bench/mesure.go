@@ -50,11 +50,11 @@ type Resultat struct {
 func preparer(c Correspondance, cat *decfilm.MapQuantCatalog) (Cible, error) {
 	meta, err := lireManifeste(c.Manifeste)
 	if err != nil {
-		return Cible{}, fmt.Errorf("film %s : %w", c.Nom, err)
+		return Cible{}, fmt.Errorf("film %s: %w", c.Nom, err)
 	}
 	entree, err := entreeDeCarte(cat, c.Carte)
 	if err != nil {
-		return Cible{}, fmt.Errorf("film %s : %w", c.Nom, err)
+		return Cible{}, fmt.Errorf("film %s: %w", c.Nom, err)
 	}
 	return Cible{Nom: c.Nom, Dossier: c.Dossier, Meta: meta, Entree: entree}, nil
 }
@@ -63,7 +63,7 @@ func preparer(c Correspondance, cat *decfilm.MapQuantCatalog) (Cible, error) {
 func lireManifeste(chemin string) ([]decfilm.ChunkMeta, error) {
 	brut, err := os.ReadFile(chemin) //nolint:gosec // chemin donne par l'operateur
 	if err != nil {
-		return nil, fmt.Errorf("manifeste illisible : %w", err)
+		return nil, fmt.Errorf("unreadable manifest: %w", err)
 	}
 	var mf struct {
 		Chunks []struct {
@@ -73,7 +73,7 @@ func lireManifeste(chemin string) ([]decfilm.ChunkMeta, error) {
 		} `json:"chunks"`
 	}
 	if err := json.Unmarshal(brut, &mf); err != nil {
-		return nil, fmt.Errorf("manifeste invalide : %w", err)
+		return nil, fmt.Errorf("invalid manifest: %w", err)
 	}
 	meta := make([]decfilm.ChunkMeta, len(mf.Chunks))
 	for i, c := range mf.Chunks {
@@ -92,14 +92,14 @@ func entreeDeCarte(cat *decfilm.MapQuantCatalog, carte string) (decfilm.MapQuant
 			return e, nil
 		}
 	}
-	return decfilm.MapQuantEntry{}, fmt.Errorf("aucune carte %q au catalogue de bornes", carte)
+	return decfilm.MapQuantEntry{}, fmt.Errorf("no map %q in the bounds catalog", carte)
 }
 
 // fichiersDesMorceaux rend les `chunk_NN.bin` d'un dossier, dans l'ordre de leur numero.
 func fichiersDesMorceaux(dossier string) ([]string, error) {
 	entrees, err := os.ReadDir(dossier)
 	if err != nil {
-		return nil, fmt.Errorf("dossier illisible : %w", err)
+		return nil, fmt.Errorf("unreadable directory: %w", err)
 	}
 	type numerote struct {
 		n    int
@@ -125,7 +125,7 @@ func lireOctets(chemins []string) ([][]byte, error) {
 	for i, p := range chemins {
 		b, err := os.ReadFile(p) //nolint:gosec // chemin issu du dossier du film
 		if err != nil {
-			return nil, fmt.Errorf("morceau illisible : %w", err)
+			return nil, fmt.Errorf("unreadable chunk: %w", err)
 		}
 		out[i] = b
 	}
@@ -151,24 +151,24 @@ func chronometrerDecompression(brut [][]byte) (time.Duration, int) {
 func executer(ctx context.Context, c Cible, cfg ConfigPasse) (Resultat, error) {
 	chemins, err := fichiersDesMorceaux(c.Dossier)
 	if err != nil {
-		return Resultat{}, fmt.Errorf("film %s : %w", c.Nom, err)
+		return Resultat{}, fmt.Errorf("film %s: %w", c.Nom, err)
 	}
 	brut, err := lireOctets(chemins)
 	if err != nil {
-		return Resultat{}, fmt.Errorf("film %s : %w", c.Nom, err)
+		return Resultat{}, fmt.Errorf("film %s: %w", c.Nom, err)
 	}
 	var r Resultat
 	var taille int
 	r.Passe.Decompression, taille = chronometrerDecompression(brut)
 	if taille == 0 {
-		return Resultat{}, fmt.Errorf("film %s : aucun octet decompresse", c.Nom)
+		return Resultat{}, fmt.Errorf("film %s: no decompressed byte", c.Nom)
 	}
 
 	runtime.GC()
 	debutTotal := time.Now()
 	film, err := decfilm.LoadDir(c.Dossier, c.Meta)
 	if err != nil {
-		return Resultat{}, fmt.Errorf("film %s : chargement : %w", c.Nom, err)
+		return Resultat{}, fmt.Errorf("film %s: loading: %w", c.Nom, err)
 	}
 	r.Passe.Chargement = time.Since(debutTotal)
 
@@ -189,10 +189,10 @@ func executer(ctx context.Context, c Cible, cfg ConfigPasse) (Resultat, error) {
 	doc, faits, err := replay.BuildFromFilmAvecFaits(ctx, c.Nom, "halo_infinite", film, opt)
 	fin := time.Now()
 	if err != nil {
-		return Resultat{}, fmt.Errorf("film %s : cuisson : %w", c.Nom, err)
+		return Resultat{}, fmt.Errorf("film %s: baking: %w", c.Nom, err)
 	}
 	if faits == nil || finBalayage.IsZero() {
-		return Resultat{}, fmt.Errorf("film %s : faits absents ou fin de balayage non observee", c.Nom)
+		return Resultat{}, fmt.Errorf("film %s: facts missing or end of scan not observed", c.Nom)
 	}
 	r.Passe.Decodage = finBalayage.Sub(debut)
 	r.Passe.Publication = fin.Sub(finBalayage)

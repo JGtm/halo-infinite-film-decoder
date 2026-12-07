@@ -368,7 +368,7 @@ func (idx *abilityRankIndex) rankInLife(slot uint32, at uint64) (int, bool) {
 // publiées laisserait croire que le canal n'a rien refusé — or il refuse deux choses de
 // natures différentes, et c'est justement ce qu'il faut pouvoir lire.
 func logAbilityImpulseCoverage(ctx context.Context, cov AbilityImpulseCoverage) {
-	slog.InfoContext(ctx, "rejeu : impulsions de capacite",
+	slog.InfoContext(ctx, "replay: ability impulses",
 		"lectures", cov.Reads, "episodes", cov.Episodes, "publiees", cov.Published,
 		"sansIdentite", cov.NoIdentity, "familleNonMesuree", cov.OtherFamily,
 		"attributionIndisponible", cov.NoResolver,

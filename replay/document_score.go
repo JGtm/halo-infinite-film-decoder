@@ -75,7 +75,12 @@ const (
 	// la somme des FRAGS des joueurs identifies de chaque camp qui designe le slot — le
 	// statborg replique le total de frags du camp en `comp 2 A` du slot d'equipe.
 	ScoreIdentityFrags = "b"
-	// ScoreIdentityUnresolved (c) : aucune des trois preuves. Les courbes sortent sans `teamId`.
+	// ScoreIdentityEntry (e) : aucune des trois preuves ne tranche, et l'entree de chaque ligne
+	// d'equipe du tableau (composant 57, genre equipe) porte son numero d'equipe : le camp se lit
+	// dans le film. Les entrees doivent prouver la disposition du tableau, chaque ligne ne porter
+	// qu'un numero, et deux lignes deux numeros differents.
+	ScoreIdentityEntry = "entry"
+	// ScoreIdentityUnresolved (c) : aucune preuve. Les courbes sortent sans `teamId`.
 	ScoreIdentityUnresolved = "unresolved"
 )
 

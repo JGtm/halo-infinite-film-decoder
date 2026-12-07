@@ -297,8 +297,8 @@ func (c *FilmContext) signalerProfilIncomplet() {
 		return
 	}
 	c.diag.Signaler(constat.Diagnostic{Code: DiagProfilIncomplet, Niveau: constat.NiveauWarn,
-		Message: "profil du film INCOMPLET — une cle ecrite dans le film est absente de la table " +
-			"de profil ; le film reste decode, les replis existants decident et se comptent",
+		Message: "film profile INCOMPLETE — a key written in the film is absent from the " +
+			"profile table; the film is still decoded, existing fallbacks decide and are counted",
 		Attrs: []any{"err", p.Err(), "format", p.FormatVersion(), "build", p.Build()}})
 }
 

@@ -137,7 +137,7 @@ func (c ViseesSeulesCoverage) journaliser(ctx context.Context, matchID string) {
 	if c.AimOnlyBeforeOrigin == 0 && c.AimOnlyNoLife == 0 {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : visees sans position ecartees de la pleine cadence",
+	slog.InfoContext(ctx, "replay: aims without position excluded from the full cadence",
 		"match_id", matchID, "posees", c.FullRateAimOnlySamples,
 		"avantLOrigine", c.AimOnlyBeforeOrigin, "sansVie", c.AimOnlyNoLife)
 }

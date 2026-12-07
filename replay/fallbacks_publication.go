@@ -45,7 +45,7 @@ func attachFallbackCoverage(ctx context.Context, doc *ReplayDocument, c *fallbac
 	// UNE LIGNE PAR REPLI DECLENCHE, et pas un total : un total ne designe aucun chantier, alors
 	// qu'un nom en designe un — le registre porte sa cible de retrait en face.
 	for _, h := range doc.Coverage.Fallbacks {
-		slog.InfoContext(ctx, "rejeu : repli declenche",
+		slog.InfoContext(ctx, "replay: fallback triggered",
 			"match_id", doc.MatchID, "repli", h.Name, "declenchements", h.Hits)
 	}
 }

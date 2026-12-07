@@ -91,7 +91,7 @@ func TestSansContradictionLaFeuilleNeChangeRien(t *testing.T) { // A-ACCORD
 }
 
 func TestJournalDesContradictionsDEquipe(t *testing.T) { // A-JOURNAL
-	const extrait = "disent deux equipes"
+	const extrait = "name two teams"
 	contre, sansArbitre := filmobs.Load(metriqueEquipesContreDeclaration), filmobs.Load(metriqueEquipesSansArbitre)
 	tranchee := occupants{equipesContreDeclaration: 1,
 		contradictions: []contradictionDEquipe{{nom: "b", bid: "bid(7.0)", entite: 1, base: equipePtr(0)}}}
@@ -142,7 +142,7 @@ func TestAssemblageArbitreLeBotParLaFeuille(t *testing.T) { // A-ASSEMBLAGE
 // recoit la feuille de match comme la cuisson, pour trancher les memes bots.
 func TestPortagesAuSyncPorteLaFeuilleALaLiaison(t *testing.T) {
 	e := EntreePorteursAuSync{Equipes: map[string]int{"bid(7.0)": 1}}
-	if got := e.optionsDuRegistre(nil, siegesEtOccupants{}).ScoreboardTeams; got["bid(7.0)"] != 1 || len(got) != 1 {
+	if got := e.optionsDuRegistre(nil, siegesEtOccupants{}, 0).ScoreboardTeams; got["bid(7.0)"] != 1 || len(got) != 1 {
 		t.Fatalf("ScoreboardTeams %v : attendu la feuille du collecteur", got)
 	}
 }

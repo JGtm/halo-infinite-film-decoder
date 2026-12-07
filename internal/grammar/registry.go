@@ -205,7 +205,7 @@ func (e registryError) Error() string { return string(e) }
 // direct, chemin qu'aucun test n'emprunte. La sentinelle reste justifiee pour elle-meme : un
 // registre vide rendu en silence est un piege, quel que soit l'appelant qui tombe dedans.
 const ErrRegistryStillCompressed = registryError(
-	"filmdec: chunk_00 (registre) encore compresse — decompresser avant ParseRegistryChunk")
+	"filmdec: chunk_00 (registry) still compressed — decompress before ParseRegistryChunk")
 
 // ParseRegistryChunk parses every fixed-size archetype block of an ALREADY-INFLATED chunk_00.
 //

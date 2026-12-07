@@ -187,4 +187,11 @@ type Track struct {
 	// l ecrit ; present pour "released" seulement. POINTEUR : une frame nulle ou negative est une lecture, et `omitempty`
 	// sur un entier la ferait passer pour une absence.
 	ReleaseFrame *int `json:"releaseFrame,omitempty"`
+	// EndCause (optionnel) dit pourquoi la vie finit, decide par le decodeur sur des lectures du film
+	// (tracks_cause_de_fin.go) : "killed" (le tableau des scores compte la mort et une elimination nomme ce joueur
+	// victime), "died" (le tableau compte la mort, aucune elimination ne le nomme), "filmEnd" (la vie finit sur la
+	// derniere image, ou c est la derniere vie du joueur et son corps est encore commande quand le film cesse), "left" (corps supprime, derniere vie, le joueur n est plus liste), "roundEnd" (corps lache ou
+	// supprime pendant que l horloge de manche est arretee), "unknown" (aucune de ces lectures). Pose sur toute piste ;
+	// `coverage.tracks.endCauses` compte chaque cause.
+	EndCause string `json:"endCause,omitempty"`
 }

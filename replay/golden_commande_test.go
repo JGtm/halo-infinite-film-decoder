@@ -225,7 +225,8 @@ func TestGoldenCommandeNePorteAucunIdentifiant(t *testing.T) {
 }
 
 // TestGoldenFinsDeVie_AjouteSeulementSesChamps : le document assemble avec la commande lue, moins `tracks[].endReason`,
-// `tracks[].releaseFrame` et `coverage.tracks.lifeEnds`, est le document assemble sans elle, octet pour octet.
+// `tracks[].releaseFrame` et `coverage.tracks.lifeEnds`, est le document assemble sans elle, octet pour octet. La cause de
+// fin (`tracks[].endCause`, `coverage.tracks.endCauses`) lit la fin du corps : elle est retiree des deux documents.
 func TestGoldenFinsDeVie_AjouteSeulementSesChamps(t *testing.T) {
 	for _, b := range goldenBuilds() {
 		t.Run(b.Build+"/"+b.Short8, func(t *testing.T) {
@@ -236,9 +237,14 @@ func TestGoldenFinsDeVie_AjouteSeulementSesChamps(t *testing.T) {
 			docSans := assemblerGoldenBuild(t, b, sans, entry)
 			docAvec.Tracks = slices.Clone(docAvec.Tracks)
 			for i := range docAvec.Tracks {
-				docAvec.Tracks[i].EndReason, docAvec.Tracks[i].ReleaseFrame = "", nil
+				docAvec.Tracks[i].EndReason, docAvec.Tracks[i].ReleaseFrame, docAvec.Tracks[i].EndCause = "", nil, ""
+			}
+			docSans.Tracks = slices.Clone(docSans.Tracks)
+			for i := range docSans.Tracks {
+				docSans.Tracks[i].EndCause = ""
 			}
 			docAvec.Coverage.Tracks.LifeEnds = nil
+			docAvec.Coverage.Tracks.EndCauses, docSans.Coverage.Tracks.EndCauses = nil, nil
 			a, errA := json.Marshal(docAvec)
 			s, errS := json.Marshal(docSans)
 			if errA != nil || errS != nil {

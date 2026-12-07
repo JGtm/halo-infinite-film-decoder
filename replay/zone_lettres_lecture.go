@@ -59,11 +59,11 @@ func decodeFilmZoneMarkers(ctx context.Context, matchID string, m grammar.Marque
 		return grammar.MarqueursLus{}
 	}
 	if err != nil {
-		slog.InfoContext(ctx, "rejeu : marche des trames illisible — zones sans marqueurs d ecran",
+		slog.InfoContext(ctx, "replay: frame walk unreadable — zones without screen markers",
 			"err", err, "match_id", matchID)
 		return grammar.MarqueursLus{}
 	}
-	slog.InfoContext(ctx, "rejeu : marqueurs d ecran lus par la marche",
+	slog.InfoContext(ctx, "replay: screen markers read by the walk",
 		"match_id", matchID, "trames", m.Stats.Trames, "tramesNonLues", m.Stats.TramesNonLues,
 		"records", m.Stats.Records, "lectures", len(m.Lectures))
 	return m
@@ -244,7 +244,7 @@ func attachZoneMarkers(ctx context.Context, doc *ReplayDocument, in ZoneInput, c
 	cov.Markers = len(doc.ZoneMarkers)
 	ctl := zoneLettersControlOf(zoneLetterMarkersOf(tracks, c), doc.ZoneStates, c.intervalMS)
 	cov.LettersRead, cov.LettersAgreed, cov.LettersUnmatched = ctl.Read, ctl.Agreed, ctl.Unmatched
-	slog.InfoContext(ctx, "rejeu : marqueurs d ecran des zones", "match_id", doc.MatchID, "lectures", len(in.Markers),
+	slog.InfoContext(ctx, "replay: zone screen markers", "match_id", doc.MatchID, "lectures", len(in.Markers),
 		"marqueurs", len(tracks), "publies", cov.Markers, "lettresLues", cov.LettersRead,
 		"lettresAccordees", cov.LettersAgreed, "lettresSansRattachement", cov.LettersUnmatched)
 }

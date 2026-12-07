@@ -166,11 +166,11 @@ func lireModes(v string) (modes, error) {
 		case modeV2:
 			md.fermeture, md.v2 = true, true
 		default:
-			return modes{}, fmt.Errorf("-mode : %q inconnu (fermeture, gb1, v2)", m)
+			return modes{}, fmt.Errorf("-mode: unknown %q (fermeture, gb1, v2)", m)
 		}
 	}
 	if !md.fermeture && !md.gb1 {
-		return modes{}, errors.New("-mode : aucun mode demande")
+		return modes{}, errors.New("-mode: no mode requested")
 	}
 	return md, nil
 }
@@ -186,10 +186,10 @@ func mesurerUnFilm(racine, id string, plafondGiB int, rap *rapport, jm *journalM
 	debut := time.Now()
 	fc, _, errLargeurs := grammar.ContexteDeFilm(filepath.Join(racine, id))
 	if fc == nil {
-		return fmt.Errorf("film illisible : %w", errLargeurs)
+		return fmt.Errorf("unreadable film: %w", errLargeurs)
 	}
 	if err := jm.poser(fc, id); err != nil {
-		return fmt.Errorf("journal MPP : %w", err)
+		return fmt.Errorf("MPP journal: %w", err)
 	}
 	build := buildDuFilm(fc)
 	if rap.modes.fermeture {
@@ -249,7 +249,7 @@ func mesurerEtEcrireGB1(fc *grammar.FilmContext, id, build string, garde *memgua
 	debut := time.Now()
 	g, err := mesurerGB1(fc)
 	if err != nil {
-		return fmt.Errorf("gb1 : %w", err)
+		return fmt.Errorf("gb1: %w", err)
 	}
 	g.id, g.build, g.pic, g.duree = id, build, garde.Peak(), time.Since(debut)
 	fmt.Printf("%s  gb1  vies=%d  sans_position_prod=%d  sans_position_vivante=%d  orphelins=%d  pic=%s  %s\n",
@@ -277,11 +277,11 @@ func buildDuFilm(fc *grammar.FilmContext) string {
 func preparerSortie(dir string) error {
 	abs, err := filepath.Abs(dir)
 	if err != nil {
-		return fmt.Errorf("-sortie %q : %w", dir, err)
+		return fmt.Errorf("-sortie %q: %w", dir, err)
 	}
 	for seg := range strings.SplitSeq(filepath.ToSlash(filepath.Clean(abs)), "/") {
 		if strings.EqualFold(seg, repertoireInterdit) {
-			return errors.New("-sortie : le rapport s ecrit HORS de data/ (" + abs + ")")
+			return errors.New("-sortie: the report is written OUTSIDE data/ (" + abs + ")")
 		}
 	}
 	return os.MkdirAll(abs, 0o750)

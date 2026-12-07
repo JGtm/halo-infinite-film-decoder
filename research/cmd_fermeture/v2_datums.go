@@ -147,7 +147,7 @@ func (c *collecteurV2) bloc(n int) blocDuChunk {
 }
 
 // errSansBloc : le chunk ne porte aucun paquet de type 1.
-var errSansBloc = errors.New("aucun bloc de type 1")
+var errSansBloc = errors.New("no type 1 block")
 
 // lireBlocDuChunk lit le DERNIER bloc de type 1 d un chunk (la regle de `TestBloc521Rejets`).
 func lireBlocDuChunk(fc *grammar.FilmContext, n int) (blocDuChunk, error) {

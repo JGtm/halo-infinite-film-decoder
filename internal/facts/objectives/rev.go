@@ -374,4 +374,10 @@ package objectives
 // du Drapeau ne se compte plus que sur un film que cette table reconnait. [NamedEventsFromAutreFamille] lit les seuls emplacements que le verdict compte, sans jugement par la table, et [ReplisALaConsultation.Essai] ouvre l'enregistreur a part ; les lectures
 // d'une famille par sa propre table ([NamedEventsFrom]) ne changent pas, aucune serie, aucun evenement, aucun calque ne change : la sortie qui bouge est le compte des replis de six films du corpus (`01e1f945` 515 -> 11, `d9781168` 1 838 -> 0, `60ae07c4` 1 952 -> 0,
 // `696a9d7c` 38 -> 0, `7344d24f` 36 -> 0, `50247b26` 44 -> 4), et il revient en dessous ou au niveau de celui d'avant les deux canaux. Les faits persistes portent les enregistrements bruts : ils ne sont pas perimes. L empreinte du golden est recopiee au meme rang.
+//
+// A REVISION CONSTANTE (v1.8.0, 2026-12-07): no upstream value moves. The sources changed by their messages (in English) and by one
+// accessor, [EntryResolver.SeatAt], which returns the seat of a record's row; [EntryResolver.Holder] now calls it and returns the same
+// player as before. The flag pick-ups named by a bot seat and the drops read on the flag object of v1.8.0 are decided in the publication
+// layer (`replay`), from facts this package already returned. The `score`, `objectives`, `scoreTimeline` and `flag` steps of
+// `replay-equiv` are identical on the 20 films of the corpus. Golden regenerated at a constant revision.
 const Rev = "objectives-2026-11-29"

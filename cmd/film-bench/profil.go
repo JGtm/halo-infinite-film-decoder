@@ -41,10 +41,10 @@ func (o options) verifierProfil() error {
 		return nil
 	}
 	if o.seulement == "" || strings.Contains(o.seulement, ",") {
-		return errors.New("-profil-cpu et -profil-tas demandent -seulement avec un seul film")
+		return errors.New("-profil-cpu and -profil-tas require -seulement with a single film")
 	}
 	if o.enfant {
-		return errors.New("-profil-cpu et -profil-tas sont incompatibles avec -enfant")
+		return errors.New("-profil-cpu and -profil-tas are incompatible with -enfant")
 	}
 	return nil
 }
@@ -125,7 +125,7 @@ func profilerPasse(ctx context.Context, opt options, cible Cible, stdout io.Writ
 	if opt.profilCPU != "" {
 		f, errC := os.Create(opt.profilCPU) //nolint:gosec // chemin choisi par l'operateur
 		if errC != nil {
-			return fmt.Errorf("profil CPU : %w", errC)
+			return fmt.Errorf("CPU profile: %w", errC)
 		}
 		defer func() {
 			if errF := f.Close(); err == nil {
@@ -133,7 +133,7 @@ func profilerPasse(ctx context.Context, opt options, cible Cible, stdout io.Writ
 			}
 		}()
 		if errS := pprof.StartCPUProfile(f); errS != nil {
-			return fmt.Errorf("profil CPU : %w", errS)
+			return fmt.Errorf("CPU profile: %w", errS)
 		}
 	}
 	debut := time.Now()
@@ -162,18 +162,18 @@ func ecrireProfilsTas(chemin string, pic []byte, maxInuse uint64, stdout io.Writ
 	runtime.GC()
 	f, err := os.Create(chemin) //nolint:gosec // chemin choisi par l'operateur
 	if err != nil {
-		return fmt.Errorf("profil du tas : %w", err)
+		return fmt.Errorf("heap profile: %w", err)
 	}
 	if err := pprof.Lookup("allocs").WriteTo(f, 0); err != nil {
 		_ = f.Close()
-		return fmt.Errorf("profil du tas : %w", err)
+		return fmt.Errorf("heap profile: %w", err)
 	}
 	if err := f.Close(); err != nil {
 		return err
 	}
 	if len(pic) > 0 {
 		if err := os.WriteFile(chemin+".pic", pic, 0o600); err != nil {
-			return fmt.Errorf("profil du plus haut tas : %w", err)
+			return fmt.Errorf("peak heap profile: %w", err)
 		}
 	}
 	dire(stdout, "plus haut tas echantillonne : %d Mio\n", maxInuse/octetsParMio)

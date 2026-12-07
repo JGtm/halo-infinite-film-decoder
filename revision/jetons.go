@@ -60,7 +60,7 @@ func jetonsDe(rel, texte, brique string) (string, []string, error) {
 	var s scanner.Scanner
 	s.Init(fichier, src, func(pos token.Position, msg string) {
 		if premiere == nil {
-			premiere = fmt.Errorf("source %s illisible par le lexeur : %s : %s", rel, pos, msg)
+			premiere = fmt.Errorf("source %s unreadable by the lexer: %s: %s", rel, pos, msg)
 		}
 	}, scanner.ScanComments)
 	var b strings.Builder

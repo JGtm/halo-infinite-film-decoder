@@ -147,7 +147,8 @@ func (e EntreePorteursAuSync) DocumentInterne(ctx context.Context) (ReplayDocume
 	fb := fallback.NouveauCompteur()
 	b.Replis = fb
 	poserProfilPuisCarte(ctx, e.Contexte, e.MatchID, Options{ProfilDeBalayage: e.ProfilDeBalayage, Fallbacks: fb})
-	opt := e.optionsDuRegistre(fb, lireSiegesEtOccupants(ctx, e.Film, e.Contexte, e.MatchID, nil))
+	opt := e.optionsDuRegistre(fb, lireSiegesEtOccupants(ctx, e.Film, e.Contexte, e.MatchID, nil),
+		origineDuFilmAuSync(ctx, e.Film, e.MatchID))
 	b.Lectures = e.lireLesPorteurs(ctx, b.Gardes, &opt)
 	b.Lectures.Identite = true
 	// Le document n'est pas publié : le titre n'y sert à rien, il reste vide, et le journal des places,
@@ -164,8 +165,11 @@ func (e EntreePorteursAuSync) DocumentInterne(ctx context.Context) (ReplayDocume
 }
 
 // optionsDuRegistre pose les entrées qui refont le registre de la cuisson : les lectures du
-// collecteur, puis la table des sièges et les occupants que [lireSiegesEtOccupants] a lus.
-func (e EntreePorteursAuSync) optionsDuRegistre(fb *fallback.Compteur, so siegesEtOccupants) Options {
+// collecteur, puis la table des sièges et les occupants que [lireSiegesEtOccupants] a lus, et les
+// entrées du tableau des scores avec l'origine d'horloge du film. Ces deux dernières nomment une
+// prise du drapeau par l'entrée de son entité ([flagEntryNamesOf]), comme à la cuisson
+// (`FilmInputs.applyTo`).
+func (e EntreePorteursAuSync) optionsDuRegistre(fb *fallback.Compteur, so siegesEtOccupants, origineUS uint64) Options {
 	carte := e.Carte
 	return Options{
 		MapQuant: &carte, Labels: e.Libelles, Fallbacks: fb,
@@ -175,7 +179,22 @@ func (e EntreePorteursAuSync) optionsDuRegistre(fb *fallback.Compteur, so sieges
 		FilmTable: so.table, PlayerTeams: so.equipes, TeamScan: so.rapport, PlayerEntities: so.entites,
 		Presences: LecturesDePresence{Listings: so.listages, ListingStats: so.statsListages,
 			Controls: e.Identite.Presences.Controls, ControlStats: e.Identite.Presences.ControlStats},
+		StatborgEntries: so.entrees, StatborgEntryStats: so.statsEntrees,
+		FilmClockOriginUS: origineUS,
 	}
+}
+
+// origineDuFilmAuSync lit l'origine d'horloge du film ([grammar.ScanClockOrigin], la lecture de la
+// cuisson). Illisible, elle vaut zéro : les entrées du tableau ne nomment alors aucune prise, et le
+// journal le dit.
+func origineDuFilmAuSync(ctx context.Context, film *source.Film, matchID string) uint64 {
+	origine, err := grammar.ScanClockOrigin(film)
+	if err != nil {
+		slog.WarnContext(ctx, "porteurs au sync : origine d'horloge illisible, prises sans nom par l'entree",
+			"match_id", matchID, "err", err)
+		return 0
+	}
+	return origine
 }
 
 // lireLesPorteurs fait les lectures que chaque famille gardée exige, et pose leurs entrées.

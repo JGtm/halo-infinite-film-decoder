@@ -225,6 +225,9 @@ type flagCarryRaw struct {
 	flagIndex  int
 	confirmed  bool
 	observable bool
+	// lacherNonLu dit qu aucun point de la piste du porteur ne date la fin : (x1, y1) est encore la position de la
+	// prise, jusqu a ce que l objet drapeau ne au lacher la donne ([repositionFlagDrops]).
+	lacherNonLu bool
 }
 
 // endsHome dit que le portage s acheve avec le drapeau CHEZ LUI, et non au sol. Deux faits le
@@ -256,6 +259,9 @@ func buildFlagCarries(scan FlagCarryScan, ctx flagCarryCtx) ([]FlagCarry, *FlagC
 	for _, o := range openings {
 		if o.byEntry {
 			cov.NamedByEntry++
+		}
+		if o.byBotEntry {
+			cov.NamedByBotEntry++
 		}
 		if o.xuid == "" {
 			cov.NoBridge++
@@ -297,6 +303,7 @@ func buildFlagCarries(scan FlagCarryScan, ctx flagCarryCtx) ([]FlagCarry, *FlagC
 	// ... et le point de lacher se corrige APRES, sur la piste LIBRE : le porteur meurt rarement
 	// la ou l'objet se pose. L'attribution du drapeau qui suit s'en sert.
 	cov.DropsRepositioned = repositionFlagDrops(raws, ctx, scan)
+	compterLachersNonLus(raws, ctx)
 	assignFlags(raws, scan, ctx, cov)
 	markFlagCarries(raws, scan.Marks, ctx)
 	tallyFlagCarries(raws, cov)
@@ -380,10 +387,10 @@ func attachFlagCarryPositions(raws []flagCarryRaw, ctx flagCarryCtx, idx map[str
 		if p1, ok1 := pointOfXUIDAt(idx[r.xuid], min(ctx.filmUSOfMatchMS(r.t1), fin)); ok1 {
 			r.x1, r.y1 = p1.X, p1.Y
 		} else {
-			// REPLI NOMME ET COMPTE (D14) : aucun point publie a la frame de fin, le LACHER prend
-			// la position de la PRISE. Deux points identiques se lisent sur la carte comme un
-			// portage immobile — le repli fabrique une donnee plausible, d'ou son compte.
-			ctx.fb.Declenche(fallback.NomPositionLacherPrendLaPrise)
+			// Aucun point publie a la frame de fin : le LACHER garde la position de la PRISE tant que l objet drapeau
+			// ne au lacher ne la donne pas ([repositionFlagDrops]) ; ce qui reste se compte en repli
+			// ([compterLachersNonLus]).
+			r.lacherNonLu = true
 		}
 		out = append(out, r)
 	}
@@ -454,4 +461,16 @@ func flagMatchEnd(evs []objectives.NamedEvent, ctx flagCarryCtx) int64 {
 		}
 	}
 	return end + 1
+}
+
+// compterLachersNonLus compte le repli des portages dont ni la piste du porteur ni l'objet drapeau ne date le lacher.
+//
+// REPLI NOMME ET COMPTE (D14) : la position de LACHER est celle de la PRISE. Deux points identiques se lisent sur la
+// carte comme un portage immobile — le repli fabrique une donnee plausible, d'ou son compte.
+func compterLachersNonLus(raws []flagCarryRaw, ctx flagCarryCtx) {
+	for i := range raws {
+		if raws[i].lacherNonLu {
+			ctx.fb.Declenche(fallback.NomPositionLacherPrendLaPrise)
+		}
+	}
 }

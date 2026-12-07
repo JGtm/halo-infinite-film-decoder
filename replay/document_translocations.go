@@ -125,7 +125,7 @@ func coordPtr(v float32) *float32 {
 // logTranslocationCoverage sort la couverture du calque — un journal qui ne dirait que les
 // publiées laisserait croire qu'elles sont toutes là, et qu'elles portent toutes leur saut.
 func logTranslocationCoverage(ctx context.Context, cov TranslocationCoverage) {
-	slog.InfoContext(ctx, "rejeu : teleportations du translocateur",
+	slog.InfoContext(ctx, "replay: teleporter translocations",
 		"evenements", cov.Events, "publiees", cov.Published, "positionnees", cov.Positioned,
 		"sansPosition", cov.Published-cov.Positioned,
 		"avantOrigine", cov.BeforeOrigin, "sansPiste", cov.Unpublished)

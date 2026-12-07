@@ -107,7 +107,7 @@ func HardLimitFor(giB int) uint64 {
 }
 
 // messageArmementParDefaut : la ligne d'armement des binaires qui n'en imposent pas d'autre.
-const messageArmementParDefaut = "plafond memoire arme pour ce decodage"
+const messageArmementParDefaut = "memory ceiling armed for this decode"
 
 // armConfig : ce qu'une option d'armement peut ajuster.
 type armConfig struct{ message string }

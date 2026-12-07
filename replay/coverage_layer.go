@@ -115,7 +115,7 @@ func (c LayerCoverage) warnIfLossy(ctx context.Context, layer string) {
 		if float64(cat.n)/float64(c.Available) < rejectSampleThreshold {
 			continue
 		}
-		slog.WarnContext(ctx, "rejeu : rejets au-dessus du seuil",
+		slog.WarnContext(ctx, "replay: rejections above the threshold",
 			"calque", layer, "cause", cat.name, "rejetes", cat.n, "disponibles", c.Available,
 			"rattaches", c.Attached)
 	}

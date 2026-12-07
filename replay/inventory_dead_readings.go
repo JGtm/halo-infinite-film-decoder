@@ -108,7 +108,7 @@ func logInventoryEmptyCoverage(ctx context.Context, inv []Inventory, marked int)
 	if empty == 0 {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : lectures d'inventaire vides",
+	slog.InfoContext(ctx, "replay: empty inventory readings",
 		"lectures", len(inv), "vides", empty,
 		"morts", marked, "inexpliquees", empty-marked)
 }

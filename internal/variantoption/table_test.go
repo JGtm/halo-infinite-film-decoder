@@ -25,8 +25,8 @@ func TestChaqueNomEstProuveParSonHachage(t *testing.T) {
 	if err := verifier(); err != nil {
 		t.Fatal(err)
 	}
-	if Len() != 98 {
-		t.Fatalf("table de %d noms, 98 attendus", Len())
+	if Len() != 148 {
+		t.Fatalf("table de %d noms, 148 attendus", Len())
 	}
 }
 

@@ -15,7 +15,7 @@ import (
 )
 
 // ErrCrochetDejaPose : deux canaux d une marche posent le meme crochet de l observation.
-const ErrCrochetDejaPose = registryError("deux canaux posent le meme crochet de l observation")
+const ErrCrochetDejaPose = registryError("two channels set the same observation hook")
 
 // brancherLesCanaux fait poser a chaque canal des trames ses crochets et rend l observation de la
 // marche qui les porte tous.
@@ -25,7 +25,7 @@ func brancherLesCanaux(m *MarcheDistribuee, canaux []CanalDesTrames) (*Observati
 		propre := NouvelleObservation()
 		c.Brancher(propre, m)
 		if err := fondreLesCrochets(obs, propre); err != nil {
-			return nil, fmt.Errorf("canal %d : %w", i, err)
+			return nil, fmt.Errorf("channel %d: %w", i, err)
 		}
 	}
 	return obs, nil
@@ -41,7 +41,7 @@ func fondreLesCrochets(obs, propre *Observation) error {
 			continue
 		}
 		if !dst.Field(i).IsNil() {
-			return fmt.Errorf("%w : %s", ErrCrochetDejaPose, src.Type().Field(i).Name)
+			return fmt.Errorf("%w: %s", ErrCrochetDejaPose, src.Type().Field(i).Name)
 		}
 		dst.Field(i).Set(f) // tous les crochets sont exportes : `TestLesCrochetsSontExportes`
 	}

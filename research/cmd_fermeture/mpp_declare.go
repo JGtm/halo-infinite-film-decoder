@@ -38,11 +38,11 @@ func ouvrirJournalMPP(sortie string, actif bool) (*journalMPP, error) {
 	}
 	f, err := os.Create(filepath.Join(sortie, fichierMPPDeclare)) //nolint:gosec // repertoire du rapport, verifie par preparerSortie
 	if err != nil {
-		return nil, fmt.Errorf("journal MPP : %w", err)
+		return nil, fmt.Errorf("MPP journal: %w", err)
 	}
 	j := &journalMPP{f: f, w: bufio.NewWriter(f)}
 	if _, err := j.w.WriteString("film\tformat\tdecoupage\tprovenance\trecords\tdiscordants\tpose\n"); err != nil {
-		return nil, errors.Join(fmt.Errorf("journal MPP : %w", err), f.Close())
+		return nil, errors.Join(fmt.Errorf("MPP journal: %w", err), f.Close())
 	}
 	return j, nil
 }

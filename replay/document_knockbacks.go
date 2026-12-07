@@ -100,7 +100,7 @@ func buildKnockbacks(evts []types.Knockback, st types.KnockbackStats, tracks []T
 
 // logKnockbackCoverage sort la couverture du calque.
 func logKnockbackCoverage(ctx context.Context, cov KnockbackCoverage) {
-	slog.InfoContext(ctx, "rejeu : poussees d equipement",
+	slog.InfoContext(ctx, "replay: equipment knockbacks",
 		"lus104", cov.Read104, "lus105", cov.Read105, "appariees", cov.Paired, "nonAppariees", cov.Unpaired,
 		"publiees", cov.Published, "avantOrigine", cov.BeforeOrigin, "sansIdentite", cov.NoIdentity,
 		"sansImpulsion", cov.WithoutImpulse, "sansAuteur", cov.WithoutAuthor)

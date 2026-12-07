@@ -109,13 +109,13 @@ func (e erreurTableProfil) Error() string { return string(e) }
 // MEME DOCTRINE QUE [ErrUnknownBuild] (D-4 d ADR 0034) : un format absent n est JAMAIS lu au
 // decoupage du format le plus proche. Un format 28 que ce depot ne connait pas est mis de cote,
 // il n herite pas du 27.
-const ErrUnknownFormat = erreurTableProfil("filmdec: version de format de chunk_00 absente de la table de profil")
+const ErrUnknownFormat = erreurTableProfil("filmdec: chunk_00 format version absent from the profile table")
 
 // ErrUnknownBuild : le build du film n'est pas dans la table de profil ci-dessous.
 //
 // L'erreur rendue par [ReadPlayerTable] enveloppe cette sentinelle avec le nom du build, pour
 // qu'un journal dise LEQUEL : `errors.Is(err, ErrUnknownBuild)` reste vrai.
-const ErrUnknownBuild = erreurTableProfil("filmdec: build absent de la table de profil")
+const ErrUnknownBuild = erreurTableProfil("filmdec: build absent from the profile table")
 
 // persoOctetsRef : la largeur du bloc `sub+0xcc0` sur le build de l'executable desassemble.
 // Elle sert de REFERENCE a la transposition : un build dont le bloc est plus court decale
@@ -183,12 +183,12 @@ func PersoDeltaBits(octets int) int { return (octets - persoOctetsRef) * 8 }
 
 // ErreurBuildInconnu enveloppe [ErrUnknownBuild] avec le nom du build refuse.
 func ErreurBuildInconnu(build string) error {
-	return fmt.Errorf("%w : %q", ErrUnknownBuild, build)
+	return fmt.Errorf("%w: %q", ErrUnknownBuild, build)
 }
 
 // ErreurFormatInconnu enveloppe [ErrUnknownFormat] avec la version refusee.
 func ErreurFormatInconnu(format int) error {
-	return fmt.Errorf("%w : %d", ErrUnknownFormat, format)
+	return fmt.Errorf("%w: %d", ErrUnknownFormat, format)
 }
 
 // MPPPourFormat rend le decoupage du bloc `object-multiplayer-properties`

@@ -33,7 +33,7 @@ type Correspondance struct {
 func lignesDeDonnees(chemin, entete string) ([][]string, []int, error) {
 	f, err := os.Open(chemin) //nolint:gosec // chemin donne par l'operateur
 	if err != nil {
-		return nil, nil, fmt.Errorf("fichier illisible (%s) : %w", filepath.Base(chemin), err)
+		return nil, nil, fmt.Errorf("unreadable file (%s): %w", filepath.Base(chemin), err)
 	}
 	defer func() { _ = f.Close() }()
 	var lignes [][]string
@@ -52,7 +52,7 @@ func lignesDeDonnees(chemin, entete string) ([][]string, []int, error) {
 		numeros = append(numeros, n)
 	}
 	if err := sc.Err(); err != nil {
-		return nil, nil, fmt.Errorf("lecture de %s : %w", filepath.Base(chemin), err)
+		return nil, nil, fmt.Errorf("reading %s: %w", filepath.Base(chemin), err)
 	}
 	return lignes, numeros, nil
 }
@@ -67,21 +67,21 @@ func lireJeu(chemin string) ([]Film, error) {
 	vus := map[string]bool{}
 	for i, c := range lignes {
 		if len(c) != 5 {
-			return nil, fmt.Errorf("%s ligne %d : 5 colonnes attendues, %d lues", filepath.Base(chemin), numeros[i], len(c))
+			return nil, fmt.Errorf("%s line %d: 5 columns expected, %d read", filepath.Base(chemin), numeros[i], len(c))
 		}
 		j, errJ := strconv.Atoi(c[3])
 		m, errM := strconv.Atoi(c[4])
 		if errJ != nil || errM != nil || j < 0 || m <= 0 {
-			return nil, fmt.Errorf("%s ligne %d : joueurs ou morceaux illisible", filepath.Base(chemin), numeros[i])
+			return nil, fmt.Errorf("%s line %d: unreadable players or chunks", filepath.Base(chemin), numeros[i])
 		}
 		if vus[c[0]] {
-			return nil, fmt.Errorf("%s ligne %d : film %q en double", filepath.Base(chemin), numeros[i], c[0])
+			return nil, fmt.Errorf("%s line %d: duplicate film %q", filepath.Base(chemin), numeros[i], c[0])
 		}
 		vus[c[0]] = true
 		films = append(films, Film{Nom: c[0], Mode: c[1], Version: c[2], Joueurs: j, Morceaux: m})
 	}
 	if len(films) == 0 {
-		return nil, fmt.Errorf("%s : aucun film", filepath.Base(chemin))
+		return nil, fmt.Errorf("%s: no film", filepath.Base(chemin))
 	}
 	return films, nil
 }
@@ -97,14 +97,14 @@ func lireCorrespondance(chemin string) (map[string]Correspondance, error) {
 	out := make(map[string]Correspondance, len(lignes))
 	for i, c := range lignes {
 		if len(c) != 4 {
-			return nil, fmt.Errorf("correspondance ligne %d : 4 colonnes attendues, %d lues", numeros[i], len(c))
+			return nil, fmt.Errorf("mapping line %d: 4 columns expected, %d read", numeros[i], len(c))
 		}
 		cor := Correspondance{Nom: c[0], Dossier: resoudre(base, c[1]), Manifeste: resoudre(base, c[2]), Carte: strings.TrimSpace(c[3])}
 		if cor.Carte == "" {
-			return nil, fmt.Errorf("correspondance ligne %d : carte vide pour %s", numeros[i], cor.Nom)
+			return nil, fmt.Errorf("mapping line %d: empty map for %s", numeros[i], cor.Nom)
 		}
 		if _, dup := out[cor.Nom]; dup {
-			return nil, fmt.Errorf("correspondance ligne %d : film %q en double", numeros[i], cor.Nom)
+			return nil, fmt.Errorf("mapping line %d: duplicate film %q", numeros[i], cor.Nom)
 		}
 		out[cor.Nom] = cor
 	}
@@ -124,10 +124,10 @@ func resoudre(base, p string) string {
 // faire dans un journal que l'on range).
 func verifierChemins(c Correspondance) error {
 	if info, err := os.Stat(c.Dossier); err != nil || !info.IsDir() {
-		return fmt.Errorf("film %s : dossier des morceaux introuvable", c.Nom)
+		return fmt.Errorf("film %s: chunk directory not found", c.Nom)
 	}
 	if info, err := os.Stat(c.Manifeste); err != nil || info.IsDir() {
-		return fmt.Errorf("film %s : manifeste introuvable", c.Nom)
+		return fmt.Errorf("film %s: manifest not found", c.Nom)
 	}
 	return nil
 }
@@ -150,7 +150,7 @@ func retenir(jeu []Film, seulement string) ([]Film, error) {
 		}
 	}
 	for n := range voulus {
-		return nil, fmt.Errorf("film %q absent du jeu", n)
+		return nil, fmt.Errorf("film %q missing from the set", n)
 	}
 	return out, nil
 }

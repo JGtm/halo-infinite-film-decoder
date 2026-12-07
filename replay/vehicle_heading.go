@@ -100,7 +100,7 @@ func logVehicleHeadingSource(ctx context.Context, pos []grammar.BipedPosition) i
 			aucun++
 		}
 	}
-	slog.InfoContext(ctx, "rejeu : source du cap des vehicules",
+	slog.InfoContext(ctx, "replay: source of the vehicles' heading",
 		"echantillons", len(pos), "capDuFilm", film, "capParVelocite", velocite,
 		"sansCap", aucun, "roulisLuMaisModeNonPublie", modeNonPublie)
 	return velocite

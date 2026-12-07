@@ -119,7 +119,7 @@ func TestLeDocumentInternePoseLesSiegesEtLesOccupants(t *testing.T) {
 		rapport: grammar.TeamScanReport{Read: 4},
 		entites: grammar.PlayerEntityScan{Scanned: true, Entities: []grammar.PlayerEntity{{Slot: 1550, Index: 8}}},
 	}
-	opt := EntreePorteursAuSync{}.optionsDuRegistre(nil, so)
+	opt := EntreePorteursAuSync{}.optionsDuRegistre(nil, so, 0)
 	if opt.FilmTable.Occupied != 3 || opt.PlayerTeams[8] != 1 || opt.TeamScan.Read != 4 ||
 		!opt.PlayerEntities.Scanned || len(opt.PlayerEntities.Entities) != 1 {
 		t.Fatalf("options du document interne : table %+v, equipes %v, rapport %+v, entites %+v — attendu "+

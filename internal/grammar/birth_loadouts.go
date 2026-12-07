@@ -78,7 +78,7 @@ func ScanBirthLoadouts(
 	}
 	emp := weaponEmplacements(arch)
 	if len(emp) == 0 {
-		return nil, st, fmt.Errorf("aucun %s dans l'archétype biped du film", compWeaponStateTypeInfo)
+		return nil, st, fmt.Errorf("no %s in the film's biped archetype", compWeaponStateTypeInfo)
 	}
 	s := newBirthScan(fc, reg, emp, &st)
 	parPaquet := map[birthPacketKey][]BipedCreation{}

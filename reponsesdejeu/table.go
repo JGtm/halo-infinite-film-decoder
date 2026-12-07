@@ -197,17 +197,17 @@ func charger(texte string) []*groupeCharge {
 		}
 		c := strings.Split(l, "\t")
 		if len(c) != colonnes {
-			panic("reponsesdejeu : ligne mal formee : " + l)
+			panic("reponsesdejeu: malformed line: " + l)
 		}
 		rang, errRang := strconv.ParseUint(c[colRang], 10, 32)
 		if errRang != nil || !genreValide(c[colGenre]) || (c[colIncertain] != "0" && c[colIncertain] != valeurIncertain) {
-			panic("reponsesdejeu : ligne mal formee : " + l)
+			panic("reponsesdejeu: malformed line: " + l)
 		}
 		points := 0
 		if c[colGenre] == GenreScore {
 			var err error
 			if points, err = strconv.Atoi(c[colPoints]); err != nil {
-				panic("reponsesdejeu : points mal formes : " + l)
+				panic("reponsesdejeu: malformed points: " + l)
 			}
 		}
 		g := par[c[colGroupe]]
@@ -223,7 +223,7 @@ func charger(texte string) []*groupeCharge {
 			}
 			v, err := strconv.ParseUint(strings.TrimPrefix(t, "0x"), 16, 32)
 			if err != nil {
-				panic("reponsesdejeu : mot texte mal forme : " + l)
+				panic("reponsesdejeu: malformed text word: " + l)
 			}
 			r.Textes = append(r.Textes, uint32(v))
 		}

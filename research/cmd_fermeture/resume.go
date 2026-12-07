@@ -31,7 +31,7 @@ func (r *rapport) terminer(top int) error {
 	}
 	f, err := os.Create(filepath.Join(r.dir, "fermeture_resume.md")) //nolint:gosec // repertoire verifie
 	if err != nil {
-		return fmt.Errorf("creation du resume : %w", err)
+		return fmt.Errorf("creating the summary: %w", err)
 	}
 	r.ecrireResume(f, top)
 	return f.Close()

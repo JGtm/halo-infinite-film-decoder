@@ -116,12 +116,12 @@ var registreReplayObjectifs = []Repli{
 	{
 		Nom:       "repli_position_lacher_prend_la_prise",
 		Fait:      "ou un drapeau a ete lache",
-		Mecanisme: "aucun point publie a la frame de fin : la position de LACHER prend celle de la PRISE",
+		Mecanisme: "aucun point publie a la frame de fin, et aucun objet drapeau ne au lacher en un seul point hors socle : la position de LACHER prend celle de la PRISE",
 		Condition: CondNonResolu,
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{{
 			Fichier: pkgReplay + "flag_carries.go",
-			Ancre:   "r.x1, r.y1 = p0.X, p0.Y",
+			Ancre:   "ctx.fb.Declenche(fallback.NomPositionLacherPrendLaPrise)",
 		}},
 		DatePose: dateAudit0E,
 		// CIBLE REECRITE LE 2026-09-16 (revue de jalon M1) : elle nommait le lot 1.9.13, fusionne
@@ -138,7 +138,7 @@ var registreReplayObjectifs = []Repli{
 		CibleRetrait: "mesurer d abord (le canal drapeau n est exerce par AUCUN des 8 goldens) ; a defaut, " + retraitRegle4,
 		// Deux points identiques se lisent sur la carte comme un portage immobile : le repli
 		// FABRIQUE une donnée plausible, ce qui est la forme la plus difficile à repérer.
-		CritereRetrait:  "0 portage dont la fin n'a pas de point publie, mesure sur un corpus qui PORTE le calque drapeau (les 8 goldens ne l'exercent pas — verifie le 2026-09-16)",
+		CritereRetrait:  "0 lacher que ni la piste du porteur ni l'objet drapeau ne date, mesure sur un corpus qui PORTE le calque drapeau (les 8 goldens ne l'exercent pas — verifie le 2026-09-16)",
 		CompteurBranche: true,
 	},
 	{

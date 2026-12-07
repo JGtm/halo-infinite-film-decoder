@@ -97,7 +97,7 @@ func LireLaMarcheCommune(fc *FilmContext) (LectureDeKillsource, error) {
 	m, _, err := marcherPourLaCuisson(fc, LecturesDeLaMarche{}, []Canal{morts, kills})
 	if err != nil {
 		fc.Diagnostics().Signaler(constat.Diagnostic{Code: DiagMarcheCommuneAbandonnee, Niveau: constat.NiveauInfo,
-			Message: "marche commune abandonnee : la marche de la cuisson ne tourne pas sur ce film, la source de degat marche seule",
+			Message: "common walk abandoned: the bake walk does not run on this film, the damage source walks alone",
 			Attrs:   []any{"err", err}})
 		return LireLaMarcheDeKillsource(fc)
 	}

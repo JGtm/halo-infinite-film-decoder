@@ -73,7 +73,7 @@ func (a *assemblage) poserLeCoupDEnvoi() {
 	t0, cov := coupDEnvoiParHorloge(a.opt.Horloges.Horloges, a.origin, *a.doc.OriginMs)
 	a.doc.T0FilmMs, a.doc.Coverage.T0Film = t0, cov
 	if t0 == nil {
-		slog.WarnContext(a.ctx, "rejeu : coup d'envoi NON date — aucune lecture de l'horloge de manche ne court",
+		slog.WarnContext(a.ctx, "replay: kickoff NOT dated — no read of the round clock is running",
 			"match_id", a.matchID, "lectures", len(a.opt.Horloges.Horloges), "raison", cov.Reason)
 	}
 }

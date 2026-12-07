@@ -284,7 +284,7 @@ func ChronologicalTotal(pts []types.ScorePoint, diag *constat.Diagnostics) []typ
 	}
 	if dropped > 0 {
 		diag.Signaler(constat.Diagnostic{Code: DiagSerieNonChronologique, Niveau: constat.NiveauWarn,
-			Message: "objectives: serie cumulee NON CHRONOLOGIQUE — points ecartes",
+			Message: "objectives: cumulative series NOT CHRONOLOGICAL — points discarded",
 			Attrs:   []any{"slot", pts[0].Slot, "ecartes", dropped, "retenus", len(out), "premierRecul", recul}})
 	}
 	if len(out) == 0 {

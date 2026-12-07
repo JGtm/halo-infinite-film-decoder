@@ -47,11 +47,11 @@ type RapportEnfant struct {
 func empreintes(r Resultat) (string, string, error) {
 	blob, err := json.Marshal(r.Doc)
 	if err != nil {
-		return "", "", fmt.Errorf("serialisation du document : %w", err)
+		return "", "", fmt.Errorf("document serialization: %w", err)
 	}
 	faits, err := replay.EncodeFilmFactsFile(r.Faits)
 	if err != nil {
-		return "", "", fmt.Errorf("serialisation des faits : %w", err)
+		return "", "", fmt.Errorf("facts serialization: %w", err)
 	}
 	d, f := sha256.Sum256(blob), sha256.Sum256(faits)
 	return hex.EncodeToString(d[:]), hex.EncodeToString(f[:]), nil
@@ -97,7 +97,7 @@ func cibleUnique(opt options) (Cible, error) {
 	}
 	cor, ok := cors[opt.seulement]
 	if !ok {
-		return Cible{}, fmt.Errorf("film %q absent de la correspondance", opt.seulement)
+		return Cible{}, fmt.Errorf("film %q missing from the mapping", opt.seulement)
 	}
 	if err := verifierChemins(cor); err != nil {
 		return Cible{}, err
@@ -114,7 +114,7 @@ func cibleUnique(opt options) (Cible, error) {
 func lancerEnfant(ctx context.Context, opt options, nom string) (RapportEnfant, error) {
 	exe, err := os.Executable()
 	if err != nil {
-		return RapportEnfant{}, fmt.Errorf("outil introuvable pour se relancer : %w", err)
+		return RapportEnfant{}, fmt.Errorf("cannot find the tool to relaunch itself: %w", err)
 	}
 	cmd := exec.CommandContext(ctx, exe, "-enfant", "-seulement", nom,
 		"-correspondance", opt.correspondance, "-catalogue", opt.catalogue,
@@ -125,13 +125,13 @@ func lancerEnfant(ctx context.Context, opt options, nom string) (RapportEnfant, 
 	rapport, errLecture := lireRapport(sortie.Bytes())
 	if runErr != nil {
 		if rapport.Depasse {
-			return rapport, fmt.Errorf("film %s : plafond de %d Gio franchi (pic %.0f Mio)", nom, opt.plafondGiB,
+			return rapport, fmt.Errorf("film %s: ceiling of %d GiB exceeded (peak %.0f MiB)", nom, opt.plafondGiB,
 				float64(rapport.PicOctets)/octetsParMio)
 		}
-		return rapport, fmt.Errorf("film %s : le fils a echoue : %w\n%s", nom, runErr, dernieresLignes(erreurs.String(), 5))
+		return rapport, fmt.Errorf("film %s: the child failed: %w\n%s", nom, runErr, dernieresLignes(erreurs.String(), 5))
 	}
 	if errLecture != nil {
-		return rapport, fmt.Errorf("film %s : rapport du fils illisible : %w", nom, errLecture)
+		return rapport, fmt.Errorf("film %s: unreadable report from the child: %w", nom, errLecture)
 	}
 	return rapport, nil
 }
@@ -141,7 +141,7 @@ func lireRapport(sortie []byte) (RapportEnfant, error) {
 	lignes := strings.Split(strings.TrimSpace(string(sortie)), "\n")
 	derniere := strings.TrimSpace(lignes[len(lignes)-1])
 	if derniere == "" || len(derniere) > plafondMaxLigne {
-		return RapportEnfant{}, errors.New("aucune ligne de rapport")
+		return RapportEnfant{}, errors.New("no report line")
 	}
 	var r RapportEnfant
 	if err := json.Unmarshal([]byte(derniere), &r); err != nil {

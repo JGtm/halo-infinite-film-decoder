@@ -15,6 +15,9 @@ package replay
 //     absent, jamais deviné. Il l'est aussi quand plusieurs victimes restent possibles pour l'élimination (plusieurs
 //     actions candidates de noms différents dans la fenêtre, ou une action que deux images réclament) : aucun appariement
 //     « au plus proche » ; le nombre de ces éliminations est `coverage.eliminations.victimAmbiguous` ;
+//   - la victime, faute d'action : le kill du fil des kills du même tueur, à une image près (`opt.MatchKills`, posé par
+//     l'origine du document), sous la même règle d'ambiguïté (eliminations_fil.go) ; jamais pour une ligne que les actions
+//     laissent ambiguë. `coverage.eliminations.victimFeed` compte ces victimes ;
 //   - le tueur BOT : un bot n'a pas d'identifiant et le tableau ne nomme pas sa ligne ; son élimination se lit sur l'action de score
 //     `killPersonalScore` qu'il reçoit (posée à sa place, cf. document_score_actions.go), une ligne par action, à l'image de
 //     l'action. Sans compteur de tirs à la tête ni médaille rattachée : `headshot` et `perfect` sont absents ;
@@ -82,6 +85,12 @@ type EliminationCoverage struct {
 	// actions de score candidates de noms différents, ou une action réclamée par deux images) : la victime n'est alors
 	// jamais appariée « au plus proche ». Absent à zéro.
 	VictimAmbiguous int `json:"victimAmbiguous,omitempty"`
+	// FeedRead dit que le fil des kills est lu (couples lus par l'appelant et origine du document établie) ; VictimFeed est la
+	// part de `withVictim` que le fil nomme, faute d'action de score ; VictimFeedAmbiguous compte les éliminations que le
+	// fil laisse sans victime parce que plusieurs de ses kills restaient possibles (eliminations_fil.go). Absents à zéro.
+	FeedRead            bool `json:"feedRead,omitempty"`
+	VictimFeed          int  `json:"victimFeed,omitempty"`
+	VictimFeedAmbiguous int  `json:"victimFeedAmbiguous,omitempty"`
 	// HeadYes, HeadNo, HeadUnknown : les trois états de `headshot`.
 	HeadYes     int `json:"headYes"`
 	HeadNo      int `json:"headNo"`

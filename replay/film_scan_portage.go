@@ -43,10 +43,10 @@ func (s *filmScan) lireChangementsDArme(spawn grammar.SpawnPredicate,
 func (s *filmScan) publierChangementsDArme(lu lectureStats[[]types.HeldWeaponChange, grammar.HeldWeaponChangeStats]) {
 	weaponChanges, wStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "changements d arme illisibles — rejeu sans ramassages", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "weapon changes unreadable — replay without pickups", "err", lu.err, "match_id", s.matchID)
 		weaponChanges = nil
 	} else {
-		slog.InfoContext(s.ctx, "ramassage : changements d arme lus",
+		slog.InfoContext(s.ctx, "pickup: weapon changes read",
 			"recordsDelta", wStats.Records, "masquePorteur", wStats.WithComponent,
 			"emissions", wStats.Emissions, "repetitions", wStats.Repeats)
 	}
@@ -68,10 +68,10 @@ func (s *filmScan) lireRamassages() lectureStats[[]types.BipedPickup, types.Bipe
 func (s *filmScan) publierRamassages(lu lectureStats[[]types.BipedPickup, types.BipedPickupStats]) {
 	pickups, pStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "ramassages natifs illisibles — rejeu sans ramassages natifs", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "native pickups unreadable — replay without native pickups", "err", lu.err, "match_id", s.matchID)
 		pickups, pStats = nil, types.BipedPickupStats{}
 	} else {
-		slog.InfoContext(s.ctx, "ramassage natif : evenements lus",
+		slog.InfoContext(s.ctx, "native pickup: events read",
 			"paquets", pStats.Packets, "type9", pStats.Type9, "type8", pStats.Type8,
 			"publies", pStats.Published, "listesMultiples", pStats.MultiEvent,
 			"refusesSansRef", pStats.RefusedNoRef, "refusesSansIdentifiant", pStats.RefusedNoCatalog,
@@ -109,10 +109,10 @@ func (s *filmScan) publierInventaire() {
 		inventory, invStats, err = nil, types.KeyframeInventoryStats{}, nil
 	}
 	if err != nil {
-		slog.WarnContext(s.ctx, "inventaire illisible — rejeu sans grenades ni munitions", "err", err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "inventory unreadable — replay without grenades or ammo", "err", err, "match_id", s.matchID)
 		inventory = nil
 	} else {
-		slog.InfoContext(s.ctx, "inventaire : lectures de keyframe",
+		slog.InfoContext(s.ctx, "inventory: keyframe readings",
 			"chunks", invStats.Chunks, "chunksIllisibles", invStats.ChunksUnread,
 			"imagesCles", invStats.Keyframes, "records", invStats.Records,
 			"grenadesParAncre", invStats.GrenadesByAnchor, "grenadesParPosition", invStats.GrenadesByPosition)
@@ -134,11 +134,11 @@ func (s *filmScan) lireInventaireDelta() lectureStats[[]types.InventoryDelta, gr
 func (s *filmScan) publierInventaireDelta(lu lectureStats[[]types.InventoryDelta, grammar.InventoryDeltaStats]) {
 	invDeltas, dStats := lu.val, lu.st
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "inventaire delta illisible — grenades sans rafraichissement entre images-cles",
+		slog.WarnContext(s.ctx, "delta inventory unreadable — grenades without refresh between keyframes",
 			"err", lu.err, "match_id", s.matchID)
 		invDeltas = nil
 	} else {
-		slog.InfoContext(s.ctx, "inventaire delta : lectures",
+		slog.InfoContext(s.ctx, "delta inventory: readings",
 			"recordsDelta", dStats.Records, "masqueAvecI22", dStats.WithI22,
 			"i22Lues", dStats.I22Read, "i22Implausibles", dStats.Implausible,
 			"masqueAvecI47", dStats.WithI47, "i47Lues", dStats.I47Read,

@@ -162,7 +162,7 @@ func TestGoldenInputsVersionGuard(t *testing.T) {
 	if err == nil {
 		t.Fatal("un fixture d une autre version a ete accepte : la garde de version ne sert a rien")
 	}
-	if !strings.Contains(err.Error(), "version inconnue") {
+	if !strings.Contains(err.Error(), "version unknown") {
 		t.Fatalf("la version doit etre refusee POUR CE QU ELLE EST ; message obtenu : %v", err)
 	}
 }

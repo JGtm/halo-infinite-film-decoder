@@ -68,7 +68,7 @@ func TestLAlarmeDeMargeEtroiteSeDeclencheEtSeTait(t *testing.T) {
 	var buf bytes.Buffer
 	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	defer slog.SetDefault(prev)
-	const motif = "calage du fil des morts trop peu distinct"
+	const motif = "death feed calibration too close to the noise"
 
 	// Marge ÉTROITE : le calage retenu ne fait pas deux fois mieux que son suivant.
 	BridgeHealth{DeathOffsetMatched: 9, DeathOffsetRunnerUp: 8, LivesTotal: 87, Slots: 84}.
@@ -254,7 +254,7 @@ func TestUnAmasPlusGrosQueLeVraiCalageNEmportePasLeBudget(t *testing.T) {
 
 	BridgeHealth{DeathOffsetMatched: n, DeathOffsetRunnerUp: second}.warnIfCalageEtroit(context.Background())
 
-	if strings.Contains(buf.String(), "calage du fil des morts trop peu distinct") {
+	if strings.Contains(buf.String(), "death feed calibration too close to the noise") {
 		t.Fatalf("marge %d:%d — alarme sur un calage désormais franc : %q", n, second, buf.String())
 	}
 }

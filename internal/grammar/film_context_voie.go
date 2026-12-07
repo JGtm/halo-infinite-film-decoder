@@ -171,7 +171,7 @@ func (c *FilmContext) Deriver() *FilmContext {
 // parent ; autrement c'est une erreur de programmation et Fusionner panique.
 func (c *FilmContext) Fusionner(voie *FilmContext) {
 	if c == nil || voie == nil || voie.voie == nil || voie.voie.parent != c || voie.voie.fusionnee {
-		panic("grammar: Fusionner veut une voie de ce contexte, jamais fusionnee")
+		panic("grammar: Fusionner wants a lane of this context, not yet merged")
 	}
 	voie.voie.fusionnee = true
 	d := voie.replis.comptes

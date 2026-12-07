@@ -78,19 +78,19 @@ func lireOptions(args []string, stderr io.Writer) (options, error) {
 	}
 	switch {
 	case o.correspondance == "":
-		return o, errors.New("-correspondance est requis")
+		return o, errors.New("-correspondance is required")
 	case o.catalogue == "":
-		return o, errors.New("-catalogue est requis")
+		return o, errors.New("-catalogue is required")
 	case o.passes < 1:
-		return o, errors.New("-passes doit etre au moins 1")
+		return o, errors.New("-passes must be at least 1")
 	case o.plafondGiB < 1:
-		return o, errors.New("-plafond-gio doit etre au moins 1")
+		return o, errors.New("-plafond-gio must be at least 1")
 	case o.enfant && strings.Contains(o.seulement, ","):
-		return o, errors.New("-enfant mesure un seul film")
+		return o, errors.New("-enfant measures a single film")
 	case o.fils < 1:
-		return o, errors.New("-fils doit etre au moins 1")
+		return o, errors.New("-fils must be at least 1")
 	case o.etapes != "" && (o.enfant || o.profilDemande()):
-		return o, errors.New("-etapes est incompatible avec -enfant, -profil-cpu et -profil-tas")
+		return o, errors.New("-etapes is incompatible with -enfant, -profil-cpu and -profil-tas")
 	}
 	if err := o.verifierProfil(); err != nil {
 		return o, err
@@ -106,7 +106,7 @@ func (o options) vitesse() replay.OptionsVitesse { return replay.OptionsVitesse{
 func refuserSousData(sortie string) error {
 	for _, seg := range strings.Split(strings.ReplaceAll(filepath.ToSlash(filepath.Clean(sortie)), `\`, "/"), "/") {
 		if strings.EqualFold(seg, "data") {
-			return errors.New("-sortie sous un dossier data refusee")
+			return errors.New("-sortie under a data directory refused")
 		}
 	}
 	return nil
@@ -159,17 +159,17 @@ func cibles(opt options) ([]Film, []Cible, error) {
 	for _, f := range films {
 		cor, ok := cors[f.Nom]
 		if !ok {
-			return nil, nil, fmt.Errorf("film %s : absent de la correspondance", f.Nom)
+			return nil, nil, fmt.Errorf("film %s: missing from the mapping", f.Nom)
 		}
 		if err := verifierChemins(cor); err != nil {
 			return nil, nil, err
 		}
 		fichiers, err := fichiersDesMorceaux(cor.Dossier)
 		if err != nil {
-			return nil, nil, fmt.Errorf("film %s : %w", f.Nom, err)
+			return nil, nil, fmt.Errorf("film %s: %w", f.Nom, err)
 		}
 		if len(fichiers) != f.Morceaux {
-			return nil, nil, fmt.Errorf("film %s : %d morceaux sur disque, %d dans le jeu fixe", f.Nom, len(fichiers), f.Morceaux)
+			return nil, nil, fmt.Errorf("film %s: %d chunks on disk, %d in the frozen set", f.Nom, len(fichiers), f.Morceaux)
 		}
 		c, err := preparer(cor, cat)
 		if err != nil {
@@ -263,16 +263,16 @@ func liberer() { debug.FreeOSMemory() }
 // rangerReleve ecrit le TSV de la sortie.
 func rangerReleve(ctx context.Context, opt options, resultats []ResultatFilm) error {
 	if err := os.MkdirAll(filepath.Dir(opt.sortie), 0o750); err != nil {
-		return fmt.Errorf("dossier de sortie : %w", err)
+		return fmt.Errorf("output directory: %w", err)
 	}
 	f, err := os.Create(opt.sortie) //nolint:gosec // sortie choisie par l'operateur
 	if err != nil {
-		return fmt.Errorf("sortie : %w", err)
+		return fmt.Errorf("output: %w", err)
 	}
 	ent := Entete{Date: time.Now(), Arbre: arbreGit(ctx), Machine: releverMachine(), Passes: opt.passes, PlafondGiB: opt.plafondGiB}
 	if err := ecrireReleve(f, ent, resultats); err != nil {
 		_ = f.Close()
-		return fmt.Errorf("ecriture du releve : %w", err)
+		return fmt.Errorf("writing the report: %w", err)
 	}
 	return f.Close()
 }

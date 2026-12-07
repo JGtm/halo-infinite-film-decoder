@@ -237,7 +237,7 @@ func (c *FilmContext) objectiveArchetype() (Archetype, *Registry, error) {
 		return Archetype{}, nil, err
 	}
 	if !ok {
-		return Archetype{}, nil, fmt.Errorf("archetype ti=%d absent du registre", ObjectiveTypeIndex)
+		return Archetype{}, nil, fmt.Errorf("archetype ti=%d missing from the registry", ObjectiveTypeIndex)
 	}
 	return arch, reg, nil
 }

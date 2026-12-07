@@ -161,13 +161,13 @@ func LireLesVehicules(fc *grammar.FilmContext, wr *profile.Vec3Range) (Vehicules
 	}
 	pos, err := nuageDesVehicules(fc, kf.Band, wr)
 	if err != nil {
-		return out, fmt.Errorf("nuage des vehicules : %w", err)
+		return out, fmt.Errorf("vehicle cloud: %w", err)
 	}
 	out.Positions = pos
 	defer gwInstallMPPWidths(fc, gwWidthsForFilm(fc, profile.MPPWidths{}))()
 	cre, _, err := grammar.ScanVehicleCreationsForBand(fc, wr, kf.Band)
 	if err != nil {
-		return out, fmt.Errorf("creations des vehicules : %w", err)
+		return out, fmt.Errorf("vehicle creations: %w", err)
 	}
 	out.Creations = cre
 	return out, nil
@@ -222,7 +222,7 @@ func logVehicleDeathReads(ctx context.Context, matchID string, tous, vehicules i
 	if perdus > 0 {
 		niveau = slog.LevelWarn
 	}
-	slog.Log(ctx, niveau, "vehicules : lecture des morts ecrites",
+	slog.Log(ctx, niveau, "vehicles: reading of written deaths",
 		"match_id", matchID, "mortsToutesEntites", tous, "mortsVehicules", vehicules,
 		"masqueDeclareLeDeadState", declares, "dontDesynchronises", perdus,
 		"recordsAtteints", st.Records[ti], "recordsEntierementPortes", st.CleanRecords[ti],
@@ -305,14 +305,14 @@ func logVehicleRideResolution(ctx context.Context, st vehicleRideStats) {
 	if st.episodes == 0 && st.repli == 0 {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : rattachement des episodes d occupation",
+	slog.InfoContext(ctx, "replay: attaching occupation episodes",
 		"episodesEvenement", st.episodes, "nommesParLEvenement", st.nommes,
 		"resolusParEvenement", st.parEvenement, "resolusParVieLaPlusProche", st.parEvenementProche,
 		"resolusParGeometrie", st.parGeometrie, "nonRattaches", st.perdus,
 		"episodesDeRepli", st.repli, "siegesLusDansLeFilm", st.sieges)
 	if st.episodes > 0 && st.nommes == 0 {
-		slog.WarnContext(ctx, "rejeu : AUCUN episode d occupation nomme par son evenement de sortie — la"+
-			" reference de vehicule (domaine 1, ref 1) n est plus lue, le calque retombe sur la"+
-			" seule geometrie", "episodes", st.episodes)
+		slog.WarnContext(ctx, "replay: NO occupation episode named by its exit event — the"+
+			" vehicle reference (domain 1, ref 1) is no longer read, the layer falls back on the"+
+			" geometry alone", "episodes", st.episodes)
 	}
 }

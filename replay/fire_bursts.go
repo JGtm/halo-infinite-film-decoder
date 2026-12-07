@@ -87,7 +87,7 @@ func buildFireBursts(ctx context.Context, doc *ReplayDocument, e entreesDesRafal
 		return cmp.Or(cmp.Compare(a.T0, b.T0), cmp.Compare(a.Slot, b.Slot))
 	})
 	if !cov.balanced() {
-		slog.ErrorContext(ctx, "rejeu : couverture du tir continu desequilibree", "lues", cov.BurstsRead,
+		slog.ErrorContext(ctx, "replay: unbalanced sustained-fire coverage", "lues", cov.BurstsRead,
 			"publiees", cov.Published)
 	}
 	return out, cov
@@ -427,7 +427,7 @@ func logFireBursts(ctx context.Context, cov *ContinuousFireCoverage) {
 	if cov == nil {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : tir continu", "paquets", cov.Packets, "vueCFermee", cov.Closed,
+	slog.InfoContext(ctx, "replay: sustained fire", "paquets", cov.Packets, "vueCFermee", cov.Closed,
 		"trous", cov.Holes, "lues", cov.BurstsRead, "publiees", cov.Published, "vehicule", cov.OnVehicle,
 		"aPied", cov.OnFoot, "autreBit", cov.OtherInput, "sansJoueur", cov.NoPlayer,
 		"ambigues", cov.Ambiguous, "montureSansArme", cov.VehicleNoWeapon, "sansPiste", cov.NoTrack,

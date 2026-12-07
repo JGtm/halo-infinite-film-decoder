@@ -75,8 +75,8 @@ func (s *filmScan) publierLaVersion(hl profile.HighlightProfile) {
 		s.in.FilmMajorVersion = &v
 		return
 	}
-	slog.WarnContext(s.ctx, "rejeu : version de film illisible — le fil des morts retombe sur le decoupage "+
-		"historique du gamertag", "match_id", s.matchID)
+	slog.WarnContext(s.ctx, "replay: film version unreadable — the deaths feed falls back on the historical "+
+		"gamertag layout", "match_id", s.matchID)
 }
 
 // lirePontDIdentite lit, d'un seul appel a l'etage unique, les six lectures du pont d'identite.
@@ -117,7 +117,7 @@ func (s *filmScan) publierPontDIdentite(pont grammar.LecturesDuPont) {
 	s.pont = pont
 	s.in.Translocations = s.pont.Translocations
 	if len(s.in.Translocations) > 0 {
-		slog.InfoContext(s.ctx, "translocateur : teleportations lues", "evenements", len(s.in.Translocations))
+		slog.InfoContext(s.ctx, "teleporter: translocations read", "evenements", len(s.in.Translocations))
 	}
 	s.opt.observe(s.ctx, "translocations", s.in.Translocations)
 }
@@ -154,11 +154,11 @@ func (s *filmScan) publierPositions() {
 func (s *filmScan) balayerCreations() {
 	creations, creaStats, err := s.pont.Creations, s.pont.StatsCreations, s.pont.ErrCreations
 	if err != nil {
-		slog.WarnContext(s.ctx, "creations de bipede illisibles — le registre degrade sur le pont par morts",
+		slog.WarnContext(s.ctx, "biped creations unreadable — the registry degrades onto the bridge by deaths",
 			"err", err, "match_id", s.matchID)
 		creations, creaStats = nil, types.BipedCreationStats{}
 	} else {
-		slog.InfoContext(s.ctx, "creation de bipede : records lus",
+		slog.InfoContext(s.ctx, "biped creation: records read",
 			"corps", creaStats.Slots, "ancres", creaStats.Anchors, "acceptes", creaStats.Accepted,
 			"formeRefusee", creaStats.ShapeBad, "signatureEtrangere", creaStats.SignatureMismatch,
 			"motAlternatif", creaStats.OtherWord, "motAlternatifCompte", creaStats.OtherWordCount,
@@ -168,8 +168,8 @@ func (s *filmScan) balayerCreations() {
 		// L'ALARME DU LECTEUR, ET C'EST LA SEULE : des ancres de la bonne FORME dont aucune ne
 		// porte la constante de représentation. Un film dont les bipèdes portent un autre corps
 		// que le Spartan multijoueur se lirait ainsi (cf. biped_creation.go).
-		slog.WarnContext(s.ctx, "creation de bipede : aucune signature reconnue sur des ancres presentes — "+
-			"ce film porte-t-il une autre representation ?",
+		slog.WarnContext(s.ctx, "biped creation: no signature recognised on anchors present — "+
+			"does this film carry another representation?",
 			"match_id", s.matchID, "ancres", creaStats.Anchors,
 			"motAlternatifModal", creaStats.OtherWord, "compte", creaStats.OtherWordCount)
 	}
@@ -187,7 +187,7 @@ func (s *filmScan) lireTirs() lectureNue[[]grammar.FireEvent] {
 func (s *filmScan) publierTirs(lu lectureNue[[]grammar.FireEvent]) {
 	shots := lu.val
 	if lu.err != nil {
-		slog.WarnContext(s.ctx, "events de tir illisibles — rejeu sans tirs", "err", lu.err, "match_id", s.matchID)
+		slog.WarnContext(s.ctx, "shooting events unreadable — replay without shots", "err", lu.err, "match_id", s.matchID)
 		shots = nil
 	}
 	s.in.Fire = shots

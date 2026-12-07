@@ -71,6 +71,9 @@ type scoreClock struct {
 	// vide sinon : elle commande les compteurs de mode que le tableau publie ([objectives.ScoreboardStatsOf]). Le film ne
 	// dit pas son mode : un emplacement de mode y est lu seulement sur la parole de l'hote.
 	family string
+	// teamRows donne le numero d'equipe que l'entree de chaque ligne d'equipe du tableau porte, par slot
+	// d'enregistrement ([teamRowsOf]) ; nil quand les entrees ne se lisent pas.
+	teamRows map[int]int
 }
 
 // frameOf pose un instant du film sur la grille, ou dit qu'il n'y tient pas.
@@ -203,7 +206,7 @@ func assembleScoreTimeline(in *ScoreInput, deaths []types.Death, entries *object
 	identity := objectives.SlotIdentityFrom(recs, in.Lines, c.cons)
 
 	slots := teamSlotsOf(teamScore, teamFrags)
-	teamID, method := resolveTeamIdentity(in, slots, teamScore, teamFrags, playerFrags, identity)
+	teamID, method := resolveTeamIdentity(in, slots, teamScore, teamFrags, playerFrags, identity, c.teamRows)
 
 	players, withheld, frozenDiscarded := buildPlayerScoresOf(recs, identity, in.Lines, deaths, entries, c)
 	tl := &ScoreTimeline{

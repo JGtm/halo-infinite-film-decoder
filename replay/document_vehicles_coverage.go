@@ -102,7 +102,7 @@ func logVehicleCoverage(ctx context.Context, c *VehicleCoverage) {
 	if c == nil {
 		return
 	}
-	slog.InfoContext(ctx, "rejeu : vehicules",
+	slog.InfoContext(ctx, "replay: vehicles",
 		"balaye", c.Scanned, "viesRecensees", c.Lives, "publiees", c.Published,
 		"relaisFusionnes", c.Merged,
 		"sansPosition", c.NoPosition, "avecNaissance", c.WithSpawn, "avecChassis", c.WithChassis,
@@ -111,12 +111,12 @@ func logVehicleCoverage(ctx context.Context, c *VehicleCoverage) {
 	// LA PORTE DES POSITIONS (lot M1 des retours du rejeu) : ce qu elle a ecarte, et les silences
 	// avec deplacement qu elle a laisses publies faute de preuve pour trancher.
 	if c.EchantillonsHorsEmprise+c.SpawnsHorsEmprise+c.EchantillonsAuTraversDUnSilence+c.SilencesNonTranches > 0 {
-		slog.InfoContext(ctx, "rejeu : porte des positions de vehicule",
+		slog.InfoContext(ctx, "replay: carrying of vehicle positions",
 			"echantillonsHorsEmprise", c.EchantillonsHorsEmprise, "spawnsHorsEmprise", c.SpawnsHorsEmprise,
 			"echantillonsAuTraversDUnSilence", c.EchantillonsAuTraversDUnSilence,
 			"silencesNonTranches", c.SilencesNonTranches)
 	}
-	slog.InfoContext(ctx, "rejeu : occupation des vehicules",
+	slog.InfoContext(ctx, "replay: occupation of the vehicles",
 		"episodes", c.Rides, "vehiculesOccupes", c.VehiclesRidden, "occupantsNommes", c.RidesNamed,
 		"lus", c.RidesRead, "parProximite", c.RidesProximity,
 		"avecSiege", c.RidesWithSeat, "ambigus", c.Ambiguous,
@@ -127,7 +127,7 @@ func logVehicleCoverage(ctx context.Context, c *VehicleCoverage) {
 	// qui a passe la regle de stabilite, `manques` les occasions perdues faute d une fin datee.
 	// Sans eux, « 0 cycle » ne distinguerait pas un film sans emplacement d un film dont tous les
 	// ecarts etaient trop disperses.
-	slog.InfoContext(ctx, "rejeu : cycle de reapparition des vehicules",
+	slog.InfoContext(ctx, "replay: vehicle reappearance cycle",
 		"emplacements", c.CycleLocations, "cycles", c.Cycles,
 		"ecarts", c.CycleGaps, "manques", c.CycleMissing)
 	// LE SILENCE QU IL FAUT ROMPRE, et il est le pendant exact du warn de `logVehicleCoverage` :
@@ -135,9 +135,9 @@ func logVehicleCoverage(ctx context.Context, c *VehicleCoverage) {
 	// regardait », c est le balayage `i21` sans position qui n a rien rendu. La mesure V11 rend
 	// 35 episodes attestes sur 35 porteurs d au moins une lecture, sur 5 films.
 	if c.Rides > 0 && c.RidesWithAim == 0 {
-		slog.WarnContext(ctx, "rejeu : AUCUN episode d occupation ne porte de visee alors que des episodes"+
-			" existent — le balayage des records de visee SANS position n a rien rendu, le cone"+
-			" retombe partout sur le cap du chassis",
+		slog.WarnContext(ctx, "replay: NO occupation episode carries an aim although episodes"+
+			" exist — the scan of aim records WITHOUT position returned nothing, the cone"+
+			" falls back everywhere on the chassis heading",
 			"episodes", c.Rides, "lecturesBrutes", c.AimReads)
 	}
 	// UN CHASSIS INCONNU EST UN AVERTISSEMENT DEPUIS LE LOT 1.9.9 (2026-09-16), une ligne par
@@ -149,14 +149,14 @@ func logVehicleCoverage(ctx context.Context, c *VehicleCoverage) {
 	// Le journal porte le `ctx` de l appelant de la cuisson (lot J12.3), comme les autres journaux
 	// de ce fichier et de `build_vehicles.go`.
 	for id, n := range c.UnknownChassis {
-		slog.WarnContext(ctx, "rejeu : chassis de vehicule ABSENT DE LA TABLE DES FAMILLES — vies publiees"+
-			" sans sprite, dessinees en marqueur neutre ; le mot d identite est LU, c est la table"+
-			" qui ne le nomme pas",
+		slog.WarnContext(ctx, "replay: vehicle chassis ABSENT FROM THE FAMILY TABLE — published lives"+
+			" without sprite, drawn as a neutral marker; the identity word is READ, it is the table"+
+			" that does not name it",
 			"chassis", id, "vies", n, "repli", string(fallback.NomChassisVehiculeMarqueurNeutre))
 	}
 	if c.WithChassis > 0 && c.FamilyResolved == 0 {
-		slog.WarnContext(ctx, "rejeu : AUCUN chassis de vehicule resolu alors que le mot d identite a ete lu"+
-			" — table de familles a completer, ou lecture du bloc MPP a verifier",
+		slog.WarnContext(ctx, "replay: NO vehicle chassis resolved although the identity word was read"+
+			" — family table to complete, or MPP block read to check",
 			"chassisLus", c.WithChassis)
 	}
 }
