@@ -97,6 +97,7 @@ func BuildFromPositions(ctx context.Context, matchID, titleSlug string, pos []gr
 	a.poserPrisesEtSocles()
 	a.poserArmesAuSolEtVehicules()
 	a.poserLesProjectilesColles()
+	a.poserLesProjectilesCrees()
 	a.poserObjectifsVivants()
 	a.poserLesMedailles()
 	a.poserLesScoresParAction()

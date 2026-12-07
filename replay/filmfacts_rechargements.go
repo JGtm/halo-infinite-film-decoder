@@ -48,6 +48,8 @@ func encodeCanauxDeLaMarche(w *gwriter, g *FilmFacts) {
 	encodeArmesTirees(w, g.DrawnWeapons, g.DrawnWeaponStats)
 	encodeVitalites(w, g.Vitals, g.VitalStats)
 	encodeProjectilesColles(w, g.ProjectileAttaches, g.ProjectileAttachStats)
+	encodeProjectilesCrees(w, g.ProjectileCreations, g.ProjectileCreationStats)
+	encodeObjetsCrees(w, g.ObjectCreations, g.ObjectCreationStats)
 }
 
 func decodeCanauxDeLaMarche(r *greader, g *FilmFacts) {
@@ -60,4 +62,6 @@ func decodeCanauxDeLaMarche(r *greader, g *FilmFacts) {
 	g.DrawnWeapons, g.DrawnWeaponStats = decodeArmesTirees(r)
 	g.Vitals, g.VitalStats = decodeVitalites(r)
 	g.ProjectileAttaches, g.ProjectileAttachStats = decodeProjectilesColles(r)
+	g.ProjectileCreations, g.ProjectileCreationStats = decodeProjectilesCrees(r)
+	g.ObjectCreations, g.ObjectCreationStats = decodeObjetsCrees(r)
 }

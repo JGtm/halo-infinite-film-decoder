@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
-schema 129
-empreinte-stockee c449d19670caefe8
-empreinte-servie c449d19670caefe8
-empreinte-cuite 374f11feb3279deb
+schema 130
+empreinte-stockee 4ec24b10323a96ce
+empreinte-servie 4ec24b10323a96ce
+empreinte-cuite 362f26394cd770b0
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -884,10 +884,12 @@ Hit
   Shooter json:"shooter" string
   T json:"t" int
   Victim json:"victim" string
+  VictimSlot json:"victimSlot,omitempty" uint32
   Weapon json:"w,omitempty" string
 HitCoverage
   AfterEnd json:"afterEnd" int
   BeforeOrigin json:"beforeOrigin" int
+  BotVictims json:"botVictims" int
   Damages json:"damages" int
   DamagesMeasured json:"damagesMeasured" int
   DamagesOffUnit json:"damagesOffUnit" int
@@ -903,6 +905,16 @@ HitCoverage
   MinCoverage json:"minCoverage" float64
   NoShooter json:"noShooter" int
   NoVictim json:"noVictim" int
+  ObjectCreations json:"objectCreations" int
+  ObjectCreationsDesynced json:"objectCreationsDesynced" int
+  OffUnitObject json:"offUnitObject" int
+  OffUnitObjectKinded json:"offUnitObjectKinded" int
+  OffUnitObjectNamed json:"offUnitObjectNamed" int
+  OffUnitObjectNoCreation json:"offUnitObjectNoCreation" int
+  OffUnitObjectTagged json:"offUnitObjectTagged" int
+  OffUnitOutOfAxis json:"offUnitOutOfAxis" int
+  OffUnitPublished json:"offUnitPublished" int
+  OffUnitVehicle json:"offUnitVehicle" int
   Players json:"players" int
   Published json:"published" int
   SelfDamages json:"selfDamages" int
@@ -910,7 +922,12 @@ HitCoverage
   StoppedFrames json:"stoppedFrames" int
   Sufficient json:"sufficient" int
   VitalsUnread json:"vitalsUnread" int
+  WeaponByEffect json:"weaponByEffect" int
+  WeaponByLastShot json:"weaponByLastShot" int
+  WeaponByOwner json:"weaponByOwner" int
   WeaponMessages json:"weaponMessages" int
+  WeaponNone json:"weaponNone" int
+  WeaponShotDisagrees json:"weaponShotDisagrees" int
 IdentityBipedSlot
   Bid json:"bid,omitempty" string
   Link json:"link" Link
@@ -1133,6 +1150,20 @@ ObjectiveZoneDTO
   X json:"x" float32
   Y json:"y" float32
   Z json:"z" float32
+OffUnitDamage
+  Attacker json:"attacker,omitempty" string
+  By json:"by,omitempty" uint32
+  Effect json:"effect" string
+  Gen json:"gen" uint32
+  ObjectKind json:"objectKind,omitempty" string
+  ObjectName json:"objectName,omitempty" string
+  ObjectTag json:"objectTag,omitempty" string
+  Part json:"part,omitempty" string
+  Slot json:"slot" uint32
+  T json:"t" int
+  Target json:"target" string
+  Vehicle json:"vehicle,omitempty" *VehicleLifeRef
+  Weapon json:"w,omitempty" string
 PadCycle
   Gaps json:"gaps" int
   MedianS json:"medianS" float32
@@ -1257,12 +1288,34 @@ ProjectileAttachCoverage
   WideLocations json:"wideLocations" int
 ProjectileCoverage
   Attach json:"attach,omitempty" *ProjectileAttachCoverage
+  Creations json:"creations,omitempty" *ProjectileCreationCoverage
   FullRateSamples json:"fullRateSamples" int
   Published json:"published" int
   ShotAmbiguous json:"shotAmbiguous" int
   ShotLinked json:"shotLinked" int
   Tracks json:"tracks" int
   Truncated json:"truncated" int
+ProjectileCreation
+  Attacker json:"attacker,omitempty" string
+  By json:"by,omitempty" uint32
+  End json:"end,omitempty" *int
+  T json:"t" int
+  Tag json:"tag,omitempty" string
+  Via json:"via,omitempty" string
+ProjectileCreationCoverage
+  Ambiguous json:"ambiguous" int
+  AuthorNoTrack json:"authorNoTrack" int
+  Authored json:"authored" int
+  ByCadence json:"byCadence" int
+  Desynced json:"desynced" int
+  Ended json:"ended" int
+  NoCreator json:"noCreator" int
+  OutOfMatch json:"outOfMatch" int
+  Published json:"published" int
+  Read json:"read" int
+  Tagged json:"tagged" int
+  UnreadFrames json:"unreadFrames" int
+  WideLocations json:"wideLocations" int
 RegistryCoverage
   Blocks json:"blocks" int
   Fingerprint json:"fingerprint" string
@@ -1334,10 +1387,12 @@ ReplayDocument
   NeutralDeaths json:"neutralDeaths,omitempty" []NeutralDeath
   ObjectiveObjects json:"objectiveObjects,omitempty" []ObjectiveObjectLife
   Objectives json:"objectives,omitempty" []ObjectiveAction
+  OffUnitDamage json:"offUnitDamage,omitempty" []OffUnitDamage
   OriginMs json:"originMs,omitempty" *int64
   PadCandidates json:"padCandidates,omitempty" []WeaponPad
   PadPickups json:"padPickups,omitempty" []PadPickup
   Pickups json:"pickups,omitempty" []Pickup
+  ProjectileCreations json:"projectileCreations,omitempty" []ProjectileCreation
   Projectiles json:"projectiles,omitempty" []Projectile
   Reloads json:"reloads,omitempty" []Reload
   RespawnCountdowns json:"respawnCountdowns,omitempty" []RespawnCountdown
@@ -1534,6 +1589,8 @@ ShotAimCoverage
   SansPosition json:"sansPosition" int
   Track json:"track" int
 ShotStat
+  Bid json:"bid,omitempty" string
+  Bot json:"bot,omitempty" bool
   Coverage json:"coverage" float64
   DamageDealt json:"damageDealt" float64
   DamageTaken json:"damageTaken" float64
@@ -1543,6 +1600,7 @@ ShotStat
   ShotEvents json:"shotEvents" int
   Shots json:"shots" int
   Sufficient json:"sufficient" bool
+  Weapons json:"weapons,omitempty" []WeaponStat
   XUID json:"xuid" string
 SkullCarriesCoverage
   CarrierAbsent json:"carrierAbsent" int
@@ -1935,6 +1993,12 @@ WeaponPad
   X json:"x" float32
   Y json:"y" float32
   Z json:"z,omitempty" float32
+WeaponStat
+  Hits json:"hits" float64
+  HitsApprox json:"hitsApprox,omitempty" float64
+  Shots json:"shots" int
+  ShotsApprox json:"shotsApprox,omitempty" int
+  Weapon json:"w,omitempty" string
 WeaponTiersInfo
   RandomStarts json:"randomStarts" bool
 ZoneGaugeRamp

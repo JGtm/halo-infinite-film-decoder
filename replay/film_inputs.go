@@ -213,6 +213,14 @@ type FilmInputs struct {
 	// creation et des trames delta, dans l ordre du flux, et ProjectileAttachStats ce que leur canal a vu.
 	ProjectileAttaches    []types.ProjectileAttachRead
 	ProjectileAttachStats types.ProjectileAttachStats
+	// ProjectileCreations sont les creations de TOUS les projectiles (record NEW de l archetype projectile : instant, type, createur, fin de vie), dans
+	// l ordre du flux, et ProjectileCreationStats ce que leur canal a vu.
+	ProjectileCreations     []types.ProjectileCreation
+	ProjectileCreationStats types.ProjectileCreationStats
+	// ObjectCreations sont les creations des objets du monde (record NEW des archetypes a mot de type : instant, cle, archetype, type), dans l ordre
+	// du flux, et ObjectCreationStats ce que leur canal a vu.
+	ObjectCreations     []types.ObjectCreation
+	ObjectCreationStats types.ObjectCreationStats
 	// Vitals sont les changements de sante et de bouclier par vie, reduits des lectures du canal des vitalites
 	// ([reduireLesVitalites]) : les lectures entieres ne sont pas persistees, les points de degat qu elles chiffrent le sont.
 	// VitalStats ce que le canal a lu.
@@ -335,12 +343,14 @@ func (in FilmInputs) applyTo(opt *Options) {
 	opt.DeathsFeed = in.DeathsFeed.Verdict
 	opt.Medals = MedalInput{Read: in.MedalsRead, Awards: in.Medals}
 	opt.ScoreActions = ScoreActionInput{Read: in.GameEventsRead, Events: in.GameEvents, Stats: in.GameEventStats, Scripts: in.Scripts}
-	opt.Damages = HitInput{Read: in.DamagesRead, Messages: in.Damages, Points: in.DamagePoints, Stats: in.DamageStats}
+	opt.Damages = HitInput{Read: in.DamagesRead, Messages: in.Damages, Points: in.DamagePoints, Stats: in.DamageStats,
+		Objects: in.ObjectCreations, ObjectStats: in.ObjectCreationStats}
 	opt.Reloads, opt.ReloadStats = in.Reloads, in.ReloadStats
 	opt.Repliques = in.Repliques
 	opt.Gestures = GestureInput{Reads: in.Gestures, Stats: in.GestureStats}
 	opt.DrawnWeapons = DrawnWeaponInput{Reads: in.DrawnWeapons, Stats: in.DrawnWeaponStats}
 	opt.ProjectileAttaches = ProjectileAttachInput{Reads: in.ProjectileAttaches, Stats: in.ProjectileAttachStats}
+	opt.ProjectileCreations = ProjectileCreationInput{Reads: in.ProjectileCreations, Stats: in.ProjectileCreationStats}
 	opt.Vitals = VitalsInput{Reads: in.Vitals, Stats: in.VitalStats}
 	opt.ControlHolds, opt.ControlHoldStats = in.ControlHolds, in.ControlHoldStats
 	opt.PlayerIndices = in.PlayerIndices

@@ -48,3 +48,11 @@ func nouveauCanalDesEtats(st *types.MovementStateStats, reg *Registry, arch Arch
 	return &movementStateScanner{st: st, transmet: transmet, vues: map[movementStateKey]types.MovementStateRead{},
 		physique: occurrencesDe(reg, compVehicleTypePhysics)}
 }
+
+// publierLesEtatsDeMouvement derive les sauts, publie les intervalles d'etat du scanner `sc` et les range dans la marche, qu'il marque lue.
+func (m *MarcheDesTrames) publierLesEtatsDeMouvement(sc *movementStateScanner) {
+	sc.deriverLesSauts()
+	sc.publier()
+	m.MovementStateStats.Scanned = true
+	m.MovementStates = sc.out
+}

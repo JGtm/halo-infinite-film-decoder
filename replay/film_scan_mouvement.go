@@ -42,17 +42,7 @@ func (s *filmScan) balayerEtatsDeMouvement() {
 			"err", err, "match_id", s.matchID)
 		m, st, tc = grammar.MarcheDesTrames{}, types.MovementStateStats{}, types.ContinuousFireStats{}
 	} else {
-		slog.InfoContext(s.ctx, "movement states read",
-			"records", st.Records, "desyncs", st.Desyncs, "lectures", st.Read,
-			"paquets", st.Packets, "paquetsEvenements", st.EventPackets,
-			"paquetsEvenementsLocalises", st.EventPacketsLocated,
-			"paquetsEvenementsNonLocalises", st.EventPacketsUnlocated,
-			"slotNonLie", st.SlotUnbound, "doublons", st.Duplicates, "liaisonsOubliees", st.LiaisonsOubliees, "neufsContreUnVivant", st.NeufsContreUnVivant,
-			"largeursCarte", st.MapWidths, "absent", st.Absent)
-		slog.InfoContext(s.ctx, "sustained fire read (control view)",
-			"paquets", tc.Packets, "vueCFermee", tc.Closed, "trous", tc.Holes, "suitesDeTrous", tc.HoleRuns,
-			"rafales", tc.Bursts, "rafalesTouchees", tc.BurstsWithHole, "tirTenuTuMs", tc.HeldHoleMS,
-			"match_id", s.matchID)
+		s.journaliserLesEtatsDeMouvement(st, tc)
 	}
 	s.opt.Fallbacks.DeclencheN(fallback.NomLiaisonParAnticipation, m.LiaisonsParRepliDAnticipation)
 	s.opt.Fallbacks.DeclencheN(fallback.NomDebutDeListeFermeAuBit, m.DebutsDeListeParRepliFermeAuBit)
@@ -69,6 +59,8 @@ func (s *filmScan) balayerEtatsDeMouvement() {
 	s.in.Gestures, s.in.GestureStats = m.Gestures, m.GestureStats
 	s.in.DrawnWeapons, s.in.DrawnWeaponStats = m.DrawnWeapons, m.DrawnWeaponStats
 	s.in.ProjectileAttaches, s.in.ProjectileAttachStats = m.ProjectileAttaches, m.ProjectileAttachStats
+	s.in.ProjectileCreations, s.in.ProjectileCreationStats = m.ProjectileCreations, m.ProjectileCreationStats
+	s.in.ObjectCreations, s.in.ObjectCreationStats = m.ObjectCreations, m.ObjectCreationStats
 	s.in.DamageStats.VitalesNonLues = m.Vitalites.Stats.TramesNonLues
 	s.in.DamagePoints = calculerLesPointsDeDegats(m.Degats, m.Vitalites)
 	s.in.Vitals, s.in.VitalStats = reduireLesVitalites(m.Vitalites.Lectures)
@@ -109,9 +101,28 @@ func (s *filmScan) balayerEtatsDeMouvement() {
 	s.opt.observe(s.ctx, "drawnWeapons.stats", s.in.DrawnWeaponStats)
 	s.opt.observe(s.ctx, "projectileAttaches", s.in.ProjectileAttaches)
 	s.opt.observe(s.ctx, "projectileAttaches.stats", s.in.ProjectileAttachStats)
+	s.opt.observe(s.ctx, "projectileCreations", s.in.ProjectileCreations)
+	s.opt.observe(s.ctx, "projectileCreations.stats", s.in.ProjectileCreationStats)
+	s.opt.observe(s.ctx, "objectCreations", s.in.ObjectCreations)
+	s.opt.observe(s.ctx, "objectCreations.stats", s.in.ObjectCreationStats)
 	s.opt.observe(s.ctx, "filmScripts", s.in.Scripts)
 	s.opt.observe(s.ctx, "vehicleDeaths", mortsEtOccupation{Deaths: s.in.Vehicles.Deaths, Occupancy: s.in.Vehicles.Occupancy})
 	s.opt.observe(s.ctx, "vehicleDeaths.stats", s.in.Vehicles.DeathStats)
+}
+
+// journaliserLesEtatsDeMouvement ecrit au journal ce que la marche a lu des etats de mouvement et du tir continu.
+func (s *filmScan) journaliserLesEtatsDeMouvement(st types.MovementStateStats, tc types.ContinuousFireStats) {
+	slog.InfoContext(s.ctx, "movement states read",
+		"records", st.Records, "desyncs", st.Desyncs, "lectures", st.Read,
+		"paquets", st.Packets, "paquetsEvenements", st.EventPackets,
+		"paquetsEvenementsLocalises", st.EventPacketsLocated,
+		"paquetsEvenementsNonLocalises", st.EventPacketsUnlocated,
+		"slotNonLie", st.SlotUnbound, "doublons", st.Duplicates, "liaisonsOubliees", st.LiaisonsOubliees, "neufsContreUnVivant", st.NeufsContreUnVivant,
+		"largeursCarte", st.MapWidths, "absent", st.Absent)
+	slog.InfoContext(s.ctx, "sustained fire read (control view)",
+		"paquets", tc.Packets, "vueCFermee", tc.Closed, "trous", tc.Holes, "suitesDeTrous", tc.HoleRuns,
+		"rafales", tc.Bursts, "rafalesTouchees", tc.BurstsWithHole, "tirTenuTuMs", tc.HeldHoleMS,
+		"match_id", s.matchID)
 }
 
 // messagesDeDialogue est ce que l etape `repliques` observe : les repliques et les annonces lues, sans leurs comptes.

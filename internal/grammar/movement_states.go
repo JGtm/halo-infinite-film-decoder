@@ -167,6 +167,11 @@ type MarcheDesTrames struct {
 	// ([canalDesProjectilesColles]) ; ProjectileAttachStats, leurs denominateurs.
 	ProjectileAttaches    []types.ProjectileAttachRead
 	ProjectileAttachStats types.ProjectileAttachStats
+	// ProjectileCreations : la creation de TOUS les projectiles, dans l ordre du flux ([canalDesProjectilesCrees]), et leurs denominateurs.
+	ProjectileCreations     []types.ProjectileCreation
+	ProjectileCreationStats types.ProjectileCreationStats
+	ObjectCreations         []types.ObjectCreation // [canalDesObjetsCrees]
+	ObjectCreationStats     types.ObjectCreationStats
 	// ProprietesGerees sont les valeurs des proprietes reseau de ti=13 que les trames delta portent
 	// ([canalDesProprietesGereesTrames]).
 	ProprietesGerees ProprietesGereesLues
@@ -234,7 +239,9 @@ func marcherPourLaCuisson(fc *FilmContext, l LecturesDeLaMarche, invites []Canal
 	repliques := nouveauCanalDesRepliques()
 	armes := nouveauCanalDuJeuDArmes(arch)
 	colles := nouveauCanalDesProjectilesColles(fc, reg)
-	canaux := []Canal{sc, tir, jeu, degats, vitalites, rechargements, repliques, gestes, armes, colles}
+	crees := nouveauCanalDesProjectilesCrees(fc)
+	objets := nouveauCanalDesObjetsCrees(fc)
+	canaux := []Canal{sc, tir, jeu, degats, vitalites, rechargements, repliques, gestes, armes, colles, crees, objets}
 	if fc.recup.lectures == nil {
 		canaux = append(canaux, nouveauCanalDesLecturesBipedes(fc))
 	}
@@ -273,6 +280,8 @@ func marcherPourLaCuisson(fc *FilmContext, l LecturesDeLaMarche, invites []Canal
 	m.Gestures, m.GestureStats = gestes.out, gestes.stats
 	m.DrawnWeapons, m.DrawnWeaponStats = armes.out, armes.st
 	m.ProjectileAttaches, m.ProjectileAttachStats = colles.out, colles.st
+	m.ProjectileCreations, m.ProjectileCreationStats = crees.out, crees.st
+	m.ObjectCreations, m.ObjectCreationStats = objets.out, objets.st
 	m.Vitalites = vitalites.resultat()
 	m.ContinuousFireStats.Scanned = true
 	m.UnitControls = sc.controle.publier()
@@ -282,10 +291,7 @@ func marcherPourLaCuisson(fc *FilmContext, l LecturesDeLaMarche, invites []Canal
 		*st = types.MovementStateStats{MapWidths: st.MapWidths, Absent: true, Scanned: true}
 		return m, morts, nil
 	}
-	sc.deriverLesSauts()
-	sc.publier()
-	st.Scanned = true
-	m.MovementStates = sc.out
+	m.publierLesEtatsDeMouvement(sc)
 	return m, morts, nil
 }
 

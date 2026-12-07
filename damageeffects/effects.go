@@ -5,13 +5,15 @@
 // Seuls les effets d'arme font une touche ([EstUneTouche]) ; les montants disent ce qu'un coup direct d'un effet à
 // montant fixe retire du bouclier et du corps ([Effet.Repartir]).
 //
-// ORIGINE : `data/effects.tsv`, reprise de libfilmshell (MIT, commit ad17521) avec son en-tête de crédit ; la méthode de
+// ORIGINE : `data/effects.tsv`, reprise de libfilmshell (MIT, commit ad17521) avec son en-tête de crédit, propriétaire de
+// chaque effet compris ([Effet.Proprietaire]) ; la méthode de
 // répartition d'un coup est celle de `hit_damage.rs` du même dépôt, écrite ici dans les termes de ce paquet. La
 // licence est à côté (`data/LICENSE-libfilmshell`) et `NOTICE.md` la cite.
 package damageeffects
 
 import (
 	_ "embed"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -64,7 +66,28 @@ type Effet struct {
 	CoeffBouclier, CoeffCorps float64
 	Drapeaux                  uint64
 	Rayon                     float64
+	// armes sont les tags d'arme de l'arme qui inflige l'effet quand une seule le fait : le tag que libfilmshell nomme, puis
+	// les autres tags de la même arme (variantes). Vide quand aucune arme unique ne l'inflige.
+	armes []uint32
 }
+
+// Proprietaire rend le tag de l'arme qui inflige l'effet, tel que libfilmshell le nomme, quand une seule arme l'inflige ;
+// faux sinon (un effet que plusieurs armes partagent, ou que le décor ou une grenade porte seul).
+func (e Effet) Proprietaire() (tag uint32, ok bool) {
+	if len(e.armes) == 0 {
+		return 0, false
+	}
+	return e.armes[0], true
+}
+
+// ArmesDuProprietaire rend les tags de l'arme propriétaire : le tag que libfilmshell nomme, puis ceux de ses variantes. Le
+// film nomme une variante (le MA40 y porte 48c19d2d, libfilmshell 00008595) : se comparer au film passe par cette liste
+// ([Effet.EstDuProprietaire]). La liste rendue est une copie ; elle est vide sans propriétaire.
+func (e Effet) ArmesDuProprietaire() []uint32 { return append([]uint32(nil), e.armes...) }
+
+// EstDuProprietaire dit que `arme`, le tag d'une arme (les 32 bits hauts d'un identifiant d'arme du film), est celui du
+// propriétaire de l'effet ou de l'une de ses variantes.
+func (e Effet) EstDuProprietaire(arme uint32) bool { return slices.Contains(e.armes, arme) }
 
 // MontantFixe dit que l'effet retire le même montant quelle que soit la distance ou le tirage : un coup direct
 // dont les deux bornes sont égales.
@@ -130,7 +153,7 @@ func Taille() (effetsConnus, effetsDArme, effetsAPoints int) {
 	return len(effets), effetsDArme, effetsAPoints
 }
 
-const colonnes = 9
+const colonnes = 10
 
 // charger lit la table : une ligne par effet, les lignes de commentaire (`#`) et les lignes vides sont
 // ignorées. Une ligne mal formée est une erreur du fichier embarqué, qui ne se corrige que dans le dépôt : elle
@@ -153,6 +176,7 @@ func charger(texte string) map[uint32]Effet {
 		if e.APoints {
 			e = lireLesMontants(e, c, l)
 		}
+		e.armes = lireLesArmes(c[9], l)
 		out[uint32(tag)] = e
 	}
 	return out
@@ -175,4 +199,20 @@ func lireLesMontants(e Effet, c []string, ligne string) Effet {
 	e.Bas, e.Haut, e.CoeffBouclier, e.CoeffCorps, e.Rayon = f[0], [2]float64{f[1], f[2]}, f[3], f[4], f[5]
 	e.Drapeaux = drapeaux
 	return e
+}
+
+// lireLesArmes lit la dernière colonne : les tags d'arme du propriétaire, séparés par des virgules, ou rien.
+func lireLesArmes(col, ligne string) []uint32 {
+	if col == "" {
+		return nil
+	}
+	var out []uint32
+	for _, s := range strings.Split(col, ",") {
+		v, err := strconv.ParseUint(s, 16, 32)
+		if err != nil {
+			panic("damageeffects: malformed owner: " + ligne)
+		}
+		out = append(out, uint32(v))
+	}
+	return out
 }

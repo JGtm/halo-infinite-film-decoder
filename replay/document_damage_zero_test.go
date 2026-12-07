@@ -2,6 +2,7 @@ package replay
 
 import (
 	"context"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -38,8 +39,9 @@ func pistesDeLaGardeZero() []Track {
 
 func lireLesDegatsDeLaGarde(msgs []grammar.DegatLu, pts []PointsDeDegat) ([]Hit, []Damage, []ShotStat, HitCoverage) {
 	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
-	return buildHits(HitInput{Read: true, Messages: msgs, Points: pts, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}},
+	hits, lignes, stats, _, cov := buildHits(HitInput{Read: true, Messages: msgs, Points: pts, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}},
 		nil, rosterDesActions(), pistesDeLaGardeZero(), axe)
+	return hits, lignes, stats, cov
 }
 
 // TestDegatsAZeroPoint : un message qui ne retire rien est publié (valeurs nulles) sur une unité qui a une piste et dans l'axe, avec le slot
@@ -135,7 +137,7 @@ func TestLesTouchesIgnorentLesPointsDesDegats(t *testing.T) {
 			continue
 		}
 		a.DamageDealt, a.DamageTaken, b.DamageDealt, b.DamageTaken = 0, 0, 0, 0
-		if a != b {
+		if !reflect.DeepEqual(a, b) {
 			t.Errorf("bilan de tir de %s : %+v contre %+v", a.XUID, a, b)
 		}
 	}

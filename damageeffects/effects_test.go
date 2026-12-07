@@ -88,3 +88,65 @@ func TestLeFichierPorteSonCreditEtSaLicence(t *testing.T) {
 		t.Errorf("licence de libfilmshell absente ou altérée : %v", err)
 	}
 }
+
+// TestLeProprietaireEstCeluiDeLibfilmshell : la colonne « propriétaire » (l'arme qui inflige l'effet quand une seule le
+// fait) se lit sur des effets connus. 126 effets de la table en ont un ; les effets que plusieurs armes partagent n'en
+// ont pas.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : oublier la famille de l'arme (le tag du film d'un MA40 est 48c19d2d, celui de
+// libfilmshell 00008595) ; rendre un propriétaire à un effet sans arme unique ; compter autrement les 126.
+func TestLeProprietaireEstCeluiDeLibfilmshell(t *testing.T) {
+	n := 0
+	for tag := range effets {
+		if _, ok := effets[tag].Proprietaire(); ok {
+			n++
+		}
+	}
+	if n != 126 {
+		t.Errorf("%d effet(s) avec propriétaire, attendu 126", n)
+	}
+	cas := []struct {
+		tag         uint32
+		proprio     uint32
+		desArmes    []uint32 // des tags d'arme que la famille doit contenir
+		pasDansLaFa uint32   // un tag qui n'en est pas
+	}{
+		{0x0000b238, 0x00008595, []uint32{0x00008595, 0x48c19d2d}, 0x2b1824d5},             // MA40, projectile standard
+		{0x1f11df6b, 0x608c5b19, []uint32{0x608c5b19, 0x6ea1b051, 0xfd98554c}, 0x00008595}, // VK78 : trois tags, une arme
+		{0x35e75533, 0xf5c335df, []uint32{0xf5c335df}, 0x48c19d2d},                         // MA5K
+	}
+	for _, c := range cas {
+		e, ok := Lookup(c.tag)
+		if !ok {
+			t.Fatalf("effet %08x absent", c.tag)
+		}
+		p, ok := e.Proprietaire()
+		if !ok || p != c.proprio {
+			t.Errorf("effet %08x : propriétaire %08x (%v), attendu %08x", c.tag, p, ok, c.proprio)
+		}
+		for _, a := range c.desArmes {
+			if !e.EstDuProprietaire(a) {
+				t.Errorf("effet %08x : l'arme %08x devrait être celle du propriétaire", c.tag, a)
+			}
+		}
+		if e.EstDuProprietaire(c.pasDansLaFa) {
+			t.Errorf("effet %08x : l'arme %08x n'est pas celle du propriétaire", c.tag, c.pasDansLaFa)
+		}
+	}
+	// Un effet que plusieurs armes partagent (le projectile du Bandit) n'a pas de propriétaire.
+	if e, ok := Lookup(0xf3c1f9a8); !ok {
+		t.Error("effet f3c1f9a8 absent")
+	} else if _, ok := e.Proprietaire(); ok || e.EstDuProprietaire(0x00008595) {
+		t.Error("f3c1f9a8 est partagé : aucun propriétaire")
+	}
+}
+
+// TestLesTagsDeLaFamilleSontUneCopie : la liste que l'effet rend n'est pas celle de la table.
+func TestLesTagsDeLaFamilleSontUneCopie(t *testing.T) {
+	e, _ := Lookup(0x0000b238)
+	a := e.ArmesDuProprietaire()
+	a[0] = 0xdeadbeef
+	if p, _ := e.Proprietaire(); p != 0x00008595 || e.ArmesDuProprietaire()[0] != 0x00008595 {
+		t.Error("modifier la liste rendue a changé la table")
+	}
+}

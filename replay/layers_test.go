@@ -204,14 +204,15 @@ func optionsToutesGardesOuvertes() Options {
 		Horloges:            grammar.HorlogesLues{Stats: grammar.StatsDesHorloges{Trames: 1}},
 		FilmIdentity: &profile.FilmIdentity{InfosDeMatch: profile.InfosDeMatch{VarianteLue: true,
 			DelaiDeReapparitionSecondes: new(int64)}},
-		ScoreActions:       ScoreActionInput{Read: true},
-		Damages:            HitInput{Read: true},
-		ReloadStats:        types.ReloadStats{Frames: 1},
-		Repliques:          grammar.RepliquesLues{Stats: grammar.StatsRepliques{Trames: 1}},
-		Gestures:           GestureInput{Stats: types.GestureStats{Frames: 1}},
-		DrawnWeapons:       DrawnWeaponInput{Stats: types.DrawnWeaponStats{Scanned: true}},
-		Vitals:             VitalsInput{Stats: VitalStats{Scanned: true}},
-		ProjectileAttaches: ProjectileAttachInput{Stats: types.ProjectileAttachStats{Scanned: true}},
+		ScoreActions:        ScoreActionInput{Read: true},
+		Damages:             HitInput{Read: true},
+		ReloadStats:         types.ReloadStats{Frames: 1},
+		Repliques:           grammar.RepliquesLues{Stats: grammar.StatsRepliques{Trames: 1}},
+		Gestures:            GestureInput{Stats: types.GestureStats{Frames: 1}},
+		DrawnWeapons:        DrawnWeaponInput{Stats: types.DrawnWeaponStats{Scanned: true}},
+		Vitals:              VitalsInput{Stats: VitalStats{Scanned: true}},
+		ProjectileAttaches:  ProjectileAttachInput{Stats: types.ProjectileAttachStats{Scanned: true}},
+		ProjectileCreations: ProjectileCreationInput{Stats: types.ProjectileCreationStats{Scanned: true}},
 	}
 }
 
@@ -268,9 +269,11 @@ func TestCalquesProduitsSuiventLesGardes(t *testing.T) {
 // quatrieme), et le remede — une constante par nom — rendrait les deux tables de `layers.go`
 // illisibles ligne a ligne, ce qui est exactement ce qu elles existent pour etre.
 const calquesGardesGeles = "abilityCharges abilityImpulses ammoReads announcements attachments bombArmings bombCarries bombEvents " +
-	"bombStats chatter damage drawnWeapons eliminations flagCarries flagReturnZone gestures grappleLines hits inventory medals reloads respawnCountdowns roundClock rules scoreActions " +
+	"bombStats chatter damage drawnWeapons eliminations flagCarries flagReturnZone gestures grappleLines hits inventory medals offUnitDamage projectileCreations reloads respawnCountdowns roundClock rules scoreActions " +
 	"scoreTimeline shotStats skullCarries t0FilmMs vehicles vipCrown vitals zoneMarkers zoneStates"
 
+// `offUnitDamage` (2026-12-06, plan precision Fiesta 2.3) rejoint les gardes : comme `hits` et `damage`, il ne se produit que si les messages de degat se lisent.
+//
 // TestCalquesGardesSontLaListeGelee : le jeu des calques gardes ne bouge pas en silence.
 func TestCalquesGardesSontLaListeGelee(t *testing.T) {
 	vues := make([]string, 0, len(gardesDeProduction))

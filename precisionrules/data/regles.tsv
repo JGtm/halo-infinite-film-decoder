@@ -1,0 +1,92 @@
+# REGLES DE COMPTE DES TIRS ET DES TOUCHES : ce que la table du decodeur sait des armes dont le compte de l'API ne suit pas le
+# film tel qu'il s'ecrit. Les nombres sont des constantes ajustees ou mesurees, pas des octets du jeu.
+#
+# PROVENANCE. Mesures du 2026-12-06 contre les chiffres de l'API de Halo (tirs tires et touches par joueur), sur le parc de matchs
+# Fiesta et classiques de la version HI_1_13_0 du jeu (joueurs a 20 tirs ou plus a l'API) : regression des chiffres de l'API sur
+# ce que le film ecrit, ajustement sur la moitie des matchs, controle sur l'autre moitie, intervalles par rereechantillonnage
+# des matchs. La colonne `statut` dit si la valeur vient de la physique du jeu (`physique`) ou d'un ajustement de la mesure
+# (`ajuste`) : un compte qui en depend est approximatif et le bilan le dit.
+#
+# colonnes : section<TAB>cle<TAB>valeur<TAB>ajuste<TAB>portee<TAB>statut<TAB>note
+#   section `arme`       : cle = tag `weap` (8 chiffres hexadecimaux), valeur = role de l arme dans le compte des tirs
+#   section `projectile` : cle = tag `proj` (8 chiffres hexadecimaux), valeur = `role:nature` du projectile cree
+# date=2026-12-06
+arme	a0955e9e	rayon			physique	Rayon de Sentinelle : aucun tir ecrit, le chargeur baisse d'une cartouche par coup
+arme	4ff3937e	epee			physique	Epee a energie : aucun tir
+arme	0c55765f	epee			physique	Epee a energie infectee : aucun tir
+arme	841ac5e5	marteau			physique	Marteau antigravite : un tir par projectile secondaire cree
+arme	230447b1	cremateur			physique	Cremateur : un tir par projectile cree, primaire ou secondaire
+arme	80977ba5	dechiqueteur			physique	Dechiqueteur : un tir par projectile cree
+arme	c3542946	plasma			physique	Pistolet a plasma : un tir par projectile cree quand le tir en cree, sinon un
+arme	2ac9c2ff	multi			physique	Calcineur : tirs ecrits fois les projectiles par tir du canon
+projectile	7d4f5d49	marteau:secondaire			physique	Marteau, secondaire de la famille A
+projectile	3ada37b4	marteau:secondaire			physique	Marteau, secondaire de la famille A
+projectile	f412c759	marteau:secondaire			physique	Marteau, secondaire de la famille B
+projectile	35e3733d	marteau:secondaire			physique	Marteau, secondaire de la famille B
+projectile	8f27d0e1	marteau:tete			physique	Marteau, tete de la famille A
+projectile	f56eb8d0	marteau:tete			physique	Marteau, tete de la famille A
+projectile	486ef856	marteau:tete			physique	Marteau, tete de la famille A
+projectile	7f846995	marteau:tete			physique	Marteau, tete de la famille B
+projectile	feca9cf6	marteau:tete			physique	Marteau, tete de la famille B
+projectile	9913ea3c	marteau:tete			physique	Marteau, tete de la famille B
+projectile	218acc87	cremateur:primaire			physique	Cremateur de Fiesta, primaire
+projectile	83314c19	cremateur:primaire			physique	Cremateur des autres modes, primaire
+projectile	95c04ef6	cremateur:secondaire			physique	Cremateur, secondaire lache pendant le vol du primaire
+projectile	8e6cdd9c	dechiqueteur:projectile			physique	Dechiqueteur, projectile cree
+projectile	3ca42f5d	dechiqueteur:projectile			physique	Dechiqueteur, projectile cree
+projectile	8940e23c	plasma:projectile			physique	Pistolet a plasma, projectile d'un tir isole
+#
+# TOUCHES. section `groupe` : cle = nom, valeur = coefficient physique (tous les modes), ajuste = coefficient des modes a armes
+# aleatoires (Fiesta ; la mesure ne porte que sur elle), statut `ajuste` quand les deux different. section `effet` : cle = tag `jpt!`,
+# valeur = groupe. section `cible` : cle = categorie de cible hors joueur, valeur = coefficient ajuste de la mesure (tous les modes).
+# section `regle` : constantes nommees de la mesure.
+groupe	plombs	1	1		physique	Plombs de fusil a pompe : une touche par victime et par instant
+groupe	rayon_fiesta	1	1.08		ajuste	Rayon de Sentinelle (effet de zone)
+groupe	fusil_electrique	1	1.25		ajuste	Fusil electrique
+groupe	needler_aiguilles	1	0.9		ajuste	Needler, aiguilles
+groupe	needler_explosion	1	1		physique	Needler, explosion des aiguilles
+groupe	disrupteur_direct	1	1.4		ajuste	Disrupteur, coup direct
+groupe	disrupteur_zone	1	0.7		ajuste	Disrupteur, zone
+groupe	cremateur_zone	1	1		physique	Cremateur, zone
+groupe	impact_direct_roquette_hydra	0	0		physique	Impact direct de roquette ou d'Hydra : la zone le compte
+groupe	flaque_ravageur	0	0.4		ajuste	Flaque du Ravageur
+groupe	marteau	1	0.8		ajuste	Marteau antigravite sur un bipede
+groupe	degat_continu	0	0		physique	Degat continu du Disrupteur : jamais une touche
+effet	2f9b7b5f	plombs			physique	Plombs
+effet	038ad14c	plombs			physique	Plombs
+effet	15dcdfe3	plombs			physique	Plombs
+effet	17d6bd23	rayon_fiesta			physique	Rayon, effet de zone
+effet	0ff7b934	fusil_electrique			physique	Fusil electrique
+effet	7ff0849c	fusil_electrique			physique	Fusil electrique
+effet	ffebe84e	fusil_electrique			physique	Fusil electrique
+effet	d1e01803	fusil_electrique			physique	Fusil electrique
+effet	0000d580	needler_aiguilles			physique	Needler
+effet	ec919da5	needler_aiguilles			physique	Needler
+effet	4a555df8	needler_explosion			physique	Needler, explosion
+effet	60c0da7c	needler_explosion			physique	Needler, explosion
+effet	7fe3cedc	disrupteur_direct			physique	Disrupteur direct
+effet	5f4f28f1	disrupteur_direct			physique	Disrupteur direct
+effet	eea85c26	disrupteur_zone			physique	Disrupteur zone
+effet	0e7eac6d	cremateur_zone			physique	Cremateur zone
+effet	e1f38ea2	cremateur_zone			physique	Cremateur zone
+effet	0c64b43f	impact_direct_roquette_hydra			physique	Impact direct
+effet	003ce739	impact_direct_roquette_hydra			physique	Impact direct
+effet	6a761168	impact_direct_roquette_hydra			physique	Impact direct
+effet	1ed34604	flaque_ravageur			physique	Flaque
+effet	3584ae71	flaque_ravageur			physique	Flaque
+effet	1fc1a4e6	flaque_ravageur			physique	Flaque
+effet	7e6a7461	degat_continu			physique	Degat continu du Disrupteur
+cible	arme_a_main_directe>objet	0.7			ajuste	Coup direct d'une arme tenue sur un objet dont la creation n'est pas lue
+cible	objet:equipment	1			ajuste	Mesure sur 762 matchs, valeur gardee (intervalle large) : coup direct sur un equipement pose
+cible	objet:groundWeapon	1			ajuste	Mesure sur 762 matchs, valeur gardee (intervalle large) : coup direct sur une arme au sol
+cible	objet:other	0			ajuste	Mesure sur 762 matchs (coefficient 0, intervalle 0 a 0,03) : l API ne compte rien pour un coup direct sur un autre objet
+cible	arme_a_main_directe>vehicule	0.9			ajuste	Coup direct d'une arme tenue sur un vehicule
+cible	rayon>objet_ou_vehicule	0.9			ajuste	Rayon de Sentinelle sur un objet ou un vehicule
+cible	calcineur>objet_ou_vehicule	0			ajuste	Calcineur sur un objet ou un vehicule
+cible	arme_de_vehicule>objet_ou_vehicule	0.5			ajuste	Arme de vehicule sur un objet ou un vehicule
+regle	cremateur_secondaire_fiesta	0.55			ajuste	Cremateur de Fiesta : touche par projectile secondaire cree, en plus de la zone
+regle	cremateur_primaire_fiesta	218acc87			physique	Type du projectile primaire du Cremateur de Fiesta : il distingue la variante
+regle	effet_rayon_a	17d6bd23			physique	Effets du Rayon de Sentinelle sur objet ou vehicule
+regle	effet_rayon_b	8b1f83ee			physique	Effets du Rayon de Sentinelle sur objet ou vehicule
+regle	effet_calcineur	13ff7bdf			physique	Effet du Calcineur sur objet ou vehicule
+regle	nom_du_marteau	Gravity Hammer			physique	Nom (etiquette de damagetag) des effets du Marteau

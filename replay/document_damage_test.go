@@ -34,7 +34,7 @@ func TestBuildDamage(t *testing.T) {
 		coup(origineDesActions+finDesActions*pasDesActions, 0, 5), // après la dernière frame : aux totaux, sans ligne
 	}
 	points := []PointsDeDegat{{Bouclier: 250}, {Bouclier: 100, Corps: 55, Mesure: true}, {Corps: 123}, {Corps: 300}, {Bouclier: 999}, {}, {Bouclier: 11}}
-	_, lignes, stats, cov := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}},
+	_, lignes, stats, _, cov := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}},
 		nil, roster, pistes, axe)
 	want := []Damage{
 		{T: 3, Attacker: xuidA, Victim: xuidB, Effect: "0000563f", Shield: 25, Slot: 517},

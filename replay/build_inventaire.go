@@ -56,6 +56,7 @@ func (a *assemblage) poserLibellesEtInventaire() {
 	a.doc.GrenadeReads = keepGrenadeReadsOfPublishedTracks(builtGren, a.doc.Tracks)
 	attachGrenadeReadCoverage(a.ctx, &a.doc, builtGren, a.opt.InventoryDeltaAmmoRefused)
 	a.poserLesMunitions()
+	a.ajusterLesTirsParLesMunitions()
 }
 
 // poserCapacitesEtTranslocations publie les rangs de grenade, les lectures de capacite, les

@@ -42,10 +42,36 @@ func nouveauLecteurDIdentite(fc *FilmContext) *lecteurDIdentite {
 // identite rend le GlobalID de l objet que le record NEW `r` du paquet `p` cree, et faux quand le deserialiseur
 // ne le livre pas (bloc illisible).
 func (l *lecteurDIdentite) identite(p *lecture.Paquet, r *FrameRecord) (uint32, bool) {
+	return l.motAvec(p, r, consumeDefaultStateTI37)
+}
+
+// motDe rend le mot de type de l objet que le record NEW `r` du paquet `p` cree, lu par le deserialiseur d etat de SON archetype ; faux quand
+// l archetype n a pas de deserialiseur ou que le bloc ne livre pas de mot.
+func (l *lecteurDIdentite) motDe(p *lecture.Paquet, r *FrameRecord) (uint32, bool) {
+	fn, ok := defaultStateDeserByTI[r.TypeIndex]
+	if !ok {
+		return 0, false
+	}
+	return l.motAvec(p, r, fn)
+}
+
+// motAvec deroule le deserialiseur `fn` sur l etat de creation du record `r` et rend le mot de 32 bits qu il a publie.
+func (l *lecteurDIdentite) motAvec(p *lecture.Paquet, r *FrameRecord, fn func(*Lecteur)) (uint32, bool) {
 	l.mot, l.present = 0, false
 	br := LecteurSur(p.Payload)
 	br.PoserContexte(l.ctx)
 	br.SetBitPos(r.HeaderBit + woNewHeaderBits)
-	consumeDefaultStateTI37(br)
+	fn(br)
 	return uint32(l.mot), l.present //nolint:gosec // mot de 32 bits (R(32))
+}
+
+// motDImageCle rend le mot de type de l objet que le record d image-cle `r` du paquet `p` montre : l etat par defaut de l enregistrement complet de
+// l entite, lu apres l en-tete et le mot de taille ([consumeFullStateDefaultBlock]) par le deserialiseur d etat de SON archetype. Faux quand
+// l etat par defaut est absent, que l archetype n a pas de deserialiseur ou que le bloc ne livre pas de mot.
+func (l *lecteurDIdentite) motDImageCle(p *lecture.Paquet, r *lecture.Record) (uint32, bool) {
+	l.mot, l.present = 0, false
+	br := relecteurDEtatComplet(p.Payload, l.ctx, l.ctx.Obs)
+	br.SetBitPos(int(r.Debut) + br.cadre().EnTeteBits)
+	consumeFullStateDefaultBlock(br, uint32(r.TI), false) //nolint:gosec // TI positif garde par l appelant
+	return uint32(l.mot), l.present                       //nolint:gosec // mot de 32 bits (R(32))
 }

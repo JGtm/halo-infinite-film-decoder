@@ -25,7 +25,7 @@
 #
 #   LEVELUP_UPDATE_TYPES_SHAPES=1 go test ./internal/games/halo_infinite/film/types/ \
 #     -run TestFormesDesTypesEgalentLeGolden -update-types-shapes
-revisions	source=source-2026-09-16.2	grammar=grammar-2026-11-29	killsource=killsource-2026-11-10	objectives=objectives-2026-11-29
+revisions	source=source-2026-09-16.2	grammar=grammar-2026-12-07	killsource=killsource-2026-11-10	objectives=objectives-2026-11-29
 
 ## ChunkMeta (source)
 Index	int	-
@@ -354,6 +354,46 @@ NoBirth	int	-
 NoTag	int	-
 NoCreator	int	-
 WideLocations	int	-
+
+## ProjectileCreation (grammar)
+TimestampUS	uint64	-
+Life	types.LifeKey	-
+Tag	uint32	-
+HasTag	bool	-
+Creator	types.LifeKey	-
+HasCreator	bool	-
+EndUS	uint64	-
+HasEnd	bool	-
+
+## ProjectileCreationStats (grammar)
+Scanned	bool	-
+Frames	int	-
+UnreadFrames	int	-
+WideLocations	int	-
+Read	int	-
+Desynced	int	-
+WithCreator	int	-
+NoCreator	int	-
+NoTag	int	-
+Ended	int	-
+
+## ObjectCreation (grammar)
+TimestampUS	uint64	-
+Life	types.LifeKey	-
+Archetype	uint32	-
+Tag	uint32	-
+HasTag	bool	-
+FromKeyframe	bool	-
+
+## ObjectCreationStats (grammar)
+Scanned	bool	-
+Frames	int	-
+UnreadFrames	int	-
+WideLocations	int	-
+Read	int	-
+Desynced	int	-
+NoTag	int	-
+KeyframeRead	int	-
 
 ## EquipmentPlacement (grammar)
 Life	types.LifeKey	-

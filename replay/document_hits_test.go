@@ -3,6 +3,7 @@ package replay
 import (
 	"context"
 	"maps"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -52,19 +53,19 @@ func TestBuildHits(t *testing.T) {
 			"une touche, l'arme du dernier tir", []grammar.FireEvent{tirDeTest(0, 1, instantDeLaFrame(2), arme)},
 			[]grammar.DegatLu{degatDeTest(instantDeLaFrame(3), effetArme, 0, 5)},
 			[]Hit{{T: 3, Shooter: xuidA, Victim: xuidB, Effect: "0000563f", Weapon: "0x00000000AB00CD00"}},
-			HitCoverage{WeaponMessages: 1, Hits: 1, Published: 1},
+			HitCoverage{WeaponMessages: 1, Hits: 1, Published: 1, WeaponByLastShot: 1},
 		},
 		{
 			"un tir de plus de deux secondes ne nomme pas l'arme", []grammar.FireEvent{tirDeTest(0, 1, origineDesActions-1_000_000, arme)},
 			[]grammar.DegatLu{degatDeTest(instantDeLaFrame(90), effetArme, 0, 5)},
 			[]Hit{{T: 90, Shooter: xuidA, Victim: xuidB, Effect: "0000563f"}},
-			HitCoverage{WeaponMessages: 1, Hits: 1, Published: 1},
+			HitCoverage{WeaponMessages: 1, Hits: 1, Published: 1, WeaponNone: 1},
 		},
 		{
 			"deux messages de la même trame : une touche", nil,
 			[]grammar.DegatLu{degatDeTest(instantDeLaFrame(4), effetArme, 0, 5), degatDeTest(instantDeLaFrame(4), effetArme, 0, 5)},
 			[]Hit{{T: 4, Shooter: xuidA, Victim: xuidB, Effect: "0000563f"}},
-			HitCoverage{WeaponMessages: 2, Hits: 1, Published: 1},
+			HitCoverage{WeaponMessages: 2, Hits: 1, Published: 1, WeaponNone: 1},
 		},
 		{
 			"une grenade, un message sans auteur, un message sans unité blessée : aucune touche", nil,
@@ -83,18 +84,18 @@ func TestBuildHits(t *testing.T) {
 				degatDeTest(origineDesActions-1, effetArme, 0, 5),                           // avant la frame 0
 				degatDeTest(origineDesActions+finDesActions*pasDesActions, effetArme, 0, 5), // après la dernière
 			},
-			nil, HitCoverage{WeaponMessages: 4, Hits: 4, NoShooter: 1, NoVictim: 1, BeforeOrigin: 1, AfterEnd: 1},
+			nil, HitCoverage{WeaponMessages: 4, Hits: 4, NoShooter: 1, NoVictim: 1, BeforeOrigin: 1, AfterEnd: 1, OffUnitObject: 1, OffUnitObjectNoCreation: 1, OffUnitPublished: 1},
 		},
 		{
 			"la victime remplacée sur la même unité : la piste de la frame", nil,
 			[]grammar.DegatLu{degatDeTest(instantDeLaFrame(20), effetArme, 0, 6), degatDeTest(instantDeLaFrame(70), effetArme, 0, 6)},
 			[]Hit{{T: 20, Shooter: xuidA, Victim: xuidC, Effect: "0000563f"}, {T: 70, Shooter: xuidA, Victim: xuidD, Effect: "0000563f"}},
-			HitCoverage{WeaponMessages: 2, Hits: 2, Published: 2},
+			HitCoverage{WeaponMessages: 2, Hits: 2, Published: 2, WeaponNone: 2},
 		},
 	}
 	for _, c := range cas {
 		t.Run(c.nom, func(t *testing.T) {
-			hits, _, _, cov := buildHits(HitInput{Read: true, Messages: c.degats}, c.fire, roster, pistes, axe)
+			hits, _, _, _, cov := buildHits(HitInput{Read: true, Messages: c.degats}, c.fire, roster, pistes, axe)
 			if !slices.Equal(hits, c.hits) {
 				t.Errorf("touches %+v, attendu %+v", hits, c.hits)
 			}
@@ -111,7 +112,7 @@ func TestBuildHits(t *testing.T) {
 }
 
 // TestLeBilanDeTirsDitSiLesDonneesSuffisent : les tirs sont la somme des sauts de la numérotation (le retour de 255 à 0
-// compte), la couverture est leur part écrite, les doublons le rapport des messages aux touches, et les deux seuils
+// compte), la couverture est leur part écrite, sur les armes ordinaires (ici la seule arme, sans rôle), les doublons le rapport des messages aux touches, et les deux seuils
 // décident ; un joueur sans touche n'est jamais suffisant.
 //
 // MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : compter les événements de tir comme les tirs ; ne pas replier la numérotation
@@ -135,17 +136,20 @@ func TestLeBilanDeTirsDitSiLesDonneesSuffisent(t *testing.T) {
 		degatDeTest(instantDeLaFrame(7), effetArme, 2, 5), // C : 1 touche écrite en 2 messages, doublons 2,0
 		degatDeTest(instantDeLaFrame(7), effetArme, 2, 5),
 	}
-	_, _, stats, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, fire, roster, pistes, axe)
-	want := []ShotStat{
-		{XUID: xuidA, Shots: 9, ShotEvents: 4, Messages: 1, Hits: 1, Coverage: 4.0 / 9.0, Duplicates: 1},
-		{XUID: xuidB, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true},
-		{XUID: xuidC, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 1, Coverage: 1, Duplicates: 2},
+	_, _, stats, _, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, fire, roster, pistes, axe)
+	arme := func(tirs int, touches float64) []WeaponStat {
+		return []WeaponStat{{Weapon: "0x0000000000000001", Shots: tirs, Hits: touches}}
 	}
-	if !slices.Equal(stats, want) {
+	want := []ShotStat{
+		{XUID: xuidA, Shots: 9, ShotEvents: 4, Messages: 1, Hits: 1, Coverage: 4.0 / 9.0, Duplicates: 1, Weapons: arme(9, 1), ecritsOrdinaires: 4, tirsOrdinaires: 9},
+		{XUID: xuidB, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3},
+		{XUID: xuidC, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3},
+	}
+	if !reflect.DeepEqual(stats, want) {
 		t.Errorf("bilan %+v, attendu %+v", stats, want)
 	}
-	if cov.Players != 3 || cov.Sufficient != 1 {
-		t.Errorf("couverture : %d joueur(s) dont %d suffisant(s), attendu 3 et 1", cov.Players, cov.Sufficient)
+	if cov.Players != 3 || cov.Sufficient != 2 {
+		t.Errorf("couverture : %d joueur(s) dont %d suffisant(s), attendu 3 et 2", cov.Players, cov.Sufficient)
 	}
 }
 
@@ -176,7 +180,7 @@ func TestUneLectureArreteeRendTousLesJoueursInsuffisants(t *testing.T) {
 	}
 	for _, c := range cas {
 		t.Run(c.nom, func(t *testing.T) {
-			_, _, stats, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: c.stats}, fire, roster, pistes, axe)
+			_, _, stats, _, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: c.stats}, fire, roster, pistes, axe)
 			if len(stats) != 1 || stats[0].Sufficient != c.suff || (cov.Sufficient == 1) != c.suff {
 				t.Errorf("bilan %+v, couverture %+v, suffisant attendu %v", stats, cov, c.suff)
 			}
@@ -198,7 +202,7 @@ func TestUneToucheSurSoiNEstPasUneTouche(t *testing.T) {
 		degatDeTest(instantDeLaFrame(5), effetArme, 1, 5), // le même message, redoublé
 		degatDeTest(instantDeLaFrame(5), effetArme, 1, 6), // B sur C : une touche
 	}
-	hits, _, stats, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, nil, roster, pistes, axe)
+	hits, _, stats, _, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, nil, roster, pistes, axe)
 	if want := []Hit{{T: 5, Shooter: xuidB, Victim: xuidC, Effect: "0000563f"}}; !slices.Equal(hits, want) {
 		t.Errorf("touches %+v, attendu %+v", hits, want)
 	}
@@ -283,9 +287,10 @@ func TestLaNumerotationDesTirsEstCelleDuJoueur(t *testing.T) {
 		tirDeTest(4, 3, instantDeLaFrame(60), 1), tirDeTest(4, 4, instantDeLaFrame(61), 1),
 	}
 	bilan := bilanDesTirs{}
-	compterLesTirs(fire, r, bilan)
-	if d, e := bilan[xuidD], bilan[xuidE]; d == nil || e == nil || d.ShotEvents != 2 || d.Shots != 2 || e.ShotEvents != 2 || e.Shots != 2 {
-		t.Fatalf("bilan D %+v, E %+v : deux tirs ecrits et deux tirs numerotes pour chacun", d, e)
+	armes := armesDuBilan{}
+	compterLesTirs(fire, r, HitInput{}, bilan, armes)
+	if d, e := bilan[xuidD], bilan[xuidE]; d == nil || e == nil || d.ShotEvents != 2 || armes[xuidD].total() != 2 || e.ShotEvents != 2 || armes[xuidE].total() != 2 {
+		t.Fatalf("bilan D %+v (%d tirs), E %+v (%d tirs) : deux tirs ecrits et deux tirs numerotes pour chacun", d, armes[xuidD].total(), e, armes[xuidE].total())
 	}
 }
 
@@ -307,7 +312,7 @@ func TestLArmeDUneToucheEstCelleDuJoueurALInstant(t *testing.T) {
 		degatDeTest(instantDeLaFrame(52), effetArme, 4, 5), degatDeTest(instantDeLaFrame(62), effetArme, 4, 5), degatDeTest(instantDeLaFrame(11), effetArme, 3, 5),
 	}
 	points := []PointsDeDegat{{Corps: 100}, {Corps: 100}, {Corps: 100}}
-	hits, lignes, _, _ := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}}, fire, roster, pistes, axe)
+	hits, lignes, _, _, _ := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}}, fire, roster, pistes, axe)
 	armes := map[int]string{}
 	for _, h := range hits {
 		armes[h.T] = h.Weapon
@@ -347,7 +352,7 @@ func TestLAuteurDUnMessageEstLeJoueurDeSonUnite(t *testing.T) {
 		avecUnite(degatDeTest(instantDeLaFrame(6), effetArme, 7, 5), 40), // ni l'un ni l'autre : aucun auteur
 	}
 	points := []PointsDeDegat{{Corps: 100}, {Corps: 100}, {Corps: 100}, {Corps: 100}}
-	hits, lignes, stats, cov := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}}, nil, roster, pistes, axe)
+	hits, lignes, stats, _, cov := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}}, nil, roster, pistes, axe)
 	wantHits := []Hit{{T: 3, Shooter: xuidG, Victim: xuidB, Effect: "0000563f"}, {T: 4, Shooter: xuidA, Victim: xuidB, Effect: "0000563f"}, {T: 5, Shooter: xuidA, Victim: xuidB, Effect: "0000563f"}}
 	if !slices.Equal(hits, wantHits) {
 		t.Errorf("touches %+v, attendu %+v", hits, wantHits)
