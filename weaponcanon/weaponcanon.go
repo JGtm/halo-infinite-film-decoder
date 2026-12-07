@@ -13,9 +13,9 @@
 // RÉGÉNÉRATION. À chaque mise à jour de contenu du jeu (une arme neuve, un réglage de cadence changé). Sur une machine
 // qui a le jeu installé et cgo :
 //
-//	LEVELUP_HALO_DEPLOY=<dossier deploy du jeu> WEAPONCANON_ECRIRE=1 \
+//	HALO_INFINITE_DEPLOY=<dossier deploy du jeu> WEAPONCANON_ECRIRE=1 \
 //	  go test -tags gamefiles ./weaponcanon -run '^TestRegenerer$' -count=1
-//	LEVELUP_HALO_DEPLOY=<dossier deploy du jeu> \
+//	HALO_INFINITE_DEPLOY=<dossier deploy du jeu> \
 //	  go test -tags gamefiles ./weaponcanon -run '^TestFraicheur$' -count=1
 //
 // Le second dit si la table embarquée est celle que le jeu installé donne (les lignes de commentaire sont ignorées).

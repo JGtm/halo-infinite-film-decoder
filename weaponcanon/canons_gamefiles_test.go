@@ -5,8 +5,8 @@ package weaponcanon
 // canons_gamefiles_test.go — le générateur et le test de fraîcheur de `data/canons.tsv`, sur l'installation locale de
 // Halo Infinite. Lecture seule du jeu ; Skip propre s'il n'est pas installé. Voir la doc du paquet pour les commandes.
 //
-// Racine du jeu : variable LEVELUP_HALO_DEPLOY (le dossier `deploy` de l'installation), comme pour les autres tests
-// `gamefiles`. Le jeu répartit ses tags `weap` sur plusieurs archives (globals, niveaux, menus) : toutes sont lues, un
+// Racine du jeu : variable HALO_INFINITE_DEPLOY (le dossier `deploy` de l installation ;
+// nom neutre, sans lien avec une application). Le jeu répartit ses tags `weap` sur plusieurs archives (globals, niveaux, menus) : toutes sont lues, un
 // tag vu dans plusieurs est pris une fois.
 
 import (
@@ -27,9 +27,9 @@ import (
 // lireLesCanons rend, par tag `weap` de l'installation, ses canons.
 func lireLesCanons(t *testing.T) map[uint32][]hiweapon.Barrel {
 	t.Helper()
-	racine := os.Getenv("LEVELUP_HALO_DEPLOY")
+	racine := os.Getenv("HALO_INFINITE_DEPLOY")
 	if racine == "" {
-		t.Skip("LEVELUP_HALO_DEPLOY non posee : la definir sur le dossier `deploy` de Halo Infinite")
+		t.Skip("HALO_INFINITE_DEPLOY non posee : la definir sur le dossier `deploy` de Halo Infinite")
 	}
 	var modules []string
 	_ = filepath.WalkDir(racine, func(p string, d fs.DirEntry, err error) error {

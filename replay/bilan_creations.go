@@ -98,7 +98,7 @@ func compterLesCreations(in HitInput, r resolveurDeTouches, fin uint64) creation
 			j := out.de(cle)
 			j.parRole[p.Role]++
 			if p.Role == precisionrules.RoleCremateur {
-				j.cremateurSecondaires += btoi(p.Nature == precisionrules.NatureSecondaire)
+				j.cremateurSecondaires += unSiVrai(p.Nature == precisionrules.NatureSecondaire)
 				j.cremateurFiesta = j.cremateurFiesta || tag == precisionrules.Tag("cremateur_primaire_fiesta")
 			}
 		}
@@ -137,13 +137,6 @@ func (c *creationsDuFilm) leMarteau(cr ProjectileCreation, p precisionrules.Proj
 		return k
 	}
 	return ""
-}
-
-func btoi(b bool) int {
-	if b {
-		return 1
-	}
-	return 0
 }
 
 // ajouterLesTouchesDuCremateur ajoute, dans les modes a armes aleatoires, la touche que chaque projectile secondaire du Cremateur de la

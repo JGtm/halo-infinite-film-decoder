@@ -5,7 +5,7 @@ package grammar
 // # CE QUE LE FILM ECRIT
 //
 // Le record de creation (NEW) d un objet dont l etat par defaut porte le bloc `object-multiplayer-properties` (l equipement, l arme au sol, le
-// vehicule et les autres archetypes d objet : [archetypesAMotDeType]) ecrit le mot de 32 bits inconditionnel de ce bloc ([MPPWord32]) : l identifiant
+// vehicule et les autres archetypes d objet : [aUnMotDeType]) ecrit le mot de 32 bits inconditionnel de ce bloc ([MPPWord32]) : l identifiant
 // du tag de l objet, son TYPE. Le mot se relit comme celui de l equipement ([lecteurDIdentite]) : le canal reprend le record a son en-tete avec un
 // lecteur a lui et deroule le MEME deserialiseur d etat que la marche, celui de l archetype du record.
 //
@@ -32,9 +32,15 @@ import (
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
-// archetypesAMotDeType : les archetypes d objet dont l etat par defaut porte le bloc de proprietes multijoueur, donc le mot de type. Le projectile
+// aUnMotDeType dit si l archetype `ti` fait partie des archetypes d objet dont l etat par defaut porte le bloc de proprietes multijoueur, donc le mot de type. Le projectile
 // (ti=41) a son canal ([canalDesProjectilesCrees]) ; le bipede et les archetypes sans ce bloc n ecrivent aucun mot.
-var archetypesAMotDeType = []uint32{36, EquipmentTypeIndex, 38, 39, VehicleTypeIndex, GroundWeaponTypeIndex, 43}
+func aUnMotDeType(ti uint32) bool {
+	switch ti {
+	case 36, EquipmentTypeIndex, 38, 39, VehicleTypeIndex, GroundWeaponTypeIndex, 43:
+		return true
+	}
+	return false
+}
 
 // canalDesObjetsCrees est le canal des creations d objet de la marche des trames ([CanalDesTrames]) et des images-cles ([CanalDImageCle]).
 type canalDesObjetsCrees struct {
@@ -102,7 +108,7 @@ func (c *canalDesObjetsCrees) retirerLesReconfirmations() {
 func (c *canalDesObjetsCrees) ImageCle(p *lecture.Paquet, _ *MarcheDistribuee) {
 	for i := range p.Records {
 		r := &p.Records[i]
-		if r.TI < 0 || !slices.Contains(archetypesAMotDeType, uint32(r.TI)) { //nolint:gosec // TI positif garde
+		if r.TI < 0 || !aUnMotDeType(uint32(r.TI)) { //nolint:gosec // TI positif garde
 			continue
 		}
 		mot, aMot := c.motImageCle(p, r)
@@ -143,7 +149,7 @@ func (c *canalDesObjetsCrees) Trame(p *lecture.Paquet) {
 // lire range le record `r` s il est la creation d un archetype suivi : la creation est rendue avec son mot, ou ecartee et comptee quand le record
 // s est desaligne avant sa fin.
 func (c *canalDesObjetsCrees) lire(p *lecture.Paquet, r *FrameRecord) {
-	if r.Type != recNew || !slices.Contains(archetypesAMotDeType, r.TypeIndex) {
+	if r.Type != recNew || !aUnMotDeType(r.TypeIndex) {
 		return
 	}
 	if r.DesyncAt != -1 {
