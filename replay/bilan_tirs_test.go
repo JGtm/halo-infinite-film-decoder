@@ -285,3 +285,23 @@ func TestLaCouvertureIgnoreLeRayonEtLesArmesACompteParRole(t *testing.T) {
 		t.Errorf("B (Calcineur seul) : couverture %.3f, suffisant %v, attendu 0 et faux : aucune arme ordinaire", b.Coverage, b.Sufficient)
 	}
 }
+
+// TestTotalDesTouchesNeDependPasDeLOrdreDeLaTable : le total des touches d'un joueur se somme dans l'ordre des tags, donc ne change pas d'un
+// passage a l'autre (l'arrondi du total decide de la suffisance).
+func TestTotalDesTouchesNeDependPasDeLOrdreDeLaTable(t *testing.T) {
+	m := armesDuJoueur{}
+	attendu := 0.0
+	for tag := uint32(1); tag <= 40; tag++ {
+		h := 0.1*float64(tag) + 1e-9*float64(tag*tag%7)
+		if tag%5 == 0 {
+			h = 1e8 * float64(tag)
+		}
+		m[tag] = &armeDuBilan{hits: h}
+		attendu += h
+	}
+	for i := 0; i < 200; i++ {
+		if got := m.totalDesTouches(); got != attendu {
+			t.Fatalf("passage %d : %v, attendu %v (somme dans l'ordre des tags)", i, got, attendu)
+		}
+	}
+}

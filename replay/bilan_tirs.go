@@ -105,11 +105,17 @@ func (m armesDuJoueur) ordinaires() (ecrits, tirs int) {
 	return ecrits, tirs
 }
 
-// totalDesTouches rend les touches d'un joueur : la somme des touches de ses armes, coefficients compris.
+// totalDesTouches rend les touches d'un joueur : la somme des touches de ses armes, coefficients compris. La somme se fait dans l'ordre des
+// tags : l'addition de flottants n'est pas associative, et l'ordre d'une table donnerait un total arrondi qui change d'un passage a l'autre.
 func (m armesDuJoueur) totalDesTouches() float64 {
+	tags := make([]uint32, 0, len(m))
+	for tag := range m {
+		tags = append(tags, tag)
+	}
+	slices.Sort(tags)
 	n := 0.0
-	for _, a := range m {
-		n += a.hits
+	for _, tag := range tags {
+		n += m[tag].hits
 	}
 	return n
 }

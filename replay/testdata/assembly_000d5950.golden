@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 15104 frames · intervalle 33 ms · duree 498432 ms
-schema 129 · titre halo_infinite
+schema 130 · titre halo_infinite
 version majeure du film : 41
 origine de la frame 0 sur l horloge du fil : 3604 ms
 coup d envoi lu par l horloge de manche : 25907 ms · source roundClock · depart lu true · marge depuis la frame 0 : 22303 ms
@@ -715,21 +715,21 @@ groupe "slayerevents.lua" (absent : false) · trames 30418 (lues 30418, arrêté
 première : t=960 xuid=2742063072864889 killPersonalScore 100 cible="2543372234349153" · dernière : t=14875 xuid=2812089420052706 threatSensorPersonalScoreResponse 10 cible=""
 
 ## TOUCHES ET DEGATS EN POINTS (ESTIMATION) — effets de dégât d'arme, une touche par (auteur, unité, trame) ; absents si les messages de dégât n'ont pas été lus
-902 message(s) · 619 d'arme · 563 touche(s) · 549 posée(s) · 0 sans auteur · 14 sans victime · 0 avant la frame 0 · 0 après la fin · 2 joueur(s) dont 8 suffisant(s) (couverture >= 0.7, doublons < 1.2)
+902 message(s) · 619 d'arme · 563 touche(s) · 549 posée(s) · 0 sans auteur · 14 sans victime · 0 avant la frame 0 · 0 après la fin · 7 joueur(s) dont 8 suffisant(s) (couverture >= 0.9, doublons < 1.2)
 691 ligne(s) de dégât dont 152 mesurée(s) · 6 message(s) sans piste · 5 touche(s) et 8 dégât(s) sur soi · 0 trame(s) arrêtée(s) et 0 de vitalités non lues sur 30418
-  2543372234349153 : 69 tir(s) dont 68 écrit(s) · 44 message(s) · 41 touche(s) · couverture 0.99 · doublons 1.07 · infligé 3981.5 · subi 4285.8 · suffisant true
-  2603004317949713 : 213 tir(s) dont 65 écrit(s) · 109 message(s) · 92 touche(s) · couverture 0.31 · doublons 1.18 · infligé 4289.6 · subi 2661.1 · suffisant false
-  2603225103667623 : 212 tir(s) dont 95 écrit(s) · 123 message(s) · 105 touche(s) · couverture 0.45 · doublons 1.17 · infligé 2368.5 · subi 3620.3 · suffisant false
-  2633090228607708 : 271 tir(s) dont 111 écrit(s) · 96 message(s) · 96 touche(s) · couverture 0.41 · doublons 1.00 · infligé 2619.3 · subi 3927.4 · suffisant false
-  2667725237021739 : 120 tir(s) dont 55 écrit(s) · 88 message(s) · 84 touche(s) · couverture 0.46 · doublons 1.05 · infligé 3576.4 · subi 2756.8 · suffisant false
-  2709083604009238 : 130 tir(s) dont 80 écrit(s) · 53 message(s) · 51 touche(s) · couverture 0.62 · doublons 1.04 · infligé 2976.9 · subi 3959.5 · suffisant false
-  2742063072864889 : 91 tir(s) dont 92 écrit(s) · 54 message(s) · 50 touche(s) · couverture 1.01 · doublons 1.08 · infligé 4212.1 · subi 3667.4 · suffisant true
-  2812089420052706 : 96 tir(s) dont 39 écrit(s) · 47 message(s) · 44 touche(s) · couverture 0.41 · doublons 1.07 · infligé 3096.1 · subi 3026.7 · suffisant false
+  2543372234349153 : 111 tir(s) dont 68 écrit(s) · 44 message(s) · 46 touche(s) · couverture 0.99 · doublons 0.96 · infligé 3981.5 · subi 4285.8 · suffisant true
+  2603004317949713 : 300 tir(s) dont 60 écrit(s) · 109 message(s) · 101 touche(s) · couverture 1.00 · doublons 1.08 · infligé 4289.6 · subi 2661.1 · suffisant true
+  2603225103667623 : 222 tir(s) dont 95 écrit(s) · 123 message(s) · 105 touche(s) · couverture 0.99 · doublons 1.17 · infligé 2368.5 · subi 3620.3 · suffisant true
+  2633090228607708 : 309 tir(s) dont 111 écrit(s) · 96 message(s) · 97 touche(s) · couverture 1.00 · doublons 0.99 · infligé 2619.3 · subi 3927.4 · suffisant true
+  2667725237021739 : 318 tir(s) dont 55 écrit(s) · 88 message(s) · 96 touche(s) · couverture 1.00 · doublons 0.92 · infligé 3576.4 · subi 2756.8 · suffisant true
+  2709083604009238 : 127 tir(s) dont 61 écrit(s) · 53 message(s) · 57 touche(s) · couverture 0.98 · doublons 0.93 · infligé 2976.9 · subi 3959.5 · suffisant true
+  2742063072864889 : 216 tir(s) dont 91 écrit(s) · 54 message(s) · 52 touche(s) · couverture 1.01 · doublons 1.04 · infligé 4212.1 · subi 3667.4 · suffisant true
+  2812089420052706 : 117 tir(s) dont 39 écrit(s) · 47 message(s) · 38 touche(s) · couverture 0.95 · doublons 1.24 · infligé 3096.1 · subi 3026.7 · suffisant false
 première : t=917 2742063072864889 -> 2543372234349153 7fe3cedc w=0x84BD29ED42C9679F · dernière : t=15089 2742063072864889 -> 2603004317949713 0c64b43f w=0x71AB0A2C42C9679F
 dégât, première : t=917 2742063072864889 -> 2543372234349153 7fe3cedc bouclier 7.0 corps 0.0 · dernière : t=15089 2742063072864889 -> 2742063072864889 acd1cff4 bouclier 63.9 corps 0.0
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 129 · 6566230e3a3c
+schemaVersion : 130 · 38d66d9692ac
 matchId : "000d5950" · e2c1150dce29
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 15104 · 0d762d8bde4d
@@ -788,14 +788,16 @@ neutralDeaths : n=0 · 74234e98afe7
 medals : n=44 · c9687ddf5910
 medalLabels : n=0 · 74234e98afe7
 scoreActions : n=121 · cce62c41b115
-hits : n=549 · 46a1314a92b6
+hits : n=549 · c43d82efac2e
 damage : n=867 · badbd83acd88
-shotStats : n=8 · f4a9683c8943
+offUnitDamage : n=31 · e4359f79bf6e
+shotStats : n=8 · c96a273b518b
 reloads : n=0 · 74234e98afe7
 chatter : n=235 · fb9f3b9ca996
 announcements : n=105 · be3c28db5c7b
 gestures : n=126 · 47e65c93db40
 attachments : n=84 · 53193c1551b5
+projectileCreations : n=0 · 74234e98afe7
 drawnWeapons : n=0 · 74234e98afe7
 vitals : n=1541 · 1b6cef744265
 eliminations : n=0 · 74234e98afe7
@@ -816,7 +818,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : c61f76c13fe3
+coverage : 0880d57b3901
 coverage.shots : b25d7813ba0a
 coverage.shots.available : 605 · 90b5bc7f03c8
 coverage.shots.attached : 589 · fbe697429f16
@@ -971,6 +973,7 @@ coverage.projectiles.attach.tagged : 84 · 44c8031cb036
 coverage.projectiles.attach.authored : 81 · 5316ca1c5ddc
 coverage.projectiles.attach.authorNoTrack : 3 · 4e07408562be
 coverage.projectiles.attach.authorNone : 0 · 5feceb66ffc8
+coverage.projectiles.creations : absent
 coverage.objectives : 576eaef279f6
 coverage.objectives.available : 0 · 5feceb66ffc8
 coverage.objectives.attached : 0 · 5feceb66ffc8
@@ -1273,9 +1276,9 @@ coverage.vitals.ramp : 1803 · ee0d6c299a70
 coverage.vitals.published : 1541 · 477e2d131521
 coverage.vitals.deaths : 95 · ad48ff99415b
 coverage.eliminations : absent
-coverage.hits : ead49143dd41
+coverage.hits : 73c6e2bb27a2
 coverage.hits.estimated : true · b5bea41b6c62
-coverage.hits.minCoverage : 0.7 · 973b372a514f
+coverage.hits.minCoverage : 0.9 · 8139b3395240
 coverage.hits.maxDuplicates : 1.2 · 77ac319bfe19
 coverage.hits.frames : 30418 · 1de2baade93f
 coverage.hits.stoppedFrames : 0 · 5feceb66ffc8
@@ -1285,11 +1288,12 @@ coverage.hits.messages : 902 · 6a97982dccf7
 coverage.hits.weaponMessages : 619 · 86a3f9b13a5b
 coverage.hits.hits : 563 · fa4ddf29f41b
 coverage.hits.published : 549 · 068814875fcd
+coverage.hits.botVictims : 0 · 5feceb66ffc8
 coverage.hits.noShooter : 0 · 5feceb66ffc8
 coverage.hits.noVictim : 14 · 8527a891e224
 coverage.hits.beforeOrigin : 0 · 5feceb66ffc8
 coverage.hits.afterEnd : 0 · 5feceb66ffc8
-coverage.hits.sufficient : 2 · d4735e3a265e
+coverage.hits.sufficient : 7 · 7902699be42c
 coverage.hits.damages : 691 · 809e63d5c8aa
 coverage.hits.damagesMeasured : 152 · 043066daf210
 coverage.hits.damagesOffUnit : 6 · e7f6c011776e
@@ -1299,6 +1303,21 @@ coverage.hits.damagesZeroOutOfAxis : 0 · 5feceb66ffc8
 coverage.hits.selfHits : 5 · ef2d127de37b
 coverage.hits.selfDamages : 8 · 2c624232cdd2
 coverage.hits.players : 8 · 2c624232cdd2
+coverage.hits.weaponByEffect : 547 · fadb19bfbddd
+coverage.hits.weaponByOwner : 0 · 5feceb66ffc8
+coverage.hits.weaponByLastShot : 0 · 5feceb66ffc8
+coverage.hits.weaponNone : 2 · d4735e3a265e
+coverage.hits.weaponShotDisagrees : 14 · 8527a891e224
+coverage.hits.offUnitVehicle : 0 · 5feceb66ffc8
+coverage.hits.offUnitObject : 33 · c6f3ac57944a
+coverage.hits.offUnitPublished : 31 · eb1e33e8a81b
+coverage.hits.offUnitOutOfAxis : 2 · d4735e3a265e
+coverage.hits.offUnitObjectNoCreation : 33 · c6f3ac57944a
+coverage.hits.offUnitObjectKinded : 0 · 5feceb66ffc8
+coverage.hits.offUnitObjectTagged : 0 · 5feceb66ffc8
+coverage.hits.offUnitObjectNamed : 0 · 5feceb66ffc8
+coverage.hits.objectCreations : 0 · 5feceb66ffc8
+coverage.hits.objectCreationsDesynced : 0 · 5feceb66ffc8
 coverage.padDating : 6af7bcda821f
 coverage.padDating.occupations : 0 · 5feceb66ffc8
 coverage.padDating.dated : 0 · 5feceb66ffc8
@@ -1610,10 +1629,10 @@ coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
 coverage.fallbacks : n=6 · cb7c10df001c
-coverage.decoder : 5eb8a2d1e489
+coverage.decoder : 72332a2f2701
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
-coverage.decoder.grammarRev : "grammar-2026-11-29" · 708c417e1cd9
+coverage.decoder.grammarRev : "grammar-2026-12-07" · a7b0c8fb7700
 coverage.decoder.killsourceRev : "killsource-2026-11-10" · 85b5ff61a8f8
 coverage.decoder.objectivesRev : "objectives-2026-11-29" · bee954eabf3b
 coverage.decoder.build : "" · 12ae32cb1ec0
@@ -1660,5 +1679,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=57 · 18f44c643775
+layers : n=58 · 190e947887ad
 
