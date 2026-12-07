@@ -1,10 +1,10 @@
 package replay
 
 import (
+	"maps"
 	"slices"
 	"testing"
 
-	"github.com/JGtm/halo-infinite-film-decoder/filmshell"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
@@ -81,13 +81,7 @@ func egalOffUnit(a, b OffUnitDamage) bool {
 // MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : prendre la premiere creation de la cle ou la derniere sans borne d instant ; ignorer la generation ;
 // poser le nom d une famille autre que l arme au sol ; poser la nature d un vehicule ; ne pas compter l objet sans creation.
 func TestLaNatureDUnObjetTouche(t *testing.T) {
-	var idArme uint64
-	var nomArme string
-	for id, nom := range filmshell.Armes() {
-		idArme, nomArme = id, nom
-		break
-	}
-	tagArme := uint32(idArme >> 32)
+	const tagArme, nomArme = uint32(0x841ac5e5), "Gravity Hammer"
 	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
 	pistes := []Track{pisteDeLaTouche(4, xuidA, 0, finDesActions-1)}
 	vehicules := []VehicleTrack{{Slot: 40 + 512, Gen: 0, T0: 10, T1Max: 60}}
@@ -148,4 +142,24 @@ func TestLaNatureDUnObjetTouche(t *testing.T) {
 	if cov.ObjectCreations != 6 || cov.ObjectCreationsDesynced != 2 {
 		t.Errorf("creations lues %d desalignees %d, attendu 6 et 2", cov.ObjectCreations, cov.ObjectCreationsDesynced)
 	}
+}
+
+// TestLesNomsDArmeParTagSontCanoniquesEtStables : plusieurs identifiants d arme partagent un tag (les variantes d une famille) ; le nom rangé
+// est celui de la famille, et la table reconstruite est la meme a chaque fois. Le tag 841ac5e5 est celui du Gravity Hammer, dont les variantes
+// (Rushdown Hammer, Diminisher of Hope) ne doivent jamais le nommer.
+func TestLesNomsDArmeParTagSontCanoniquesEtStables(t *testing.T) {
+	ref, partages := construireLesArmesParTag()
+	for i := 0; i < 50; i++ {
+		got, n := construireLesArmesParTag()
+		if !maps.Equal(got, ref) || n != partages {
+			t.Fatalf("passage %d : la table des noms par tag differe de la premiere (%d tags partages contre %d)", i, n, partages)
+		}
+	}
+	if nom := ref[0x841ac5e5]; nom != "Gravity Hammer" {
+		t.Errorf("tag 841ac5e5 : %q, attendu Gravity Hammer", nom)
+	}
+	if nom, ok := nomDeLArmeDeTag(0x841ac5e5); !ok || nom != "Gravity Hammer" {
+		t.Errorf("nomDeLArmeDeTag(841ac5e5) = %q, %v", nom, ok)
+	}
+	t.Logf("%d tag(s) partages par plusieurs familles", partages)
 }

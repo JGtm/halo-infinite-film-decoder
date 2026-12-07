@@ -71,14 +71,39 @@ func (m objetsParCle) derniereCreation(k types.LifeKey, ts uint64) (types.Object
 	return l[i-1], true
 }
 
-// armesParTag range les noms de la table des armes du depot par mot de poids fort de l identifiant (le tag de l arme).
+// armesParTag range les noms canoniques de la table des armes du depot par mot de poids fort de l identifiant (le tag de l arme).
 var armesParTag = sync.OnceValue(func() map[uint32]string {
-	m := map[uint32]string{}
-	for id, nom := range filmshell.Armes() {
-		m[uint32(id>>32)] = nom //nolint:gosec // mot de poids fort d un identifiant d arme
-	}
+	m, _ := construireLesArmesParTag()
 	return m
 })
+
+// construireLesArmesParTag range, par tag, le nom CANONIQUE (la tete de famille d une variante) de l arme, et rend le nombre de tags que
+// plusieurs familles se partagent. Les identifiants se parcourent du plus petit au plus grand et le premier nom d un tag reste : le choix ne
+// depend pas de l ordre de la table.
+func construireLesArmesParTag() (map[uint32]string, int) {
+	var ids []uint64
+	noms := map[uint64]string{}
+	for id, nom := range filmshell.Armes() {
+		ids = append(ids, id)
+		noms[id] = nom
+	}
+	slices.Sort(ids)
+	m := map[uint32]string{}
+	partages := map[uint32]bool{}
+	for _, id := range ids {
+		tag := uint32(id >> 32) //nolint:gosec // mot de poids fort d un identifiant d arme
+		nom := noms[id]
+		if canonique, variante := filmshell.NomCanonique(nom); variante {
+			nom = canonique
+		}
+		if deja, ok := m[tag]; !ok {
+			m[tag] = nom
+		} else if deja != nom {
+			partages[tag] = true
+		}
+	}
+	return m, len(partages)
+}
 
 // nomDeLArmeDeTag rend le nom de l arme dont le tag est `tag` dans la table des armes du depot, ou faux.
 func nomDeLArmeDeTag(tag uint32) (string, bool) {
