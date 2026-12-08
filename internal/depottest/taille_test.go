@@ -36,7 +36,7 @@ var plafondsGeles = map[string]int{
 	"replay/attachement_phase0_bord_test.go":                                 522,
 	"replay/closures_test.go":                                                598,
 	"replay/ctf_retour_zone_research_test.go":                                798,
-	"replay/document_chronicle.go":                                           5107, // 2026-12-07, schema 130 (entry of v1.9.0; before: 5086 on 2026-12-07, schema 129)
+	"replay/document_chronicle.go":                                           5115, // 2026-12-08, schema 130 (correction note of v1.9.2; before: 5107 on 2026-12-07, entry of v1.9.0)
 	"replay/equipment_uses_join_test.go":                                     573,
 	"replay/golden_assembly_test.go":                                         1177,
 	"replay/ground_link_research_test.go":                                    813,
