@@ -45,8 +45,8 @@ projectile	8940e23c	plasma:projectile			physique	Pistolet a plasma, projectile d
 groupe	plombs	1	1		physique	Plombs de fusil a pompe : une touche par victime et par instant
 groupe	rayon_fiesta	1	1.08		ajuste	Rayon de Sentinelle (effet de zone)
 groupe	fusil_electrique	1	1.25		ajuste	Fusil electrique
-groupe	needler_aiguilles	1	0.9		ajuste	Needler, aiguilles
-groupe	needler_explosion	1	1		physique	Needler, explosion des aiguilles
+groupe	needler_aiguilles	1	1		physique	Needler, aiguilles : une touche par message sur un joueur, tous modes, aucune sur un objet ou un vehicule (mesure du 2026-12-08 contre l API)
+groupe	needler_explosion	0	0		physique	Needler, explosion des aiguilles : aucune touche (mesure du 2026-12-08 contre l API)
 groupe	disrupteur_direct	1	1.4		ajuste	Disrupteur, coup direct
 groupe	disrupteur_zone	1	0.7		ajuste	Disrupteur, zone
 groupe	cremateur_zone	1	1		physique	Cremateur, zone
@@ -64,6 +64,7 @@ effet	ffebe84e	fusil_electrique			physique	Fusil electrique
 effet	d1e01803	fusil_electrique			physique	Fusil electrique
 effet	0000d580	needler_aiguilles			physique	Needler
 effet	ec919da5	needler_aiguilles			physique	Needler
+effet	0000d57f	needler_explosion			physique	Needler, explosion
 effet	4a555df8	needler_explosion			physique	Needler, explosion
 effet	60c0da7c	needler_explosion			physique	Needler, explosion
 effet	7fe3cedc	disrupteur_direct			physique	Disrupteur direct

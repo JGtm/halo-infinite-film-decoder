@@ -13,6 +13,8 @@ package replay
 //     ou un vehicule. Une victime deja morte compte.
 //   - LE MARTEAU : l'effet dont l'etiquette de damagetag nomme le Marteau compte sur un bipede, une fois par (auteur, instant, effet, unite
 //     blessee) ; l'Epee non.
+//   - LE NEEDLER : une touche par message d'aiguille sur un bipede, tous modes, chaque message compte ; aucune sur un objet ou un vehicule ;
+//     l'explosion des aiguilles ne compte pas (groupes `needler_aiguilles` et `needler_explosion` de la table).
 //   - COEFFICIENTS AJUSTES des modes a armes aleatoires ([Options.RandomStarts]) : chaque groupe de la table a sa valeur. Une valeur qui
 //     differe de la physique rend la touche approximative.
 //   - CIBLES OBJET OU VEHICULE : un coup direct hors zone, sans plombs, compte le coefficient de sa categorie de cible (table `cible`), tous
@@ -38,6 +40,7 @@ import (
 // Les groupes de la table que le code traite par leur nom : leur regle n'est pas qu'un coefficient.
 const (
 	groupePlombs       = "plombs"
+	groupeAiguilles    = "needler_aiguilles"
 	groupeMarteau      = "marteau"
 	groupeDegatContinu = "degat_continu"
 	categorieRayon     = "rayon>objet_ou_vehicule"
@@ -176,13 +179,14 @@ func (c *compteurDeTouches) valeurDeLaTouche(d grammar.DegatLu, t int, tireur st
 	eff, _ := damageeffects.Lookup(d.Tag)
 	zone := eff.Rayon > 0
 	plombs := enGroupe && groupe.Nom == groupePlombs
+	aiguilles := enGroupe && groupe.Nom == groupeAiguilles
 	switch cible := c.r.classerLaCible(d, t, tireur, res); cible {
 	case uniteSoi:
 		return 0, false, false
 	case uniteBipede:
 		return c.surUnBipede(d, groupe, enGroupe, plombs, marteau, zone)
 	default:
-		if zone || plombs || marteau {
+		if zone || plombs || marteau || aiguilles {
 			return 0, false, false
 		}
 		objet, aObjet := c.r.objetTouche(d)
@@ -193,6 +197,10 @@ func (c *compteurDeTouches) valeurDeLaTouche(d grammar.DegatLu, t int, tireur st
 // surUnBipede compte un message sur un bipede.
 func (c *compteurDeTouches) surUnBipede(d grammar.DegatLu, groupe precisionrules.Groupe, enGroupe, plombs, marteau, zone bool) (valeur float64, approx, compte bool) {
 	switch {
+	case enGroupe && groupe.Nom == groupeAiguilles:
+		// chaque aiguille ecrite est une touche, meme a l instant d une autre : aucune deduplication
+		v, ap := groupe.Coefficient(c.in.RandomStarts)
+		return v, ap, true
 	case plombs:
 		return c.premiere(cleDeCompte{joueur: int(d.Joueur), ts: d.TS, unite: d.Victime}, 1, false)
 	case enGroupe:

@@ -10,18 +10,21 @@ import (
 
 // Effets de la table (precisionrules/data/regles.tsv) et du catalogue, par ce qu'ils sont pour le compte des touches.
 const (
-	effetPlombs     = 0x2f9b7b5f
-	effetRayonZone  = 0x17d6bd23
-	effetRayonObjet = 0x8b1f83ee
-	effetCalcineur  = 0x13ff7bdf
-	effetNeedle     = 0x0000d580
-	effetDOT        = 0x7e6a7461
-	effetMarteau    = 0x3e61899d
-	effetEpee       = 0x594095ac
-	effetMelee      = 0x000027cc
-	effetRoquette   = 0x0c64b43f
-	effetZoneCrem   = 0x0e7eac6d
-	effetFlaque     = 0x1ed34604
+	effetPlombs           = 0x2f9b7b5f
+	effetRayonZone        = 0x17d6bd23
+	effetRayonObjet       = 0x8b1f83ee
+	effetCalcineur        = 0x13ff7bdf
+	effetNeedle           = 0x0000d580
+	effetNeedleClassique  = 0xec919da5
+	effetNeedleExplosion  = 0x0000d57f
+	effetNeedleExplosionB = 0x4a555df8
+	effetDOT              = 0x7e6a7461
+	effetMarteau          = 0x3e61899d
+	effetEpee             = 0x594095ac
+	effetMelee            = 0x000027cc
+	effetRoquette         = 0x0c64b43f
+	effetZoneCrem         = 0x0e7eac6d
+	effetFlaque           = 0x1ed34604
 )
 
 // touchesPour compte les touches du message `degats` d'un joueur A (index 0) sur un film de 100 frames : la victime D (unite 5) est un
@@ -106,7 +109,7 @@ func TestCoefficientsAjustesDesModesAArmesAleatoires(t *testing.T) {
 		tag          uint32
 		fiesta, base float64
 	}{
-		{"Rayon", effetRayonZone, 1.08, 1}, {"Needler", effetNeedle, 0.9, 1}, {"flaque du Ravageur", effetFlaque, 0.4, 0}, {"Marteau", effetMarteau, 0.8, 1},
+		{"Rayon", effetRayonZone, 1.08, 1}, {"flaque du Ravageur", effetFlaque, 0.4, 0}, {"Marteau", effetMarteau, 0.8, 1},
 	}
 	for _, c := range cas {
 		t.Run(c.nom, func(t *testing.T) {
@@ -139,8 +142,8 @@ func TestTouchesSurObjetEtVehicule(t *testing.T) {
 		want   float64
 		compte bool
 	}{
-		{"arme tenue sur un objet", effetNeedle, 90, 0.7, true},
-		{"arme tenue sur un vehicule", effetNeedle, 40, 0.9, true},
+		{"arme tenue sur un objet", effetBandit, 90, 0.7, true},
+		{"arme tenue sur un vehicule", effetBandit, 40, 0.9, true},
 		{"Rayon sur un objet", effetRayonObjet, 90, 0.9, true},
 		{"Calcineur sur un vehicule", effetCalcineur, 40, 0, true},
 		{"arme de vehicule sur un objet", effetVehicule, 90, 0.5, true},
@@ -241,7 +244,7 @@ func TestTouchesSurUnObjetSelonSaNature(t *testing.T) {
 		want  float64
 	}{"equipement dont la creation est lue": {90, 1}, "objet sans creation lue": {91, 0.7}}
 	for nom, c := range cas {
-		in := HitInput{Read: true, Messages: []grammar.DegatLu{degatDeTest(instantDeLaFrame(10), effetNeedle, 0, c.unite)}, Objects: objets,
+		in := HitInput{Read: true, Messages: []grammar.DegatLu{degatDeTest(instantDeLaFrame(10), effetBandit, 0, c.unite)}, Objects: objets,
 			Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}
 		_, _, stats, _, _ := buildHits(in, nil, rosterDesActions(), pistes, axe)
 		var h, ap float64
@@ -252,6 +255,35 @@ func TestTouchesSurUnObjetSelonSaNature(t *testing.T) {
 		}
 		if !egal(h, c.want) || !egal(ap, c.want) {
 			t.Errorf("%s : %v touche(s) dont %v approximative(s), attendu %v partout", nom, h, ap, c.want)
+		}
+	}
+}
+
+// TestLesTouchesDuNeedler : une touche par message d'aiguille sur un joueur, dans tous les modes, sans coefficient ; l'explosion des
+// aiguilles ne compte pas, une aiguille sur un objet ou un vehicule non plus.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : dedupliquer deux aiguilles du meme instant ; appliquer le coefficient de Fiesta ; compter une
+// explosion ; compter une aiguille sur un objet ou un vehicule.
+func TestLesTouchesDuNeedler(t *testing.T) {
+	ts := instantDeLaFrame(10)
+	d := func(tag uint32, victime uint16) grammar.DegatLu { return degatDeTest(ts, tag, 0, victime) }
+	cas := []struct {
+		nom    string
+		degats []grammar.DegatLu
+		want   float64
+	}{
+		{"deux aiguilles du meme instant sur un joueur", []grammar.DegatLu{d(effetNeedleClassique, 5), d(effetNeedleClassique, 5)}, 2},
+		{"une aiguille de Fiesta sur un joueur", []grammar.DegatLu{d(effetNeedle, 5)}, 1},
+		{"l'explosion des aiguilles", []grammar.DegatLu{d(effetNeedleExplosion, 5), d(effetNeedleExplosionB, 5)}, 0},
+		{"une aiguille sur un objet", []grammar.DegatLu{d(effetNeedle, 20)}, 0},
+		{"une aiguille sur un vehicule", []grammar.DegatLu{d(effetNeedleClassique, 40)}, 0},
+	}
+	for _, fiesta := range []bool{false, true} {
+		for _, c := range cas {
+			s, _ := touchesPour(t, c.degats, fiesta)
+			if h, ap := touches(s); !egal(h, c.want) || ap != 0 {
+				t.Errorf("Fiesta %v, %s : %v touche(s) dont %v approximative(s), attendu %v et 0", fiesta, c.nom, h, ap, c.want)
+			}
 		}
 	}
 }
