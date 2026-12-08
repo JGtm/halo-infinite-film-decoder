@@ -9,6 +9,7 @@
 #
 # colonnes : section<TAB>cle<TAB>valeur<TAB>ajuste<TAB>portee<TAB>statut<TAB>note
 #   section `arme`       : cle = tag `weap` (8 chiffres hexadecimaux), valeur = role de l arme dans le compte des tirs
+#   section `paire`      : cle = tag `weap`, valeur = 2 : l arme ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme instant) ; les deux messages sont deux touches, la paire n est pas un doublon
 #   section `projectile` : cle = tag `proj` (8 chiffres hexadecimaux), valeur = `role:nature` du projectile cree
 # date=2026-12-06
 arme	a0955e9e	rayon			physique	Rayon de Sentinelle : aucun tir ecrit, le chargeur baisse d'une cartouche par coup
@@ -19,6 +20,7 @@ arme	230447b1	cremateur			physique	Cremateur : un tir par projectile cree, prima
 arme	80977ba5	dechiqueteur			physique	Dechiqueteur : un tir par projectile cree
 arme	c3542946	plasma			physique	Pistolet a plasma : un tir par projectile cree quand le tir en cree, sinon un
 arme	2ac9c2ff	multi			physique	Calcineur : tirs ecrits fois les projectiles par tir du canon
+paire	a0955e9e	2			physique	Rayon de Sentinelle : deux messages identiques par touche (decision du 2026-12-08, deux touches a l API)
 projectile	7d4f5d49	marteau:secondaire			physique	Marteau, secondaire de la famille A
 projectile	3ada37b4	marteau:secondaire			physique	Marteau, secondaire de la famille A
 projectile	f412c759	marteau:secondaire			physique	Marteau, secondaire de la famille B

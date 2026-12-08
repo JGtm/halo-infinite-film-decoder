@@ -305,3 +305,60 @@ func TestTotalDesTouchesNeDependPasDeLOrdreDeLaTable(t *testing.T) {
 		}
 	}
 }
+
+// TestUneTeteDeBotEnVolRendLeSecondaireAPersonne : la tete d'un bot (creation sans xuid) ou d'un lanceur inconnu, encore en vol, rend le
+// rattachement ambigu : le secondaire sans createur n'est a personne, meme quand la tete d'un humain vole aussi. Sans autre tete que la
+// sienne, un secondaire sans createur reste a l'humain.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ignorer une tete sans xuid ; rattacher a l'humain parce qu'il est le seul a avoir un xuid ; compter
+// une tete de bot terminee comme en vol.
+func TestUneTeteDeBotEnVolRendLeSecondaireAPersonne(t *testing.T) {
+	fin := func(n int) *int { return &n }
+	teteHumain := creationDocDeTest(10, "8f27d0e1", xuidA)
+	teteHumain.End = fin(20)
+	teteBot := creationDocDeTest(11, "8f27d0e1", "") // un bot : un slot, aucun xuid
+	teteBot.End = fin(20)
+	teteInconnue := ProjectileCreation{T: 11, Tag: "8f27d0e1", End: fin(20)} // aucun lanceur nomme
+	secondaire := creationDocDeTest(14, "35e3733d", "")
+	for nom, autre := range map[string]ProjectileCreation{"bot": teteBot, "lanceur inconnu": teteInconnue} {
+		in := HitInput{CreationsLues: true, Creations: []ProjectileCreation{teteHumain, autre, secondaire}}
+		armes, _ := lesTirsDeTest(nil, in, finDesActions, pasDesActions)
+		if n, _ := tirsDeLArme(armes, xuidA, armeMarteau); n != 0 {
+			t.Errorf("%s : %d tir(s) du Marteau a A, attendu 0 : la tete de l'autre vole encore", nom, n)
+		}
+	}
+	// la tete du bot est finie quand le secondaire sort : celle de l'humain vole seule
+	teteBot.End = fin(12)
+	in := HitInput{CreationsLues: true, Creations: []ProjectileCreation{teteHumain, teteBot, secondaire}}
+	armes, _ := lesTirsDeTest(nil, in, finDesActions, pasDesActions)
+	if n, _ := tirsDeLArme(armes, xuidA, armeMarteau); n != 1 {
+		t.Errorf("tete du bot finie : %d tir(s) a A, attendu 1", n)
+	}
+	// la seule tete en vol est celle du bot : le secondaire n'est a personne, et aucun joueur fantome n'est cree
+	seule := HitInput{CreationsLues: true, Creations: []ProjectileCreation{teteBot, secondaire}}
+	seule.Creations[0].End = fin(20)
+	armes, _ = lesTirsDeTest(nil, seule, finDesActions, pasDesActions)
+	if len(armes) != 0 {
+		t.Errorf("tete de bot seule : armes %v, attendu aucun joueur", armes)
+	}
+}
+
+// TestLePlasmaSansTirEcritACaLigneDArme : un joueur dont les projectiles de plasma n'ont aucun tir ecrit a sa ligne d'arme, un tir par
+// projectile cree ; un joueur qui a un tir ecrit garde le compte du test precedent.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ne pas creer la ligne de l'arme ; la creer avec un tir par joueur et non par projectile.
+func TestLePlasmaSansTirEcritACaLigneDArme(t *testing.T) {
+	var creations []ProjectileCreation
+	for range 3 {
+		creations = append(creations, creationDocDeTest(10, "8940e23c", xuidB))
+	}
+	creations = append(creations, creationDocDeTest(30, "8940e23c", xuidB))
+	fire := []grammar.FireEvent{tirDeTest(0, 1, instantDeLaFrame(10), armePlasma)} // A tire du plasma ; B n'a aucun tir ecrit
+	armes, _ := lesTirsDeTest(fire, HitInput{CreationsLues: true, Creations: creations}, finDesActions, pasDesActions)
+	if n, ap := tirsDeLArme(armes, xuidB, armePlasma); n != 4 || ap != 0 {
+		t.Errorf("Plasma de B sans tir ecrit : %d tirs (%d approximatifs), attendu 4 et 0", n, ap)
+	}
+	if n, _ := tirsDeLArme(armes, xuidA, armePlasma); n != 1 {
+		t.Errorf("Plasma de A : %d tirs, attendu 1 (son tir ecrit)", n)
+	}
+}

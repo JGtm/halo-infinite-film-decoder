@@ -7,7 +7,8 @@ package replay
 //
 //   - Marteau : un tir par projectile SECONDAIRE cree (les tetes ne sont pas comptees). Un secondaire dont la creation ne nomme personne
 //     se rattache a la tete que le meme porteur vient de lancer : quand une seule tete vit encore a cet instant (sa fin lue, ou deux
-//     secondes sans fin lue) et que son createur est connu, le secondaire est celui de ce createur ; sinon il n'est a personne ;
+//     secondes sans fin lue) et que son createur est un humain nomme, le secondaire est celui de ce createur ; sinon il n'est a personne.
+//     Une tete d'un bot ou d'un lanceur inconnu compte parmi les tetes en vol : elle rend le rattachement ambigu ;
 //   - Cremateur : un tir par projectile cree, primaire ou secondaire (la creation rattachee par la cadence compte comme lue) ;
 //   - Dechiqueteur : un tir par projectile cree ;
 //   - Pistolet a plasma : un tir isole cree plusieurs projectiles, un tir en rafale n'en cree aucun ; chaque tir ecrit compte un tir au
@@ -107,17 +108,17 @@ func compterLesCreations(in HitInput, r resolveurDeTouches, fin uint64) creation
 }
 
 // leMarteau tient la liste des tetes du Marteau et rend le createur d'une creation du Marteau : celui que le film nomme, ou, pour un
-// secondaire sans createur, celui de l'unique tete encore en vol.
+// secondaire sans createur, celui de l'unique tete encore en vol quand elle est d'un humain nomme ; une tete en vol d'un bot ou d'un lanceur inconnu rend le
+// rattachement ambigu.
 func (c *creationsDuFilm) leMarteau(cr ProjectileCreation, p precisionrules.Projectile, cle string, us uint64, tetes *[]teteDuMarteau,
 	r resolveurDeTouches) string {
 	if p.Nature == precisionrules.NatureTete {
-		if cle != "" {
-			t := teteDuMarteau{cle: cle, us: us}
-			if cr.End != nil {
-				t.fin, t.aFin = r.axe.origin+uint64(*cr.End)*r.axe.step, true //nolint:gosec // frame positive
-			}
-			*tetes = append(*tetes, t)
+		// Une tete sans xuid (un bot, un lanceur inconnu) est rangee aussi, sous la cle vide : encore en vol, elle rend le rattachement ambigu.
+		t := teteDuMarteau{cle: cle, us: us}
+		if cr.End != nil {
+			t.fin, t.aFin = r.axe.origin+uint64(*cr.End)*r.axe.step, true //nolint:gosec // frame positive
 		}
+		*tetes = append(*tetes, t)
 		return cle
 	}
 	if cle != "" || p.Nature != precisionrules.NatureSecondaire {
@@ -129,7 +130,7 @@ func (c *creationsDuFilm) leMarteau(cr ProjectileCreation, p precisionrules.Proj
 			vivantes[t.cle] = true
 		}
 	}
-	if len(vivantes) != 1 {
+	if len(vivantes) != 1 || vivantes[""] {
 		return ""
 	}
 	c.rattachees++
@@ -227,7 +228,8 @@ func leTirLePlusProche(instants []uint64, us, fenetre uint64) int {
 }
 
 // ajouterLesArmesSansTir pose la ligne des armes dont le compte se lit sur les creations et dont aucun tir n'est ecrit (le Marteau ; une
-// arme dont la lecture des tirs a manque) : leur joueur est marque dans le bilan s'il ne l'etait pas.
+// arme dont la lecture des tirs a manque ; le Pistolet a plasma, dont les projectiles sont ranges a part : un tir par projectile) : leur
+// joueur est marque dans le bilan s'il ne l'etait pas.
 func (c creationsDuFilm) ajouterLesArmesSansTir(armes armesDuBilan, bilan bilanDesTirs) {
 	for cle, j := range c.parJoueur {
 		for role, n := range j.parRole {
@@ -245,5 +247,20 @@ func (c creationsDuFilm) ajouterLesArmesSansTir(armes armesDuBilan, bilan bilanD
 			armes.arme(cle, id).shots = n
 			bilan.de(cle)
 		}
+		c.ajouterLePlasmaSansTir(cle, armes, bilan)
 	}
+}
+
+// ajouterLePlasmaSansTir pose la ligne du Pistolet a plasma du joueur `cle` quand il n'a aucun tir de plasma ecrit : un tir par projectile cree.
+func (c creationsDuFilm) ajouterLePlasmaSansTir(cle string, armes armesDuBilan, bilan bilanDesTirs) {
+	tags := precisionrules.ArmesDuRole(precisionrules.RolePlasma)
+	n := len(c.parJoueur[cle].plasma)
+	if n == 0 || len(tags) == 0 {
+		return
+	}
+	if _, a := armes[cle][tags[0]]; a {
+		return
+	}
+	armes.arme(cle, weaponcanon.IDCatalogue(tags[0])).shots = n
+	bilan.de(cle)
 }

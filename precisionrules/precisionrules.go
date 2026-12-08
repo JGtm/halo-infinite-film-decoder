@@ -90,6 +90,7 @@ type table struct {
 	projectiles map[uint32]Projectile
 	groupes     map[string]Groupe
 	effets      map[uint32]string
+	paires      map[uint32]bool
 	cibles      map[string]float64
 	regles      map[string]string
 	prov        Provenance
@@ -109,6 +110,10 @@ func RoleDeLArme(tag uint32) (Role, bool) {
 	r, ok := regles.armes[tag]
 	return r, ok
 }
+
+// PaireAttendue dit que l'arme de tag `weap` donne ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme
+// instant) : les deux messages sont deux touches, la paire n'est pas un doublon.
+func PaireAttendue(tag uint32) bool { return regles.paires[tag] }
 
 // ProjectileDe rend ce que le type de projectile cree `tag` est a son arme, ou faux quand il n'est a aucun role.
 func ProjectileDe(tag uint32) (Projectile, bool) {
@@ -149,7 +154,7 @@ const colonnes = 7
 // fichier embarque : elle arrete le programme au chargement plutot que de servir une table tronquee.
 func charger(texte string) (table, error) {
 	t := table{armes: map[uint32]Role{}, projectiles: map[uint32]Projectile{}, groupes: map[string]Groupe{}, effets: map[uint32]string{},
-		cibles: map[string]float64{}, regles: map[string]string{}}
+		paires: map[uint32]bool{}, cibles: map[string]float64{}, regles: map[string]string{}}
 	for n, l := range strings.Split(texte, "\n") {
 		l = strings.TrimRight(l, "\r")
 		if strings.TrimSpace(l) == "" {
@@ -194,6 +199,8 @@ func (t *table) ligne(l string) error {
 		return t.ligneDeProjectile(f, uint32(tag))
 	case "effet":
 		return t.ligneDEffet(f, uint32(tag))
+	case "paire":
+		return t.ligneDePaire(f, uint32(tag))
 	}
 	return fmt.Errorf("section %q inconnue", f[0])
 }
@@ -236,6 +243,19 @@ func (t *table) ligneDEffet(f []string, tag uint32) error {
 	}
 	t.effets[tag] = f[2]
 	t.prov.Effets++
+	return nil
+}
+
+// ligneDePaire lit une ligne `paire` : l'arme de tag `tag` ecrit deux messages de degat identiques (meme effet, meme victime, meme instant) pour
+// une seule touche, ce qui compte pour deux touches ; la valeur est ce nombre de messages, 2.
+func (t *table) ligneDePaire(f []string, tag uint32) error {
+	if f[2] != "2" {
+		return fmt.Errorf("paire %s : valeur %q, 2 attendu", f[1], f[2])
+	}
+	if t.paires[tag] {
+		return fmt.Errorf("paire %s en double", f[1])
+	}
+	t.paires[tag] = true
 	return nil
 }
 
