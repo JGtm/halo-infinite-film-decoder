@@ -51,6 +51,7 @@ import (
 	"slices"
 
 	"github.com/JGtm/halo-infinite-film-decoder/damageeffects"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/objectives"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
@@ -99,11 +100,8 @@ type ShotStat struct {
 	Hits     int `json:"hits"`
 	// Coverage vaut les tirs écrits des armes ordinaires sur leurs tirs comptés, et non ShotEvents / Shots : une arme ordinaire est une arme
 	// à un projectile par tir, tous écrits ; le Rayon, l'Épée, le Calcineur et les armes à projectiles créés n'y sont pas, leur compte ne se
-	// comparant pas aux tirs écrits. Duplicates vaut les messages de dégât d'arme que les règles de touche examinent, sur les touches distinctes de cette
-	// même population : une répétition que la règle de groupe attend (plombs, explosions, groupes, Marteau : une touche par clé) n'y compte pas,
-	// la même touche directe écrite deux fois (même auteur, unité et instant) y compte comme un doublon, sauf la paire exacte d'une arme qui l'écrit ainsi (`precisionrules.PaireAttendue` : le Rayon de Sentinelle), dont le deuxième message est une touche distincte ; aucun coefficient de cible ni de mode
-	// (Messages et Hits n'en sont pas le quotient). Zéro quand leur dénominateur
-	// l'est : un joueur sans arme ordinaire a une couverture de 0.
+	// comparant pas aux tirs écrits. Duplicates vaut Messages / Hits. Zéro quand leur dénominateur l'est : un joueur sans arme ordinaire a
+	// une couverture de 0.
 	// DamageDealt et DamageTaken sont les points de dégât infligés à d autres joueurs ou à des bots (hors soi-même) et subis, au dixième près
 	// (cf. document_damage.go) ; ils couvrent TOUT le film, alors que `damage[]` ne porte que l instant tenant dans l axe ; Sufficient les couvre aussi.
 	DamageDealt float64 `json:"damageDealt"`
@@ -124,10 +122,6 @@ type ShotStat struct {
 	// ecritsOrdinaires et tirsOrdinaires sont les tirs écrits et les tirs comptés des armes ordinaires du joueur : le numérateur et le
 	// dénominateur de Coverage. Hors du document ; les munitions ne corrigent que des armes à rôle, ils restent justes au recalcul.
 	ecritsOrdinaires, tirsOrdinaires int
-	// messagesDuCompte et touchesDistinctes sont le numerateur et le denominateur de Duplicates : les messages de degat d arme que les regles de
-	// touche examinent (touches_regles.go), et ceux d entre eux qui ne repetent pas un message deja compte. Une seule population, sans
-	// coefficient. Hors du document.
-	messagesDuCompte, touchesDistinctes int
 }
 
 // HitInput est ce que l'assemblage reçoit des dégâts : les messages `damage_aftermath` lus dans le film et le
@@ -156,6 +150,13 @@ type HitInput struct {
 	// `offUnitDamage[]`.
 	Objects     []types.ObjectCreation
 	ObjectStats types.ObjectCreationStats
+	// TirsDuTableau : par xuid, les ecritures du compteur de tirs du tableau des scores ([objectives.EntryResolver.ShotsFiredWrites]),
+	// que l'assemblage pose quand le statborg est lu et que ses entrees nomment les lignes ; nil sinon. Elles disent les tours de la
+	// numerotation que les rafales du Ghost, de la Banshee et du Chopper ont perdus (bilan_vehicules.go).
+	TirsDuTableau map[string][]objectives.ShotsFiredWrite
+	// munitions : par xuid, depuis quand la passe des munitions lit le Rayon et le Marteau ([assemblage.munitionsTenuesParJoueur]) ; ces
+	// tirs ne sont pas encore au bilan quand la regle des vehicules lit le compteur (bilan_vehicules.go).
+	munitions map[string]munitionsTenues
 }
 
 // HitCoverage dit ce que le calque a lu, publié et écarté.
@@ -468,7 +469,14 @@ func (a *assemblage) poserLesTouches() {
 	in.Vehicles = a.doc.Vehicles
 	in.Creations, in.CreationsLues, in.Bursts = a.doc.ProjectileCreations, a.opt.ProjectileCreations.Stats.Scanned, a.doc.Bursts
 	in.RandomStarts = a.opt.RandomStarts
-	hits, damages, stats, horsPiste, cov := buildHits(in, a.tirsDuCombat(), a.doc.Roster, a.doc.Tracks, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
+	if res := entryResolverOf(a.opt); res != nil && a.opt.Score != nil {
+		in.TirsDuTableau = res.ShotsFiredWrites(a.opt.Score.Records)
+	}
+	axe := axeDeFrames{a.origin, a.step, a.doc.FrameCount}
+	if in.TirsDuTableau != nil {
+		in.munitions = a.munitionsTenuesParJoueur(axe)
+	}
+	hits, damages, stats, horsPiste, cov := buildHits(in, a.tirsDuCombat(), a.doc.Roster, a.doc.Tracks, axe)
 	a.doc.Hits, a.doc.Damage, a.doc.ShotStats, a.doc.OffUnitDamage = hits, damages, stats, horsPiste
 	a.doc.Coverage.Hits = &cov
 }

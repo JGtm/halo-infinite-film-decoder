@@ -51,7 +51,7 @@ func lireLesNeufLecteursAncres(b *testing.B, fc *FilmContext, opt ScanFilmOption
 	echec("ScanBipedPositions", err)
 	_, _, err = ScanHeldWeaponChanges(fc, func(uint32, uint64) (SpawnState, bool) { return SpawnState{}, false })
 	echec("ScanHeldWeaponChanges", err)
-	_, _, err = ScanInventoryDeltas(fc)
+	_, _, err = ScanInventoryDeltas(fc, nil)
 	echec("ScanInventoryDeltas", err)
 	_, _, err = ScanAbilityRanks(fc)
 	echec("ScanAbilityRanks", err)

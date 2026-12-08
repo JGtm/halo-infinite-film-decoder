@@ -715,16 +715,16 @@ groupe "slayerevents.lua" (absent : false) · trames 30418 (lues 30418, arrêté
 première : t=960 xuid=2742063072864889 killPersonalScore 100 cible="2543372234349153" · dernière : t=14875 xuid=2812089420052706 threatSensorPersonalScoreResponse 10 cible=""
 
 ## TOUCHES ET DEGATS EN POINTS (ESTIMATION) — effets de dégât d'arme, une touche par (auteur, unité, trame) ; absents si les messages de dégât n'ont pas été lus
-902 message(s) · 619 d'arme · 563 touche(s) · 549 posée(s) · 0 sans auteur · 14 sans victime · 0 avant la frame 0 · 0 après la fin · 8 joueur(s) dont 8 suffisant(s) (couverture >= 0.9, doublons < 1.2)
+902 message(s) · 619 d'arme · 563 touche(s) · 549 posée(s) · 0 sans auteur · 14 sans victime · 0 avant la frame 0 · 0 après la fin · 7 joueur(s) dont 8 suffisant(s) (couverture >= 0.9, doublons < 1.2)
 691 ligne(s) de dégât dont 152 mesurée(s) · 6 message(s) sans piste · 5 touche(s) et 8 dégât(s) sur soi · 0 trame(s) arrêtée(s) et 0 de vitalités non lues sur 30418
-  2543372234349153 : 111 tir(s) dont 68 écrit(s) · 44 message(s) · 46 touche(s) · couverture 0.99 · doublons 1.00 · infligé 3981.5 · subi 4285.8 · suffisant true
-  2603004317949713 : 300 tir(s) dont 60 écrit(s) · 109 message(s) · 101 touche(s) · couverture 1.00 · doublons 1.11 · infligé 4289.6 · subi 2661.1 · suffisant true
-  2603225103667623 : 222 tir(s) dont 95 écrit(s) · 123 message(s) · 105 touche(s) · couverture 0.99 · doublons 1.00 · infligé 2368.5 · subi 3620.3 · suffisant true
-  2633090228607708 : 309 tir(s) dont 111 écrit(s) · 96 message(s) · 97 touche(s) · couverture 1.00 · doublons 1.00 · infligé 2619.3 · subi 3927.4 · suffisant true
-  2667725237021739 : 318 tir(s) dont 55 écrit(s) · 88 message(s) · 96 touche(s) · couverture 1.00 · doublons 1.04 · infligé 3576.4 · subi 2756.8 · suffisant true
-  2709083604009238 : 127 tir(s) dont 61 écrit(s) · 53 message(s) · 57 touche(s) · couverture 0.98 · doublons 1.02 · infligé 2976.9 · subi 3959.5 · suffisant true
-  2742063072864889 : 216 tir(s) dont 91 écrit(s) · 54 message(s) · 52 touche(s) · couverture 1.01 · doublons 1.00 · infligé 4212.1 · subi 3667.4 · suffisant true
-  2812089420052706 : 117 tir(s) dont 39 écrit(s) · 47 message(s) · 38 touche(s) · couverture 0.95 · doublons 1.00 · infligé 3096.1 · subi 3026.7 · suffisant true
+  2543372234349153 : 111 tir(s) dont 68 écrit(s) · 44 message(s) · 45 touche(s) · couverture 0.99 · doublons 0.98 · infligé 3981.5 · subi 4285.8 · suffisant true
+  2603004317949713 : 300 tir(s) dont 60 écrit(s) · 109 message(s) · 101 touche(s) · couverture 1.00 · doublons 1.08 · infligé 4289.6 · subi 2661.1 · suffisant true
+  2603225103667623 : 222 tir(s) dont 95 écrit(s) · 123 message(s) · 105 touche(s) · couverture 0.99 · doublons 1.17 · infligé 2368.5 · subi 3620.3 · suffisant true
+  2633090228607708 : 309 tir(s) dont 111 écrit(s) · 96 message(s) · 95 touche(s) · couverture 1.00 · doublons 1.01 · infligé 2619.3 · subi 3927.4 · suffisant true
+  2667725237021739 : 297 tir(s) dont 55 écrit(s) · 88 message(s) · 94 touche(s) · couverture 1.00 · doublons 0.94 · infligé 3576.4 · subi 2756.8 · suffisant true
+  2709083604009238 : 127 tir(s) dont 61 écrit(s) · 53 message(s) · 56 touche(s) · couverture 0.98 · doublons 0.95 · infligé 2976.9 · subi 3959.5 · suffisant true
+  2742063072864889 : 216 tir(s) dont 91 écrit(s) · 54 message(s) · 52 touche(s) · couverture 1.01 · doublons 1.04 · infligé 4212.1 · subi 3667.4 · suffisant true
+  2812089420052706 : 117 tir(s) dont 39 écrit(s) · 47 message(s) · 38 touche(s) · couverture 0.95 · doublons 1.24 · infligé 3096.1 · subi 3026.7 · suffisant false
 première : t=917 2742063072864889 -> 2543372234349153 7fe3cedc w=0x84BD29ED42C9679F · dernière : t=15089 2742063072864889 -> 2603004317949713 0c64b43f w=0x71AB0A2C42C9679F
 dégât, première : t=917 2742063072864889 -> 2543372234349153 7fe3cedc bouclier 7.0 corps 0.0 · dernière : t=15089 2742063072864889 -> 2742063072864889 acd1cff4 bouclier 63.9 corps 0.0
 
@@ -791,7 +791,7 @@ scoreActions : n=121 · cce62c41b115
 hits : n=549 · c43d82efac2e
 damage : n=867 · badbd83acd88
 offUnitDamage : n=31 · e4359f79bf6e
-shotStats : n=8 · 7d1e734f10e2
+shotStats : n=8 · 040a17ffcb14
 reloads : n=0 · 74234e98afe7
 chatter : n=235 · fb9f3b9ca996
 announcements : n=105 · be3c28db5c7b
@@ -818,7 +818,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : 5df0817cb0c8
+coverage : d2b8b754b5c2
 coverage.shots : b25d7813ba0a
 coverage.shots.available : 605 · 90b5bc7f03c8
 coverage.shots.attached : 589 · fbe697429f16
@@ -1276,7 +1276,7 @@ coverage.vitals.ramp : 1803 · ee0d6c299a70
 coverage.vitals.published : 1541 · 477e2d131521
 coverage.vitals.deaths : 95 · ad48ff99415b
 coverage.eliminations : absent
-coverage.hits : 4f6826b42f47
+coverage.hits : 73c6e2bb27a2
 coverage.hits.estimated : true · b5bea41b6c62
 coverage.hits.minCoverage : 0.9 · 8139b3395240
 coverage.hits.maxDuplicates : 1.2 · 77ac319bfe19
@@ -1293,7 +1293,7 @@ coverage.hits.noShooter : 0 · 5feceb66ffc8
 coverage.hits.noVictim : 14 · 8527a891e224
 coverage.hits.beforeOrigin : 0 · 5feceb66ffc8
 coverage.hits.afterEnd : 0 · 5feceb66ffc8
-coverage.hits.sufficient : 8 · 2c624232cdd2
+coverage.hits.sufficient : 7 · 7902699be42c
 coverage.hits.damages : 691 · 809e63d5c8aa
 coverage.hits.damagesMeasured : 152 · 043066daf210
 coverage.hits.damagesOffUnit : 6 · e7f6c011776e
@@ -1629,10 +1629,10 @@ coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
 coverage.fallbacks : n=6 · cb7c10df001c
-coverage.decoder : 72332a2f2701
+coverage.decoder : ec8efd16c7b1
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
-coverage.decoder.grammarRev : "grammar-2026-12-07" · a7b0c8fb7700
+coverage.decoder.grammarRev : "grammar-2026-12-08" · ecbb13578982
 coverage.decoder.killsourceRev : "killsource-2026-11-10" · 85b5ff61a8f8
 coverage.decoder.objectivesRev : "objectives-2026-11-29" · bee954eabf3b
 coverage.decoder.build : "" · 12ae32cb1ec0
@@ -1679,5 +1679,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=58 · 190e947887ad
+layers : n=58 · 1bc7a9bb7f0d
 

@@ -21,6 +21,8 @@ package replay
 //   - une arme dont le film ecrit les projectiles crees (Cremateur, Dechiqueteur, Marteau) compte un tir par projectile cree
 //     (bilan_creations.go) ; le Pistolet a plasma compte un tir par projectile cree quand le tir en cree, sinon un ;
 //   - l'Epee n'a aucun tir ;
+//   - le Ghost, la Banshee et le Chopper (aucun tir ecrit) : les tours de 256 que leurs rafales font perdre a la numerotation, lus sur le
+//     compteur de tirs du tableau des scores puis estimes a la cadence, et leurs rafales apres le dernier tir ecrit (bilan_vehicules.go) ;
 //   - aucun tir ecrit apres le debut de la queue du film ([axeDeFrames.finDuMatchUS]) : l'API ne le compte pas.
 //
 // CE QUI EST APPROXIMATIF EST DIT. Une regle qui repose sur un repli (les rafales a defaut du chargeur, la batterie du Marteau a
@@ -76,6 +78,53 @@ type armeDuBilan struct {
 	// ecrits est le nombre de tirs ecrits de l'arme, instants leurs instants (microsecondes du film).
 	ecrits   int
 	instants []uint64
+	// dates sont les tirs de l'arme rendus a leur instant (microsecondes du film), regle de l'arme comprise : leur somme est `shots`. Le
+	// compte du bilan a un instant se lit sur elles (bilan_vehicules.go).
+	dates []tirsDates
+}
+
+// tirsDates sont `n` tirs comptes a l'instant `us`.
+type tirsDates struct {
+	us uint64
+	n  int
+}
+
+// ajouter compte `n` tirs a l'instant `us`.
+func (a *armeDuBilan) ajouter(us uint64, n int) {
+	a.shots += n
+	a.dates = append(a.dates, tirsDates{us: us, n: n})
+}
+
+// poser remplace les tirs de l'arme par un tir a chacun des instants `instants`.
+func (a *armeDuBilan) poser(instants []uint64) {
+	a.shots, a.dates = 0, make([]tirsDates, 0, len(instants))
+	for _, us := range instants {
+		a.ajouter(us, 1)
+	}
+}
+
+// multiplier compte chaque tir de l'arme `k` fois.
+func (a *armeDuBilan) multiplier(k int) {
+	a.shots *= k
+	for i := range a.dates {
+		a.dates[i].n *= k
+	}
+}
+
+// tirsJusqua rend les tirs du joueur comptes jusqu'a l'instant `us` compris, sans les armes que `sauf` ecarte.
+func (m armesDuJoueur) tirsJusqua(us uint64, sauf func(tag uint32) bool) int {
+	n := 0
+	for tag, a := range m {
+		if sauf(tag) {
+			continue
+		}
+		for _, d := range a.dates {
+			if d.us <= us {
+				n += d.n
+			}
+		}
+	}
+	return n
 }
 
 // armesDuJoueur range le bilan en cours de chaque arme d'un joueur, par tag d'arme (32 bits hauts de l'identifiant ; zero : aucune arme
@@ -212,13 +261,16 @@ type compteurDeTirs struct {
 	// dernier est l'instant du dernier evenement de chaque joueur : un saut de numerotation s'etend de la depuis l'evenement qui le revele.
 	dernier map[string]uint64
 	rayons  map[string][]intervalleDeRafale
+	// vehicules suit les joueurs qui tirent au Ghost, a la Banshee ou au Chopper (bilan_vehicules.go).
+	vehicules suiviDesVehicules
 }
 
 // compterLesTirs ajoute au bilan les tirs ecrits et la numerotation des tirs de chaque joueur, par arme, puis applique les regles par
 // arme que la numerotation ne suffit pas a donner (cf. l'en-tete du fichier).
 func compterLesTirs(fire []grammar.FireEvent, r resolveurDeTouches, in HitInput, bilan bilanDesTirs, armes armesDuBilan) {
 	c := &compteurDeTirs{r: r, in: in, bilan: bilan, armes: armes, fin: r.axe.finDuMatchUS(),
-		numeros: map[string]*numerotationDuTireur{}, dernier: map[string]uint64{}, rayons: rafalesDuRayon(in.Bursts, r)}
+		numeros: map[string]*numerotationDuTireur{}, dernier: map[string]uint64{}, rayons: rafalesDuRayon(in.Bursts, r),
+		vehicules: suivreLesVehicules(in.Bursts, r)}
 	// LA NUMEROTATION EST CELLE D UN JOUEUR, pas celle d un index : deux humains successifs sur le meme index (un remplacant) ont chacun la leur,
 	// et le saut du premier numero du remplacant ne se compte pas contre le dernier du partant.
 	tries := slices.Clone(fire)
@@ -229,6 +281,7 @@ func compterLesTirs(fire []grammar.FireEvent, r resolveurDeTouches, in HitInput,
 		}
 	}
 	c.appliquerLesRoles()
+	c.compterLesVehicules()
 }
 
 // unTir compte l'evenement de tir `e` : son saut de numerotation, rendu a l'arme du tir, sauf la part que le Rayon recouvre.
@@ -246,15 +299,20 @@ func (c *compteurDeTirs) unTir(e grammar.FireEvent) {
 	s := c.bilan.fiche(cle, bot, c.r, e.FilmIndex)
 	s.ShotEvents++
 	n := c.numeros[cle].saut(int(e.FireNumber), e.Unit.Slot, e.TimestampUS)
+	if _, deja := c.dernier[cle]; deja {
+		c.vehicules.noter(cle, c.dernier[cle], e.TimestampUS, max(n-1, 0))
+	} else {
+		c.vehicules.premierTir(cle, e.TimestampUS, int(e.FireNumber))
+	}
 	if trou := n - 1; trou > 0 && c.rayons[cle] != nil && recouvre(c.rayons[cle], c.dernier[cle], e.TimestampUS) {
 		rayon := c.armes.arme(cle, rayonDuCatalogue())
-		rayon.shots += trou
+		rayon.ajouter(e.TimestampUS, trou)
 		rayon.shotsApprox += trou
 		n -= trou
 	}
 	c.dernier[cle] = e.TimestampUS
 	a := c.armes.arme(cle, e.WeaponID)
-	a.shots += n
+	a.ajouter(e.TimestampUS, n)
 	a.ecrits++
 	a.instants = append(a.instants, e.TimestampUS)
 }
@@ -277,7 +335,7 @@ func (c *compteurDeTirs) appliquerLesRoles() {
 			switch role {
 			case precisionrules.RoleMultiProjectile:
 				if canon, trouve := weaponcanon.Lookup(a.id); trouve && canon.ProjectilesParTir > 1 {
-					a.shots *= canon.ProjectilesParTir
+					a.multiplier(canon.ProjectilesParTir)
 				}
 			case precisionrules.RoleCremateur, precisionrules.RoleDechiqueteur, precisionrules.RoleMarteau:
 				creations.remplacer(cle, role, a)
@@ -323,8 +381,8 @@ func evaluerLaSuffisance(s *ShotStat, lecturePleine bool) {
 	if s.tirsOrdinaires > 0 {
 		s.Coverage = float64(s.ecritsOrdinaires) / float64(s.tirsOrdinaires)
 	}
-	if s.touchesDistinctes > 0 {
-		s.Duplicates = float64(s.messagesDuCompte) / float64(s.touchesDistinctes)
+	if s.Hits > 0 {
+		s.Duplicates = float64(s.Messages) / float64(s.Hits)
 	}
 	s.Sufficient = !s.Bot && lecturePleine && s.tirsOrdinaires > 0 && s.Hits > 0 && s.Coverage >= minCouvertureDesTirs && s.Duplicates < maxDoublonsDeTouches
 }

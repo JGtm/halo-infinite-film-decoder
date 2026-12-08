@@ -92,25 +92,7 @@ func (sc *invDeltaScanner) collectAmmo(rec *types.InventoryDelta) bool {
 		if acc.Read {
 			sc.st.AmmoRead++
 			if acc.HasMag {
-				sc.st.MagRead++
-				// LA CORROBORATION : sur ce record, i22 a-t-il rendu une lecture PLAUSIBLE ?
-				// Si oui, le curseur a passé un test indépendant AVANT d'arriver ici, et le
-				// chargeur qui suit hérite de cette caution. Séparer les deux populations est
-				// la seule façon de savoir si un dépassement d'enveloppe est une arme
-				// inhabituelle ou un curseur perdu.
-				corroborated := rec.Grenades != nil
-				if corroborated {
-					sc.st.MagCorroborated++
-				}
-				if acc.Mag > invDeltaMagEnvelope {
-					sc.st.MagOutOfEnvelope++
-					if corroborated {
-						sc.st.MagOutOfEnvelopeCorroborated++
-					}
-				} else {
-					m := acc.Mag
-					out.Mag = &m
-				}
+				out.Mag = sc.chargeurPublie(rec, k, acc.Mag)
 			}
 			if acc.HasFrac {
 				f := acc.FracQ
@@ -134,6 +116,36 @@ func (sc *invDeltaScanner) collectAmmo(rec *types.InventoryDelta) bool {
 	return len(rec.Ammo) > 0
 }
 
+// chargeurPublie compte le chargeur `mag` lu a l emplacement `k` du record et le rend s il se publie : dans l enveloppe, ou
+// au-dela quand l arme de l emplacement le porte ; nil sinon (un depassement, compte contre le film).
+func (sc *invDeltaScanner) chargeurPublie(rec *types.InventoryDelta, k int, mag uint32) *uint32 {
+	sc.st.MagRead++
+	// LA CORROBORATION : sur ce record, i22 a-t-il rendu une lecture PLAUSIBLE ?
+	// Si oui, le curseur a passé un test indépendant AVANT d'arriver ici, et le
+	// chargeur qui suit hérite de cette caution. Séparer les deux populations est
+	// la seule façon de savoir si un dépassement d'enveloppe est une arme
+	// inhabituelle ou un curseur perdu.
+	corroborated := rec.Grenades != nil
+	if corroborated {
+		sc.st.MagCorroborated++
+	}
+	switch {
+	case mag <= invDeltaMagEnvelope:
+		return &mag
+	case sc.chargeurPorte(rec, k, mag):
+		// L ARME DE L EMPLACEMENT PORTE CE CHARGEUR (le Rayon de Sentinelle : 250) : ce n est pas une
+		// marche qui a derive, la lecture se publie et ne compte pas contre le film.
+		sc.st.MagCarriedAboveEnvelope++
+		return &mag
+	default:
+		sc.st.MagOutOfEnvelope++
+		if corroborated {
+			sc.st.MagOutOfEnvelopeCorroborated++
+		}
+		return nil
+	}
+}
+
 // refuseAmmoIfContaminated est LA PORTE PAR FILM du canal munitions, et la décision la plus
 // importante de ce fichier.
 //
@@ -153,6 +165,14 @@ func (sc *invDeltaScanner) collectAmmo(rec *types.InventoryDelta) bool {
 // La porte est donc TOUT OU RIEN, par film : au-delà du taux de contamination, le canal
 // munitions de ce film est refusé en bloc et le rejeu retombe sur les images-clés — la
 // dégradation gracieuse que l'ADR impose, jamais une donnée devinée.
+//
+// UN CHARGEUR QUE L'ARME PORTE N'EST PAS UN DÉPASSEMENT (2026-12-08). Les « films contaminés »
+// de la mesure ci-dessus étaient des films au Rayon de Sentinelle, dont le chargeur plein vaut
+// 250 en mode classique : sur 61 films relus, chaque film refusé dont l'arme des emplacements
+// est écrite a TOUS ses chargeurs au-delà de 120 sur un emplacement qui tient le Rayon. Un
+// chargeur au-delà de l'enveloppe ne compte donc contre le film que si l'arme que le film écrit
+// pour son emplacement ne le porte pas ([ArmesDesEmplacements], contenance des
+// chargeurs [contenanceDuChargeur]) ; sans arme écrite, il compte, comme avant.
 //
 // LES GRENADES NE SONT PAS CONCERNÉES : elles portent leur propre test réfutable (compteur
 // == 4) et leur contrôle croisé i22 <-> i47 (100,0 % sur 1 925 records), qui tiennent sur les

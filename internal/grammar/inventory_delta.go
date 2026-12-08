@@ -83,20 +83,27 @@ func selectionDansLeMasque(masque uint32, selection int) bool {
 //
 // ScanFilmInventoryDeltas est l'ENVELOPPE D2, HORS PRODUCTION ; la cuisson appelle
 // [ScanInventoryDeltas].
+// L'enveloppe lit elle-même les armes que le film écrit pour ses emplacements ([ArmesEcritesDuFilm]),
+// comme la cuisson les lit avant ce balayage.
 func ScanFilmInventoryDeltas(dir string) ([]types.InventoryDelta, InventoryDeltaStats, error) {
 	film, err := source.LoadDir(dir, nil)
 	if err != nil {
 		return nil, InventoryDeltaStats{}, err
 	}
-	return ScanInventoryDeltas(contexteDeBobine(film))
+	fc := contexteDeBobine(film)
+	return ScanInventoryDeltas(fc, ArmesEcritesDuFilm(fc))
 }
 
 // ScanInventoryDeltas décode l'inventaire suivi dans les paquets delta d'un film DEJA CHARGE.
-func ScanInventoryDeltas(fc *FilmContext) ([]types.InventoryDelta, InventoryDeltaStats, error) {
+// `armes` dit l'arme que le film écrit pour chaque emplacement : la porte du canal des munitions
+// ne compte pas contre le film un chargeur que cette arme porte (cf. inventory_delta_armes.go) ;
+// nil n'en connaît aucune.
+func ScanInventoryDeltas(fc *FilmContext, armes *ArmesDesEmplacements) ([]types.InventoryDelta, InventoryDeltaStats, error) {
 	sc, err := newInvDeltaScanner(fc)
 	if err != nil {
 		return nil, InventoryDeltaStats{}, err
 	}
+	sc.armes = armes
 	lu, err := fc.lecturesBipedes()
 	if err != nil {
 		return nil, InventoryDeltaStats{}, err
@@ -136,6 +143,9 @@ type invDeltaScanner struct {
 	lastAmmo       invDeltaAmmoAcc
 	lastRounds     uint32
 	lastRoundsRead bool
+
+	// armes : l'arme que le film écrit pour chaque emplacement, que la porte des munitions consulte.
+	armes *ArmesDesEmplacements
 
 	out []types.InventoryDelta
 	st  InventoryDeltaStats

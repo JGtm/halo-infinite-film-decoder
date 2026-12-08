@@ -95,7 +95,7 @@ The readings are in `bench/releves/v1.5.0.tsv` and `bench/releves/v1.6.0.tsv` (p
 ## Install
 
 ```
-go get github.com/JGtm/halo-infinite-film-decoder@v1.9.2
+go get github.com/JGtm/halo-infinite-film-decoder@v1.9.3
 ```
 
 Works from any Go module; no `replace` directive is needed. The module requires

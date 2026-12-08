@@ -9,7 +9,7 @@
 #
 # colonnes : section<TAB>cle<TAB>valeur<TAB>ajuste<TAB>portee<TAB>statut<TAB>note
 #   section `arme`       : cle = tag `weap` (8 chiffres hexadecimaux), valeur = role de l arme dans le compte des tirs
-#   section `paire`      : cle = tag `weap`, valeur = 2 : l arme ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme instant) ; les deux messages sont deux touches, la paire n est pas un doublon
+#   section `paire`      : cle = tag `weap`, valeur = 2 : l arme ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme instant) ; les deux messages sont deux touches, la paire n est pas un doublon ; le rapport des doublons ne s en sert plus (forme de la v1.9.1, messages sur touches)
 #   section `projectile` : cle = tag `proj` (8 chiffres hexadecimaux), valeur = `role:nature` du projectile cree
 # date=2026-12-06
 arme	a0955e9e	rayon			physique	Rayon de Sentinelle : aucun tir ecrit, le chargeur baisse d'une cartouche par coup
@@ -20,6 +20,9 @@ arme	230447b1	cremateur			physique	Cremateur : un tir par projectile cree, prima
 arme	80977ba5	dechiqueteur			physique	Dechiqueteur : un tir par projectile cree
 arme	c3542946	plasma			physique	Pistolet a plasma : un tir par projectile cree quand le tir en cree, sinon un
 arme	2ac9c2ff	multi			physique	Calcineur : tirs ecrits fois les projectiles par tir du canon
+arme	00015435	vehicule			physique	Ghost : aucun tir ecrit ; tours de 256 lus sur le compteur de tirs du tableau des scores, sinon cadence de la table (7,5 tirs/s ; mesure du 2026-12-08 contre le compteur ecrit : 0,251 tir par image de 1/30 s pour 0,250)
+arme	0000aa68	vehicule			physique	Banshee : aucun tir ecrit ; meme regle (8 tirs/s ; mesure : 0,266 tir par image pour 0,267)
+arme	b40e9618	vehicule			physique	Chopper : aucun tir ecrit ; meme regle (4 tirs/s ; mesure : 0,136 tir par image pour 0,133)
 paire	a0955e9e	2			physique	Rayon de Sentinelle : deux messages identiques par touche (decision du 2026-12-08, deux touches a l API)
 projectile	7d4f5d49	marteau:secondaire			physique	Marteau, secondaire de la famille A
 projectile	3ada37b4	marteau:secondaire			physique	Marteau, secondaire de la famille A
@@ -45,8 +48,8 @@ projectile	8940e23c	plasma:projectile			physique	Pistolet a plasma, projectile d
 groupe	plombs	1	1		physique	Plombs de fusil a pompe : une touche par victime et par instant
 groupe	rayon_fiesta	1	1.08		ajuste	Rayon de Sentinelle (effet de zone)
 groupe	fusil_electrique	1	1.25		ajuste	Fusil electrique
-groupe	needler_aiguilles	1	0.9		ajuste	Needler, aiguilles
-groupe	needler_explosion	1	1		physique	Needler, explosion des aiguilles
+groupe	needler_aiguilles	1	1		physique	Needler, aiguilles : une touche par message sur un joueur, tous modes, aucune sur un objet ou un vehicule (mesure du 2026-12-08 contre l API)
+groupe	needler_explosion	0	0		physique	Needler, explosion des aiguilles : aucune touche (mesure du 2026-12-08 contre l API)
 groupe	disrupteur_direct	1	1.4		ajuste	Disrupteur, coup direct
 groupe	disrupteur_zone	1	0.7		ajuste	Disrupteur, zone
 groupe	cremateur_zone	1	1		physique	Cremateur, zone
@@ -64,6 +67,7 @@ effet	ffebe84e	fusil_electrique			physique	Fusil electrique
 effet	d1e01803	fusil_electrique			physique	Fusil electrique
 effet	0000d580	needler_aiguilles			physique	Needler
 effet	ec919da5	needler_aiguilles			physique	Needler
+effet	0000d57f	needler_explosion			physique	Needler, explosion
 effet	4a555df8	needler_explosion			physique	Needler, explosion
 effet	60c0da7c	needler_explosion			physique	Needler, explosion
 effet	7fe3cedc	disrupteur_direct			physique	Disrupteur direct

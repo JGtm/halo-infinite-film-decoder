@@ -107,7 +107,7 @@ func comptesDesHuitCanaux(t *testing.T, fc *FilmContext) map[string]int {
 	ajouter("grappleReads", gr.Records, err)
 	_, hw, err := ScanHeldWeaponChanges(fc, nil)
 	ajouter("heldWeaponChanges", hw.Records, err)
-	_, iv, err := ScanInventoryDeltas(fc)
+	_, iv, err := ScanInventoryDeltas(fc, nil)
 	ajouter("inventoryDeltas", iv.Records, err)
 	return out
 }

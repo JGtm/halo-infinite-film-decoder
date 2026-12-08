@@ -95,7 +95,7 @@ func mesurerLAncrage(t *testing.T, id string, fc *FilmContext) {
 		f   func()
 	}{
 		{"heldWeaponChanges", func() { _, _, _ = ScanHeldWeaponChanges(fc, pasDeNaissance) }},
-		{"inventoryDeltas", func() { _, _, _ = ScanInventoryDeltas(fc) }},
+		{"inventoryDeltas", func() { _, _, _ = ScanInventoryDeltas(fc, nil) }},
 		{"abilityRanks", func() { _, _, _ = ScanAbilityRanks(fc) }},
 		{"equipmentChanges", func() { _, _, _ = ScanEquipmentChanges(fc, jamaisNe) }},
 		{"camoStates", func() { _, _, _ = ScanCamoStates(fc) }},

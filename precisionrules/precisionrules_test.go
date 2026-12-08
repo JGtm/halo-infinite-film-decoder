@@ -90,8 +90,11 @@ func TestLesGroupesDeTouches(t *testing.T) {
 	if v, approx := g.Coefficient(false); v != 1 || approx {
 		t.Errorf("Rayon hors Fiesta : %v (approximatif %v), attendu 1 et faux", v, approx)
 	}
-	if v, approx := GroupeNomme("needler_explosion").Coefficient(true); v != 1 || approx {
-		t.Errorf("explosion du Needler : %v (approximatif %v), attendu 1 et faux : la mesure ne l'ajuste pas", v, approx)
+	if v, approx := GroupeNomme("needler_explosion").Coefficient(true); v != 0 || approx {
+		t.Errorf("explosion du Needler : %v (approximatif %v), attendu 0 et faux : elle ne compte aucune touche", v, approx)
+	}
+	if v, approx := GroupeNomme("needler_aiguilles").Coefficient(true); v != 1 || approx {
+		t.Errorf("aiguilles du Needler en Fiesta : %v (approximatif %v), attendu 1 et faux : une touche par aiguille", v, approx)
 	}
 	if v, approx := GroupeNomme("flaque_ravageur").Coefficient(false); v != 0 || approx {
 		t.Errorf("flaque du Ravageur hors Fiesta : %v, attendu 0 (physique)", v)

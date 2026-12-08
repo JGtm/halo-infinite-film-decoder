@@ -248,7 +248,7 @@ func TestMarcheurDeltaBipedeCompteSesRecordsSurLaMiniBobine(t *testing.T) {
 			_, st, err := ScanHeldWeaponChanges(fc, nil)
 			return st.Records, err
 		}},
-		{"inventoryDeltas", func() (int, error) { _, st, err := ScanInventoryDeltas(fc); return st.Records, err }},
+		{"inventoryDeltas", func() (int, error) { _, st, err := ScanInventoryDeltas(fc, nil); return st.Records, err }},
 	}
 	if len(familles) != len(comptesDeRecordsMiniBobine) {
 		t.Fatalf("%d familles mesurees contre %d figees", len(familles), len(comptesDeRecordsMiniBobine))

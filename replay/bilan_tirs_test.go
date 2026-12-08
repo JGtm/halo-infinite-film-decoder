@@ -1,6 +1,8 @@
 package replay
 
 import (
+	"fmt"
+	"math"
 	"testing"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
@@ -34,6 +36,13 @@ func lesTirsDeTest(fire []grammar.FireEvent, in HitInput, frames int, pas uint64
 	r.tracks = append(r.tracks, Track{Slot: 512, XUID: xuidA, StartFrame: 0, EndFrame: frames})
 	armes, bilan := armesDuBilan{}, bilanDesTirs{}
 	compterLesTirs(fire, r, in, bilan, armes)
+	for cle, m := range armes {
+		for tag, a := range m {
+			if n := m.tirsJusqua(math.MaxUint64, func(autre uint32) bool { return autre != tag }); n != a.shots {
+				panic(fmt.Sprintf("%s, arme %08x : %d tirs dates pour %d tirs (chaque regle date ses tirs)", cle, tag, n, a.shots))
+			}
+		}
+	}
 	return armes, bilan
 }
 

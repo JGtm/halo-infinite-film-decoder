@@ -42,6 +42,9 @@ const (
 	RolePlasma Role = "plasma"
 	// RoleMultiProjectile : tirs ecrits fois les projectiles par tir du canon ([weaponcanon]).
 	RoleMultiProjectile Role = "multi"
+	// RoleVehicule : arme de vehicule a tir continu qui n ecrit aucun tir ; les tours de 256 que la numerotation perd se lisent sur le
+	// compteur de tirs du tableau des scores, a defaut a la cadence de l arme.
+	RoleVehicule Role = "vehicule"
 )
 
 // Nature est la place d'un projectile cree dans le tir de son arme.
@@ -112,7 +115,9 @@ func RoleDeLArme(tag uint32) (Role, bool) {
 }
 
 // PaireAttendue dit que l'arme de tag `weap` donne ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme
-// instant) : les deux messages sont deux touches, la paire n'est pas un doublon.
+// instant) : les deux messages sont deux touches, la paire n'est pas un doublon. Le rapport des doublons (`shotStats[].duplicates`) ne s'en
+// sert plus : il a repris la forme de la v1.9.1, les messages sur les touches. La fonction et la section `paire` restent publiques, comme
+// donnee de l'arme.
 func PaireAttendue(tag uint32) bool { return regles.paires[tag] }
 
 // ProjectileDe rend ce que le type de projectile cree `tag` est a son arme, ou faux quand il n'est a aucun role.
@@ -262,7 +267,7 @@ func (t *table) ligneDePaire(f []string, tag uint32) error {
 // roleConnu rend le role de ce nom.
 func roleConnu(nom string) (Role, bool) {
 	switch r := Role(nom); r {
-	case RoleRayon, RoleEpee, RoleMarteau, RoleCremateur, RoleDechiqueteur, RolePlasma, RoleMultiProjectile:
+	case RoleRayon, RoleEpee, RoleMarteau, RoleCremateur, RoleDechiqueteur, RolePlasma, RoleMultiProjectile, RoleVehicule:
 		return r, true
 	}
 	return "", false
