@@ -5,30 +5,37 @@ package replay
 // Ces armes de vehicule tirent en continu et n'ecrivent aucun tir (tir_continu_armes.go). Le film ecrit trois choses d'elles :
 //
 //   - le debut et la fin de chaque rafale (`bursts[]`), avec la cadence de l'arme lue dans son tag ;
-//   - la numerotation des tirs du joueur, qui avance pendant la rafale mais repasse par zero tous les 256 tirs : le saut que le tir ecrit
-//     suivant revele perd les tours entiers ;
+//   - la numerotation des tirs du joueur, qui compte depuis zero au debut du match et avance pendant la rafale, mais repasse par zero tous
+//     les 256 tirs : le numero du premier tir ecrit est le nombre de tirs d'avant lui, et le saut que chaque tir ecrit revele perd les tours
+//     entiers ;
 //   - le compteur « tirs tires » de l'API, au tableau des scores, ecrit a chaque elimination a la tete du joueur
-//     ([objectives.EntryResolver.ShotsFiredWrites]) : a sa derniere ecriture, l'ecart entre ce compteur et la numerotation dit le nombre
-//     de tours perdus jusque-la.
+//     ([objectives.EntryResolver.ShotsFiredWrites]).
 //
-// LA REGLE (role [precisionrules.RoleVehicule] de `regles.tsv`), en plus du bilan de la numerotation :
+// LA REGLE (role [precisionrules.RoleVehicule] de `regles.tsv`), en plus du bilan des autres armes :
 //
-//  1. TOURS LUS : quand un trou de numerotation qui contient une rafale de ces armes se ferme avant la derniere ecriture du compteur,
-//     256 x l'arrondi de (compteur ecrit - numerotation a cet instant) / 256. Exact : le compteur est celui de l'API.
-//  2. TOURS ESTIMES : pour chaque trou qui contient une rafale et se ferme apres cette ecriture (tous les trous sans ecriture), 256 x
-//     l'arrondi de (cadence x duree des rafales du trou - saut de numero) / 256. Approximatif.
-//  3. LA QUEUE : les rafales tirees apres le dernier tir ecrit et apres la derniere ecriture, jusqu'a la fin du match
-//     ([axeDeFrames.finDuMatchUS]) : cadence x duree, arrondi. Approximatif.
+//  1. TOURS LUS : l'ecriture lue est la derniere ecriture du compteur faite au plus tard au dernier tir ecrit du joueur. Quand une rafale de
+//     ces armes la precede, dans un trou de numerotation ferme a cet instant, 256 x l'arrondi de (compteur - reference) / 256, ou la reference
+//     est le compte du bilan a cet instant, toutes regles comprises, hors armes de vehicule ([armesDuJoueur.tirsJusqua]), plus le numero du
+//     premier tir ecrit. Exact : le compteur est celui de l'API.
+//  2. TOURS ESTIMES : pour chaque trou qui contient une rafale et que la lecture ne couvre pas, 256 x l'arrondi de (cadence x duree des rafales
+//     du trou - saut de numero) / 256 ; le saut du trou d'avant le premier tir ecrit est le numero de ce tir. Approximatif.
+//  3. LA QUEUE : les rafales tirees apres le dernier tir ecrit, jusqu'a la fin du match ([axeDeFrames.finDuMatchUS]) : cadence x duree,
+//     arrondi. Approximatif.
+//
+// LE COMPTEUR NE NOMME PAS L'ARME. Ses tours ne vont a ces armes que si aucune autre ne peut les avoir perdus ni gagnes hors du bilan a cet
+// instant : sinon la lecture n'est pas faite et la regle 2 vaut pour tous les trous. C'est le cas quand le joueur a tire, avant l'ecriture,
+// une rafale d'une autre arme sans tir ecrit (tourelles, Rayon de Sentinelle : leurs tours perdus ne sont pas au bilan a cet instant, les
+// baisses du chargeur du Rayon se lisent plus tard), ou un tir du Marteau quand la couche des projectiles crees n'est pas lue (son compte se
+// lit plus tard, sur la batterie).
 //
 // Ces tirs vont a la ligne de l'arme du vehicule (celle dont les rafales pesent le plus dans le trou ou la queue). Le saut de numero que
 // le tir ecrit revele reste a l'arme de ce tir, comme pour toute arme. Un tour n'est jamais retire : un arrondi negatif ne compte pas.
 //
 // CE QUE LA REGLE NE COUVRE PAS. Les tourelles du Warthog, du Wasp, du Falcon, du Scorpion et du Wraith (leur cadence reelle n'est pas
 // prouvee : la tourelle du Warthog monte en regime) ; un bot (sa rafale n'a pas de piste nommee) ; un joueur sans aucun tir ecrit (il n'a pas
-// de bilan). Les touches ne changent pas.
+// de bilan). Les tirs d'avant le premier tir ecrit ne sont pas ajoutes au bilan. Les touches ne changent pas.
 
 import (
-	"cmp"
 	"maps"
 	"math"
 	"slices"
@@ -51,27 +58,50 @@ type rafaleDeVehicule struct {
 	parFrame float64
 }
 
-// rafalesDesVehicules rend, par joueur, les rafales des armes de role [precisionrules.RoleVehicule] que porte un vehicule. Le tireur est le
-// joueur de la piste de la rafale ; un bot n'a pas de bilan par piste.
-func rafalesDesVehicules(rafales []FireBurst, r resolveurDeTouches) map[string][]rafaleDeVehicule {
+// trouDeVehicule est un trou de numerotation d'un joueur : ]depuis, jusque], et le nombre de numeros que le tir ecrit qui le ferme a sautes.
+type trouDeVehicule struct {
+	depuis, jusque uint64
+	sautes         int
+}
+
+// suiviDesVehicules porte, pour les joueurs qui tirent avec ces armes, leurs rafales, l'instant de leur premiere rafale d'une autre arme, les
+// trous de leur numerotation et le numero de leur premier tir ecrit.
+type suiviDesVehicules struct {
+	rafales  map[string][]rafaleDeVehicule
+	autres   map[string]uint64
+	trous    map[string][]trouDeVehicule
+	premiers map[string]int
+}
+
+// suivreLesVehicules range, par joueur, les rafales des armes de role [precisionrules.RoleVehicule] que porte un vehicule, et l'instant du
+// debut de sa premiere rafale d'une autre arme. Le tireur est le joueur de la piste de la rafale ; un bot n'a pas de bilan par piste.
+func suivreLesVehicules(rafales []FireBurst, r resolveurDeTouches) suiviDesVehicules {
 	parCle := map[string]uint32{}
 	for _, tag := range precisionrules.ArmesDuRole(precisionrules.RoleVehicule) {
 		parCle[VehicleWeaponKey(tag)] = tag
 	}
-	out := map[string][]rafaleDeVehicule{}
+	v := suiviDesVehicules{rafales: map[string][]rafaleDeVehicule{}, autres: map[string]uint64{}, trous: map[string][]trouDeVehicule{},
+		premiers: map[string]int{}}
+	if r.axe.step == 0 {
+		return v
+	}
 	for _, b := range rafales {
-		tag, ok := parCle[b.Weapon]
-		if !ok || b.Vehicle == nil || r.axe.step == 0 {
-			continue
-		}
 		xuid, piste := unitePortee(b.Slot, b.T0, r.tracks)
 		if !piste || xuid == "" {
 			continue
 		}
-		out[xuid] = append(out[xuid], rafaleDeVehicule{t0: b.T0, t1: b.T1, tag: tag,
+		tag, ok := parCle[b.Weapon]
+		if !ok || b.Vehicle == nil {
+			debut := r.axe.origin + uint64(max(b.T0, 0))*r.axe.step //nolint:gosec // frame positive
+			if d, vu := v.autres[xuid]; !vu || debut < d {
+				v.autres[xuid] = debut
+			}
+			continue
+		}
+		v.rafales[xuid] = append(v.rafales[xuid], rafaleDeVehicule{t0: b.T0, t1: b.T1, tag: tag,
 			parFrame: b.Rate * float64(r.axe.step) / microsecondesParSeconde})
 	}
-	return out
+	return v
 }
 
 // framesDans rend le nombre de frames de la rafale dont l'instant tombe dans ]depuis, jusque] (microsecondes du film).
@@ -84,7 +114,6 @@ func (b rafaleDeVehicule) framesDans(axe axeDeFrames, depuis, jusque uint64) int
 		premiere = int((depuis-axe.origin)/axe.step) + 1 //nolint:gosec // ecart borne par la duree du film
 	}
 	derniere := int((jusque - axe.origin) / axe.step) //nolint:gosec // ecart borne par la duree du film
-	// Frames de la rafale (bornes comprises) ramenees a la fenetre ; ce n'est pas le recouvrement piste <-> vie du nommage.
 	debut, fin := max(b.t0, premiere), min(b.t1, derniere)
 	if fin < debut {
 		return 0
@@ -117,36 +146,26 @@ func armeQuiPese(coups map[uint32]float64) (uint32, float64, bool) {
 	return choisie, total, len(tags) > 0
 }
 
-// trouDeVehicule est un trou de numerotation d'un joueur : ]depuis, jusque], et le nombre de numeros que le tir ecrit qui le ferme a sautes.
-type trouDeVehicule struct {
-	depuis, jusque uint64
-	sautes         int
+// premierTir retient, pour un joueur qui tire avec ces armes, le numero de son premier tir ecrit (les tirs d'avant lui) et le trou ]0, us]
+// qu'il ferme.
+func (v *suiviDesVehicules) premierTir(cle string, us uint64, numero int) {
+	if v.rafales[cle] == nil {
+		return
+	}
+	v.premiers[cle] = numero
+	v.trous[cle] = append(v.trous[cle], trouDeVehicule{jusque: us, sautes: numero})
 }
 
-// positionDatee est la position de la numerotation d'un joueur apres son tir ecrit de l'instant `us`.
-type positionDatee struct {
-	us       uint64
-	position int
-}
-
-// suiviDesVehicules porte, pour les joueurs qui tirent avec ces armes, les rafales, les trous et les positions de la numerotation.
-type suiviDesVehicules struct {
-	rafales   map[string][]rafaleDeVehicule
-	trous     map[string][]trouDeVehicule
-	positions map[string][]positionDatee
-}
-
-// noter retient, pour un joueur qui tire avec ces armes, le trou ]depuis, us] que le tir ecrit de l'instant `us` ferme et la position de sa
-// numerotation apres lui.
-func (v *suiviDesVehicules) noter(cle string, depuis, us uint64, sautes, position int) {
+// noter retient, pour un joueur qui tire avec ces armes, le trou ]depuis, us] que le tir ecrit de l'instant `us` ferme.
+func (v *suiviDesVehicules) noter(cle string, depuis, us uint64, sautes int) {
 	if v.rafales[cle] == nil {
 		return
 	}
 	v.trous[cle] = append(v.trous[cle], trouDeVehicule{depuis: depuis, jusque: us, sautes: sautes})
-	v.positions[cle] = append(v.positions[cle], positionDatee{us: us, position: position})
 }
 
-// compterLesVehicules ajoute, a chaque joueur qui a un bilan et tire avec ces armes, les tours et la queue de la regle de l'en-tete.
+// compterLesVehicules ajoute, a chaque joueur qui a un bilan et tire avec ces armes, les tours et la queue de la regle de l'en-tete. Il se
+// joue apres les regles des autres armes : la reference des tours lus est leur bilan.
 func (c *compteurDeTirs) compterLesVehicules() {
 	for _, cle := range slices.Sorted(maps.Keys(c.vehicules.rafales)) {
 		if _, aUnBilan := c.bilan[cle]; aUnBilan {
@@ -157,8 +176,9 @@ func (c *compteurDeTirs) compterLesVehicules() {
 
 // compterLesVehiculesDe applique la regle de l'en-tete au joueur `cle`.
 func (c *compteurDeTirs) compterLesVehiculesDe(cle string) {
-	rafales, axe := c.vehicules.rafales[cle], c.r.axe
-	ecriture, lue := derniereEcriture(c.in.TirsDuTableau[cle], c.fin)
+	rafales, axe, dernier := c.vehicules.rafales[cle], c.r.axe, c.dernier[cle]
+	ecriture, lue := derniereEcriture(c.in.TirsDuTableau[cle], min(c.fin, dernier+1))
+	lue = lue && c.lectureAttribuable(cle, ecriture.US)
 	lus := false
 	for _, t := range c.vehicules.trous[cle] {
 		tag, coups, aRafale := armeQuiPese(coupsParArme(rafales, axe, t.depuis, t.jusque))
@@ -167,45 +187,57 @@ func (c *compteurDeTirs) compterLesVehiculesDe(cle string) {
 		case lue && t.jusque <= ecriture.US:
 			if !lus {
 				lus = true
-				c.ajouterAuVehicule(cle, tag, c.toursLus(cle, ecriture), false)
+				c.ajouterAuVehicule(cle, tag, ecriture.US, c.toursLus(cle, ecriture), false)
 			}
 		default:
-			c.ajouterAuVehicule(cle, tag, toursEntiers(coups-float64(t.sautes)), true)
+			c.ajouterAuVehicule(cle, tag, t.jusque, toursEntiers(coups-float64(t.sautes)), true)
 		}
 	}
-	depuis := c.dernier[cle]
-	if lue {
-		depuis = max(depuis, ecriture.US)
-	}
 	if c.fin > 0 {
-		for tag, coups := range coupsParArme(rafales, axe, depuis, c.fin-1) {
-			c.ajouterAuVehicule(cle, tag, int(math.Round(coups)), true)
+		for tag, coups := range coupsParArme(rafales, axe, dernier, c.fin-1) {
+			c.ajouterAuVehicule(cle, tag, c.fin-1, int(math.Round(coups)), true)
 		}
 	}
 }
 
-// derniereEcriture rend la derniere ecriture du compteur de tirs avant la fin du match `fin` qui ne descend sous aucune ecriture d'avant
-// (une valeur plus basse est une emission hors d'ordre) ; faux sans ecriture.
-func derniereEcriture(ecritures []objectives.ShotsFiredWrite, fin uint64) (objectives.ShotsFiredWrite, bool) {
+// lectureAttribuable dit que les tours que le compteur ecrit a l'instant `us` ne peuvent venir que de ces armes : le joueur n'a tire avant
+// lui aucune rafale d'une autre arme, ni, sans la couche des projectiles crees, aucun tir du Marteau (cf. l'en-tete).
+func (c *compteurDeTirs) lectureAttribuable(cle string, us uint64) bool {
+	if debut, vu := c.vehicules.autres[cle]; vu && debut <= us {
+		return false
+	}
+	if c.in.CreationsLues {
+		return true
+	}
+	return c.armes[cle].tirsJusqua(us, func(tag uint32) bool {
+		role, ok := precisionrules.RoleDeLArme(tag)
+		return !ok || role != precisionrules.RoleMarteau
+	}) == 0
+}
+
+// derniereEcriture rend la derniere ecriture du compteur de tirs avant l'instant `avant` qui ne descend sous aucune ecriture d'avant (une
+// valeur plus basse est une emission hors d'ordre) ; faux sans ecriture.
+func derniereEcriture(ecritures []objectives.ShotsFiredWrite, avant uint64) (objectives.ShotsFiredWrite, bool) {
 	var e objectives.ShotsFiredWrite
 	lue := false
 	for _, w := range ecritures {
-		if w.US < fin && (!lue || w.Shots >= e.Shots) {
+		if w.US < avant && (!lue || w.Shots >= e.Shots) {
 			e, lue = w, true
 		}
 	}
 	return e, lue
 }
 
-// toursLus rend les tirs des tours que la numerotation du joueur `cle` a perdus jusqu'a l'ecriture du compteur `e`.
+// toursLus rend les tirs des tours que le compteur ecrit `e` donne de plus que la reference du joueur `cle` a cet instant (cf. l'en-tete).
 func (c *compteurDeTirs) toursLus(cle string, e objectives.ShotsFiredWrite) int {
-	ps := c.vehicules.positions[cle]
-	i, _ := slices.BinarySearchFunc(ps, e.US+1, func(p positionDatee, us uint64) int { return cmp.Compare(p.us, us) })
-	position := 0
-	if i > 0 {
-		position = ps[i-1].position
-	}
-	return toursEntiers(float64(e.Shots) - float64(position))
+	reference := c.armes[cle].tirsJusqua(e.US, estUneArmeDeVehicule) + c.vehicules.premiers[cle]
+	return toursEntiers(float64(e.Shots) - float64(reference))
+}
+
+// estUneArmeDeVehicule dit que l'arme `tag` est de role [precisionrules.RoleVehicule].
+func estUneArmeDeVehicule(tag uint32) bool {
+	role, ok := precisionrules.RoleDeLArme(tag)
+	return ok && role == precisionrules.RoleVehicule
 }
 
 // toursEntiers rend les tirs des tours entiers les plus proches de l'ecart `ecart` ; zero quand l'arrondi n'est pas positif.
@@ -213,13 +245,13 @@ func toursEntiers(ecart float64) int {
 	return max(int(math.Round(ecart/tourDeLaNumerotation)), 0) * tourDeLaNumerotation
 }
 
-// ajouterAuVehicule ajoute `tirs` tirs a la ligne de l'arme de vehicule `tag` du joueur `cle`, approximatifs quand `approx`.
-func (c *compteurDeTirs) ajouterAuVehicule(cle string, tag uint32, tirs int, approx bool) {
+// ajouterAuVehicule ajoute `tirs` tirs, a l'instant `us`, a la ligne de l'arme de vehicule `tag` du joueur `cle`, approximatifs quand `approx`.
+func (c *compteurDeTirs) ajouterAuVehicule(cle string, tag uint32, us uint64, tirs int, approx bool) {
 	if tirs <= 0 {
 		return
 	}
 	a := c.armes.arme(cle, uint64(tag)<<32)
-	a.shots += tirs
+	a.ajouter(us, tirs)
 	if approx {
 		a.shotsApprox += tirs
 	}

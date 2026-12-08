@@ -33,9 +33,10 @@ const fenetreDeLaTeteDuMarteauUS = 2_000_000
 // ne se datant qu'a la frame.
 const fenetreDuPlasmaUS = 60_000
 
-// creationsDuJoueur sont les creations d'un joueur, comptees par role.
+// creationsDuJoueur sont les creations d'un joueur.
 type creationsDuJoueur struct {
-	parRole map[precisionrules.Role]int
+	// parRole sont les instants (microsecondes du film) des creations de chaque role, dans l'ordre de lecture.
+	parRole map[precisionrules.Role][]uint64
 	// cremateurSecondaires est le nombre de projectiles secondaires du Cremateur crees ; cremateurFiesta dit que le joueur a lance le primaire
 	// de la variante des modes a armes aleatoires (c'est ce type qui distingue la variante, le film ne donne pas le mode).
 	cremateurSecondaires int
@@ -55,7 +56,7 @@ type creationsDuFilm struct {
 
 func (c creationsDuFilm) de(cle string) *creationsDuJoueur {
 	if c.parJoueur[cle] == nil {
-		c.parJoueur[cle] = &creationsDuJoueur{parRole: map[precisionrules.Role]int{}}
+		c.parJoueur[cle] = &creationsDuJoueur{parRole: map[precisionrules.Role][]uint64{}}
 	}
 	return c.parJoueur[cle]
 }
@@ -97,7 +98,7 @@ func compterLesCreations(in HitInput, r resolveurDeTouches, fin uint64) creation
 		case p.Role == precisionrules.RoleMarteau && p.Nature != precisionrules.NatureSecondaire:
 		default:
 			j := out.de(cle)
-			j.parRole[p.Role]++
+			j.parRole[p.Role] = append(j.parRole[p.Role], us)
 			if p.Role == precisionrules.RoleCremateur {
 				j.cremateurSecondaires += unSiVrai(p.Nature == precisionrules.NatureSecondaire)
 				j.cremateurFiesta = j.cremateurFiesta || tag == precisionrules.Tag("cremateur_primaire_fiesta")
@@ -155,23 +156,24 @@ func (c creationsDuFilm) ajouterLesTouchesDuCremateur(armes armesDuBilan) {
 	}
 }
 
-// compte rend le nombre de creations du role `role` du joueur `cle`.
-func (c creationsDuFilm) compte(cle string, role precisionrules.Role) int {
+// instants rend les instants des creations du role `role` du joueur `cle`.
+func (c creationsDuFilm) instants(cle string, role precisionrules.Role) []uint64 {
 	if j := c.parJoueur[cle]; j != nil {
 		return j.parRole[role]
 	}
-	return 0
+	return nil
 }
 
 // remplacer pose sur l'arme `a` du joueur `cle` le compte de ses creations a la place de ses tirs ecrits. Sans couche lue, ou sans aucune
 // creation alors que des tirs sont ecrits (la lecture a manque), les tirs ecrits restent et sont approximatifs.
 func (c creationsDuFilm) remplacer(cle string, role precisionrules.Role, a *armeDuBilan) {
-	n := c.compte(cle, role)
-	if !c.lues || n == 0 && a.shots > 0 {
+	instants := c.instants(cle, role)
+	if !c.lues || len(instants) == 0 && a.shots > 0 {
 		a.shotsApprox = a.shots
 		return
 	}
-	a.shots, a.shotsApprox = n, 0
+	a.poser(instants)
+	a.shotsApprox = 0
 }
 
 // completerLePlasma ajoute aux tirs du Pistolet a plasma ceux que ses projectiles crees donnent de plus que ses tirs ecrits : chaque
@@ -189,20 +191,23 @@ func (c creationsDuFilm) completerLePlasma(cle string, a *armeDuBilan, axe axeDe
 	ecrits := slices.Clone(a.instants)
 	slices.Sort(ecrits)
 	rattaches := make([]int, len(ecrits))
-	libres := 0
+	var libres []uint64
 	for _, us := range j.plasma {
 		i := leTirLePlusProche(ecrits, us, fenetreDuPlasmaUS+axe.step)
 		if i < 0 {
-			libres++
+			libres = append(libres, us)
 			continue
 		}
 		rattaches[i]++
 	}
-	extra := libres
-	for _, n := range rattaches {
-		extra += max(n-1, 0)
+	for _, us := range libres {
+		a.ajouter(us, 1)
 	}
-	a.shots += extra
+	for i, n := range rattaches {
+		if n > 1 {
+			a.ajouter(ecrits[i], n-1)
+		}
+	}
 }
 
 // leTirLePlusProche rend l'index, dans `instants` trie, de l'instant le plus proche de `us` a `fenetre` pres, ou -1.
@@ -232,8 +237,8 @@ func leTirLePlusProche(instants []uint64, us, fenetre uint64) int {
 // joueur est marque dans le bilan s'il ne l'etait pas.
 func (c creationsDuFilm) ajouterLesArmesSansTir(armes armesDuBilan, bilan bilanDesTirs) {
 	for cle, j := range c.parJoueur {
-		for role, n := range j.parRole {
-			if n == 0 {
+		for role, instants := range j.parRole {
+			if len(instants) == 0 {
 				continue
 			}
 			tags := precisionrules.ArmesDuRole(role)
@@ -244,7 +249,7 @@ func (c creationsDuFilm) ajouterLesArmesSansTir(armes armesDuBilan, bilan bilanD
 			if _, a := armes[cle][tags[0]]; a {
 				continue
 			}
-			armes.arme(cle, id).shots = n
+			armes.arme(cle, id).poser(instants)
 			bilan.de(cle)
 		}
 		c.ajouterLePlasmaSansTir(cle, armes, bilan)
@@ -254,13 +259,13 @@ func (c creationsDuFilm) ajouterLesArmesSansTir(armes armesDuBilan, bilan bilanD
 // ajouterLePlasmaSansTir pose la ligne du Pistolet a plasma du joueur `cle` quand il n'a aucun tir de plasma ecrit : un tir par projectile cree.
 func (c creationsDuFilm) ajouterLePlasmaSansTir(cle string, armes armesDuBilan, bilan bilanDesTirs) {
 	tags := precisionrules.ArmesDuRole(precisionrules.RolePlasma)
-	n := len(c.parJoueur[cle].plasma)
-	if n == 0 || len(tags) == 0 {
+	plasma := c.parJoueur[cle].plasma
+	if len(plasma) == 0 || len(tags) == 0 {
 		return
 	}
 	if _, a := armes[cle][tags[0]]; a {
 		return
 	}
-	armes.arme(cle, weaponcanon.IDCatalogue(tags[0])).shots = n
+	armes.arme(cle, weaponcanon.IDCatalogue(tags[0])).poser(plasma)
 	bilan.de(cle)
 }
