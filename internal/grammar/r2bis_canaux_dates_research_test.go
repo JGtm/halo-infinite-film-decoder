@@ -65,7 +65,7 @@ func TestR2bisCanauxDates(t *testing.T) {
 	hw, hwSt, err := ScanHeldWeaponChanges(fc, nil)
 	r2bisErr(t, "heldWeaponChanges", err)
 	ligne("heldWeaponChanges", len(hw), hwSt, hw)
-	inv, invSt, err := ScanInventoryDeltas(fc)
+	inv, invSt, err := ScanInventoryDeltas(fc, nil)
 	r2bisErr(t, "inventoryDeltas", err)
 	ligne("inventoryDeltas", len(inv), invSt, inv)
 	ar, arSt, err := ScanAbilityRanks(fc)

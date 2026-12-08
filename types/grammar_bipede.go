@@ -217,6 +217,11 @@ type KeyframeLoadout struct {
 	// canon. Le repli est une question de NOMMAGE, il appartient à la couche qui possède le
 	// catalogue d'armes (cf. replay/loadouts.go).
 	Families []uint32
+	// Emplacements donne, pour chaque famille de Families, son EMPLACEMENT : le rang de son composant
+	// `weapon-state-type-info` dans l archetype (meme cle que [BirthWeapon.Emplacement] et
+	// [HeldWeaponChange.Emplacement]). La grammaire le lit sur un record ADMIS, qui nomme l arme de chaque
+	// emplacement ; nil pour un record rendu par la fenetre de bits, qui ne situe pas ses familles.
+	Emplacements []int
 }
 
 // BirthWeapon est UN emplacement d'arme lu dans le record NEW de naissance d'un bipède.

@@ -300,7 +300,7 @@ func famillesDeltaBipede(t *testing.T, r *recueil, fc *FilmContext) {
 	ajouterSlice(r, "grappleReads", grapple, err)
 	held, _, err := ScanHeldWeaponChanges(fc, nil)
 	ajouterSlice(r, "heldWeaponChanges", held, err)
-	inv, _, err := ScanInventoryDeltas(fc)
+	inv, _, err := ScanInventoryDeltas(fc, nil)
 	ajouterSlice(r, "inventoryDeltas", inv, err)
 	unitEq, err := ScanUnitEquipment(fc)
 	ajouterSlice(r, "unitEquipment", unitEq, err)

@@ -51,6 +51,9 @@ type InventoryDeltaStats struct {
 	// MagOutOfEnvelope / ResOutOfEnvelope : lectures rejetées parce qu'au-delà de l'enveloppe
 	// mesurée (cf. invDeltaMagEnvelope). Ce sont ELLES qu'on surveille, pas une valeur isolée.
 	MagOutOfEnvelope, ResOutOfEnvelope int
+	// MagCarriedAboveEnvelope : chargeurs au-delà de l'enveloppe que l'arme écrite pour leur
+	// emplacement porte (cf. inventory_delta_armes.go) : publiés, et hors de MagOutOfEnvelope.
+	MagCarriedAboveEnvelope int
 	// MagCorroborated / MagOutOfEnvelopeCorroborated : la même mesure, restreinte aux records
 	// où i22 a rendu une lecture PLAUSIBLE. Sur ces records le curseur a passé un test
 	// indépendant avant d'atteindre le chargeur ; comparer les deux taux dit si un dépassement

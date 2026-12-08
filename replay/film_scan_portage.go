@@ -123,9 +123,12 @@ func (s *filmScan) publierInventaire() {
 }
 
 // lireInventaireDelta lit l'inventaire suivi dans les paquets DELTA : les compteurs de grenades (i22) et
-// le jeu selectionne (i47), transmis AU CHANGEMENT donc places la ou l'etat bouge.
+// le jeu selectionne (i47), transmis AU CHANGEMENT donc places la ou l'etat bouge. La porte du canal des
+// munitions lit l'arme de chaque emplacement dans ce que le film ecrit et que ce balayage a deja lu :
+// creations, dotations de naissance, changements d'arme, armes des images-cles.
 func (s *filmScan) lireInventaireDelta() lectureStats[[]types.InventoryDelta, grammar.InventoryDeltaStats] {
-	return lireAvecStats(grammar.ScanInventoryDeltas(s.fc))
+	armes := grammar.NouvellesArmesDesEmplacements(s.in.BipedCreations, s.in.BirthLoadouts, s.in.WeaponChanges, s.in.Loadouts)
+	return lireAvecStats(grammar.ScanInventoryDeltas(s.fc, armes))
 }
 
 // publierInventaireDelta journalise la lecture de l'inventaire delta, le pose et observe les etapes

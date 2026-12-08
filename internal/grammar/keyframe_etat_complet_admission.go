@@ -128,12 +128,13 @@ const (
 )
 
 // armesDe rend la dotation lue d un record admis : la famille de chaque emplacement non vide, dans
-// l ordre des emplacements (l ordre des bits du record).
+// l ordre des emplacements (l ordre des bits du record), et l emplacement de chacune.
 func (l *lectureDEtatComplet) armesDe(slot uint32) types.KeyframeLoadout {
 	out := types.KeyframeLoadout{Slot: slot}
 	for k := range emplacementsDArme {
 		if l.armeLue[k] && l.armeHaute[k] != noVariant {
 			out.Families = append(out.Families, l.armeHaute[k])
+			out.Emplacements = append(out.Emplacements, k)
 		}
 	}
 	return out
