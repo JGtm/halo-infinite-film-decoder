@@ -11,14 +11,17 @@ package replay
 //   - MARTEAU, REPLI : quand la couche des projectiles crees n'est pas lue, un coup use un dixieme de la batterie (la jauge consommee monte
 //     de 0,10) et vaut 21 tirs ; le compte est approximatif. Quand la couche est lue, le compte des projectiles secondaires crees fait foi.
 //
-// L'arme d'un emplacement a un instant se lit sur la dotation de naissance et les changements d'arme du slot, jamais sur une table.
+// L'arme d'un emplacement a un instant se lit sur ce que le film ecrit pour lui (dotation de naissance, changements d'arme, image-cle
+// admise, creation du corps), jamais sur une table ni sur une proximite de temps.
 
 import (
 	"cmp"
 	"math"
 	"slices"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/precisionrules"
+	"github.com/JGtm/halo-infinite-film-decoder/types"
 	"github.com/JGtm/halo-infinite-film-decoder/weaponcanon"
 )
 
@@ -36,49 +39,129 @@ type emplacementDuSlot struct {
 	tag []uint32
 }
 
-// armesDesEmplacements range, par slot puis par rang d'emplacement, les changements de famille d'arme dans l'ordre des frames.
-func armesDesEmplacements(doc *ReplayDocument) map[uint32]map[int]*emplacementDuSlot {
-	out := map[uint32]map[int]*emplacementDuSlot{}
-	pose := func(slot uint32, rang, t int, famille string) {
-		tag, _ := parseHex32(famille) // famille vide (un lacher) : tag zero, l'emplacement n'a plus d'arme
-		if out[slot] == nil {
-			out[slot] = map[int]*emplacementDuSlot{}
-		}
-		e := out[slot][rang]
-		if e == nil {
-			e = &emplacementDuSlot{}
-			out[slot][rang] = e
-		}
-		e.t, e.tag = append(e.t, t), append(e.tag, tag)
+// sourceDEtat est ce qui ecrit l'etat d'un emplacement ; a frame egale, les etats se rangent dans cet ordre (cf. [armesDesEmplacements]).
+type sourceDEtat int
+
+const (
+	sourceImageCle sourceDEtat = iota
+	sourceCreation
+	sourceNaissance
+	sourceChangement
+)
+
+// etatPose est un etat ecrit d'un emplacement : sa frame, sa famille (zero : aucune arme connue), et ce qui l'ecrit.
+type etatPose struct {
+	t      int
+	tag    uint32
+	source sourceDEtat
+}
+
+// etatsEcritsDesArmes porte ce que le document ne publie pas et que l'arme d'un emplacement lit encore : les armes des images-cles
+// admises, par emplacement ([types.KeyframeLoadout.Emplacements]), et les creations de corps, sur l'axe de frames du rejeu.
+type etatsEcritsDesArmes struct {
+	imagesCles []types.KeyframeLoadout
+	creations  []grammar.BipedCreation
+	axe        axeDeFrames
+}
+
+// frame rend la frame de l'instant `us`, faux avant l'origine ou sans axe.
+func (e etatsEcritsDesArmes) frame(us uint64) (int, bool) {
+	if e.axe.step == 0 || us < e.axe.origin {
+		return 0, false
 	}
+	return int((us - e.axe.origin) / e.axe.step), true //nolint:gosec // ecart borne par la duree du film
+}
+
+// armesDesEmplacements range, par slot puis par rang d'emplacement, les etats ecrits de l'arme dans l'ordre des frames : la dotation de
+// naissance et les changements d'arme que le document publie, l'arme que chaque image-cle admise nomme pour l'emplacement, et la creation
+// d'un corps, qui remet ses emplacements a « aucune arme connue » (sans elle, l'arme d'une vie sans dotation lue continuerait celle de la
+// vie d'avant). A frame egale, l'image-cle vient d'abord (les paquets delta la suivent), puis la creation, la naissance et le changement.
+// Une image-cle qui redit l'arme deja en place n'ouvre pas d'etat : deux lectures de part et d'autre restent sous la meme arme.
+func armesDesEmplacements(doc *ReplayDocument, ecrits etatsEcritsDesArmes) map[uint32]map[int]*emplacementDuSlot {
+	etats := etatsParEmplacement{}
+	etats.poserLeDocument(doc)
+	etats.poserLesImagesCles(ecrits)
+	etats.poserLesCreations(ecrits)
+	out := map[uint32]map[int]*emplacementDuSlot{}
+	for slot, m := range etats {
+		out[slot] = map[int]*emplacementDuSlot{}
+		for rang, es := range m {
+			out[slot][rang] = suiteDEtats(es)
+		}
+	}
+	return out
+}
+
+// etatsParEmplacement range les etats ecrits par slot puis par rang d'emplacement, dans l'ordre ou ils sont poses.
+type etatsParEmplacement map[uint32]map[int][]etatPose
+
+// pose ajoute l'etat `e` a l'emplacement `rang` du slot.
+func (etats etatsParEmplacement) pose(slot uint32, rang int, e etatPose) {
+	if etats[slot] == nil {
+		etats[slot] = map[int][]etatPose{}
+	}
+	etats[slot][rang] = append(etats[slot][rang], e)
+}
+
+// poserLeDocument pose les dotations de naissance et les changements d'arme que le document publie.
+func (etats etatsParEmplacement) poserLeDocument(doc *ReplayDocument) {
 	for _, l := range doc.Loadouts {
 		if l.Src != "birth" || len(l.K) != len(l.W) {
 			continue
 		}
 		for i, w := range l.W {
-			pose(l.Slot, l.K[i], l.T, w)
+			tag, _ := parseHex32(w)
+			etats.pose(l.Slot, l.K[i], etatPose{l.T, tag, sourceNaissance})
 		}
 	}
 	for _, c := range doc.WeaponChanges {
 		if c.K != nil {
-			pose(c.Slot, *c.K, c.T, c.W)
+			tag, _ := parseHex32(c.W) // famille vide (un lacher) : tag zero, l'emplacement n'a plus d'arme
+			etats.pose(c.Slot, *c.K, etatPose{c.T, tag, sourceChangement})
 		}
 	}
-	for _, m := range out {
-		for _, e := range m {
-			ordre := make([]int, len(e.t))
-			for i := range ordre {
-				ordre[i] = i
+}
+
+// poserLesImagesCles pose l'arme que chaque image-cle admise nomme pour ses emplacements ; un releve de la fenetre de bits, sans
+// emplacements, n'en pose aucune.
+func (etats etatsParEmplacement) poserLesImagesCles(ecrits etatsEcritsDesArmes) {
+	for _, l := range ecrits.imagesCles {
+		t, ok := ecrits.frame(l.TimestampUS)
+		if !ok || len(l.Emplacements) != len(l.Families) {
+			continue
+		}
+		for i, rang := range l.Emplacements {
+			tag := l.Families[i]
+			if tag == grammar.NoWeaponVariant {
+				tag = 0
 			}
-			slices.SortStableFunc(ordre, func(a, b int) int { return cmp.Compare(e.t[a], e.t[b]) })
-			t, tag := make([]int, len(ordre)), make([]uint32, len(ordre))
-			for i, o := range ordre {
-				t[i], tag[i] = e.t[o], e.tag[o]
-			}
-			e.t, e.tag = t, tag
+			etats.pose(l.Slot, rang, etatPose{t, tag, sourceImageCle})
 		}
 	}
-	return out
+}
+
+// poserLesCreations remet a « aucune arme connue » chaque emplacement connu du slot d'un corps cree.
+func (etats etatsParEmplacement) poserLesCreations(ecrits etatsEcritsDesArmes) {
+	for _, c := range ecrits.creations {
+		if t, ok := ecrits.frame(c.TimestampUS); ok {
+			for rang := range etats[c.Slot] {
+				etats.pose(c.Slot, rang, etatPose{t, 0, sourceCreation})
+			}
+		}
+	}
+}
+
+// suiteDEtats range les etats d'un emplacement par frame puis par source, et ecarte l'image-cle qui redit l'arme deja en place.
+func suiteDEtats(es []etatPose) *emplacementDuSlot {
+	slices.SortStableFunc(es, func(a, b etatPose) int { return cmp.Or(cmp.Compare(a.t, b.t), cmp.Compare(a.source, b.source)) })
+	e := &emplacementDuSlot{}
+	for _, x := range es {
+		if x.source == sourceImageCle && len(e.tag) > 0 && e.tag[len(e.tag)-1] == x.tag {
+			continue
+		}
+		e.t, e.tag = append(e.t, x.t), append(e.tag, x.tag)
+	}
+	return e
 }
 
 // a rend la famille que l'emplacement tient a la frame `t`, et le rang du changement qui la pose (pour dire que deux frames sont sous la
@@ -153,9 +236,9 @@ func xuidsParSlot(doc *ReplayDocument) map[uint32]string {
 }
 
 // lireLesMunitions range par xuid ce que `ammoReads[]` donne, sous la regle de l'en-tete.
-func lireLesMunitions(doc *ReplayDocument) map[string]*tirsDesMunitions {
+func lireLesMunitions(doc *ReplayDocument, ecrits etatsEcritsDesArmes) map[string]*tirsDesMunitions {
 	xuids := xuidsParSlot(doc)
-	emplacements := armesDesEmplacements(doc)
+	emplacements := armesDesEmplacements(doc, ecrits)
 	reads := slices.Clone(doc.AmmoReads)
 	slices.SortStableFunc(reads, func(a, b AmmoRead) int { return cmp.Or(cmp.Compare(a.Ms, b.Ms), cmp.Compare(a.T, b.T)) })
 	avant := map[cleDeLecture]*lecturePrecedente{}
@@ -193,7 +276,8 @@ func (a *assemblage) ajusterLesTirsParLesMunitions() {
 		return
 	}
 	creationsLues := a.opt.ProjectileCreations.Stats.Scanned
-	munitions := lireLesMunitions(&a.doc)
+	munitions := lireLesMunitions(&a.doc, etatsEcritsDesArmes{imagesCles: a.opt.Loadouts, creations: a.opt.BipedCreations,
+		axe: axeDeFrames{a.origin, a.step, a.doc.FrameCount}})
 	cov := a.doc.Coverage.Hits
 	lecturePleine := cov.Frames > 0 && float64(cov.StoppedFrames+cov.VitalsUnread) <= maxPartDeTramesArretees*float64(cov.Frames)
 	cov.Sufficient = 0
