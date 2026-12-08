@@ -342,3 +342,23 @@ func TestUneTeteDeBotEnVolRendLeSecondaireAPersonne(t *testing.T) {
 		t.Errorf("tete de bot seule : armes %v, attendu aucun joueur", armes)
 	}
 }
+
+// TestLePlasmaSansTirEcritACaLigneDArme : un joueur dont les projectiles de plasma n'ont aucun tir ecrit a sa ligne d'arme, un tir par
+// projectile cree ; un joueur qui a un tir ecrit garde le compte du test precedent.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ne pas creer la ligne de l'arme ; la creer avec un tir par joueur et non par projectile.
+func TestLePlasmaSansTirEcritACaLigneDArme(t *testing.T) {
+	var creations []ProjectileCreation
+	for range 3 {
+		creations = append(creations, creationDocDeTest(10, "8940e23c", xuidB))
+	}
+	creations = append(creations, creationDocDeTest(30, "8940e23c", xuidB))
+	fire := []grammar.FireEvent{tirDeTest(0, 1, instantDeLaFrame(10), armePlasma)} // A tire du plasma ; B n'a aucun tir ecrit
+	armes, _ := lesTirsDeTest(fire, HitInput{CreationsLues: true, Creations: creations}, finDesActions, pasDesActions)
+	if n, ap := tirsDeLArme(armes, xuidB, armePlasma); n != 4 || ap != 0 {
+		t.Errorf("Plasma de B sans tir ecrit : %d tirs (%d approximatifs), attendu 4 et 0", n, ap)
+	}
+	if n, _ := tirsDeLArme(armes, xuidA, armePlasma); n != 1 {
+		t.Errorf("Plasma de A : %d tirs, attendu 1 (son tir ecrit)", n)
+	}
+}

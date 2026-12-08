@@ -228,7 +228,8 @@ func leTirLePlusProche(instants []uint64, us, fenetre uint64) int {
 }
 
 // ajouterLesArmesSansTir pose la ligne des armes dont le compte se lit sur les creations et dont aucun tir n'est ecrit (le Marteau ; une
-// arme dont la lecture des tirs a manque) : leur joueur est marque dans le bilan s'il ne l'etait pas.
+// arme dont la lecture des tirs a manque ; le Pistolet a plasma, dont les projectiles sont ranges a part : un tir par projectile) : leur
+// joueur est marque dans le bilan s'il ne l'etait pas.
 func (c creationsDuFilm) ajouterLesArmesSansTir(armes armesDuBilan, bilan bilanDesTirs) {
 	for cle, j := range c.parJoueur {
 		for role, n := range j.parRole {
@@ -246,5 +247,20 @@ func (c creationsDuFilm) ajouterLesArmesSansTir(armes armesDuBilan, bilan bilanD
 			armes.arme(cle, id).shots = n
 			bilan.de(cle)
 		}
+		c.ajouterLePlasmaSansTir(cle, armes, bilan)
 	}
+}
+
+// ajouterLePlasmaSansTir pose la ligne du Pistolet a plasma du joueur `cle` quand il n'a aucun tir de plasma ecrit : un tir par projectile cree.
+func (c creationsDuFilm) ajouterLePlasmaSansTir(cle string, armes armesDuBilan, bilan bilanDesTirs) {
+	tags := precisionrules.ArmesDuRole(precisionrules.RolePlasma)
+	n := len(c.parJoueur[cle].plasma)
+	if n == 0 || len(tags) == 0 {
+		return
+	}
+	if _, a := armes[cle][tags[0]]; a {
+		return
+	}
+	armes.arme(cle, weaponcanon.IDCatalogue(tags[0])).shots = n
+	bilan.de(cle)
 }
