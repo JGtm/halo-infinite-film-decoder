@@ -445,10 +445,10 @@ première : t=1081 xuid=2547408409520575 assistPersonalScore 50 cible="" · dern
   2603225103667623 : 46 tir(s) dont 46 écrit(s) · 26 message(s) · 26 touche(s) · couverture 1.00 · doublons 1.00 · infligé 850.9 · subi 1042.0 · suffisant true
   2623439693412443 : 264 tir(s) dont 260 écrit(s) · 128 message(s) · 128 touche(s) · couverture 0.98 · doublons 1.00 · infligé 3277.7 · subi 1873.2 · suffisant true
   2653441341920331 : 96 tir(s) dont 92 écrit(s) · 48 message(s) · 48 touche(s) · couverture 0.96 · doublons 1.00 · infligé 842.6 · subi 925.3 · suffisant true
-  2669605393856835 : 77 tir(s) dont 76 écrit(s) · 57 message(s) · 40 touche(s) · couverture 0.99 · doublons 1.43 · infligé 2067.8 · subi 2049.6 · suffisant false
+  2669605393856835 : 77 tir(s) dont 76 écrit(s) · 57 message(s) · 40 touche(s) · couverture 0.99 · doublons 1.39 · infligé 2067.8 · subi 2049.6 · suffisant false
   2671702200150518 : 0 tir(s) dont 0 écrit(s) · 0 message(s) · 0 touche(s) · couverture 0.00 · doublons 0.00 · infligé 0.0 · subi 230.1 · suffisant false
   2701236422544437 : 204 tir(s) dont 74 écrit(s) · 85 message(s) · 85 touche(s) · couverture 0.99 · doublons 1.00 · infligé 931.0 · subi 1250.0 · suffisant true
-  2713751699127665 : 78 tir(s) dont 74 écrit(s) · 81 message(s) · 42 touche(s) · couverture 0.95 · doublons 1.93 · infligé 1216.9 · subi 1324.8 · suffisant false
+  2713751699127665 : 78 tir(s) dont 74 écrit(s) · 81 message(s) · 42 touche(s) · couverture 0.95 · doublons 1.90 · infligé 1216.9 · subi 1324.8 · suffisant false
   2785135846704150 : 145 tir(s) dont 135 écrit(s) · 159 message(s) · 81 touche(s) · couverture 0.93 · doublons 1.96 · infligé 2300.8 · subi 1694.9 · suffisant false
 première : t=1044 2547408409520575 -> 2713751699127665 0000b238 w=0x48C19D2D42C9679F · dernière : t=10267 2590497315793132 -> 2547408409520575 bb1a095b w=0xF408190F42C9679F
 dégât, première : t=1044 2547408409520575 -> 2713751699127665 0000b238 bouclier 11.8 corps 0.0 · dernière : t=10267 2590497315793132 -> 2547408409520575 bb1a095b bouclier 23.1 corps 0.0
@@ -516,7 +516,7 @@ scoreActions : n=80 · 901aa70a9e5e
 hits : n=621 · 15479e4346ee
 damage : n=842 · d183739bb026
 offUnitDamage : n=26 · 34f2379a9c78
-shotStats : n=11 · f60dda1e21fc
+shotStats : n=11 · 4229324a76ea
 reloads : n=0 · 74234e98afe7
 chatter : n=165 · 9dabaef8e4fb
 announcements : n=141 · a86d5c23f863

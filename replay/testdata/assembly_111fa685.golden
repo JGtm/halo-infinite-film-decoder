@@ -1162,29 +1162,29 @@ première : t=1266 xuid=2623439693412443 assistPersonalScore 50 cible="" · dern
 ## TOUCHES ET DEGATS EN POINTS (ESTIMATION) — effets de dégât d'arme, une touche par (auteur, unité, trame) ; absents si les messages de dégât n'ont pas été lus
 3286 message(s) · 1845 d'arme · 1424 touche(s) · 1182 posée(s) · 3 sans auteur · 239 sans victime · 0 avant la frame 0 · 0 après la fin · 0 joueur(s) dont 24 suffisant(s) (couverture >= 0.9, doublons < 1.2)
 1752 ligne(s) de dégât dont 961 mesurée(s) · 166 message(s) sans piste · 7 touche(s) et 15 dégât(s) sur soi · 183 trame(s) arrêtée(s) et 22 de vitalités non lues sur 17362
-  2543614552740316 : 134 tir(s) dont 126 écrit(s) · 24 message(s) · 23 touche(s) · couverture 0.94 · doublons 1.04 · infligé 854.2 · subi 1796.7 · suffisant false
-  2602956977960643 : 153 tir(s) dont 142 écrit(s) · 30 message(s) · 29 touche(s) · couverture 0.93 · doublons 1.03 · infligé 4320.7 · subi 2294.2 · suffisant false
-  2622820642692942 : 152 tir(s) dont 149 écrit(s) · 45 message(s) · 39 touche(s) · couverture 0.98 · doublons 1.15 · infligé 1383.7 · subi 2266.2 · suffisant false
-  2622914491964387 : 140 tir(s) dont 95 écrit(s) · 22 message(s) · 20 touche(s) · couverture 0.85 · doublons 1.10 · infligé 1915.8 · subi 2018.5 · suffisant false
+  2543614552740316 : 134 tir(s) dont 126 écrit(s) · 24 message(s) · 23 touche(s) · couverture 0.94 · doublons 1.00 · infligé 854.2 · subi 1796.7 · suffisant false
+  2602956977960643 : 153 tir(s) dont 142 écrit(s) · 30 message(s) · 29 touche(s) · couverture 0.93 · doublons 1.00 · infligé 4320.7 · subi 2294.2 · suffisant false
+  2622820642692942 : 152 tir(s) dont 149 écrit(s) · 45 message(s) · 39 touche(s) · couverture 0.98 · doublons 1.02 · infligé 1383.7 · subi 2266.2 · suffisant false
+  2622914491964387 : 140 tir(s) dont 95 écrit(s) · 22 message(s) · 20 touche(s) · couverture 0.85 · doublons 1.00 · infligé 1915.8 · subi 2018.5 · suffisant false
   2623439693412443 : 606 tir(s) dont 288 écrit(s) · 116 message(s) · 116 touche(s) · couverture 0.82 · doublons 1.00 · infligé 2199.1 · subi 2192.2 · suffisant false
-  2633507608265908 : 100 tir(s) dont 6 écrit(s) · 73 message(s) · 69 touche(s) · couverture 1.00 · doublons 1.06 · infligé 1123.6 · subi 695.7 · suffisant false
-  2638361987159048 : 289 tir(s) dont 133 écrit(s) · 295 message(s) · 161 touche(s) · couverture 0.94 · doublons 1.83 · infligé 2240.4 · subi 2263.2 · suffisant false
-  2650413550713845 : 443 tir(s) dont 143 écrit(s) · 175 message(s) · 125 touche(s) · couverture 0.34 · doublons 1.40 · infligé 3842.1 · subi 1370.9 · suffisant false
-  2659442864008108 : 405 tir(s) dont 260 écrit(s) · 49 message(s) · 40 touche(s) · couverture 0.98 · doublons 1.23 · infligé 585.4 · subi 1365.5 · suffisant false
-  2661033160009544 : 183 tir(s) dont 75 écrit(s) · 25 message(s) · 23 touche(s) · couverture 0.41 · doublons 1.09 · infligé 585.9 · subi 1209.0 · suffisant false
-  2668839413788202 : 208 tir(s) dont 208 écrit(s) · 55 message(s) · 51 touche(s) · couverture 1.00 · doublons 1.08 · infligé 3294.4 · subi 2541.0 · suffisant false
-  2684473603096081 : 122 tir(s) dont 48 écrit(s) · 59 message(s) · 7 touche(s) · couverture 0.87 · doublons 8.43 · infligé 504.2 · subi 1519.3 · suffisant false
-  2689721669992408 : 162 tir(s) dont 96 écrit(s) · 31 message(s) · 27 touche(s) · couverture 0.77 · doublons 1.15 · infligé 1334.6 · subi 1657.0 · suffisant false
-  2705856997339206 : 107 tir(s) dont 102 écrit(s) · 135 message(s) · 36 touche(s) · couverture 0.95 · doublons 3.75 · infligé 3111.1 · subi 1535.0 · suffisant false
-  2708565297653894 : 201 tir(s) dont 195 écrit(s) · 101 message(s) · 20 touche(s) · couverture 0.97 · doublons 5.05 · infligé 1210.5 · subi 1463.1 · suffisant false
+  2633507608265908 : 100 tir(s) dont 6 écrit(s) · 73 message(s) · 69 touche(s) · couverture 1.00 · doublons 1.00 · infligé 1123.6 · subi 695.7 · suffisant false
+  2638361987159048 : 289 tir(s) dont 133 écrit(s) · 295 message(s) · 161 touche(s) · couverture 0.94 · doublons 1.00 · infligé 2240.4 · subi 2263.2 · suffisant false
+  2650413550713845 : 443 tir(s) dont 143 écrit(s) · 175 message(s) · 125 touche(s) · couverture 0.34 · doublons 1.04 · infligé 3842.1 · subi 1370.9 · suffisant false
+  2659442864008108 : 405 tir(s) dont 260 écrit(s) · 49 message(s) · 40 touche(s) · couverture 0.98 · doublons 1.02 · infligé 585.4 · subi 1365.5 · suffisant false
+  2661033160009544 : 183 tir(s) dont 75 écrit(s) · 25 message(s) · 23 touche(s) · couverture 0.41 · doublons 1.04 · infligé 585.9 · subi 1209.0 · suffisant false
+  2668839413788202 : 208 tir(s) dont 208 écrit(s) · 55 message(s) · 51 touche(s) · couverture 1.00 · doublons 1.00 · infligé 3294.4 · subi 2541.0 · suffisant false
+  2684473603096081 : 122 tir(s) dont 48 écrit(s) · 59 message(s) · 7 touche(s) · couverture 0.87 · doublons 1.00 · infligé 504.2 · subi 1519.3 · suffisant false
+  2689721669992408 : 162 tir(s) dont 96 écrit(s) · 31 message(s) · 27 touche(s) · couverture 0.77 · doublons 1.00 · infligé 1334.6 · subi 1657.0 · suffisant false
+  2705856997339206 : 107 tir(s) dont 102 écrit(s) · 135 message(s) · 36 touche(s) · couverture 0.95 · doublons 2.89 · infligé 3111.1 · subi 1535.0 · suffisant false
+  2708565297653894 : 201 tir(s) dont 195 écrit(s) · 101 message(s) · 20 touche(s) · couverture 0.97 · doublons 1.00 · infligé 1210.5 · subi 1463.1 · suffisant false
   2713822861981385 : 216 tir(s) dont 186 écrit(s) · 33 message(s) · 31 touche(s) · couverture 0.86 · doublons 1.06 · infligé 705.1 · subi 641.0 · suffisant false
-  2717865405078776 : 328 tir(s) dont 260 écrit(s) · 44 message(s) · 40 touche(s) · couverture 0.79 · doublons 1.10 · infligé 1204.2 · subi 1714.3 · suffisant false
-  2730241760052058 : 197 tir(s) dont 187 écrit(s) · 195 message(s) · 74 touche(s) · couverture 0.95 · doublons 2.64 · infligé 1863.4 · subi 2063.4 · suffisant false
-  2732115286681803 : 143 tir(s) dont 103 écrit(s) · 67 message(s) · 65 touche(s) · couverture 0.97 · doublons 1.03 · infligé 1012.4 · subi 2324.6 · suffisant false
-  2744427975808882 : 431 tir(s) dont 158 écrit(s) · 81 message(s) · 80 touche(s) · couverture 0.87 · doublons 1.01 · infligé 1376.5 · subi 2452.6 · suffisant false
-  2790400886833703 : 248 tir(s) dont 186 écrit(s) · 43 message(s) · 41 touche(s) · couverture 0.78 · doublons 1.05 · infligé 814.0 · subi 1804.2 · suffisant false
-  2790774467870121 : 63 tir(s) dont 66 écrit(s) · 40 message(s) · 22 touche(s) · couverture 1.09 · doublons 1.82 · infligé 2331.7 · subi 1255.2 · suffisant false
-  2798998857433625 : 252 tir(s) dont 186 écrit(s) · 79 message(s) · 74 touche(s) · couverture 0.87 · doublons 1.07 · infligé 1535.6 · subi 1427.2 · suffisant false
+  2717865405078776 : 328 tir(s) dont 260 écrit(s) · 44 message(s) · 40 touche(s) · couverture 0.79 · doublons 1.00 · infligé 1204.2 · subi 1714.3 · suffisant false
+  2730241760052058 : 197 tir(s) dont 187 écrit(s) · 195 message(s) · 74 touche(s) · couverture 0.95 · doublons 1.39 · infligé 1863.4 · subi 2063.4 · suffisant false
+  2732115286681803 : 143 tir(s) dont 103 écrit(s) · 67 message(s) · 65 touche(s) · couverture 0.97 · doublons 1.00 · infligé 1012.4 · subi 2324.6 · suffisant false
+  2744427975808882 : 431 tir(s) dont 158 écrit(s) · 81 message(s) · 80 touche(s) · couverture 0.87 · doublons 1.00 · infligé 1376.5 · subi 2452.6 · suffisant false
+  2790400886833703 : 248 tir(s) dont 186 écrit(s) · 43 message(s) · 41 touche(s) · couverture 0.78 · doublons 1.00 · infligé 814.0 · subi 1804.2 · suffisant false
+  2790774467870121 : 63 tir(s) dont 66 écrit(s) · 40 message(s) · 22 touche(s) · couverture 1.09 · doublons 1.00 · infligé 2331.7 · subi 1255.2 · suffisant false
+  2798998857433625 : 252 tir(s) dont 186 écrit(s) · 79 message(s) · 74 touche(s) · couverture 0.87 · doublons 1.00 · infligé 1535.6 · subi 1427.2 · suffisant false
   2805892453496669 : 50 tir(s) dont 49 écrit(s) · 18 message(s) · 18 touche(s) · couverture 0.97 · doublons 1.00 · infligé 505.5 · subi 1617.0 · suffisant false
 première : t=1100 2602956977960643 -> 2668839413788202 35e75533 w=0xF5C335DFE7232C0B · dernière : t=15894 2661033160009544 -> 2668839413788202 ec919da5 w=0xB533957E42C9679F
 dégât, première : t=1100 2602956977960643 -> 2668839413788202 35e75533 bouclier 9.0 corps 0.0 · dernière : t=15937 2798998857433625 -> 2668839413788202 ee2d686d bouclier 33.1 corps 0.0
@@ -1252,7 +1252,7 @@ scoreActions : n=207 · 5a3297d4aa14
 hits : n=1182 · baf736803f90
 damage : n=2919 · d0d26903796c
 offUnitDamage : n=343 · 0b2c2169311f
-shotStats : n=24 · a79aa1e6e1f6
+shotStats : n=24 · 8f7e762db4e1
 reloads : n=0 · 74234e98afe7
 chatter : n=431 · fa49ab6a3e10
 announcements : n=234 · d2da6f280934
