@@ -17,10 +17,7 @@ package grammar
 
 import (
 	"cmp"
-	_ "embed"
 	"slices"
-	"strconv"
-	"strings"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar/weaponv3"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
@@ -122,31 +119,28 @@ func (a *ArmesDesEmplacements) A(slot uint32, emplacement int, us uint64) (uint3
 	return e.arme, e.connue
 }
 
-//go:embed data/contenances.tsv
-var contenancesBrutes string
+// LA CONTENANCE DU CHARGEUR des armes dont le chargeur depasse l enveloppe du canal des munitions delta (120, cf.
+// inventory_delta_ammo.go) : la plus haute valeur que le chargeur de l arme peut porter. Une arme sans contenance ici a un
+// chargeur qui tient sous l enveloppe.
+//
+// PROVENANCE. Le chargeur plein lu dans les films, aux images-cles admises (etat complet du bipede, qui nomme l arme de chaque
+// emplacement et son chargeur) et dans les trames delta sous l arme que le film ecrit pour l emplacement : Rayon de Sentinelle
+// 250 en mode classique (film temoin f447bb2d, HI_1_13_0 ; rechargement par pas de 50), aucune lecture au-dessus sur les 61
+// films mesures le 2026-12-08. Le tag `weap` n est pas lu : la brique des fichiers du jeu ne lit pas le bloc de ses chargeurs.
+const (
+	// tagDuRayonDeSentinelle est le tag `weap` du Rayon de Sentinelle.
+	tagDuRayonDeSentinelle uint32 = 0xa0955e9e
+	// contenanceDuRayonDeSentinelle est la contenance de son chargeur.
+	contenanceDuRayonDeSentinelle uint32 = 250
+)
 
-// contenances : la contenance du chargeur des armes de la table `data/contenances.tsv`, par tag `weap`.
-var contenances = lireLesContenances(contenancesBrutes)
-
-// lireLesContenances lit la table embarquee : une ligne par arme (tag `weap` en 8 chiffres hexadecimaux, contenance, note),
-// les lignes de commentaire et les lignes vides ignorees. Une ligne mal formee arrete le programme au chargement plutot que de
-// servir une table tronquee.
-func lireLesContenances(texte string) map[uint32]uint32 {
-	out := map[uint32]uint32{}
-	for l := range strings.SplitSeq(texte, "\n") {
-		l = strings.TrimRight(l, "\r")
-		if strings.TrimSpace(l) == "" || strings.HasPrefix(l, "#") {
-			continue
-		}
-		f := strings.Split(l, "\t")
-		tag, errTag := strconv.ParseUint(f[0], 16, 32)
-		n, errN := strconv.ParseUint(f[min(1, len(f)-1)], 10, 32)
-		if len(f) != 3 || len(f[0]) != 8 || errTag != nil || errN != nil {
-			panic("grammar: data/contenances.tsv illisible : " + l)
-		}
-		out[uint32(tag)] = uint32(n)
+// contenanceDuChargeur rend la contenance du chargeur de l arme de tag `weap` `tag`, et vrai quand elle depasse l enveloppe du
+// canal des munitions delta (cf. l en-tete des constantes) ; faux pour toute autre arme.
+func contenanceDuChargeur(tag uint32) (uint32, bool) {
+	if tag == tagDuRayonDeSentinelle {
+		return contenanceDuRayonDeSentinelle, true
 	}
-	return out
+	return 0, false
 }
 
 // chargeurPorte dit que le chargeur `mag`, lu a l emplacement `emplacement` du record, tient dans la contenance de l arme que le
@@ -156,6 +150,6 @@ func (sc *invDeltaScanner) chargeurPorte(rec *types.InventoryDelta, emplacement 
 	if !connue {
 		return false
 	}
-	c, ok := contenances[arme]
+	c, ok := contenanceDuChargeur(arme)
 	return ok && mag <= c
 }

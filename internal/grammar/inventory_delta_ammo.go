@@ -171,8 +171,8 @@ func (sc *invDeltaScanner) chargeurPublie(rec *types.InventoryDelta, k int, mag 
 // 250 en mode classique : sur 61 films relus, chaque film refusé dont l'arme des emplacements
 // est écrite a TOUS ses chargeurs au-delà de 120 sur un emplacement qui tient le Rayon. Un
 // chargeur au-delà de l'enveloppe ne compte donc contre le film que si l'arme que le film écrit
-// pour son emplacement ne le porte pas ([ArmesDesEmplacements], table des contenances
-// `data/contenances.tsv`) ; sans arme écrite, il compte, comme avant.
+// pour son emplacement ne le porte pas ([ArmesDesEmplacements], contenance des
+// chargeurs [contenanceDuChargeur]) ; sans arme écrite, il compte, comme avant.
 //
 // LES GRENADES NE SONT PAS CONCERNÉES : elles portent leur propre test réfutable (compteur
 // == 4) et leur contrôle croisé i22 <-> i47 (100,0 % sur 1 925 records), qui tiennent sur les
