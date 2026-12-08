@@ -13,6 +13,7 @@ const (
 	framesDesVehicules = 20_000
 	pasDesVehicules    = 100_000
 	tagGhost           = 0x00015435
+	tagBanshee         = 0x0000aa68
 	tagTourelleWarthog = 0x0c6fd911
 )
 
@@ -144,5 +145,110 @@ func TestLeNumeroDuPremierTirCompteLesTirsDAvant(t *testing.T) {
 		if n, _ := tirsDeLArme(armes, xuidA, uint64(tagGhost)<<32); n != 0 {
 			t.Errorf("%s : Ghost %d tirs, attendu 0 (aucun tour perdu)", nom, n)
 		}
+	}
+}
+
+// ghostAvec rend les tirs du Ghost du joueur A (tirsDuGhost) sous les ecritures `compteur` et l'entree `in` completee : leur nombre et la
+// part approximative.
+func ghostAvec(compteur []objectives.ShotsFiredWrite, in HitInput) (tirs, approx int) {
+	fire, rafales := tirsDuGhost(tagGhost)
+	in.Bursts, in.TirsDuTableau = rafales, map[string][]objectives.ShotsFiredWrite{xuidA: compteur}
+	armes, _ := lesTirsDeTest(fire, in, framesDesVehicules, pasDesVehicules)
+	return tirsDeLArme(armes, xuidA, uint64(tagGhost)<<32)
+}
+
+// TestUneEcritureDansUnTrouARafaleNEstPasLue : le compteur ecrit a 1200 tombe dans le trou ]800, 1500] apres que sa rafale a commence a 1000 :
+// il a deja 150 coups de ce trou, que le bilan ne compte qu'a 1500. Il n'est pas lu ; la derniere ecriture lisible d'avant (900) l'est, et
+// sans elle tout se compte a la cadence. Les ecritures choisies ensuite : la derniere au plus tard au dernier tir ecrit (une ecriture apres lui
+// n'est pas lue), et jamais une valeur plus basse qu'une ecriture d'avant (emission hors d'ordre).
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : lire une ecriture dans un trou a rafale ; lire une ecriture apres le dernier tir ecrit ; admettre une
+// valeur plus basse qu'une ecriture d'avant.
+func TestUneEcritureDansUnTrouARafaleNEstPasLue(t *testing.T) {
+	for _, c := range []struct {
+		nom          string
+		compteur     []objectives.ShotsFiredWrite
+		tirs, approx int
+	}{
+		{"ecriture dans le trou, une lisible avant", []objectives.ShotsFiredWrite{{US: instantDesVehicules(900), Shots: 302}, {US: instantDesVehicules(1200), Shots: 452}}, 542, 286},
+		{"ecriture dans le trou seule", []objectives.ShotsFiredWrite{{US: instantDesVehicules(1200), Shots: 452}}, 542, 542},
+		{"ecriture apres le dernier tir ecrit", []objectives.ShotsFiredWrite{{US: instantDesVehicules(900), Shots: 302}, {US: instantDesVehicules(1700), Shots: 633}}, 542, 286},
+		{"valeur plus basse ensuite", []objectives.ShotsFiredWrite{{US: instantDesVehicules(900), Shots: 302}, {US: instantDesVehicules(950), Shots: 100}}, 542, 286},
+	} {
+		if n, ap := ghostAvec(c.compteur, HitInput{}); n != c.tirs || ap != c.approx {
+			t.Errorf("%s : Ghost %d tirs (%d approximatifs), attendu %d (%d)", c.nom, n, ap, c.tirs, c.approx)
+		}
+	}
+}
+
+// TestLesTrousLusNeComptentQuUneFois : une ecriture faite apres deux trous a rafale lit leurs deux tours en une fois (603 - 91 = 512).
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : lire le compteur a chaque trou ferme avant l'ecriture.
+func TestLesTrousLusNeComptentQuUneFois(t *testing.T) {
+	if n, ap := ghostAvec([]objectives.ShotsFiredWrite{{US: instantDesVehicules(1500), Shots: 603}}, HitInput{}); n != 542 || ap != 30 {
+		t.Errorf("Ghost %d tirs (%d approximatifs), attendu 542 (30)", n, ap)
+	}
+}
+
+// TestDeuxArmesDeVehiculeAvantLEcritureNeSeLisentPas : le joueur A tire 15 coups au Ghost dans un trou, puis 300 a la Banshee dans le suivant ;
+// le compteur (318) dit un tour perdu sans dire par quelle arme. Pas de lecture : chaque trou a la cadence, le tour va a la Banshee.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : lire le compteur malgre deux armes ; donner les tours lus a l'arme du premier trou.
+func TestDeuxArmesDeVehiculeAvantLEcritureNeSeLisentPas(t *testing.T) {
+	fire := []grammar.FireEvent{
+		tirDeTest(0, 0, instantDesVehicules(10), armeMA40),
+		tirDeTest(0, 16, instantDesVehicules(100), armeMA40), // 17e tir (1 + 15 coups + 1)
+		tirDeTest(0, 61, instantDesVehicules(800), armeMA40), // 318e tir : numero 317 - 256
+	}
+	rafales := []FireBurst{rafaleDeTest(tagGhost, 20, 39, 7.5), rafaleDeTest(tagBanshee, 200, 574, 8)} // 15 coups, puis 300
+	compteur := map[string][]objectives.ShotsFiredWrite{xuidA: {{US: instantDesVehicules(800), Shots: 318}}}
+	armes, _ := lesTirsDeTest(fire, HitInput{Bursts: rafales, TirsDuTableau: compteur}, framesDesVehicules, pasDesVehicules)
+	if n, _ := tirsDeLArme(armes, xuidA, uint64(tagGhost)<<32); n != 0 {
+		t.Errorf("Ghost : %d tirs, attendu 0", n)
+	}
+	if n, ap := tirsDeLArme(armes, xuidA, uint64(tagBanshee)<<32); n != 256 || ap != 256 {
+		t.Errorf("Banshee : %d tirs (%d approximatifs), attendu 256 (256)", n, ap)
+	}
+}
+
+// TestLesMunitionsTenuesAvantLEcritureEmpechentLaLecture : le Rayon lu au chargeur avant l'ecriture (meme sans rafale publiee) et, sans la couche
+// des projectiles crees, le Marteau lu a la batterie avant elle auront des tirs que le bilan n'a pas encore : pas de lecture. Apres l'ecriture,
+// ou le Marteau avec la couche lue, la lecture se fait.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ignorer le Rayon tenu ; ignorer le Marteau sans la couche ; bloquer le Marteau avec la couche lue ;
+// bloquer sur une lecture faite apres l'ecriture.
+func TestLesMunitionsTenuesAvantLEcritureEmpechentLaLecture(t *testing.T) {
+	compteur := []objectives.ShotsFiredWrite{{US: instantDesVehicules(900), Shots: 302}}
+	avant, apres := instantDesVehicules(850), instantDesVehicules(950)
+	for _, c := range []struct {
+		nom    string
+		in     HitInput
+		approx int
+	}{
+		{"Rayon avant", HitInput{munitions: map[string]munitionsTenues{xuidA: {rayon: avant, aRayon: true}}}, 542},
+		{"Rayon apres", HitInput{munitions: map[string]munitionsTenues{xuidA: {rayon: apres, aRayon: true}}}, 286},
+		{"Marteau avant, sans couche", HitInput{munitions: map[string]munitionsTenues{xuidA: {marteau: avant, aMarteau: true}}}, 542},
+		{"Marteau avant, couche lue", HitInput{CreationsLues: true, munitions: map[string]munitionsTenues{xuidA: {marteau: avant, aMarteau: true}}}, 286},
+		{"Marteau apres, sans couche", HitInput{munitions: map[string]munitionsTenues{xuidA: {marteau: apres, aMarteau: true}}}, 286},
+	} {
+		if n, ap := ghostAvec(compteur, c.in); n != 542 || ap != c.approx {
+			t.Errorf("%s : Ghost %d tirs (%d approximatifs), attendu 542 (%d)", c.nom, n, ap, c.approx)
+		}
+	}
+}
+
+// TestLaPasseDesMunitionsDateSaPremiereLecture : la premiere lecture delta du chargeur du Rayon et la premiere lecture de la batterie du
+// Marteau sont datees ; une lecture d'image-cle du Rayon ne compte pas.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : dater la derniere lecture ; compter une lecture d'image-cle.
+func TestLaPasseDesMunitionsDateSaPremiereLecture(t *testing.T) {
+	a := assemblageDeMunitions(false, []AmmoRead{
+		{T: 8, Slot: 600, W: 0, Mag: mag(100), Src: GrenadeSrcKeyframe}, {T: 10, Slot: 600, W: 0, Mag: mag(100), Src: GrenadeSrcDelta},
+		{T: 12, Slot: 600, W: 0, Mag: mag(97), Src: GrenadeSrcDelta}, {T: 14, Slot: 600, W: 1, Gauge: jauge(0), Src: GrenadeSrcDelta},
+		{T: 16, Slot: 600, W: 1, Gauge: jauge(0.10), Src: GrenadeSrcDelta},
+	}, nil)
+	m := lireLesMunitions(&a.doc, etatsEcritsDesArmes{})[xuidA]
+	if m == nil || m.lecturesDuRayon != 2 || m.premiereDuRayon != 10 || m.lecturesDuMarteau != 2 || m.premiereDuMarteau != 14 {
+		t.Errorf("munitions %+v : Rayon lu des la frame 10 (2 lectures), Marteau des la frame 14 (2 lectures)", m)
 	}
 }

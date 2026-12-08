@@ -182,6 +182,10 @@ type tirsDesMunitions struct {
 	// lecturesDuRayon : lectures delta de chargeur faites pendant que l'emplacement tenait le Rayon ; zero, aucune baisse n'a pu etre vue.
 	lecturesDuRayon int
 	coupsDuMarteau  int
+	// premiereDuRayon et premiereDuMarteau sont les frames de la premiere lecture que cette passe compte pour le Rayon (lecture delta du
+	// chargeur) et pour le Marteau (lecture de la batterie) ; valables quand lecturesDuRayon, lecturesDuMarteau ne sont pas nuls.
+	premiereDuRayon, premiereDuMarteau int
+	lecturesDuMarteau                  int
 }
 
 // cleDeLecture designe une main d'un slot : le slot et le rang de l'emplacement.
@@ -215,11 +219,18 @@ func (p *lecturePrecedente) retenir(r AmmoRead, rangDeL int, tag uint32) {
 func (t *tirsDesMunitions) compter(r AmmoRead, tag uint32, p *lecturePrecedente, memeArme bool) {
 	switch {
 	case slices.Contains(precisionrules.ArmesDuRole(precisionrules.RoleRayon), tag) && r.Src == GrenadeSrcDelta && r.Mag != nil:
+		if t.lecturesDuRayon == 0 {
+			t.premiereDuRayon = r.T
+		}
 		t.lecturesDuRayon++
 		if memeArme && p.mag != nil && *r.Mag < *p.mag {
 			t.baissesDuRayon += int(*p.mag - *r.Mag)
 		}
 	case slices.Contains(precisionrules.ArmesDuRole(precisionrules.RoleMarteau), tag) && r.Gauge != nil:
+		if t.lecturesDuMarteau == 0 {
+			t.premiereDuMarteau = r.T
+		}
+		t.lecturesDuMarteau++
 		if memeArme && p.jauge != nil && float64(*r.Gauge-*p.jauge) >= plancherDeCoupDuMarteau {
 			t.coupsDuMarteau += int(math.Round(float64(*r.Gauge-*p.jauge) / pasDeBatterieDuMarteau))
 		}
@@ -322,4 +333,29 @@ func corrigerLesArmes(armes []WeaponStat, m *tirsDesMunitions, creationsLues boo
 		pose(precisionrules.ArmesDuRole(precisionrules.RoleMarteau)[0], n, n)
 	}
 	return armes
+}
+
+// munitionsTenues dit depuis quand (microsecondes du film) la passe des munitions lit le Rayon et le Marteau d'un joueur, quand elle en
+// tirera ses tirs : `aRayon`, une lecture du chargeur du Rayon (elle remplace sa ligne) ; `aMarteau`, un coup lu sur la batterie du
+// Marteau (elle remplace sa ligne quand la couche des projectiles crees n'est pas lue).
+type munitionsTenues struct {
+	rayon, marteau   uint64
+	aRayon, aMarteau bool
+}
+
+// munitionsTenuesParJoueur rend, par xuid, les [munitionsTenues] que [assemblage.ajusterLesTirsParLesMunitions] lira, sous sa regle et sur les
+// memes lectures : la regle des vehicules les lit avant que cette passe ne corrige le bilan (bilan_vehicules.go). Sans inventaire lu, rien.
+func (a *assemblage) munitionsTenuesParJoueur(axe axeDeFrames) map[string]munitionsTenues {
+	if a.opt.Inventory == nil {
+		return nil
+	}
+	reads, _ := buildAmmoReads(a.opt.Inventory, a.opt.InventoryDeltas, a.opt.InventoryDeltaAmmoRefused, publishedSlots(a.doc.Tracks), axe)
+	vue := ReplayDocument{AmmoReads: reads, Tracks: a.doc.Tracks, Loadouts: a.doc.Loadouts, WeaponChanges: a.doc.WeaponChanges}
+	instant := func(t int) uint64 { return axe.origin + uint64(max(t, 0))*axe.step } //nolint:gosec // frame positive
+	out := map[string]munitionsTenues{}
+	for xuid, m := range lireLesMunitions(&vue, etatsEcritsDesArmes{imagesCles: a.opt.Loadouts, creations: a.opt.BipedCreations, axe: axe}) {
+		out[xuid] = munitionsTenues{rayon: instant(m.premiereDuRayon), marteau: instant(m.premiereDuMarteau),
+			aRayon: m.lecturesDuRayon > 0, aMarteau: m.coupsDuMarteau > 0}
+	}
+	return out
 }

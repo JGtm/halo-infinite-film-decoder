@@ -13,10 +13,12 @@ package replay
 //
 // LA REGLE (role [precisionrules.RoleVehicule] de `regles.tsv`), en plus du bilan des autres armes :
 //
-//  1. TOURS LUS : l'ecriture lue est la derniere ecriture du compteur faite au plus tard au dernier tir ecrit du joueur. Quand une rafale de
-//     ces armes la precede, dans un trou de numerotation ferme a cet instant, 256 x l'arrondi de (compteur - reference) / 256, ou la reference
-//     est le compte du bilan a cet instant, toutes regles comprises, hors armes de vehicule ([armesDuJoueur.tirsJusqua]), plus le numero du
-//     premier tir ecrit. Exact : le compteur est celui de l'API.
+//  1. TOURS LUS : l'ecriture lue est la derniere ecriture du compteur faite au plus tard au dernier tir ecrit du joueur et hors d'un trou de
+//     numerotation ou une rafale de ces armes a deja tire (le compteur y a des coups que le bilan ne compte qu'a la fermeture du trou) ; a
+//     defaut, la derniere lisible d'avant. Quand des rafales d'UNE SEULE de ces armes la precedent, 256 x l'arrondi de (compteur - reference)
+//     / 256, ou la reference est le compte du bilan a cet instant, toutes regles comprises, hors armes de vehicule
+//     ([armesDuJoueur.tirsJusqua]), plus le numero du premier tir ecrit. Exact : le compteur est celui de l'API. Deux de ces armes avant
+//     l'ecriture : le compteur ne dit pas a laquelle vont les tours, pas de lecture.
 //  2. TOURS ESTIMES : pour chaque trou qui contient une rafale et que la lecture ne couvre pas, 256 x l'arrondi de (cadence x duree des rafales
 //     du trou - saut de numero) / 256 ; le saut du trou d'avant le premier tir ecrit est le numero de ce tir. Approximatif.
 //  3. LA QUEUE : les rafales tirees apres le dernier tir ecrit, jusqu'a la fin du match ([axeDeFrames.finDuMatchUS]) : cadence x duree,
@@ -24,9 +26,10 @@ package replay
 //
 // LE COMPTEUR NE NOMME PAS L'ARME. Ses tours ne vont a ces armes que si aucune autre ne peut les avoir perdus ni gagnes hors du bilan a cet
 // instant : sinon la lecture n'est pas faite et la regle 2 vaut pour tous les trous. C'est le cas quand le joueur a tire, avant l'ecriture,
-// une rafale d'une autre arme sans tir ecrit (tourelles, Rayon de Sentinelle : leurs tours perdus ne sont pas au bilan a cet instant, les
-// baisses du chargeur du Rayon se lisent plus tard), ou un tir du Marteau quand la couche des projectiles crees n'est pas lue (son compte se
-// lit plus tard, sur la batterie).
+// une rafale d'une autre arme sans tir ecrit (tourelles, Rayon de Sentinelle : leurs tours perdus ne sont pas au bilan a cet instant), ou
+// quand il tenait avant elle une arme dont la passe des munitions donnera les tirs plus tard (bilan_munitions.go) : le Rayon, des sa
+// premiere lecture du chargeur, rafale publiee ou non ; le Marteau, des sa premiere lecture de la batterie, quand la couche des projectiles
+// crees n'est pas lue.
 //
 // Ces tirs vont a la ligne de l'arme du vehicule (celle dont les rafales pesent le plus dans le trou ou la queue). Le saut de numero que
 // le tir ecrit revele reste a l'arme de ce tir, comme pour toute arme. Un tour n'est jamais retire : un arrondi negatif ne compte pas.
@@ -177,8 +180,7 @@ func (c *compteurDeTirs) compterLesVehicules() {
 // compterLesVehiculesDe applique la regle de l'en-tete au joueur `cle`.
 func (c *compteurDeTirs) compterLesVehiculesDe(cle string) {
 	rafales, axe, dernier := c.vehicules.rafales[cle], c.r.axe, c.dernier[cle]
-	ecriture, lue := derniereEcriture(c.in.TirsDuTableau[cle], min(c.fin, dernier+1))
-	lue = lue && c.lectureAttribuable(cle, ecriture.US)
+	ecriture, lue := c.ecritureLue(cle)
 	lus := false
 	for _, t := range c.vehicules.trous[cle] {
 		tag, coups, aRafale := armeQuiPese(coupsParArme(rafales, axe, t.depuis, t.jusque))
@@ -200,28 +202,53 @@ func (c *compteurDeTirs) compterLesVehiculesDe(cle string) {
 	}
 }
 
+// ecritureLue rend l'ecriture du compteur que la regle 1 lit pour le joueur `cle` : la derniere lisible faite au plus tard a son dernier
+// tir ecrit, quand ses tours ne peuvent venir que d'une seule de ces armes ; faux sinon (cf. l'en-tete).
+func (c *compteurDeTirs) ecritureLue(cle string) (objectives.ShotsFiredWrite, bool) {
+	lisible := func(us uint64) bool { return !c.dansUnTrouARafale(cle, us) }
+	e, lue := derniereEcriture(c.in.TirsDuTableau[cle], min(c.fin, c.dernier[cle]+1), lisible)
+	if !lue || !c.lectureAttribuable(cle, e.US) {
+		return e, false
+	}
+	return e, len(coupsParArme(c.vehicules.rafales[cle], c.r.axe, 0, e.US)) == 1
+}
+
+// dansUnTrouARafale dit que l'instant `us` tombe dans un trou de numerotation du joueur `cle` ou une rafale de ces armes a deja tire : le
+// compteur ecrit alors des coups de ce trou que le bilan ne compte qu'a sa fermeture.
+func (c *compteurDeTirs) dansUnTrouARafale(cle string, us uint64) bool {
+	for _, t := range c.vehicules.trous[cle] {
+		if t.depuis < us && us < t.jusque && len(coupsParArme(c.vehicules.rafales[cle], c.r.axe, t.depuis, us)) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // lectureAttribuable dit que les tours que le compteur ecrit a l'instant `us` ne peuvent venir que de ces armes : le joueur n'a tire avant
-// lui aucune rafale d'une autre arme, ni, sans la couche des projectiles crees, aucun tir du Marteau (cf. l'en-tete).
+// lui aucune rafale d'une autre arme, n'a tenu ni le Rayon que la passe des munitions comptera, ni, sans la couche des projectiles crees,
+// le Marteau qu'elle comptera (cf. l'en-tete).
 func (c *compteurDeTirs) lectureAttribuable(cle string, us uint64) bool {
 	if debut, vu := c.vehicules.autres[cle]; vu && debut <= us {
 		return false
 	}
-	if c.in.CreationsLues {
-		return true
+	m := c.in.munitions[cle]
+	if m.aRayon && m.rayon <= us {
+		return false
 	}
-	return c.armes[cle].tirsJusqua(us, func(tag uint32) bool {
-		role, ok := precisionrules.RoleDeLArme(tag)
-		return !ok || role != precisionrules.RoleMarteau
-	}) == 0
+	return c.in.CreationsLues || !m.aMarteau || m.marteau > us
 }
 
-// derniereEcriture rend la derniere ecriture du compteur de tirs avant l'instant `avant` qui ne descend sous aucune ecriture d'avant (une
-// valeur plus basse est une emission hors d'ordre) ; faux sans ecriture.
-func derniereEcriture(ecritures []objectives.ShotsFiredWrite, avant uint64) (objectives.ShotsFiredWrite, bool) {
+// derniereEcriture rend la derniere ecriture du compteur de tirs avant l'instant `avant` que `lisible` admet et qui ne descend sous aucune
+// ecriture d'avant (une valeur plus basse est une emission hors d'ordre) ; faux sans ecriture.
+func derniereEcriture(ecritures []objectives.ShotsFiredWrite, avant uint64, lisible func(uint64) bool) (objectives.ShotsFiredWrite, bool) {
 	var e objectives.ShotsFiredWrite
-	lue := false
+	lue, haut := false, int64(-1)
 	for _, w := range ecritures {
-		if w.US < avant && (!lue || w.Shots >= e.Shots) {
+		if w.US >= avant || w.Shots < haut {
+			continue
+		}
+		haut = w.Shots
+		if lisible(w.US) {
 			e, lue = w, true
 		}
 	}

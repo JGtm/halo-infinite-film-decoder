@@ -154,6 +154,9 @@ type HitInput struct {
 	// que l'assemblage pose quand le statborg est lu et que ses entrees nomment les lignes ; nil sinon. Elles disent les tours de la
 	// numerotation que les rafales du Ghost, de la Banshee et du Chopper ont perdus (bilan_vehicules.go).
 	TirsDuTableau map[string][]objectives.ShotsFiredWrite
+	// munitions : par xuid, depuis quand la passe des munitions lit le Rayon et le Marteau ([assemblage.munitionsTenuesParJoueur]) ; ces
+	// tirs ne sont pas encore au bilan quand la regle des vehicules lit le compteur (bilan_vehicules.go).
+	munitions map[string]munitionsTenues
 }
 
 // HitCoverage dit ce que le calque a lu, publié et écarté.
@@ -469,7 +472,11 @@ func (a *assemblage) poserLesTouches() {
 	if res := entryResolverOf(a.opt); res != nil && a.opt.Score != nil {
 		in.TirsDuTableau = res.ShotsFiredWrites(a.opt.Score.Records)
 	}
-	hits, damages, stats, horsPiste, cov := buildHits(in, a.tirsDuCombat(), a.doc.Roster, a.doc.Tracks, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
+	axe := axeDeFrames{a.origin, a.step, a.doc.FrameCount}
+	if in.TirsDuTableau != nil {
+		in.munitions = a.munitionsTenuesParJoueur(axe)
+	}
+	hits, damages, stats, horsPiste, cov := buildHits(in, a.tirsDuCombat(), a.doc.Roster, a.doc.Tracks, axe)
 	a.doc.Hits, a.doc.Damage, a.doc.ShotStats, a.doc.OffUnitDamage = hits, damages, stats, horsPiste
 	a.doc.Coverage.Hits = &cov
 }
