@@ -11,6 +11,8 @@ package replay
 //   - MARTEAU, REPLI : quand la couche des projectiles crees n'est pas lue, un coup use un dixieme de la batterie (la jauge consommee monte
 //     de 0,10) et vaut 21 tirs ; le compte est approximatif. Quand la couche est lue, le compte des projectiles secondaires crees fait foi.
 //
+// Comme les tirs ecrits et les touches, rien n'est compte a partir de la fin du match (la queue du film retranchee).
+//
 // L'arme d'un emplacement a un instant se lit sur ce que le film ecrit pour lui (dotation de naissance, changements d'arme, image-cle
 // admise, creation du corps), jamais sur une table ni sur une proximite de temps.
 
@@ -235,17 +237,19 @@ func xuidsParSlot(doc *ReplayDocument) map[uint32]string {
 	return xuids
 }
 
-// lireLesMunitions range par xuid ce que `ammoReads[]` donne, sous la regle de l'en-tete.
+// lireLesMunitions range par xuid ce que `ammoReads[]` donne, sous la regle de l'en-tete. Une lecture faite a partir de la fin du match
+// ([axeDeFrames.finDuMatchUS]) n'est pas lue : l'API ne compte aucun tir apres elle.
 func lireLesMunitions(doc *ReplayDocument, ecrits etatsEcritsDesArmes) map[string]*tirsDesMunitions {
 	xuids := xuidsParSlot(doc)
 	emplacements := armesDesEmplacements(doc, ecrits)
+	fin := ecrits.axe.finDuMatchUS()
 	reads := slices.Clone(doc.AmmoReads)
 	slices.SortStableFunc(reads, func(a, b AmmoRead) int { return cmp.Or(cmp.Compare(a.Ms, b.Ms), cmp.Compare(a.T, b.T)) })
 	avant := map[cleDeLecture]*lecturePrecedente{}
 	out := map[string]*tirsDesMunitions{}
 	for _, r := range reads {
 		xuid, e := xuids[r.Slot], emplacements[r.Slot][r.W]
-		if xuid == "" || e == nil {
+		if xuid == "" || e == nil || ecrits.axe.origin+uint64(max(r.T, 0))*ecrits.axe.step >= fin { //nolint:gosec // frame positive
 			continue
 		}
 		tag, rangDeL, ok := e.a(r.T)

@@ -77,3 +77,46 @@ func TestLeRepliDuMarteauParLaBatterie(t *testing.T) {
 		t.Errorf("couche lue : %+v, la batterie ne doit pas compter", w)
 	}
 }
+
+// TestLesMunitionsApresLaFinDuMatchNeComptentPas : comme les tirs ecrits et les touches, une lecture du chargeur ou de la batterie faite a
+// partir de la fin du match ([axeDeFrames.finDuMatchUS], la queue du film retranchee) n'est pas comptee : l'API ne compte rien apres elle.
+// Axe de 300 frames de 33 ms : la fin du match tombe a la frame 71 ; le Rayon baisse de 3 avant elle et de 50 apres, le Marteau use un
+// dixieme de batterie avant elle et deux apres.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : compter les baisses ou les coups apres la fin ; compter une lecture apres la fin comme une lecture
+// du Rayon (un joueur qui n'a lu son Rayon qu'apres la fin perdrait son repli).
+func TestLesMunitionsApresLaFinDuMatchNeComptentPas(t *testing.T) {
+	rayon, marteau := "0xA0955E9E42C9679F", "0x841AC5E542C9679F"
+	reads := []AmmoRead{
+		{T: 10, Ms: 330, Slot: 600, W: 0, Mag: mag(100), Src: GrenadeSrcDelta}, {T: 12, Ms: 396, Slot: 600, W: 0, Mag: mag(97), Src: GrenadeSrcDelta},
+		{T: 72, Ms: 2376, Slot: 600, W: 0, Mag: mag(77), Src: GrenadeSrcDelta}, {T: 80, Ms: 2640, Slot: 600, W: 0, Mag: mag(47), Src: GrenadeSrcDelta},
+		{T: 10, Ms: 330, Slot: 600, W: 1, Gauge: jauge(0), Src: GrenadeSrcDelta}, {T: 12, Ms: 396, Slot: 600, W: 1, Gauge: jauge(0.10), Src: GrenadeSrcDelta},
+		{T: 75, Ms: 2475, Slot: 600, W: 1, Gauge: jauge(0.30), Src: GrenadeSrcDelta},
+	}
+	assemble := func(reads []AmmoRead, armes []WeaponStat) *assemblage {
+		a := assemblageDeMunitions(false, reads, armes)
+		a.doc.WeaponChanges = nil // le Rayon reste en main jusqu a la fin du film
+		a.origin, a.step, a.doc.FrameCount = 0, 33_000, 300
+		a.ajusterLesTirsParLesMunitions()
+		return a
+	}
+	tirs := func(a *assemblage, id string) (int, int, bool) {
+		for _, w := range a.doc.ShotStats[0].Weapons {
+			if w.Weapon == id {
+				return w.Shots, w.ShotsApprox, true
+			}
+		}
+		return 0, 0, false
+	}
+	a := assemble(reads, nil)
+	if n, _, _ := tirs(a, rayon); n != 3 {
+		t.Errorf("Rayon : %d tirs, attendu 3 (les 50 baisses apres la fin ne comptent pas)", n)
+	}
+	if n, _, _ := tirs(a, marteau); n != 21 {
+		t.Errorf("Marteau : %d tirs, attendu 21 (un coup avant la fin, deux apres)", n)
+	}
+	a = assemble(reads[2:4], []WeaponStat{{Weapon: rayon, Shots: 7, ShotsApprox: 7}})
+	if n, approx, _ := tirs(a, rayon); n != 7 || approx != 7 {
+		t.Errorf("Rayon lu seulement apres la fin : %d tirs (%d approximatifs), le repli (7, approximatif) devait rester", n, approx)
+	}
+}
