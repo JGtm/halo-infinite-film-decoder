@@ -99,11 +99,8 @@ type ShotStat struct {
 	Hits     int `json:"hits"`
 	// Coverage vaut les tirs écrits des armes ordinaires sur leurs tirs comptés, et non ShotEvents / Shots : une arme ordinaire est une arme
 	// à un projectile par tir, tous écrits ; le Rayon, l'Épée, le Calcineur et les armes à projectiles créés n'y sont pas, leur compte ne se
-	// comparant pas aux tirs écrits. Duplicates vaut les messages de dégât d'arme que les règles de touche examinent, sur les touches distinctes de cette
-	// même population : une répétition que la règle de groupe attend (plombs, explosions, groupes, Marteau : une touche par clé) n'y compte pas,
-	// la même touche directe écrite deux fois (même auteur, unité et instant) y compte comme un doublon, sauf la paire exacte d'une arme qui l'écrit ainsi (`precisionrules.PaireAttendue` : le Rayon de Sentinelle), dont le deuxième message est une touche distincte ; aucun coefficient de cible ni de mode
-	// (Messages et Hits n'en sont pas le quotient). Zéro quand leur dénominateur
-	// l'est : un joueur sans arme ordinaire a une couverture de 0.
+	// comparant pas aux tirs écrits. Duplicates vaut Messages / Hits. Zéro quand leur dénominateur l'est : un joueur sans arme ordinaire a
+	// une couverture de 0.
 	// DamageDealt et DamageTaken sont les points de dégât infligés à d autres joueurs ou à des bots (hors soi-même) et subis, au dixième près
 	// (cf. document_damage.go) ; ils couvrent TOUT le film, alors que `damage[]` ne porte que l instant tenant dans l axe ; Sufficient les couvre aussi.
 	DamageDealt float64 `json:"damageDealt"`
@@ -124,10 +121,6 @@ type ShotStat struct {
 	// ecritsOrdinaires et tirsOrdinaires sont les tirs écrits et les tirs comptés des armes ordinaires du joueur : le numérateur et le
 	// dénominateur de Coverage. Hors du document ; les munitions ne corrigent que des armes à rôle, ils restent justes au recalcul.
 	ecritsOrdinaires, tirsOrdinaires int
-	// messagesDuCompte et touchesDistinctes sont le numerateur et le denominateur de Duplicates : les messages de degat d arme que les regles de
-	// touche examinent (touches_regles.go), et ceux d entre eux qui ne repetent pas un message deja compte. Une seule population, sans
-	// coefficient. Hors du document.
-	messagesDuCompte, touchesDistinctes int
 }
 
 // HitInput est ce que l'assemblage reçoit des dégâts : les messages `damage_aftermath` lus dans le film et le

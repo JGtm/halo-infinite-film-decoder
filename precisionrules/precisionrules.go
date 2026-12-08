@@ -112,7 +112,9 @@ func RoleDeLArme(tag uint32) (Role, bool) {
 }
 
 // PaireAttendue dit que l'arme de tag `weap` donne ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme
-// instant) : les deux messages sont deux touches, la paire n'est pas un doublon.
+// instant) : les deux messages sont deux touches, la paire n'est pas un doublon. Le rapport des doublons (`shotStats[].duplicates`) ne s'en
+// sert plus : il a repris la forme de la v1.9.1, les messages sur les touches. La fonction et la section `paire` restent publiques, comme
+// donnee de l'arme.
 func PaireAttendue(tag uint32) bool { return regles.paires[tag] }
 
 // ProjectileDe rend ce que le type de projectile cree `tag` est a son arme, ou faux quand il n'est a aucun role.

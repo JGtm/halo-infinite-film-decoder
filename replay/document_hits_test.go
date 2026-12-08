@@ -133,7 +133,7 @@ func TestLeBilanDeTirsDitSiLesDonneesSuffisent(t *testing.T) {
 		degatDeTest(instantDeLaFrame(5), effetArme, 0, 5), // A : 1 touche
 		degatDeTest(instantDeLaFrame(5), effetArme, 1, 5), // B : 2 touches, 2 messages
 		degatDeTest(instantDeLaFrame(6), effetArme, 1, 5),
-		degatDeTest(instantDeLaFrame(7), effetArme, 2, 5), // C : 1 touche écrite en 2 messages, doublons 2,0 (hors regle de groupe : un doublon)
+		degatDeTest(instantDeLaFrame(7), effetArme, 2, 5), // C : 1 touche écrite en 2 messages, doublons 2,0
 		degatDeTest(instantDeLaFrame(7), effetArme, 2, 5),
 	}
 	_, _, stats, _, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, fire, roster, pistes, axe)
@@ -141,15 +141,15 @@ func TestLeBilanDeTirsDitSiLesDonneesSuffisent(t *testing.T) {
 		return []WeaponStat{{Weapon: "0x0000000000000001", Shots: tirs, Hits: touches}}
 	}
 	want := []ShotStat{
-		{XUID: xuidA, Shots: 9, ShotEvents: 4, Messages: 1, Hits: 1, Coverage: 4.0 / 9.0, Duplicates: 1, Weapons: arme(9, 1), ecritsOrdinaires: 4, tirsOrdinaires: 9, messagesDuCompte: 1, touchesDistinctes: 1},
-		{XUID: xuidB, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3, messagesDuCompte: 2, touchesDistinctes: 2},
-		{XUID: xuidC, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 2, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3, messagesDuCompte: 2, touchesDistinctes: 1},
+		{XUID: xuidA, Shots: 9, ShotEvents: 4, Messages: 1, Hits: 1, Coverage: 4.0 / 9.0, Duplicates: 1, Weapons: arme(9, 1), ecritsOrdinaires: 4, tirsOrdinaires: 9},
+		{XUID: xuidB, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3},
+		{XUID: xuidC, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3},
 	}
 	if !reflect.DeepEqual(stats, want) {
 		t.Errorf("bilan %+v, attendu %+v", stats, want)
 	}
-	if cov.Players != 3 || cov.Sufficient != 1 {
-		t.Errorf("couverture : %d joueur(s) dont %d suffisant(s), attendu 3 et 1", cov.Players, cov.Sufficient)
+	if cov.Players != 3 || cov.Sufficient != 2 {
+		t.Errorf("couverture : %d joueur(s) dont %d suffisant(s), attendu 3 et 2", cov.Players, cov.Sufficient)
 	}
 }
 
@@ -376,15 +376,13 @@ func TestLAuteurDUnMessageEstLeJoueurDeSonUnite(t *testing.T) {
 	}
 }
 
-// TestLesDoublonsComptentLaMemePopulationDeMessages : le rapport des doublons divise les messages du compte (ceux que les regles de touche
-// examinent) par les touches DISTINCTES de cette meme population, jamais par la somme des touches ponderees : un joueur qui frappe beaucoup
-// d'objets (coefficient inferieur a 1) n'a aucun doublon ; des plombs repetes dans la meme trame sont une repetition que la regle de groupe attend, pas un doublon ; un coup
-// direct hors groupe ecrit deux fois (meme auteur, unite et instant) en est un. Le mode
-// (`RandomStarts`) ne change pas le verdict d'un joueur sans coefficient de groupe.
+// TestLesDoublonsSontLesMessagesSurLesTouches : le rapport des doublons est celui de la v1.9.1, `Messages / Hits` du joueur, sur les memes
+// cas que la regle de la v1.9.2 avait changes : des coups sur un objet (coefficient inferieur a 1), des plombs repetes dans la meme trame, un
+// coup direct ecrit deux fois, la paire exacte du Rayon de Sentinelle et sa troisieme ecriture, dans les deux modes (`RandomStarts`).
 //
-// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : diviser par les touches ponderees ; compter la repetition d'un message de groupe (plombs) comme un doublon ; ne pas compter un coup direct ecrit deux fois ; compter les
-// messages sur soi.
-func TestLesDoublonsComptentLaMemePopulationDeMessages(t *testing.T) {
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : diviser par les touches distinctes d'une autre population ; ecarter la repetition des plombs ou la
+// paire du Rayon du numerateur ; oublier le coefficient de cible du denominateur.
+func TestLesDoublonsSontLesMessagesSurLesTouches(t *testing.T) {
 	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
 	roster := rosterDesActions()
 	pistes := []Track{pisteDeLaTouche(5, xuidD, 0, finDesActions-1)} // la victime n'est aucun des tireurs ; l'unite 9 n'a aucune piste : un objet
@@ -394,82 +392,29 @@ func TestLesDoublonsComptentLaMemePopulationDeMessages(t *testing.T) {
 			fire = append(fire, tirDeTest(joueur, uint8(n), instantDeLaFrame(n), 1))
 		}
 	}
+	fire = append(fire, tirDeTest(2, 4, instantDeLaFrame(4), armeRayonBilan))      // C tient le Rayon quand il touche
 	degats := []grammar.DegatLu{degatDeTest(instantDeLaFrame(5), effetArme, 0, 5)} // A : un coup sur un bipede...
-	for i := range 6 {                                                             // ...et six coups directs sur un objet (0,7 chacun)
+	for i := range 6 {                                                             // ...et six coups directs sur un objet
 		degats = append(degats, degatDeTest(instantDeLaFrame(6+i), effetArme, 0, 9))
 	}
-	for range 3 { // B : les memes plombs, trois fois dans la meme trame
+	for range 3 { // B : les memes plombs, trois fois dans la meme trame, puis le meme coup direct ecrit deux fois
 		degats = append(degats, degatDeTest(instantDeLaFrame(5), effetPlombs, 1, 5))
 	}
-	for range 2 { // C : le meme coup direct ecrit deux fois
+	degats = append(degats, degatDeTest(instantDeLaFrame(8), effetArme, 1, 5), degatDeTest(instantDeLaFrame(8), effetArme, 1, 5))
+	for range 3 { // C (Rayon) : trois ecritures du meme coup
 		degats = append(degats, degatDeTest(instantDeLaFrame(5), effetArme, 2, 5))
 	}
 	for _, aleatoire := range []bool{false, true} {
 		in := HitInput{Read: true, RandomStarts: aleatoire, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}
 		_, _, stats, _, _ := buildHits(in, fire, roster, pistes, axe)
-		var a, b, c *ShotStat
-		for i := range stats {
-			switch stats[i].XUID {
-			case xuidA:
-				a = &stats[i]
-			case xuidB:
-				b = &stats[i]
-			case xuidC:
-				c = &stats[i]
+		if len(stats) != 3 {
+			t.Fatalf("RandomStarts %v : bilan %+v, trois fiches attendues", aleatoire, stats)
+		}
+		for _, s := range stats {
+			if s.Hits == 0 || s.Messages == 0 || s.Duplicates != float64(s.Messages)/float64(s.Hits) {
+				t.Errorf("RandomStarts %v, %s : doublons %.4f pour %d messages et %d touches, attendu Messages / Hits", aleatoire, s.XUID,
+					s.Duplicates, s.Messages, s.Hits)
 			}
 		}
-		if a == nil || b == nil || c == nil {
-			t.Fatalf("RandomStarts %v : bilan %+v, fiches A et B attendues", aleatoire, stats)
-		}
-		if a.Duplicates != 1 || !a.Sufficient {
-			t.Errorf("RandomStarts %v, A (un bipede, six objets) : doublons %.2f, suffisant %v, attendu 1 et vrai", aleatoire, a.Duplicates, a.Sufficient)
-		}
-		if b.Duplicates != 1 || !b.Sufficient {
-			t.Errorf("RandomStarts %v, B (trois fois les memes plombs) : doublons %.2f, suffisant %v, attendu 1 et vrai", aleatoire, b.Duplicates, b.Sufficient)
-		}
-		if c.Duplicates != 2 || c.Sufficient {
-			t.Errorf("RandomStarts %v, C (un coup direct ecrit deux fois) : doublons %.2f, suffisant %v, attendu 2 et faux", aleatoire, c.Duplicates, c.Sufficient)
-		}
-	}
-}
-
-// TestLaPaireDuRayonNEstPasUnDoublon : le Rayon de Sentinelle ecrit ses coups directs par paires exactes (meme effet, meme victime, meme instant) ;
-// la deuxieme ecriture est une touche distincte, declaree dans `regles.tsv` (section `paire`). Une paire d'une autre arme reste un doublon, et une
-// troisieme ecriture du Rayon aussi.
-//
-// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : compter la paire du Rayon comme doublon ; etendre la paire a toutes les armes ; accepter une troisieme
-// ecriture ; reconnaitre le Rayon par un identifiant ecrit dans le code.
-func TestLaPaireDuRayonNEstPasUnDoublon(t *testing.T) {
-	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
-	roster := rosterDesActions()
-	pistes := []Track{pisteDeLaTouche(5, xuidD, 0, finDesActions-1)}
-	var fire []grammar.FireEvent
-	for _, joueur := range []int{0, 1, 2} {
-		for n := 1; n <= 3; n++ {
-			fire = append(fire, tirDeTest(joueur, uint8(n), instantDeLaFrame(n), 1))
-		}
-	}
-	fire = append(fire, tirDeTest(0, 4, instantDeLaFrame(4), armeRayonBilan)) // A tient le Rayon quand il touche
-	var degats []grammar.DegatLu
-	for _, joueur := range []int8{0, 1} { // A (Rayon) et B (arme ordinaire) : une paire exacte
-		degats = append(degats, degatDeTest(instantDeLaFrame(5), effetArme, joueur, 5), degatDeTest(instantDeLaFrame(5), effetArme, joueur, 5))
-	}
-	for range 3 { // C (Rayon) : trois ecritures, la troisieme est un doublon
-		degats = append(degats, degatDeTest(instantDeLaFrame(5), effetArme, 2, 5))
-	}
-	fire = append(fire, tirDeTest(2, 4, instantDeLaFrame(4), armeRayonBilan))
-	_, _, stats, _, _ := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, fire, roster, pistes, axe)
-	duplicates := map[string]float64{}
-	for _, s := range stats {
-		duplicates[s.XUID] = s.Duplicates
-	}
-	if duplicates[xuidA] != 1 {
-		t.Errorf("A (paire du Rayon) : doublons %.2f, attendu 1", duplicates[xuidA])
-	}
-	if duplicates[xuidB] != 2 {
-		t.Errorf("B (paire d'une autre arme) : doublons %.2f, attendu 2", duplicates[xuidB])
-	}
-	if duplicates[xuidC] != 1.5 {
-		t.Errorf("C (trois ecritures du Rayon) : doublons %.2f, attendu 1,5 (3 messages, 2 touches)", duplicates[xuidC])
 	}
 }

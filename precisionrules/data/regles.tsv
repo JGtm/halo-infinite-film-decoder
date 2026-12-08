@@ -9,7 +9,7 @@
 #
 # colonnes : section<TAB>cle<TAB>valeur<TAB>ajuste<TAB>portee<TAB>statut<TAB>note
 #   section `arme`       : cle = tag `weap` (8 chiffres hexadecimaux), valeur = role de l arme dans le compte des tirs
-#   section `paire`      : cle = tag `weap`, valeur = 2 : l arme ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme instant) ; les deux messages sont deux touches, la paire n est pas un doublon
+#   section `paire`      : cle = tag `weap`, valeur = 2 : l arme ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme instant) ; les deux messages sont deux touches, la paire n est pas un doublon ; le rapport des doublons ne s en sert plus (forme de la v1.9.1, messages sur touches)
 #   section `projectile` : cle = tag `proj` (8 chiffres hexadecimaux), valeur = `role:nature` du projectile cree
 # date=2026-12-06
 arme	a0955e9e	rayon			physique	Rayon de Sentinelle : aucun tir ecrit, le chargeur baisse d'une cartouche par coup
