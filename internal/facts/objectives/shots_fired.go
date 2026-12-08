@@ -17,8 +17,8 @@ import (
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
-// ShotsFired est l'emplacement du compteur « tirs tires » : composant 6, valeur B.
-var ShotsFired = StatComponent{Comp: 6, SideB: true}
+// composantDesTirs est le composant du tableau des scores qui porte le compteur « tirs tires » de l API, en valeur B.
+const composantDesTirs = 6
 
 // ShotsFiredWrite est une ecriture du compteur de tirs d'un joueur : son instant sur l'horloge des paquets (microsecondes) et la
 // valeur ecrite.
@@ -27,14 +27,14 @@ type ShotsFiredWrite struct {
 	Shots int64
 }
 
-// ShotsFiredWrites rend, par xuid, les ecritures du compteur de tirs de la premiere manche ([ShotsFired]), dans l'ordre des instants.
+// ShotsFiredWrites rend, par xuid, les ecritures du compteur de tirs de la premiere manche (composant [composantDesTirs], valeur B), dans l'ordre des instants.
 // Le joueur d'une ligne est celui que ses entrees et ses plages de listage nomment a l'instant de l'ecriture ([EntryResolver.Holder]) ;
 // une ligne que personne ne tient, une ligne d'equipe et une valeur negative (emission mal alignee) ne donnent rien.
 func (r *EntryResolver) ShotsFiredWrites(recs []types.StatRecord) map[string][]ShotsFiredWrite {
 	debut := RoundStartsMS(recs)[0]
 	out := map[string][]ShotsFiredWrite{}
 	for _, rec := range recs {
-		v, ok := rec.Comps[ShotsFired.Comp]
+		v, ok := rec.Comps[composantDesTirs]
 		if !ok || rec.Round != 0 || IsTeamSlot(rec.Slot) || v.B < 0 {
 			continue
 		}
