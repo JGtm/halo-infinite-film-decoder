@@ -847,7 +847,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : 5824a67e7a6e
+coverage : 5fab5e548b25
 coverage.shots : 2870a17690f2
 coverage.shots.available : 1476 · 826958d9ae5a
 coverage.shots.attached : 1362 · a2cdc3e5a34c
@@ -1674,10 +1674,10 @@ coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
 coverage.fallbacks : n=13 · 7e4e9916a0f9
-coverage.decoder : 72332a2f2701
+coverage.decoder : ec8efd16c7b1
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
-coverage.decoder.grammarRev : "grammar-2026-12-07" · a7b0c8fb7700
+coverage.decoder.grammarRev : "grammar-2026-12-08" · ecbb13578982
 coverage.decoder.killsourceRev : "killsource-2026-11-10" · 85b5ff61a8f8
 coverage.decoder.objectivesRev : "objectives-2026-11-29" · bee954eabf3b
 coverage.decoder.build : "" · 12ae32cb1ec0
@@ -1724,5 +1724,5 @@ identity.coverage.filmTable.accord : 23 · 535fa30d7e25
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 1 · 6b86b273ff34
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=58 · 190e947887ad
+layers : n=58 · 1bc7a9bb7f0d
 
