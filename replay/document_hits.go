@@ -101,7 +101,7 @@ type ShotStat struct {
 	// à un projectile par tir, tous écrits ; le Rayon, l'Épée, le Calcineur et les armes à projectiles créés n'y sont pas, leur compte ne se
 	// comparant pas aux tirs écrits. Duplicates vaut les messages de dégât d'arme que les règles de touche examinent, sur les touches distinctes de cette
 	// même population : une répétition que la règle de groupe attend (plombs, explosions, groupes, Marteau : une touche par clé) n'y compte pas,
-	// la même touche directe écrite deux fois (même auteur, unité et instant) y compte comme un doublon ; aucun coefficient de cible ni de mode
+	// la même touche directe écrite deux fois (même auteur, unité et instant) y compte comme un doublon, sauf la paire exacte d'une arme qui l'écrit ainsi (`precisionrules.PaireAttendue` : le Rayon de Sentinelle), dont le deuxième message est une touche distincte ; aucun coefficient de cible ni de mode
 	// (Messages et Hits n'en sont pas le quotient). Zéro quand leur dénominateur
 	// l'est : un joueur sans arme ordinaire a une couverture de 0.
 	// DamageDealt et DamageTaken sont les points de dégât infligés à d autres joueurs ou à des bots (hors soi-même) et subis, au dixième près

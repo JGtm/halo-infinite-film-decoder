@@ -182,7 +182,7 @@ func (c *compteurDeTouches) compterLeMessage(cle string, bot, ok bool, d grammar
 	if !c.parRegle {
 		k := cleDeTouche{int(d.Joueur), d.Victime, d.TS}
 		c.directes[k]++
-		if c.directes[k] > 1 && !(c.directes[k] == 2 && c.paireAttendue(d, tireur)) {
+		if c.directes[k] > 1 && (c.directes[k] != 2 || !c.paireAttendue(d, tireur)) {
 			return
 		}
 	}
