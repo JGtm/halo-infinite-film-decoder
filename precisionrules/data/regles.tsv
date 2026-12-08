@@ -20,6 +20,9 @@ arme	230447b1	cremateur			physique	Cremateur : un tir par projectile cree, prima
 arme	80977ba5	dechiqueteur			physique	Dechiqueteur : un tir par projectile cree
 arme	c3542946	plasma			physique	Pistolet a plasma : un tir par projectile cree quand le tir en cree, sinon un
 arme	2ac9c2ff	multi			physique	Calcineur : tirs ecrits fois les projectiles par tir du canon
+arme	00015435	vehicule			physique	Ghost : aucun tir ecrit ; tours de 256 lus sur le compteur de tirs du tableau des scores, sinon cadence de la table (7,5 tirs/s ; mesure du 2026-12-08 contre le compteur ecrit : 0,251 tir par image de 1/30 s pour 0,250)
+arme	0000aa68	vehicule			physique	Banshee : aucun tir ecrit ; meme regle (8 tirs/s ; mesure : 0,266 tir par image pour 0,267)
+arme	b40e9618	vehicule			physique	Chopper : aucun tir ecrit ; meme regle (4 tirs/s ; mesure : 0,136 tir par image pour 0,133)
 paire	a0955e9e	2			physique	Rayon de Sentinelle : deux messages identiques par touche (decision du 2026-12-08, deux touches a l API)
 projectile	7d4f5d49	marteau:secondaire			physique	Marteau, secondaire de la famille A
 projectile	3ada37b4	marteau:secondaire			physique	Marteau, secondaire de la famille A

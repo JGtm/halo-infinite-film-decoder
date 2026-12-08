@@ -51,6 +51,7 @@ import (
 	"slices"
 
 	"github.com/JGtm/halo-infinite-film-decoder/damageeffects"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/objectives"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
@@ -149,6 +150,10 @@ type HitInput struct {
 	// `offUnitDamage[]`.
 	Objects     []types.ObjectCreation
 	ObjectStats types.ObjectCreationStats
+	// TirsDuTableau : par xuid, les ecritures du compteur de tirs du tableau des scores ([objectives.EntryResolver.ShotsFiredWrites]),
+	// que l'assemblage pose quand le statborg est lu et que ses entrees nomment les lignes ; nil sinon. Elles disent les tours de la
+	// numerotation que les rafales du Ghost, de la Banshee et du Chopper ont perdus (bilan_vehicules.go).
+	TirsDuTableau map[string][]objectives.ShotsFiredWrite
 }
 
 // HitCoverage dit ce que le calque a lu, publié et écarté.
@@ -461,6 +466,9 @@ func (a *assemblage) poserLesTouches() {
 	in.Vehicles = a.doc.Vehicles
 	in.Creations, in.CreationsLues, in.Bursts = a.doc.ProjectileCreations, a.opt.ProjectileCreations.Stats.Scanned, a.doc.Bursts
 	in.RandomStarts = a.opt.RandomStarts
+	if res := entryResolverOf(a.opt); res != nil && a.opt.Score != nil {
+		in.TirsDuTableau = res.ShotsFiredWrites(a.opt.Score.Records)
+	}
 	hits, damages, stats, horsPiste, cov := buildHits(in, a.tirsDuCombat(), a.doc.Roster, a.doc.Tracks, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
 	a.doc.Hits, a.doc.Damage, a.doc.ShotStats, a.doc.OffUnitDamage = hits, damages, stats, horsPiste
 	a.doc.Coverage.Hits = &cov

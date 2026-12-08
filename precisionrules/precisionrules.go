@@ -42,6 +42,9 @@ const (
 	RolePlasma Role = "plasma"
 	// RoleMultiProjectile : tirs ecrits fois les projectiles par tir du canon ([weaponcanon]).
 	RoleMultiProjectile Role = "multi"
+	// RoleVehicule : arme de vehicule a tir continu qui n ecrit aucun tir ; les tours de 256 que la numerotation perd se lisent sur le
+	// compteur de tirs du tableau des scores, a defaut a la cadence de l arme.
+	RoleVehicule Role = "vehicule"
 )
 
 // Nature est la place d'un projectile cree dans le tir de son arme.
@@ -264,7 +267,7 @@ func (t *table) ligneDePaire(f []string, tag uint32) error {
 // roleConnu rend le role de ce nom.
 func roleConnu(nom string) (Role, bool) {
 	switch r := Role(nom); r {
-	case RoleRayon, RoleEpee, RoleMarteau, RoleCremateur, RoleDechiqueteur, RolePlasma, RoleMultiProjectile:
+	case RoleRayon, RoleEpee, RoleMarteau, RoleCremateur, RoleDechiqueteur, RolePlasma, RoleMultiProjectile, RoleVehicule:
 		return r, true
 	}
 	return "", false

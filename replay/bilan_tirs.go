@@ -21,6 +21,8 @@ package replay
 //   - une arme dont le film ecrit les projectiles crees (Cremateur, Dechiqueteur, Marteau) compte un tir par projectile cree
 //     (bilan_creations.go) ; le Pistolet a plasma compte un tir par projectile cree quand le tir en cree, sinon un ;
 //   - l'Epee n'a aucun tir ;
+//   - le Ghost, la Banshee et le Chopper (aucun tir ecrit) : les tours de 256 que leurs rafales font perdre a la numerotation, lus sur le
+//     compteur de tirs du tableau des scores puis estimes a la cadence, et leurs rafales apres le dernier tir ecrit (bilan_vehicules.go) ;
 //   - aucun tir ecrit apres le debut de la queue du film ([axeDeFrames.finDuMatchUS]) : l'API ne le compte pas.
 //
 // CE QUI EST APPROXIMATIF EST DIT. Une regle qui repose sur un repli (les rafales a defaut du chargeur, la batterie du Marteau a
@@ -212,13 +214,17 @@ type compteurDeTirs struct {
 	// dernier est l'instant du dernier evenement de chaque joueur : un saut de numerotation s'etend de la depuis l'evenement qui le revele.
 	dernier map[string]uint64
 	rayons  map[string][]intervalleDeRafale
+	// vehicules suit les joueurs qui tirent au Ghost, a la Banshee ou au Chopper (bilan_vehicules.go).
+	vehicules suiviDesVehicules
 }
 
 // compterLesTirs ajoute au bilan les tirs ecrits et la numerotation des tirs de chaque joueur, par arme, puis applique les regles par
 // arme que la numerotation ne suffit pas a donner (cf. l'en-tete du fichier).
 func compterLesTirs(fire []grammar.FireEvent, r resolveurDeTouches, in HitInput, bilan bilanDesTirs, armes armesDuBilan) {
 	c := &compteurDeTirs{r: r, in: in, bilan: bilan, armes: armes, fin: r.axe.finDuMatchUS(),
-		numeros: map[string]*numerotationDuTireur{}, dernier: map[string]uint64{}, rayons: rafalesDuRayon(in.Bursts, r)}
+		numeros: map[string]*numerotationDuTireur{}, dernier: map[string]uint64{}, rayons: rafalesDuRayon(in.Bursts, r),
+		vehicules: suiviDesVehicules{rafales: rafalesDesVehicules(in.Bursts, r), trous: map[string][]trouDeVehicule{},
+			positions: map[string][]positionDatee{}}}
 	// LA NUMEROTATION EST CELLE D UN JOUEUR, pas celle d un index : deux humains successifs sur le meme index (un remplacant) ont chacun la leur,
 	// et le saut du premier numero du remplacant ne se compte pas contre le dernier du partant.
 	tries := slices.Clone(fire)
@@ -228,6 +234,7 @@ func compterLesTirs(fire []grammar.FireEvent, r resolveurDeTouches, in HitInput,
 			c.unTir(e)
 		}
 	}
+	c.compterLesVehicules()
 	c.appliquerLesRoles()
 }
 
@@ -246,6 +253,7 @@ func (c *compteurDeTirs) unTir(e grammar.FireEvent) {
 	s := c.bilan.fiche(cle, bot, c.r, e.FilmIndex)
 	s.ShotEvents++
 	n := c.numeros[cle].saut(int(e.FireNumber), e.Unit.Slot, e.TimestampUS)
+	c.vehicules.noter(cle, c.dernier[cle], e.TimestampUS, n-1, c.numeros[cle].position)
 	if trou := n - 1; trou > 0 && c.rayons[cle] != nil && recouvre(c.rayons[cle], c.dernier[cle], e.TimestampUS) {
 		rayon := c.armes.arme(cle, rayonDuCatalogue())
 		rayon.shots += trou
