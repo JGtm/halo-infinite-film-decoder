@@ -721,7 +721,7 @@ première : t=960 xuid=2742063072864889 killPersonalScore 100 cible="25433722343
   2603004317949713 : 300 tir(s) dont 60 écrit(s) · 109 message(s) · 101 touche(s) · couverture 1.00 · doublons 1.08 · infligé 4289.6 · subi 2661.1 · suffisant true
   2603225103667623 : 222 tir(s) dont 95 écrit(s) · 123 message(s) · 105 touche(s) · couverture 0.99 · doublons 1.17 · infligé 2368.5 · subi 3620.3 · suffisant true
   2633090228607708 : 309 tir(s) dont 111 écrit(s) · 96 message(s) · 95 touche(s) · couverture 1.00 · doublons 1.01 · infligé 2619.3 · subi 3927.4 · suffisant true
-  2667725237021739 : 318 tir(s) dont 55 écrit(s) · 88 message(s) · 94 touche(s) · couverture 1.00 · doublons 0.94 · infligé 3576.4 · subi 2756.8 · suffisant true
+  2667725237021739 : 297 tir(s) dont 55 écrit(s) · 88 message(s) · 94 touche(s) · couverture 1.00 · doublons 0.94 · infligé 3576.4 · subi 2756.8 · suffisant true
   2709083604009238 : 127 tir(s) dont 61 écrit(s) · 53 message(s) · 56 touche(s) · couverture 0.98 · doublons 0.95 · infligé 2976.9 · subi 3959.5 · suffisant true
   2742063072864889 : 216 tir(s) dont 91 écrit(s) · 54 message(s) · 52 touche(s) · couverture 1.01 · doublons 1.04 · infligé 4212.1 · subi 3667.4 · suffisant true
   2812089420052706 : 117 tir(s) dont 39 écrit(s) · 47 message(s) · 38 touche(s) · couverture 0.95 · doublons 1.24 · infligé 3096.1 · subi 3026.7 · suffisant false
@@ -791,7 +791,7 @@ scoreActions : n=121 · cce62c41b115
 hits : n=549 · c43d82efac2e
 damage : n=867 · badbd83acd88
 offUnitDamage : n=31 · e4359f79bf6e
-shotStats : n=8 · 50754e4c73aa
+shotStats : n=8 · 040a17ffcb14
 reloads : n=0 · 74234e98afe7
 chatter : n=235 · fb9f3b9ca996
 announcements : n=105 · be3c28db5c7b
