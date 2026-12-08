@@ -151,9 +151,7 @@ func (c *compteurDeTouches) unMessage(d grammar.DegatLu) {
 	}
 	c.repete = false
 	valeur, approx, ok := c.valeurDeLaTouche(d, t, tireur, res, groupe, enGroupe, marteau)
-	if !bot && (ok || c.repete) {
-		c.compterLeMessage(cle, ok)
-	}
+	c.compterLeMessage(cle, bot, ok)
 	if !ok || valeur == 0 {
 		return
 	}
@@ -168,8 +166,12 @@ func (c *compteurDeTouches) unMessage(d grammar.DegatLu) {
 
 // compterLeMessage ajoute le message examine au rapport des doublons du joueur `cle` : un message du compte, et une touche distincte quand
 // ce n'est pas la repetition d'un message deja compte (`distinct`). La meme population des deux cotes : le rapport ne depend ni des
-// coefficients de cible et de mode, ni des messages que les regles ecartent (objets en zone, vehicules, soi, apres la coupure).
-func (c *compteurDeTouches) compterLeMessage(cle string, distinct bool) {
+// coefficients de cible et de mode, ni des messages que les regles ecartent (objets en zone, vehicules, soi, apres la coupure). Un bot
+// n'a pas de rapport ; un message ni compte ni repete n'entre pas dans le rapport.
+func (c *compteurDeTouches) compterLeMessage(cle string, bot, distinct bool) {
+	if bot || !distinct && !c.repete {
+		return
+	}
 	s := c.bilan.de(cle)
 	s.messagesDuCompte++
 	if distinct {
