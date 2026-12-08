@@ -432,3 +432,44 @@ func TestLesDoublonsComptentLaMemePopulationDeMessages(t *testing.T) {
 		}
 	}
 }
+
+// TestLaPaireDuRayonNEstPasUnDoublon : le Rayon de Sentinelle ecrit ses coups directs par paires exactes (meme effet, meme victime, meme instant) ;
+// la deuxieme ecriture est une touche distincte, declaree dans `regles.tsv` (section `paire`). Une paire d'une autre arme reste un doublon, et une
+// troisieme ecriture du Rayon aussi.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : compter la paire du Rayon comme doublon ; etendre la paire a toutes les armes ; accepter une troisieme
+// ecriture ; reconnaitre le Rayon par un identifiant ecrit dans le code.
+func TestLaPaireDuRayonNEstPasUnDoublon(t *testing.T) {
+	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
+	roster := rosterDesActions()
+	pistes := []Track{pisteDeLaTouche(5, xuidD, 0, finDesActions-1)}
+	var fire []grammar.FireEvent
+	for _, joueur := range []int{0, 1, 2} {
+		for n := 1; n <= 3; n++ {
+			fire = append(fire, tirDeTest(joueur, uint8(n), instantDeLaFrame(n), 1))
+		}
+	}
+	fire = append(fire, tirDeTest(0, 4, instantDeLaFrame(4), armeRayonBilan)) // A tient le Rayon quand il touche
+	var degats []grammar.DegatLu
+	for _, joueur := range []int8{0, 1} { // A (Rayon) et B (arme ordinaire) : une paire exacte
+		degats = append(degats, degatDeTest(instantDeLaFrame(5), effetArme, joueur, 5), degatDeTest(instantDeLaFrame(5), effetArme, joueur, 5))
+	}
+	for range 3 { // C (Rayon) : trois ecritures, la troisieme est un doublon
+		degats = append(degats, degatDeTest(instantDeLaFrame(5), effetArme, 2, 5))
+	}
+	fire = append(fire, tirDeTest(2, 4, instantDeLaFrame(4), armeRayonBilan))
+	_, _, stats, _, _ := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, fire, roster, pistes, axe)
+	duplicates := map[string]float64{}
+	for _, s := range stats {
+		duplicates[s.XUID] = s.Duplicates
+	}
+	if duplicates[xuidA] != 1 {
+		t.Errorf("A (paire du Rayon) : doublons %.2f, attendu 1", duplicates[xuidA])
+	}
+	if duplicates[xuidB] != 2 {
+		t.Errorf("B (paire d'une autre arme) : doublons %.2f, attendu 2", duplicates[xuidB])
+	}
+	if duplicates[xuidC] != 1.5 {
+		t.Errorf("C (trois ecritures du Rayon) : doublons %.2f, attendu 1,5 (3 messages, 2 touches)", duplicates[xuidC])
+	}
+}
