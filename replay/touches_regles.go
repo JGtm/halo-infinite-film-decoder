@@ -106,6 +106,8 @@ type compteurDeTouches struct {
 	vus    map[cleDeCompte]bool
 	// marteau est l'identifiant de l'arme du Marteau : la touche d'un effet du Marteau lui est rangee, quelle que soit la derniere arme tenue.
 	marteau uint64
+	// repete dit que le dernier message examine etait la repetition d un message deja compte ([compteurDeTouches.premiere]).
+	repete bool
 }
 
 // compterLesTouches ajoute au bilan par arme les touches des messages `msgs` selon les regles de l'en-tete.
@@ -147,7 +149,11 @@ func (c *compteurDeTouches) unMessage(d grammar.DegatLu) {
 		}
 		cle, bot, tireur = k, true, ""
 	}
+	c.repete = false
 	valeur, approx, ok := c.valeurDeLaTouche(d, t, tireur, res, groupe, enGroupe, marteau)
+	if !bot && (ok || c.repete) {
+		c.compterLeMessage(cle, ok)
+	}
 	if !ok || valeur == 0 {
 		return
 	}
@@ -157,6 +163,17 @@ func (c *compteurDeTouches) unMessage(d grammar.DegatLu) {
 	a.hits += valeur
 	if approx {
 		a.hitsApprox += valeur
+	}
+}
+
+// compterLeMessage ajoute le message examine au rapport des doublons du joueur `cle` : un message du compte, et une touche distincte quand
+// ce n'est pas la repetition d'un message deja compte (`distinct`). La meme population des deux cotes : le rapport ne depend ni des
+// coefficients de cible et de mode, ni des messages que les regles ecartent (objets en zone, vehicules, soi, apres la coupure).
+func (c *compteurDeTouches) compterLeMessage(cle string, distinct bool) {
+	s := c.bilan.de(cle)
+	s.messagesDuCompte++
+	if distinct {
+		s.touchesDistinctes++
 	}
 }
 
@@ -207,6 +224,7 @@ func (c *compteurDeTouches) surUnBipede(d grammar.DegatLu, groupe precisionrules
 // premiere rend la valeur du message la premiere fois que sa cle se presente, et zero ensuite (le doublon ne compte pas).
 func (c *compteurDeTouches) premiere(k cleDeCompte, valeur float64, approx bool) (float64, bool, bool) {
 	if c.vus[k] {
+		c.repete = true
 		return 0, false, false
 	}
 	c.vus[k] = true

@@ -323,8 +323,8 @@ func evaluerLaSuffisance(s *ShotStat, lecturePleine bool) {
 	if s.tirsOrdinaires > 0 {
 		s.Coverage = float64(s.ecritsOrdinaires) / float64(s.tirsOrdinaires)
 	}
-	if s.Hits > 0 {
-		s.Duplicates = float64(s.Messages) / float64(s.Hits)
+	if s.touchesDistinctes > 0 {
+		s.Duplicates = float64(s.messagesDuCompte) / float64(s.touchesDistinctes)
 	}
 	s.Sufficient = !s.Bot && lecturePleine && s.tirsOrdinaires > 0 && s.Hits > 0 && s.Coverage >= minCouvertureDesTirs && s.Duplicates < maxDoublonsDeTouches
 }

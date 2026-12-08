@@ -141,9 +141,9 @@ func TestLeBilanDeTirsDitSiLesDonneesSuffisent(t *testing.T) {
 		return []WeaponStat{{Weapon: "0x0000000000000001", Shots: tirs, Hits: touches}}
 	}
 	want := []ShotStat{
-		{XUID: xuidA, Shots: 9, ShotEvents: 4, Messages: 1, Hits: 1, Coverage: 4.0 / 9.0, Duplicates: 1, Weapons: arme(9, 1), ecritsOrdinaires: 4, tirsOrdinaires: 9},
-		{XUID: xuidB, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3},
-		{XUID: xuidC, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3},
+		{XUID: xuidA, Shots: 9, ShotEvents: 4, Messages: 1, Hits: 1, Coverage: 4.0 / 9.0, Duplicates: 1, Weapons: arme(9, 1), ecritsOrdinaires: 4, tirsOrdinaires: 9, messagesDuCompte: 1, touchesDistinctes: 1},
+		{XUID: xuidB, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3, messagesDuCompte: 2, touchesDistinctes: 2},
+		{XUID: xuidC, Shots: 3, ShotEvents: 3, Messages: 2, Hits: 2, Coverage: 1, Duplicates: 1, Sufficient: true, Weapons: arme(3, 2), ecritsOrdinaires: 3, tirsOrdinaires: 3, messagesDuCompte: 2, touchesDistinctes: 2},
 	}
 	if !reflect.DeepEqual(stats, want) {
 		t.Errorf("bilan %+v, attendu %+v", stats, want)
@@ -373,5 +373,53 @@ func TestLAuteurDUnMessageEstLeJoueurDeSonUnite(t *testing.T) {
 	}
 	if par[xuidG] != 1 || par[xuidA] != 2 {
 		t.Errorf("touches au bilan : G %d, A %d ; attendu 1 et 2", par[xuidG], par[xuidA])
+	}
+}
+
+// TestLesDoublonsComptentLaMemePopulationDeMessages : le rapport des doublons divise les messages du compte (ceux que les regles de touche
+// examinent) par les touches DISTINCTES de cette meme population, jamais par la somme des touches ponderees : un joueur qui frappe beaucoup
+// d'objets (coefficient inferieur a 1) n'a aucun doublon ; un joueur dont les plombs se repetent dans la meme trame en a. Le mode
+// (`RandomStarts`) ne change pas le verdict d'un joueur sans coefficient de groupe.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : diviser par les touches ponderees ; ne pas compter la repetition d'un message de groupe ; compter les
+// messages sur soi.
+func TestLesDoublonsComptentLaMemePopulationDeMessages(t *testing.T) {
+	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
+	roster := rosterDesActions()
+	pistes := []Track{pisteDeLaTouche(5, xuidD, 0, finDesActions-1)} // la victime n'est aucun des tireurs ; l'unite 9 n'a aucune piste : un objet
+	var fire []grammar.FireEvent
+	for _, joueur := range []int{0, 1} {
+		for n := 1; n <= 3; n++ {
+			fire = append(fire, tirDeTest(joueur, uint8(n), instantDeLaFrame(n), 1))
+		}
+	}
+	degats := []grammar.DegatLu{degatDeTest(instantDeLaFrame(5), effetArme, 0, 5)} // A : un coup sur un bipede...
+	for i := range 6 {                                                             // ...et six coups directs sur un objet (0,7 chacun)
+		degats = append(degats, degatDeTest(instantDeLaFrame(6+i), effetArme, 0, 9))
+	}
+	for range 3 { // B : les memes plombs, trois fois dans la meme trame
+		degats = append(degats, degatDeTest(instantDeLaFrame(5), effetPlombs, 1, 5))
+	}
+	for _, aleatoire := range []bool{false, true} {
+		in := HitInput{Read: true, RandomStarts: aleatoire, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}
+		_, _, stats, _, _ := buildHits(in, fire, roster, pistes, axe)
+		var a, b *ShotStat
+		for i := range stats {
+			switch stats[i].XUID {
+			case xuidA:
+				a = &stats[i]
+			case xuidB:
+				b = &stats[i]
+			}
+		}
+		if a == nil || b == nil {
+			t.Fatalf("RandomStarts %v : bilan %+v, fiches A et B attendues", aleatoire, stats)
+		}
+		if a.Duplicates != 1 || !a.Sufficient {
+			t.Errorf("RandomStarts %v, A (un bipede, six objets) : doublons %.2f, suffisant %v, attendu 1 et vrai", aleatoire, a.Duplicates, a.Sufficient)
+		}
+		if b.Duplicates != 3 || b.Sufficient {
+			t.Errorf("RandomStarts %v, B (trois fois les memes plombs) : doublons %.2f, suffisant %v, attendu 3 et faux", aleatoire, b.Duplicates, b.Sufficient)
+		}
 	}
 }
