@@ -106,13 +106,16 @@ type compteurDeTouches struct {
 	vus    map[cleDeCompte]bool
 	// marteau est l'identifiant de l'arme du Marteau : la touche d'un effet du Marteau lui est rangee, quelle que soit la derniere arme tenue.
 	marteau uint64
-	// repete dit que le dernier message examine etait la repetition d un message deja compte ([compteurDeTouches.premiere]).
-	repete bool
+	// parRegle dit que le dernier message examine est passe par une regle qui attend ses repetitions ([compteurDeTouches.premiere] : plombs,
+	// explosions, groupes, Marteau) ; repete, qu'il en etait la repetition.
+	parRegle, repete bool
+	// directes range les coups directs deja vus (auteur, unite blessee, instant) : un coup direct hors regle ecrit deux fois est un doublon.
+	directes map[cleDeTouche]bool
 }
 
 // compterLesTouches ajoute au bilan par arme les touches des messages `msgs` selon les regles de l'en-tete.
 func compterLesTouches(msgs []messageEtPoints, r resolveurDeTouches, in HitInput, armes armesDesTirs, bilan bilanDesTirs, bilanA armesDuBilan) {
-	c := &compteurDeTouches{r: r, in: in, armes: armes, bilan: bilan, bilanA: bilanA, fin: r.axe.finDuMatchUS(), vus: map[cleDeCompte]bool{}}
+	c := &compteurDeTouches{r: r, in: in, armes: armes, bilan: bilan, bilanA: bilanA, fin: r.axe.finDuMatchUS(), vus: map[cleDeCompte]bool{}, directes: map[cleDeTouche]bool{}}
 	if tags := precisionrules.ArmesDuRole(precisionrules.RoleMarteau); len(tags) > 0 {
 		c.marteau = weaponcanon.IDCatalogue(tags[0])
 	}
@@ -149,9 +152,9 @@ func (c *compteurDeTouches) unMessage(d grammar.DegatLu) {
 		}
 		cle, bot, tireur = k, true, ""
 	}
-	c.repete = false
+	c.parRegle, c.repete = false, false
 	valeur, approx, ok := c.valeurDeLaTouche(d, t, tireur, res, groupe, enGroupe, marteau)
-	c.compterLeMessage(cle, bot, ok)
+	c.compterLeMessage(cle, bot, ok, cleDeTouche{int(d.Joueur), d.Victime, d.TS})
 	if !ok || valeur == 0 {
 		return
 	}
@@ -164,19 +167,24 @@ func (c *compteurDeTouches) unMessage(d grammar.DegatLu) {
 	}
 }
 
-// compterLeMessage ajoute le message examine au rapport des doublons du joueur `cle` : un message du compte, et une touche distincte quand
-// ce n'est pas la repetition d'un message deja compte (`distinct`). La meme population des deux cotes : le rapport ne depend ni des
-// coefficients de cible et de mode, ni des messages que les regles ecartent (objets en zone, vehicules, soi, apres la coupure). Un bot
-// n'a pas de rapport ; un message ni compte ni repete n'entre pas dans le rapport.
-func (c *compteurDeTouches) compterLeMessage(cle string, bot, distinct bool) {
-	if bot || !distinct && !c.repete {
+// compterLeMessage ajoute le message examine au rapport des doublons du joueur `cle`. Une seule population des deux cotes, sans coefficient de
+// cible ni de mode, et sans les messages que les regles ecartent (objets en zone, vehicules, soi, apres la coupure). La repetition qu'une regle
+// attend (plombs, explosions, groupes, Marteau : [compteurDeTouches.premiere]) n'est pas un doublon et n'entre nulle part. Hors regle, la
+// premiere ecriture d'une touche (`k` : auteur, unite, instant) compte un message et une touche distincte ; la meme touche ecrite de nouveau
+// compte un message et aucune touche distincte. Un bot n'a pas de rapport.
+func (c *compteurDeTouches) compterLeMessage(cle string, bot, ok bool, k cleDeTouche) {
+	if bot || !ok || c.parRegle && c.repete {
 		return
 	}
 	s := c.bilan.de(cle)
 	s.messagesDuCompte++
-	if distinct {
-		s.touchesDistinctes++
+	if !c.parRegle {
+		if c.directes[k] {
+			return
+		}
+		c.directes[k] = true
 	}
+	s.touchesDistinctes++
 }
 
 // armeDeLaTouche rend l'arme a laquelle la touche est rangee : le Marteau pour son effet, sinon la regle de [armeDeLaTouche].
@@ -225,6 +233,7 @@ func (c *compteurDeTouches) surUnBipede(d grammar.DegatLu, groupe precisionrules
 
 // premiere rend la valeur du message la premiere fois que sa cle se presente, et zero ensuite (le doublon ne compte pas).
 func (c *compteurDeTouches) premiere(k cleDeCompte, valeur float64, approx bool) (float64, bool, bool) {
+	c.parRegle = true
 	if c.vus[k] {
 		c.repete = true
 		return 0, false, false
