@@ -7,7 +7,8 @@ package replay
 //
 //   - Marteau : un tir par projectile SECONDAIRE cree (les tetes ne sont pas comptees). Un secondaire dont la creation ne nomme personne
 //     se rattache a la tete que le meme porteur vient de lancer : quand une seule tete vit encore a cet instant (sa fin lue, ou deux
-//     secondes sans fin lue) et que son createur est connu, le secondaire est celui de ce createur ; sinon il n'est a personne ;
+//     secondes sans fin lue) et que son createur est un humain nomme, le secondaire est celui de ce createur ; sinon il n'est a personne.
+//     Une tete d'un bot ou d'un lanceur inconnu compte parmi les tetes en vol : elle rend le rattachement ambigu ;
 //   - Cremateur : un tir par projectile cree, primaire ou secondaire (la creation rattachee par la cadence compte comme lue) ;
 //   - Dechiqueteur : un tir par projectile cree ;
 //   - Pistolet a plasma : un tir isole cree plusieurs projectiles, un tir en rafale n'en cree aucun ; chaque tir ecrit compte un tir au
@@ -107,17 +108,17 @@ func compterLesCreations(in HitInput, r resolveurDeTouches, fin uint64) creation
 }
 
 // leMarteau tient la liste des tetes du Marteau et rend le createur d'une creation du Marteau : celui que le film nomme, ou, pour un
-// secondaire sans createur, celui de l'unique tete encore en vol.
+// secondaire sans createur, celui de l'unique tete encore en vol quand elle est d'un humain nomme ; une tete en vol d'un bot ou d'un lanceur inconnu rend le
+// rattachement ambigu.
 func (c *creationsDuFilm) leMarteau(cr ProjectileCreation, p precisionrules.Projectile, cle string, us uint64, tetes *[]teteDuMarteau,
 	r resolveurDeTouches) string {
 	if p.Nature == precisionrules.NatureTete {
-		if cle != "" {
-			t := teteDuMarteau{cle: cle, us: us}
-			if cr.End != nil {
-				t.fin, t.aFin = r.axe.origin+uint64(*cr.End)*r.axe.step, true //nolint:gosec // frame positive
-			}
-			*tetes = append(*tetes, t)
+		// Une tete sans xuid (un bot, un lanceur inconnu) est rangee aussi, sous la cle vide : encore en vol, elle rend le rattachement ambigu.
+		t := teteDuMarteau{cle: cle, us: us}
+		if cr.End != nil {
+			t.fin, t.aFin = r.axe.origin+uint64(*cr.End)*r.axe.step, true //nolint:gosec // frame positive
 		}
+		*tetes = append(*tetes, t)
 		return cle
 	}
 	if cle != "" || p.Nature != precisionrules.NatureSecondaire {
@@ -129,7 +130,7 @@ func (c *creationsDuFilm) leMarteau(cr ProjectileCreation, p precisionrules.Proj
 			vivantes[t.cle] = true
 		}
 	}
-	if len(vivantes) != 1 {
+	if len(vivantes) != 1 || vivantes[""] {
 		return ""
 	}
 	c.rattachees++
