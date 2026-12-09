@@ -416,6 +416,7 @@ repli_fin_de_vie_sans_tableau_api                3
 repli_identite_premier_occupant_du_siege         74
 repli_origine_au_sol_lachee_par_fenetre          201
 repli_prise_de_socle_premiere_du_cycle           10
+repli_tirs_ecrits_a_defaut_des_projectiles_crees 1
 
 ## LIBELLES D ARMES — le tag brut reste A COTE du libelle, jamais a sa place
 11 identifiant(s) nomme(s) ; un identifiant absent garde son hexadecimal a l ecran et
@@ -561,7 +562,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : dbffb3990720
+coverage : 62042a983c85
 coverage.shots : 5af2fd1f3f6a
 coverage.shots.available : 1635 · 735e4a8aa769
 coverage.shots.attached : 1632 · 3c7217bd6d2c
@@ -1371,7 +1372,7 @@ coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=5 · 3b96eef4cedd
+coverage.fallbacks : n=6 · 50b2b77bddaf
 coverage.decoder : ec8efd16c7b1
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258

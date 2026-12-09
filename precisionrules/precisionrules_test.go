@@ -122,3 +122,17 @@ func TestChargerRefuseUnGroupeIncoherent(t *testing.T) {
 		}
 	}
 }
+
+// TestLesRolesDesTourelles : les tourelles du Warthog, du Wasp et du Wraith sont estimables (role `tourelle`) ; celles du Scorpion et du
+// Falcon n'ont que la part lue (role `tourelle_exacte`) ; le Ghost, la Banshee et le Chopper restent au role `vehicule`.
+func TestLesRolesDesTourelles(t *testing.T) {
+	for tag, role := range map[uint32]Role{
+		0x0c6fd911: RoleTourelle, 0xd3c407ed: RoleTourelle, 0x001b33e8: RoleTourelle,
+		0x00015cd3: RoleTourelleExacte, 0xe2066f44: RoleTourelleExacte,
+		0x00015435: RoleVehicule, 0x0000aa68: RoleVehicule, 0xb40e9618: RoleVehicule,
+	} {
+		if got, ok := RoleDeLArme(tag); !ok || got != role {
+			t.Errorf("arme %08x : %q (connue %v), attendu %q", tag, got, ok, role)
+		}
+	}
+}

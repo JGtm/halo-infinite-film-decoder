@@ -44,12 +44,10 @@ func tirsDuGhost(tag uint32) ([]grammar.FireEvent, []FireBurst) {
 // TestLesToursDuGhostSeLisentSurLeCompteurPuisALaCadence : sur le Ghost, le tour perdu avant la derniere ecriture du compteur de tirs se lit
 // sur le compteur (302 ecrits pour une numerotation de 46 : un tour, exact) ; le tour perdu apres se retrouve a la cadence (300 coups pour un
 // saut de 44 : un tour, approximatif) ; la queue apres le dernier tir ecrit compte cadence x duree (30, approximatif), jusqu'a la fin du match
-// seulement. Les tirs vont a la ligne du Ghost ; le MA40 garde les sauts de la numerotation. Sans compteur, les deux tours sont estimes. Une
-// tourelle du Warthog, hors de la regle, ne change rien.
+// seulement. Les tirs vont a la ligne du Ghost ; le MA40 garde les sauts de la numerotation. Sans compteur, les deux tours sont estimes.
 //
 // MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : lire le compteur sans le comparer a la numerotation ; estimer le premier tour quand le compteur
-// l'a lu ; oublier la queue ou la compter apres la fin du match ; ranger ces tirs sous le MA40 ; marquer le tour lu approximatif ;
-// appliquer la regle a la tourelle du Warthog.
+// l'a lu ; oublier la queue ou la compter apres la fin du match ; ranger ces tirs sous le MA40 ; marquer le tour lu approximatif.
 func TestLesToursDuGhostSeLisentSurLeCompteurPuisALaCadence(t *testing.T) {
 	ghost := uint64(tagGhost) << 32
 	fire, rafales := tirsDuGhost(tagGhost)
@@ -64,11 +62,6 @@ func TestLesToursDuGhostSeLisentSurLeCompteurPuisALaCadence(t *testing.T) {
 	armes, _ = lesTirsDeTest(fire, HitInput{Bursts: rafales}, framesDesVehicules, pasDesVehicules)
 	if n, ap := tirsDeLArme(armes, xuidA, ghost); n != 542 || ap != 542 {
 		t.Errorf("Ghost sans compteur : %d tirs (%d approximatifs), attendu 542 (542)", n, ap)
-	}
-	fire, rafales = tirsDuGhost(tagTourelleWarthog)
-	armes, _ = lesTirsDeTest(fire, HitInput{Bursts: rafales, TirsDuTableau: compteur}, framesDesVehicules, pasDesVehicules)
-	if n, _ := tirsDeLArme(armes, xuidA, uint64(tagTourelleWarthog)<<32); n != 0 {
-		t.Errorf("tourelle du Warthog : %d tirs, attendu 0 (hors de la regle)", n)
 	}
 }
 
@@ -111,10 +104,11 @@ func TestLesToursLusSeComparentAuBilanDesAutresArmes(t *testing.T) {
 	}
 }
 
-// TestUneTourelleAvantLEcritureEmpecheLaLecture : le compteur ne nomme pas l'arme. Une rafale de la tourelle du Warthog (aucun tir ecrit) tiree
-// avant l'ecriture peut avoir perdu des tours que le bilan n'a pas : la lecture n'est pas faite, tous les trous se comptent a la cadence.
+// TestUneTourelleAvantLEcritureEmpecheLaLecture : le compteur ne nomme pas l'arme. Une rafale de la tourelle du Warthog tiree avant
+// l'ecriture met deux armes de vehicule dans le segment : il n'est pas lu, tous les trous se comptent a la cadence (le trou ou les deux
+// tirent va au Ghost, qui y pese le plus). Tiree apres l'ecriture, elle laisse le segment d'avant lisible.
 //
-// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : lire le compteur malgre la rafale d'une autre arme ; ne regarder que les rafales apres l'ecriture.
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : lire un segment malgre la rafale d'une autre arme ; ne regarder que les rafales apres l'ecriture.
 func TestUneTourelleAvantLEcritureEmpecheLaLecture(t *testing.T) {
 	fire, rafales := tirsDuGhost(tagGhost)
 	compteur := map[string][]objectives.ShotsFiredWrite{xuidA: {{US: instantDesVehicules(900), Shots: 302}}}
@@ -131,19 +125,30 @@ func TestUneTourelleAvantLEcritureEmpecheLaLecture(t *testing.T) {
 }
 
 // TestLeNumeroDuPremierTirCompteLesTirsDAvant : le numero du premier tir ecrit est le nombre de tirs d'avant lui. Le joueur A tire 160 coups
-// au Ghost, puis deux tirs ecrits (numeros 160 et 161) ; le compteur ecrit 162. Ni la lecture ni l'estimation ne trouvent un tour perdu.
+// au Ghost, puis deux tirs ecrits (numeros 160 et 161) ; le compteur ecrit 162. Les 160 tirs vont au Ghost, exacts, une seule fois : la
+// reference de la part lue les contient deja, et l'estimation du premier trou ne trouve aucun tour perdu. Sans rafale ecrite avant le premier
+// tir, ou avec une rafale du Rayon avant lui (que la passe des munitions comptera), le numero ne va a personne.
 //
-// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : oublier le numero du premier tir dans la reference ; estimer le premier trou sans lui.
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : oublier les tirs d'avant ; les compter deux fois (regle 0 et part lue) ; les donner sans rafale
+// ecrite avant le premier tir ; les donner malgre une rafale d'une autre arme sans tir ecrit.
 func TestLeNumeroDuPremierTirCompteLesTirsDAvant(t *testing.T) {
 	fire := []grammar.FireEvent{tirDeTest(0, 160, instantDesVehicules(250), armeMA40), tirDeTest(0, 161, instantDesVehicules(300), armeMA40)}
 	rafales := []FireBurst{rafaleDeTest(tagGhost, 20, 232, 7.5)} // 213 frames : 159,75 coups
-	for nom, in := range map[string]HitInput{
-		"avec compteur": {Bursts: rafales, TirsDuTableau: map[string][]objectives.ShotsFiredWrite{xuidA: {{US: instantDesVehicules(300), Shots: 162}}}},
-		"sans compteur": {Bursts: rafales},
+	compteur := map[string][]objectives.ShotsFiredWrite{xuidA: {{US: instantDesVehicules(300), Shots: 162}}}
+	rayon := FireBurst{T0: 100, T1: 110, Slot: 512, Weapon: "0xA0955E9E", Rate: 60}
+	for _, c := range []struct {
+		nom  string
+		in   HitInput
+		tirs int
+	}{
+		{"avec compteur", HitInput{Bursts: rafales, TirsDuTableau: compteur}, 160},
+		{"sans compteur", HitInput{Bursts: rafales}, 160},
+		{"rafale apres le premier tir", HitInput{Bursts: []FireBurst{rafaleDeTest(tagGhost, 260, 280, 7.5)}}, 0},
+		{"rafale du Rayon avant le premier tir", HitInput{Bursts: append(slices.Clone(rafales), rayon)}, 0},
 	} {
-		armes, _ := lesTirsDeTest(fire, in, framesDesVehicules, pasDesVehicules)
-		if n, _ := tirsDeLArme(armes, xuidA, uint64(tagGhost)<<32); n != 0 {
-			t.Errorf("%s : Ghost %d tirs, attendu 0 (aucun tour perdu)", nom, n)
+		armes, _ := lesTirsDeTest(fire, c.in, framesDesVehicules, pasDesVehicules)
+		if n, ap := tirsDeLArme(armes, xuidA, uint64(tagGhost)<<32); n != c.tirs || ap != 0 {
+			t.Errorf("%s : Ghost %d tirs (%d approximatifs), attendu %d (0)", c.nom, n, ap, c.tirs)
 		}
 	}
 }
@@ -250,5 +255,28 @@ func TestLaPasseDesMunitionsDateSaPremiereLecture(t *testing.T) {
 	m := lireLesMunitions(&a.doc, etatsEcritsDesArmes{})[xuidA]
 	if m == nil || m.lecturesDuRayon != 2 || m.premiereDuRayon != 10 || m.lecturesDuMarteau != 2 || m.premiereDuMarteau != 14 {
 		t.Errorf("munitions %+v : Rayon lu des la frame 10 (2 lectures), Marteau des la frame 14 (2 lectures)", m)
+	}
+}
+
+// TestLesTirsDAvantDemandentUneSeuleArmeQuiTire : la regle des tirs d'avant le premier tir ecrit ne s'applique que si UNE seule arme de
+// vehicule ou de tourelle a des coups avant ce tir. Une rafale publiee a zero coup ne designe aucune arme ; deux armes qui tirent avant lui
+// ne disent pas a laquelle vont les tirs. Dans les deux cas, rien n'est ajoute (comme en v1.9.4).
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : choisir une arme a zero coup ; donner les tirs d'avant a l'arme qui pese le plus de deux.
+func TestLesTirsDAvantDemandentUneSeuleArmeQuiTire(t *testing.T) {
+	fire := []grammar.FireEvent{tirDeTest(0, 160, instantDesVehicules(250), armeMA40), tirDeTest(0, 161, instantDesVehicules(300), armeMA40)}
+	for _, c := range []struct {
+		nom     string
+		rafales []FireBurst
+	}{
+		{"rafale a zero coup", []FireBurst{rafaleDeTest(tagGhost, 20, 232, 0)}},
+		{"deux armes", []FireBurst{rafaleDeTest(tagGhost, 20, 232, 7.5), rafaleDeTest(tagBanshee, 240, 245, 8)}},
+	} {
+		armes, _ := lesTirsDeTest(fire, HitInput{Bursts: c.rafales}, framesDesVehicules, pasDesVehicules)
+		for _, tag := range []uint32{tagGhost, tagBanshee} {
+			if n, _ := tirsDeLArme(armes, xuidA, uint64(tag)<<32); n != 0 {
+				t.Errorf("%s : arme %08x %d tirs, attendu 0", c.nom, tag, n)
+			}
+		}
 	}
 }

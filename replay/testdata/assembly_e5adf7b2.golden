@@ -1032,6 +1032,10 @@ repli_lien_prise_arme_abandonne                  2
 repli_origine_au_sol_lachee_par_fenetre          548
 repli_place_du_remplacant_par_chainage_d_equipe  3
 repli_place_ouverte_sous_la_capacite_estimee     1
+repli_tirs_du_marteau_par_sa_batterie            3
+repli_tirs_du_rayon_par_ses_rafales              11
+repli_tirs_ecrits_a_defaut_des_projectiles_crees 20
+repli_touche_par_coefficient_ajuste              582
 repli_visee_du_tir_lue_dans_le_record            1
 
 ## LIBELLES D ARMES — le tag brut reste A COTE du libelle, jamais a sa place
@@ -1179,18 +1183,18 @@ première : t=1470 xuid=2589126457614003 killPersonalScore 100 cible="2672083226
   2630528554874783 : 67 tir(s) dont 58 écrit(s) · 33 message(s) · 32 touche(s) · couverture 0.87 · doublons 1.03 · infligé 415.0 · subi 796.1 · suffisant false
   2635448883786089 : 90 tir(s) dont 90 écrit(s) · 56 message(s) · 19 touche(s) · couverture 1.00 · doublons 2.95 · infligé 1183.3 · subi 1842.3 · suffisant false
   2662488457019503 : 55 tir(s) dont 21 écrit(s) · 8 message(s) · 6 touche(s) · couverture 1.00 · doublons 1.33 · infligé 592.8 · subi 1021.8 · suffisant false
-  2671823358891472 : 394 tir(s) dont 119 écrit(s) · 215 message(s) · 182 touche(s) · couverture 0.43 · doublons 1.18 · infligé 2642.6 · subi 1922.8 · suffisant false
+  2671823358891472 : 407 tir(s) dont 119 écrit(s) · 215 message(s) · 182 touche(s) · couverture 0.43 · doublons 1.18 · infligé 2642.6 · subi 1922.8 · suffisant false
   2672083226526653 : 172 tir(s) dont 150 écrit(s) · 72 message(s) · 58 touche(s) · couverture 0.87 · doublons 1.24 · infligé 1441.9 · subi 2998.6 · suffisant false
-  2680412018996563 : 423 tir(s) dont 87 écrit(s) · 34 message(s) · 29 touche(s) · couverture 0.19 · doublons 1.17 · infligé 1070.4 · subi 1945.6 · suffisant false
+  2680412018996563 : 219 tir(s) dont 87 écrit(s) · 34 message(s) · 29 touche(s) · couverture 0.38 · doublons 1.17 · infligé 1070.4 · subi 1945.6 · suffisant false
   2683967007359382 : 57 tir(s) dont 57 écrit(s) · 51 message(s) · 35 touche(s) · couverture 1.00 · doublons 1.46 · infligé 1857.3 · subi 2863.5 · suffisant false
   2714686345999235 : 164 tir(s) dont 66 écrit(s) · 198 message(s) · 180 touche(s) · couverture 0.97 · doublons 1.10 · infligé 2521.0 · subi 2995.1 · suffisant true
   2715039164743703 : 449 tir(s) dont 229 écrit(s) · 196 message(s) · 189 touche(s) · couverture 0.94 · doublons 1.04 · infligé 3755.5 · subi 2385.6 · suffisant true
   2723146048008498 : 235 tir(s) dont 136 écrit(s) · 91 message(s) · 73 touche(s) · couverture 0.98 · doublons 1.25 · infligé 3904.4 · subi 2418.4 · suffisant false
   2731375663477898 : 209 tir(s) dont 162 écrit(s) · 159 message(s) · 86 touche(s) · couverture 0.78 · doublons 1.85 · infligé 4030.0 · subi 2298.0 · suffisant false
-  2737134040163930 : 59 tir(s) dont 48 écrit(s) · 30 message(s) · 23 touche(s) · couverture 0.98 · doublons 1.30 · infligé 458.6 · subi 976.7 · suffisant false
+  2737134040163930 : 151 tir(s) dont 48 écrit(s) · 30 message(s) · 23 touche(s) · couverture 0.98 · doublons 1.30 · infligé 458.6 · subi 976.7 · suffisant false
   2748989142252344 : 140 tir(s) dont 140 écrit(s) · 234 message(s) · 73 touche(s) · couverture 1.00 · doublons 3.21 · infligé 4058.7 · subi 2530.7 · suffisant false
   2749052410484660 : 197 tir(s) dont 175 écrit(s) · 104 message(s) · 88 touche(s) · couverture 0.96 · doublons 1.18 · infligé 2659.2 · subi 2507.2 · suffisant true
-  2753789657611042 : 201 tir(s) dont 82 écrit(s) · 190 message(s) · 66 touche(s) · couverture 0.41 · doublons 2.88 · infligé 1630.7 · subi 2089.9 · suffisant false
+  2753789657611042 : 256 tir(s) dont 82 écrit(s) · 190 message(s) · 66 touche(s) · couverture 0.41 · doublons 2.88 · infligé 1630.7 · subi 2089.9 · suffisant false
   2765652959641097 : 150 tir(s) dont 115 écrit(s) · 44 message(s) · 43 touche(s) · couverture 1.00 · doublons 1.02 · infligé 765.5 · subi 2600.7 · suffisant true
   2813424593400726 : 36 tir(s) dont 36 écrit(s) · 16 message(s) · 16 touche(s) · couverture 1.00 · doublons 1.00 · infligé 772.9 · subi 1038.4 · suffisant true
 première : t=1125 2737134040163930 -> 2572310721014643 f712c64a w= · dernière : t=16331 2748989142252344 -> 2671823358891472 5eaa815c w=0x9D6AAED242C9679F
@@ -1259,7 +1263,7 @@ scoreActions : n=268 · d5358c4a8065
 hits : n=1659 · 0c65c9375039
 damage : n=3829 · b73893ce909a
 offUnitDamage : n=1315 · b793083047fc
-shotStats : n=26 · 00a66b5f9a74
+shotStats : n=26 · aba377956a60
 reloads : n=0 · 74234e98afe7
 chatter : n=496 · eac6e7e3f534
 announcements : n=244 · 489831abb468
@@ -1286,7 +1290,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : 092ecc1ea393
+coverage : 9d3db4c2b274
 coverage.shots : a5c7ec9739ae
 coverage.shots.available : 3104 · 8e2d91da4e36
 coverage.shots.attached : 2993 · 04ff14276199
@@ -2112,7 +2116,7 @@ coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=10 · 035bace6774e
+coverage.fallbacks : n=14 · e0abe89d3616
 coverage.decoder : ec8efd16c7b1
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258

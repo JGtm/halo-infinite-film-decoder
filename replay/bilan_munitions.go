@@ -21,6 +21,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/precisionrules"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
@@ -299,7 +300,7 @@ func (a *assemblage) ajusterLesTirsParLesMunitions() {
 	for i := range a.doc.ShotStats {
 		s := &a.doc.ShotStats[i]
 		if m := munitions[s.XUID]; m != nil && !s.Bot {
-			s.Weapons = corrigerLesArmes(s.Weapons, m, creationsLues)
+			s.Weapons = corrigerLesArmes(s.Weapons, m, creationsLues, a.opt.Fallbacks)
 			s.Shots = 0
 			for _, w := range s.Weapons {
 				s.Shots += w.Shots
@@ -312,8 +313,9 @@ func (a *assemblage) ajusterLesTirsParLesMunitions() {
 	}
 }
 
-// corrigerLesArmes pose sur les lignes du Rayon et du Marteau les tirs que les munitions donnent.
-func corrigerLesArmes(armes []WeaponStat, m *tirsDesMunitions, creationsLues bool) []WeaponStat {
+// corrigerLesArmes pose sur les lignes du Rayon et du Marteau les tirs que les munitions donnent. Les coups du Marteau lus sur sa batterie
+// sont approximatifs, et comptent leur repli.
+func corrigerLesArmes(armes []WeaponStat, m *tirsDesMunitions, creationsLues bool, replis *fallback.Compteur) []WeaponStat {
 	pose := func(tag uint32, tirs, approx int) {
 		id := formatWeaponID(weaponcanon.IDCatalogue(tag))
 		for i := range armes {
@@ -331,6 +333,7 @@ func corrigerLesArmes(armes []WeaponStat, m *tirsDesMunitions, creationsLues boo
 	if !creationsLues && m.coupsDuMarteau > 0 {
 		n := m.coupsDuMarteau * tirsParCoupDuMarteau
 		pose(precisionrules.ArmesDuRole(precisionrules.RoleMarteau)[0], n, n)
+		replis.Declenche(fallback.NomTirsDuMarteauParSaBatterie)
 	}
 	return armes
 }

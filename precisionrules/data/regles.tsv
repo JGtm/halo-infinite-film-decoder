@@ -11,7 +11,7 @@
 #   section `arme`       : cle = tag `weap` (8 chiffres hexadecimaux), valeur = role de l arme dans le compte des tirs
 #   section `paire`      : cle = tag `weap`, valeur = 2 : l arme ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme instant) ; les deux messages sont deux touches, la paire n est pas un doublon ; le rapport des doublons ne s en sert plus (forme de la v1.9.1, messages sur touches)
 #   section `projectile` : cle = tag `proj` (8 chiffres hexadecimaux), valeur = `role:nature` du projectile cree
-# date=2026-12-06
+# date=2026-12-06 ; roles des tourelles poses le 2026-12-09 (mesure sur les rejeux du parc et les numeros de tir ecrits, 1 463 matchs)
 arme	a0955e9e	rayon			physique	Rayon de Sentinelle : aucun tir ecrit, le chargeur baisse d'une cartouche par coup
 arme	4ff3937e	epee			physique	Epee a energie : aucun tir
 arme	0c55765f	epee			physique	Epee a energie infectee : aucun tir
@@ -23,6 +23,11 @@ arme	2ac9c2ff	multi			physique	Calcineur : tirs ecrits fois les projectiles par 
 arme	00015435	vehicule			physique	Ghost : aucun tir ecrit ; tours de 256 lus sur le compteur de tirs du tableau des scores, sinon cadence de la table (7,5 tirs/s ; mesure du 2026-12-08 contre le compteur ecrit : 0,251 tir par image de 1/30 s pour 0,250)
 arme	0000aa68	vehicule			physique	Banshee : aucun tir ecrit ; meme regle (8 tirs/s ; mesure : 0,266 tir par image pour 0,267)
 arme	b40e9618	vehicule			physique	Chopper : aucun tir ecrit ; meme regle (4 tirs/s ; mesure : 0,136 tir par image pour 0,133)
+arme	0c6fd911	tourelle			physique	Tourelle du Warthog : aucun tir ecrit ; part lue sur le compteur de tirs (ecart entier par segment : sa periode au tic de 1/60 s, 15 coups/s, est plus lente que sa cadence, 18 coups/s), trous et queue a la cadence du tag (5 -> 18 coups/s en 1,6 s, retombee 1,1 s) sous la garde de concordance du saut de numero ; mesure du 2026-12-09 : numerotation au modele sur 12 intervalles sur 12 en HI_1_13_0, 58 sur 79 toutes versions
+arme	d3c407ed	tourelle			physique	Mitrailleuse du Wasp : meme regle (10 coups/s, un nombre entier de tics) ; mesure : numerotation au modele sur 9 intervalles sur 12, 69 trous sur 90 accordes
+arme	001b33e8	tourelle			physique	Tourelle du Wraith : meme regle (6 -> 12 coups/s en 0,4 s, retombee 0,5 s) ; mesure : numerotation au modele sur 8 intervalles sur 11
+arme	00015cd3	tourelle_exacte			physique	Mitrailleuse du Scorpion : part lue sur le compteur de tirs seule (ecart entier par segment) ; rien a la cadence : le compteur a 13 coups/s n est appuye que par un intervalle (decision du 2026-12-09)
+arme	e2066f44	tourelle_exacte			physique	Tourelle du Falcon : part lue sur le compteur de tirs seule (ecart entier par segment) ; rien a la cadence : le modele ne s accorde qu a 2 trous sur 12 (decision du 2026-12-09)
 paire	a0955e9e	2			physique	Rayon de Sentinelle : deux messages identiques par touche (decision du 2026-12-08, deux touches a l API)
 projectile	7d4f5d49	marteau:secondaire			physique	Marteau, secondaire de la famille A
 projectile	3ada37b4	marteau:secondaire			physique	Marteau, secondaire de la famille A
@@ -96,3 +101,5 @@ regle	effet_rayon_a	17d6bd23			physique	Effets du Rayon de Sentinelle sur objet 
 regle	effet_rayon_b	8b1f83ee			physique	Effets du Rayon de Sentinelle sur objet ou vehicule
 regle	effet_calcineur	13ff7bdf			physique	Effet du Calcineur sur objet ou vehicule
 regle	nom_du_marteau	Gravity Hammer			physique	Nom (etiquette de damagetag) des effets du Marteau
+regle	garde_tourelle_part	0.06			ajuste	Garde de concordance des trous estimes d une tourelle : part des coups du modele de la numerotation a laquelle le saut de numero doit s accorder, modulo 256 (posee le 2026-12-09 depuis la justesse du modele sur le Ghost et le Warthog, non optimisee sur le parc)
+regle	garde_tourelle_tirs	4			ajuste	Garde de concordance des trous estimes d une tourelle : ecart en tirs toujours admis (meme provenance)

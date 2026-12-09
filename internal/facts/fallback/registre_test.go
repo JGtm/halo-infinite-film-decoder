@@ -35,6 +35,9 @@ const plancherEntrees = 60
 
 // plancherTranches : le nombre de FAMILLES du registre. Il ne descend que délibérément.
 //
+// Mesuré le 2026-12-09 (precision par arme, parts estimees nommees en replis) : DIX-SEPT familles (la dix-septième, `replay/precision`, reçoit
+// les parts estimées du bilan de précision ; `replay/detonations` et `replay/tirs`, nées le 2026-10-22 et le 2026-11-13 sans être
+// ajoutées à la liste nommée, y entrent dans le même commit, puisque la dix-septième se range après elles).
 // Mesuré le 2026-10-09 (lot D1.2 de 2.7.d1) : QUATORZE familles (la quatorzième,
 // `filmdec/images-cles`, reçoit les trois replis des fenêtres des images-clés passées derrière la
 // lecture de l état complet du bipède).
@@ -62,7 +65,7 @@ const plancherEntrees = 60
 // Mesuré le 2026-09-16 : SIX familles (`replay/equipement` 14, `replay/identites` 22,
 // `killsource` 26, `killsource/carte` 2, `objectifs et construction` 21, `grammar` 11 — 96
 // entrées). Le plancher vaut donc la valeur réelle : une famille en moins se voit.
-const plancherTranches = 14
+const plancherTranches = 17
 
 // famillesAttendues : LES FAMILLES, NOMMÉES, DANS L'ORDRE DE L'ASSEMBLAGE.
 //
@@ -95,6 +98,9 @@ var famillesAttendues = []string{
 	"replay/positions",
 	"replay/vehicules",
 	"replay/objectifs",
+	"replay/detonations",
+	"replay/tirs",
+	"replay/precision",
 }
 
 func TestRegistrePorteToutesSesFamilles(t *testing.T) {
