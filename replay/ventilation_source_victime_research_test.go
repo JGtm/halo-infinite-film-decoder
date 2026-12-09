@@ -25,6 +25,8 @@ package replay
 //	  -run '^TestVentilationSourceVictimeParTag$' ./replay/
 //
 // KS_VENTIL_MAX (optionnelle) borne le nombre de films lus, pour un essai.
+// KS_VENTIL_FILMS (optionnelle) designe le dossier des chunks quand l archive des films n est pas
+// sous la racine (reglage `film_archive_dir` de l hote).
 
 import (
 	"cmp"
@@ -91,6 +93,9 @@ func TestVentilationSourceVictimeParTag(t *testing.T) {
 	racine := depottest.Racine(t)
 	cache := filepath.Join(racine, "data", "cache")
 	films := filepath.Join(cache, "film_chunks")
+	if v := os.Getenv("KS_VENTIL_FILMS"); v != "" {
+		films = v
+	}
 	faits := filepath.Join(cache, "film_facts", "halo_infinite")
 	cat, err := profile.LoadMapQuantCatalog(filepath.Join(racine, "data", "titles", "halo_infinite",
 		"reference", "map_quant_bounds.json"))
