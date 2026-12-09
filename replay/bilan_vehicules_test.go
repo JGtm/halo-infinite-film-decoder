@@ -257,3 +257,26 @@ func TestLaPasseDesMunitionsDateSaPremiereLecture(t *testing.T) {
 		t.Errorf("munitions %+v : Rayon lu des la frame 10 (2 lectures), Marteau des la frame 14 (2 lectures)", m)
 	}
 }
+
+// TestLesTirsDAvantDemandentUneSeuleArmeQuiTire : la regle des tirs d'avant le premier tir ecrit ne s'applique que si UNE seule arme de
+// vehicule ou de tourelle a des coups avant ce tir. Une rafale publiee a zero coup ne designe aucune arme ; deux armes qui tirent avant lui
+// ne disent pas a laquelle vont les tirs. Dans les deux cas, rien n'est ajoute (comme en v1.9.4).
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : choisir une arme a zero coup ; donner les tirs d'avant a l'arme qui pese le plus de deux.
+func TestLesTirsDAvantDemandentUneSeuleArmeQuiTire(t *testing.T) {
+	fire := []grammar.FireEvent{tirDeTest(0, 160, instantDesVehicules(250), armeMA40), tirDeTest(0, 161, instantDesVehicules(300), armeMA40)}
+	for _, c := range []struct {
+		nom     string
+		rafales []FireBurst
+	}{
+		{"rafale a zero coup", []FireBurst{rafaleDeTest(tagGhost, 20, 232, 0)}},
+		{"deux armes", []FireBurst{rafaleDeTest(tagGhost, 20, 232, 7.5), rafaleDeTest(tagBanshee, 240, 245, 8)}},
+	} {
+		armes, _ := lesTirsDeTest(fire, HitInput{Bursts: c.rafales}, framesDesVehicules, pasDesVehicules)
+		for _, tag := range []uint32{tagGhost, tagBanshee} {
+			if n, _ := tirsDeLArme(armes, xuidA, uint64(tag)<<32); n != 0 {
+				t.Errorf("%s : arme %08x %d tirs, attendu 0", c.nom, tag, n)
+			}
+		}
+	}
+}

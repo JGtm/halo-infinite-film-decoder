@@ -13,7 +13,8 @@ package replay
 //     s'accorde au modele de la numerotation, modulo 256, a [precisionrules] `garde_tourelle_part` des coups ou `garde_tourelle_tirs` tirs
 //     pres. Une rafale publiee sans aucun coup tire (mesure du 2026-12-09 : 10 trous sur 65 au Warthog en HI_1_13_0) ne s'accorde pas : la
 //     garde l'ecarte. Puis la queue, au modele nominal, sans garde possible (aucun tir ecrit ne la ferme).
-//   - LES TOURELLES DU SCORPION ET DU FALCON : rien (decision du 2026-12-09 : leur cadence n'est pas etablie par la mesure).
+//   - LES TOURELLES DU SCORPION ET DU FALCON : rien (decision du 2026-12-09 : leur cadence n'est pas etablie par la mesure). Un trou ou une
+//     queue ou l'une d'elles tire aussi ne s'estime pas du tout ([toutesEstimables]) : ses coups iraient a la ligne d'une autre arme.
 
 import (
 	"math"
@@ -35,7 +36,11 @@ const (
 // estimerLeTrou applique la regle 2 au trou `t` du joueur `cle`, que la part lue ne couvre pas.
 func (c *compteurDeTirs) estimerLeTrou(cle string, t trouDeVehicule) {
 	rafales, axe := c.vehicules.rafales[cle], c.r.axe
-	tag, coups, aRafale := armeQuiPese(coupsParArme(rafales, axe, t.depuis, t.jusque, true))
+	auTic := coupsParArme(rafales, axe, t.depuis, t.jusque, true)
+	if !toutesEstimables(auTic) {
+		return
+	}
+	tag, coups, aRafale := armeQuiPese(auTic)
 	if !aRafale {
 		return
 	}
@@ -64,7 +69,11 @@ func (c *compteurDeTirs) compterLaQueue(cle string) {
 	if c.fin == 0 {
 		return
 	}
-	for tag, coups := range coupsParArme(c.vehicules.rafales[cle], c.r.axe, c.dernier[cle], c.fin-1, false) {
+	queue := coupsParArme(c.vehicules.rafales[cle], c.r.axe, c.dernier[cle], c.fin-1, false)
+	if !toutesEstimables(queue) {
+		return
+	}
+	for tag, coups := range queue {
 		switch role, _ := roleDuVehicule(tag); role {
 		case precisionrules.RoleVehicule:
 			c.estimer(cle, tag, c.fin-1, int(math.Round(coups)), queueALaCadence)
@@ -92,4 +101,19 @@ func (c *compteurDeTirs) estimer(cle string, tag uint32, us uint64, tirs int, pa
 	case queueDeLaTourelle:
 		c.replis.Declenche(fallback.NomQueueDeLaTourelleAuModeleDuTag)
 	}
+}
+
+// toutesEstimables dit que chaque arme qui tire des coups dans `coups` a un modele que la regle estime (role [precisionrules.RoleVehicule]
+// ou [precisionrules.RoleTourelle]). Un trou ou une queue ou tire aussi une arme a part lue seule (le Scorpion, le Falcon) ne s'estime pas :
+// ses coups iraient a la ligne d'une autre arme.
+func toutesEstimables(coups map[uint32]float64) bool {
+	for tag, n := range coups {
+		if n <= 0 {
+			continue
+		}
+		if role, _ := roleDuVehicule(tag); role != precisionrules.RoleVehicule && role != precisionrules.RoleTourelle {
+			return false
+		}
+	}
+	return true
 }

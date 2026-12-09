@@ -15,7 +15,7 @@ package replay
 //
 // LA REGLE, en plus du bilan des autres armes :
 //
-//  0. LES TIRS D'AVANT LE PREMIER TIR ECRIT : quand une rafale de ces armes est ecrite avant le premier tir ecrit du joueur, et qu'aucune
+//  0. LES TIRS D'AVANT LE PREMIER TIR ECRIT : quand UNE SEULE de ces armes tire des coups avant le premier tir ecrit du joueur, et qu'aucune
 //     autre arme sans tir ecrit ne peut les avoir tires (cf. plus bas), le numero de ce tir est le nombre de tirs d'avant lui ; il va a
 //     l'arme de ces rafales. Exact (modulo les tours, que les regles 1 et 2 comptent). Sans rafale ecrite avant, le numero n'est pas compte :
 //     mesure du 2026-12-09, le compteur de l'API contredit alors le manque pour 4 joueurs sur 14.
@@ -214,6 +214,17 @@ func armeQuiPese(coups map[uint32]float64) (uint32, float64, bool) {
 	return choisie, total, len(tags) > 0
 }
 
+// armesQuiTirent rend, triees, les armes qui tirent au moins un coup dans `coups`.
+func armesQuiTirent(coups map[uint32]float64) []uint32 {
+	var out []uint32
+	for _, tag := range slices.Sorted(maps.Keys(coups)) {
+		if coups[tag] > 0 {
+			out = append(out, tag)
+		}
+	}
+	return out
+}
+
 // premierTir retient, pour un joueur qui tire avec ces armes, le numero de son premier tir ecrit (les tirs d'avant lui) et le trou ]0, us]
 // qu'il ferme.
 func (v *suiviDesVehicules) premierTir(cle string, us uint64, numero int) {
@@ -261,9 +272,9 @@ func (c *compteurDeTirs) compterLesTirsDAvant(cle string) {
 		return
 	}
 	us := trous[0].jusque
-	tag, _, ok := armeQuiPese(coupsParArme(c.vehicules.rafales[cle], c.r.axe, 0, us, true))
-	if ok && c.attribuable(cle, 0, us) {
-		c.ajouterAuVehicule(cle, tag, us, premier)
+	tirent := armesQuiTirent(coupsParArme(c.vehicules.rafales[cle], c.r.axe, 0, us, true))
+	if len(tirent) == 1 && c.attribuable(cle, 0, us) {
+		c.ajouterAuVehicule(cle, tirent[0], us, premier)
 	}
 }
 

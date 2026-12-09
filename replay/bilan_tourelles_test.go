@@ -13,6 +13,8 @@ import (
 const (
 	tagTourelleWasp     = 0xd3c407ed
 	tagTourelleScorpion = 0x00015cd3
+	tagTourelleFalcon   = 0xe2066f44
+	tagTourelleWraith   = 0x001b33e8
 )
 
 // tirsDeLaTourelle : le joueur A tire une fois au MA40 (numero 0), une rafale de 40 s de la tourelle `tag` (frames 20 a 419, cadence de la
@@ -124,14 +126,76 @@ func TestLeRegimeDesTourellesSeGardeDUneRafaleALAutre(t *testing.T) {
 		horsDuTic bool
 	}{
 		{"Warthog", tagTourelleWarthog, 15, true}, {"Ghost", tagGhost, 7.5, false}, {"Wasp", tagTourelleWasp, 10, false},
-		{"Wraith", 0x001b33e8, 12, false}, {"Scorpion", tagTourelleScorpion, 12, true}, {"Falcon", 0xe2066f44, 12, true},
+		{"Wraith", tagTourelleWraith, 12, false}, {"Scorpion", tagTourelleScorpion, 12, true}, {"Falcon", tagTourelleFalcon, 12, true},
 	} {
 		cw := continuousWeaponsByTag[c.tag]
 		if got := cw.cadence(1, true); math.Abs(got-c.auTic) > 1e-9 || cw.horsDuTic() != c.horsDuTic {
 			t.Errorf("%s : %.3f coups/s au tic (hors du tic : %v), attendu %.3f (%v)", c.nom, got, cw.horsDuTic(), c.auTic, c.horsDuTic)
 		}
 	}
-	if got := continuousWeaponsByTag[0x001b33e8].coupsEntre(0, 0, 1, false); math.Abs(got-(12-6*0.4/2)) > 0.05 {
+	if got := continuousWeaponsByTag[tagTourelleWraith].coupsEntre(0, 0, 1, false); math.Abs(got-(12-6*0.4/2)) > 0.05 {
 		t.Errorf("Wraith, 1 s depuis l'arret : %.3f coups, attendu 10,8 (montee de 6 a 12/s en 0,4 s)", got)
+	}
+}
+
+// TestUnTrouOuUneQueueAvecUneArmeNonEstimableNeSEstimePas : un trou ou une queue ou tire une arme que la regle n'estime pas (le Scorpion, le
+// Falcon : part lue seule) ne s'estime pas du tout, meme quand une tourelle estimable y pese le plus (meme principe que la part lue, qui refuse
+// deux armes).
+//
+//   - trou mixte : la rafale de 40 s du Warthog (592,7 coups au tic) et 5,1 s du Falcon (61,2) ; le saut de 142 s'accorde a leur somme
+//     (653,9, deux tours) : estime, il donnait 634 tirs au Warthog. Rien n'est estime ; la queue, du Warthog seul, garde ses 62 ;
+//   - le Falcon seul, trou concordant (480 coups au tic, saut de 224) et queue : rien ;
+//   - le Wraith (6 -> 12/s en 0,4 s) : trou concordant, 478,5 coups au tic pour un saut de 222, un tour, plus l'ecart nominal (0,3 : rien),
+//     et la queue de 4 s au modele nominal (46,8 : 47) ; saut de 142 : la garde ecarte le trou, la queue reste.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : estimer un trou ou une queue ou tire le Scorpion ou le Falcon ; ne plus estimer le Wraith.
+func TestUnTrouOuUneQueueAvecUneArmeNonEstimableNeSEstimePas(t *testing.T) {
+	falconDansLeTrou := rafaleDeTest(tagTourelleFalcon, 450, 500, 13)
+	for _, c := range []struct {
+		nom          string
+		tag          uint32
+		cadence      float64
+		numero       uint8
+		autres       []FireBurst
+		tirs, approx int
+	}{
+		{"trou mixte Warthog et Falcon", tagTourelleWarthog, 18, 143, []FireBurst{falconDansLeTrou}, 62, 62},
+		{"Falcon seul", tagTourelleFalcon, 13, 225, nil, 0, 0},
+		{"Wraith concordant", tagTourelleWraith, 12, 223, nil, 256 + 47, 256 + 47},
+		{"Wraith discordant", tagTourelleWraith, 12, 143, nil, 47, 47},
+	} {
+		fire, rafales := tirsDeLaTourelle(c.tag, c.cadence, c.numero)
+		armes, _ := lesTirsDeTest(fire, HitInput{Bursts: append(rafales, c.autres...)}, framesDesVehicules, pasDesVehicules)
+		if n, ap := tirsDeLArme(armes, xuidA, uint64(c.tag)<<32); n != c.tirs || ap != c.approx {
+			t.Errorf("%s : %d tirs (%d approximatifs), attendu %d (%d)", c.nom, n, ap, c.tirs, c.approx)
+		}
+		if n, _ := tirsDeLArme(armes, xuidA, uint64(tagTourelleFalcon)<<32); c.tag != tagTourelleFalcon && n != 0 {
+			t.Errorf("%s : Falcon %d tirs, attendu 0", c.nom, n)
+		}
+	}
+	fire, rafales := tirsDeLaTourelle(tagTourelleWarthog, 18, 82)
+	queueMixte := append(rafales, rafaleDeTest(tagTourelleFalcon, 1700, 1720, 13))
+	armes, _ := lesTirsDeTest(fire, HitInput{Bursts: queueMixte}, framesDesVehicules, pasDesVehicules)
+	if n, ap := tirsDeLArme(armes, xuidA, uint64(tagTourelleWarthog)<<32); n != 629 || ap != 629 {
+		t.Errorf("queue mixte Warthog et Falcon : %d tirs (%d approximatifs), attendu 629 (629) : le trou seul", n, ap)
+	}
+}
+
+// TestLaPartLueEtLaQueueNeSeRecouvrentPas : le meme joueur a un segment lu sur le compteur (ecriture de 702 avec son dernier tir ecrit) et une
+// queue apres ce tir. Le trou du segment vient du compteur (613, exact), la queue du modele (62, approximatif) : 675 tirs, dont 62
+// approximatifs ; aucun tir compte deux fois, aucune estimation sur le trou couvert.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : estimer un trou couvert par la part lue ; compter la queue dans la part lue.
+func TestLaPartLueEtLaQueueNeSeRecouvrentPas(t *testing.T) {
+	compteur := map[string][]objectives.ShotsFiredWrite{xuidA: {{US: instantDesVehicules(800), Shots: 702}}}
+	fire, rafales := tirsDeLaTourelle(tagTourelleWarthog, 18, 88)
+	replis := fallback.NouveauCompteur()
+	armes, _ := lesTirsDeTest(fire, HitInput{Bursts: rafales, TirsDuTableau: compteur, replis: replis}, framesDesVehicules, pasDesVehicules)
+	if n, ap := tirsDeLArme(armes, xuidA, uint64(tagTourelleWarthog)<<32); n != 613+62 || ap != 62 {
+		t.Errorf("Warthog : %d tirs (%d approximatifs), attendu 675 (62)", n, ap)
+	}
+	if replis.Compte(fallback.NomToursDeLaTourelleAuModeleDuTag) != 0 || replis.Compte(fallback.NomQueueDeLaTourelleAuModeleDuTag) != 1 {
+		t.Errorf("replis : trou %d, queue %d, attendu 0 et 1", replis.Compte(fallback.NomToursDeLaTourelleAuModeleDuTag),
+			replis.Compte(fallback.NomQueueDeLaTourelleAuModeleDuTag))
 	}
 }
