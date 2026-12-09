@@ -104,6 +104,10 @@ type faitsQuiBornentUneVie struct {
 	// (microsecondes). Un joueur absent de cette table n'a AUCUNE mort du film, donc aucune
 	// lecture ne borne ses vies.
 	mortsParJoueur map[uint64][]int64
+	// unites : les creations de corps et les tirs par unite (lives_unites.go).
+	unites unitesDesTirs
+	// contredites compte les coupures que le tir d'une unite contredit (nil admis : rien n'est compte).
+	contredites *int
 	// fb : le compteur de replis de la cuisson (nil-safe).
 	fb *fallback.Compteur
 }
@@ -174,6 +178,14 @@ func causeDeLaCoupure(prec, suiv lifeSpan, creations []uint64, in faitsQuiBornen
 		}
 	}
 	if len(in.mortsParJoueur[prec.xuid]) == 0 {
+		if in.unites.tirDansLeTrou(prec, suiv) {
+			// UNE LECTURE CONTREDIT LA COUPURE : le corps des deux sejours tire pendant le trou (meme slot, meme
+			// generation). Le trou reste une lacune de la meme vie, et le repli ne se declenche pas.
+			if in.contredites != nil {
+				*in.contredites++
+			}
+			return ""
+		}
 		// REPLI NOMME ET COMPTE (D14) : le film n'ecrit AUCUNE mort de ce joueur — rien ne borne
 		// ses vies, et le seuil de trou reste la seule voie. Une vie SANS identite lue tombe ici
 		// aussi, et pour la meme raison : sans joueur, pas de mort a lui rapporter.

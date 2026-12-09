@@ -4,6 +4,7 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
@@ -132,6 +133,9 @@ func closeBridge(tracks map[uint32]slotTrack, owner map[uint32]int, lives []life
 type FireEventRef struct {
 	FilmIndex   int
 	TimestampUS uint64
+	// Unit est l'unité du tireur ; les fermetures ne la lisent pas, seule la découpe des vies s'en sert
+	// (lives_unites.go).
+	Unit grammar.UnitRef
 }
 
 // closeByAvailableBody — FERMETURE A. Un tir dont l'auteur n'a aucune vie nommée à cet instant

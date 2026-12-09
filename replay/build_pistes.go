@@ -63,7 +63,8 @@ func (a *assemblage) poserLesPistes() {
 	a.trackCov = poserLesTraces(a.ctx, &a.doc, a.sorted, decoupeDesTraces{
 		origin: a.origin, step: a.step, minPoints: a.opt.minPoints(), scoped: a.opt.Scoped,
 		vies: a.reg.Vies(), fb: a.opt.Fallbacks, sansPleineCadence: a.opt.documentInterne, viseesSeules: a.opt.Vehicles.Aims,
-		fin: nouvelleClotureParMort(a.opt.Deaths, a.reg.CalageSiConnu(), a.reg.Vies(), a.opt.Participants, a.horloge()),
+		fin: nouvelleClotureParMort(a.opt.Deaths, a.reg.CalageSiConnu(), a.reg.Vies(), a.opt.Participants, a.horloge()).
+			avecLesTirs(a.opt.BipedCreations, refs),
 	})
 	// CE QUE LA PORTE DES POSITIONS A ECARTE se publie avec la couverture des traces : un point
 	// ecarte est un point que le seuil de publication n a jamais vu (cf. positions_porte.go).

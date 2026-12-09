@@ -261,7 +261,7 @@ func (a *assemblage) passerLaPorte() {
 func fireRefs(fire []grammar.FireEvent) []FireEventRef {
 	out := make([]FireEventRef, len(fire))
 	for i, e := range fire {
-		out[i] = FireEventRef{FilmIndex: e.FilmIndex, TimestampUS: e.TimestampUS}
+		out[i] = FireEventRef{FilmIndex: e.FilmIndex, TimestampUS: e.TimestampUS, Unit: e.Unit}
 	}
 	return out
 }

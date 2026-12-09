@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
 schema 151
-empreinte-stockee 4876b80febce9eb8
-empreinte-servie 4876b80febce9eb8
-empreinte-cuite dd98977bb292a6fe
+empreinte-stockee 28c6f14e4ae50073
+empreinte-servie 28c6f14e4ae50073
+empreinte-cuite 7322bd9c2e6fbbd0
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -228,6 +228,7 @@ BridgeHealth
   FromReading json:"fromReading" int
   IndexDisagreements json:"indexDisagreements" int
   IndexReadings json:"indexReadings" int
+  LivesCutContradicted json:"livesCutContradicted,omitempty" int
   LivesNamed json:"livesNamed" int
   LivesTotal json:"livesTotal" int
   NamedByNextLife json:"namedByNextLife" int
