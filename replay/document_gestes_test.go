@@ -159,3 +159,48 @@ func TestLAuteurDUnGesteEstLOccupantDeLaPisteDeSonUnite(t *testing.T) {
 		t.Errorf("couverture %+v : attendu 2 réaffectés, 7 publiés, 1 sans joueur", cov)
 	}
 }
+
+// TestAuteurDeLUniteBornesEtExclusions : les bornes de la piste et les entrées du roster qui ne donnent
+// jamais d'auteur. Chaque cas tue une mutation de [auteurDeLUnite] :
+//   - image de grâce : `t > tr.EndFrame+1` devenu `t > tr.EndFrame` -> ROUGE (geste à EndFrame+1) ;
+//   - piste ouverte : `tr.EndFrame != 0 &&` retiré -> ROUGE (une piste sans fin couvre le reste du film) ;
+//   - entrée de roster `Bot` : `!e.Bot` retiré -> ROUGE (on n'attribue pas un geste de bot) ;
+//   - xuid vide : la piste sans xuid ne donne rien, même quand une entrée du roster porte un xuid vide.
+func TestAuteurDeLUniteBornesEtExclusions(t *testing.T) {
+	tracks := []Track{
+		{Slot: 3 + decalageDesSlotsDUnite, XUID: "111", StartFrame: 10, EndFrame: 50},
+		{Slot: 4 + decalageDesSlotsDUnite, XUID: "222", StartFrame: 10, EndFrame: 0}, // piste ouverte
+		{Slot: 5 + decalageDesSlotsDUnite, XUID: "333", StartFrame: 10, EndFrame: 50},
+		{Slot: 6 + decalageDesSlotsDUnite, XUID: "", StartFrame: 10, EndFrame: 50},
+	}
+	roster := []RosterEntry{
+		{XUID: "111", FilmIndex: 1}, {XUID: "222", FilmIndex: 2},
+		{XUID: "333", FilmIndex: 3, Bot: true},
+		{XUID: "", FilmIndex: 4},
+	}
+	auteur := auteurDeLUnite(tracks, roster)
+	cas := []struct {
+		nom   string
+		unite uint16
+		t     int
+		index int
+		ok    bool
+	}{
+		{"première frame de la piste", 3, 10, 1, true},
+		{"avant la piste", 3, 9, 0, false},
+		{"dernière frame de la piste", 3, 50, 1, true},
+		{"image de grâce", 3, 51, 1, true},
+		{"au-delà de l'image de grâce", 3, 52, 0, false},
+		{"piste ouverte, longtemps après son début", 4, 90, 2, true},
+		{"piste ouverte, avant son début", 4, 9, 0, false},
+		{"entrée de roster de bot", 5, 20, 0, false},
+		{"piste au xuid vide", 6, 20, 0, false},
+		{"unité sans piste", 99, 20, 0, false},
+	}
+	for _, c := range cas {
+		index, ok := auteur(c.unite, c.t)
+		if index != c.index || ok != c.ok {
+			t.Errorf("%s : unité %d à la frame %d -> (%d, %v), attendu (%d, %v)", c.nom, c.unite, c.t, index, ok, c.index, c.ok)
+		}
+	}
+}
