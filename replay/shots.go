@@ -63,6 +63,30 @@ func (s slotTrack) at(tUS uint64) (grammar.BipedPosition, uint64) {
 	return best, bestD
 }
 
+// posee rend la position sur laquelle un tir de l'instant tUS se pose, et dit si elle existe.
+//
+// UN BIPÈDE N'ÉCRIT SA POSITION QUE LORSQU'ELLE CHANGE : un joueur immobile n'écrit aucun
+// enregistrement de position, aussi longtemps qu'il reste là. Un tir tiré à plus de
+// [shotPosToleranceUS] de l'échantillon le plus proche n'est donc pas forcément hors fenêtre : si les
+// deux échantillons qui encadrent l'instant portent les mêmes quanta, le joueur n'a pas bougé entre
+// eux, et le film le dit. posee garde la tolérance pour un bipède en mouvement et, au-delà, pose le
+// tir sur la position tenue. Tout autre cas reste hors fenêtre.
+func (s slotTrack) posee(tUS uint64) (grammar.BipedPosition, bool) {
+	p, d := s.at(tUS)
+	if d <= shotPosToleranceUS {
+		return p, p.HasWorld
+	}
+	i := sort.Search(s.n(), func(i int) bool { return s.ts(i) >= tUS })
+	if i == 0 || i >= s.n() {
+		return grammar.BipedPosition{}, false
+	}
+	avant, apres := s.pt(i-1), s.pt(i)
+	if !avant.HasWorld || !apres.HasWorld || avant.Q != apres.Q {
+		return grammar.BipedPosition{}, false
+	}
+	return avant, true
+}
+
 // orphanShot est un événement de tir que la porte du BIPÈDE a écarté, avec la cause du rejet.
 //
 // IL EXISTE PARCE QUE LE REJET N'EST PAS LA FIN DE L'HISTOIRE. Un joueur EMBARQUÉ cesse de
@@ -129,8 +153,8 @@ func buildShots(tracks map[uint32]slotTrack, events []grammar.FireEvent, clock r
 			}
 			continue
 		}
-		p, d := tracks[slot].at(e.TimestampUS)
-		if d > shotPosToleranceUS || !p.HasWorld {
+		p, ok := tracks[slot].posee(e.TimestampUS)
+		if !ok {
 			cov.count(reasonOutOfWindow)
 			orphans = append(orphans, orphanShot{ev: e, reason: reasonOutOfWindow})
 			continue
@@ -152,8 +176,8 @@ func tirParLUnite(tracks map[uint32]slotTrack, e grammar.FireEvent, pose poseurD
 	if !ok {
 		return Shot{}, false
 	}
-	p, d := tr.at(e.TimestampUS)
-	if d > shotPosToleranceUS || !p.HasWorld {
+	p, ok := tr.posee(e.TimestampUS)
+	if !ok {
 		return Shot{}, false
 	}
 	return pose.tir(e, e.Unit.Slot, p), true

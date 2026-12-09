@@ -163,7 +163,8 @@ func slotFor(tracks map[uint32]slotTrack, occ occupantsDesSlots, pi int, tUS uin
 		if idx, ok := occ.indexA(slot, int64(tUS)); !ok || idx != pi {
 			continue
 		}
-		if _, d := tr.at(tUS); d <= shotPosToleranceUS {
+		_, d := tr.at(tUS)
+		if _, tenue := tr.posee(tUS); d <= shotPosToleranceUS || tenue {
 			found = slot
 			n++
 		}
