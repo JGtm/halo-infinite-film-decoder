@@ -218,16 +218,30 @@ func carteDuFilmConcordance(cat *profile.MapQuantCatalog, faits, id string) (pro
 	if err != nil {
 		return profile.MapQuantEntry{}, false
 	}
-	entete, err := DecodeFilmFactsEntete(blob)
-	if err != nil {
+	module, ok := moduleDeCarteDesFaits(blob)
+	if !ok {
 		return profile.MapQuantEntry{}, false
 	}
 	for _, m := range cat.Maps {
-		if m.Module == entete.MapModule {
+		if m.Module == module {
 			return m, true
 		}
 	}
 	return profile.MapQuantEntry{}, false
+}
+
+// moduleDeCarteDesFaits lit le module de carte de l'en-tete des faits SANS exiger le schema courant : les faits cuits du parc sont
+// ecrits par la version publiee du decodeur, et seule la carte sert aux instruments. L'en-tete garde la meme disposition d'un schema
+// a l'autre (le schema decrit les sections qui suivent).
+func moduleDeCarteDesFaits(blob []byte) (string, bool) {
+	if len(blob) < len(magieFaitsDeFilm) || string(blob[:len(magieFaitsDeFilm)]) != magieFaitsDeFilm {
+		return "", false
+	}
+	r := &greader{b: blob, off: len(magieFaitsDeFilm)}
+	_, _, _ = r.u(), r.u(), r.u()
+	_ = decodeCouvertureDuDecodeur(r)
+	module := r.str()
+	return module, r.err == nil && module != ""
 }
 
 // ecrireConcordance : un bloc par build, le tableau degat x mort du plus frequent au plus rare.
