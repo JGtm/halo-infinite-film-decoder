@@ -112,7 +112,7 @@ func TestLeModificateurDeRapportDeDegatSeGarde(t *testing.T) {
 		if !a.Porte || len(a.Degats) != 1 {
 			t.Fatalf("modificateur %d : vue A %+v", c.valeur, a)
 		}
-		if got := a.Degats[0].Modificateur(); got != c.attendu {
+		if got := modificateurDuDegat(a.Degats[0]); got != c.attendu {
 			t.Errorf("modificateur ecrit %d : garde %d, attendu %d", c.valeur, got, c.attendu)
 		}
 		if a.Degats[0].Tag != 7 || a.Degats[0].Joueur != 3 || a.Degats[0].Echelle != 15 {
@@ -136,7 +136,7 @@ func TestLeCanalDesDegatsLesRendAvecLHorodatageDeLaTrame(t *testing.T) {
 	p.TS = 1_000
 	p.VueA.Etat = lecture.VueTerminee
 	tete := lecture.DegatDeJoueur{Tag: 0x563f, Joueur: 4, Echelle: 15, Victime: 9, Responsable: 2, Drapeaux: lecture.DegatTag | lecture.DegatVictime | lecture.DegatResponsable}
-	tete.PoserModificateur(1)
+	poserModificateurDuDegat(&tete, 1)
 	p.VueA.Degats = []lecture.DegatDeJoueur{tete, {Joueur: lecture.RefAbsente}}
 	k.Tete(&p)
 	want := []DegatLu{

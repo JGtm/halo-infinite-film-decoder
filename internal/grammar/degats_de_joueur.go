@@ -83,8 +83,20 @@ func (c *canalDesDegats) Tete(p *lecture.Paquet) {
 	}
 	for _, d := range p.VueA.Degats {
 		c.lus = append(c.lus, DegatLu{TS: p.TS, Tag: d.Tag, Victime: d.Victime, GenVictime: d.GenVictime, Responsable: d.Responsable,
-			Joueur: d.Joueur, Echelle: d.Echelle, Categorie: d.Modificateur(), ATag: d.Drapeaux&lecture.DegatTag != 0,
+			Joueur: d.Joueur, Echelle: d.Echelle, Categorie: modificateurDuDegat(d), ATag: d.Drapeaux&lecture.DegatTag != 0,
 			AVictime: d.Drapeaux&lecture.DegatVictime != 0, AResponsable: d.Drapeaux&lecture.DegatResponsable != 0})
 		c.stats.Messages++
 	}
+}
+
+// modificateurDuDegat rend le modificateur de rapport de dégât du message (l'enum à dix valeurs du dead-state : `Headshot`,
+// `HeadshotMultiplier`, `SilentMelee`...) : de 1 à 9, ou 0 quand il vaut `None`, est hors de l'enum ou n'a pas été lu. Ces trois cas ne
+// se distinguent pas, et aucun ne se publie.
+func modificateurDuDegat(d lecture.DegatDeJoueur) uint8 {
+	return d.Drapeaux >> lecture.DecalageDuModificateurDeDegat
+}
+
+// poserModificateurDuDegat range le modificateur `v` (de 0 à 15) sans toucher aux gardes.
+func poserModificateurDuDegat(d *lecture.DegatDeJoueur, v uint8) {
+	d.Drapeaux = d.Drapeaux&(1<<lecture.DecalageDuModificateurDeDegat-1) | v<<lecture.DecalageDuModificateurDeDegat
 }

@@ -445,19 +445,9 @@ const (
 	DegatTag
 )
 
-// decalageDuModificateurDeDegat : le modificateur de rapport de dégât occupe les quatre bits hauts de [DegatDeJoueur.Drapeaux],
+// DecalageDuModificateurDeDegat : le modificateur de rapport de dégât occupe les quatre bits hauts de [DegatDeJoueur.Drapeaux],
 // au-dessus des trois gardes (la taille du type est gelée).
-const decalageDuModificateurDeDegat = 4
-
-// Modificateur rend le modificateur de rapport de dégât du message (l'enum à dix valeurs du dead-state : `Headshot`,
-// `HeadshotMultiplier`, `SilentMelee`...) : de 1 à 9, ou 0 quand il vaut `None`, est hors de l'enum ou n'a pas été lu. Ces trois cas ne
-// se distinguent pas, et aucun ne se publie.
-func (d DegatDeJoueur) Modificateur() uint8 { return d.Drapeaux >> decalageDuModificateurDeDegat }
-
-// PoserModificateur range le modificateur `v` (de 0 à 15) sans toucher aux gardes.
-func (d *DegatDeJoueur) PoserModificateur(v uint8) {
-	d.Drapeaux = d.Drapeaux&(1<<decalageDuModificateurDeDegat-1) | v<<decalageDuModificateurDeDegat
-}
+const DecalageDuModificateurDeDegat = 4
 
 // DegatDeJoueur est un message `damage_aftermath` (genre 0) de la vue A : un effet de dégât qui touche une
 // unité (`FUN_1407f15a4`). Il nomme l'unité blessée et celle qui a causé le dégât (références d'entité du
