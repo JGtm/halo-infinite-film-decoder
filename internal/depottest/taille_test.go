@@ -36,12 +36,12 @@ var plafondsGeles = map[string]int{
 	"replay/attachement_phase0_bord_test.go":                                 522,
 	"replay/closures_test.go":                                                592,
 	"replay/ctf_retour_zone_research_test.go":                                798,
-	"replay/document_chronicle.go":                                           5150, // 2026-12-09, schema 130 (precision lot of v1.10.0, four points; before: 5135 on 2026-12-08, note of v1.9.3)
+	"replay/document_chronicle.go":                                           5172, // 2026-12-09, schema 151 (entry v151 covering 131 to 150; before: 5150 on 2026-12-09, precision lot of v1.10.0)
 	"replay/equipment_uses_join_test.go":                                     573,
 	"replay/golden_assembly_test.go":                                         1177,
 	"replay/ground_link_research_test.go":                                    813,
 	"replay/minifilm_test.go":                                                579,
-	"replay/structure_test.go":                                               1600, // 2026-12-07, schema 130 (before: 1596 on 2026-12-07, schema 129)
+	"replay/structure_test.go":                                               1607, // 2026-12-09, schema 151 (before: 1600 on 2026-12-07, schema 130)
 	"replay/t0_mouvement_research_test.go":                                   868,
 	"replay/vehicules_v1a_test.go":                                           577,
 	"replay/visee_larg114_research_test.go":                                  501,

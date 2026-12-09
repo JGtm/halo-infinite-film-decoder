@@ -1593,8 +1593,15 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	//   objects, with the nature of an object), `projectileCreations[]` (the creation of every projectile), the weapon of a hit read from its damage
 	//   effect, and new counting rules; `coverage` and `sufficient` change meaning (coverage over the ordinary weapons, threshold 0.9). `grammar.Rev`
 	//   goes to `grammar-2026-12-07` and `SchemaDesFaits` 32 -> 34. Detail: `document_chronicle.go`.
-	if SchemaVersion != 130 {
-		t.Fatalf("SchemaVersion = %d, attendu 130 : incrémenter exige une raison écrite ci-dessus "+
+	// - 151 (2026-12-09, v1.10.0 : reprises de la copie d'un contributeur, précision par arme) : le schéma saute de 130 à 151, au-dessus des
+	//   numéros 131 à 150 de cette copie, pour que son application régénère ses documents rangés (elle ne recalcule que si la version rangée est
+	//   inférieure). `damage[].category` et `hits[].category`, `shots[]` pour tout enregistrement de tir (`ps`, `charged`, tir tronqué),
+	//   `killCauses[]`, `pings[]`, `grenadeItems[]`, `objectKnockbacks[]`, `grappleLines[].item`, `groundWeapons[].flight`,
+	//   `padCandidatePicks[]`, les zones d'objectif (`typeId`, `upZ`, `downZ`), `mapWeaponPads.equipmentPads[]`, le bilan par arme revu et les
+	//   lignes de kills reprises. `grammar.Rev` -> `grammar-2026-12-09`, `killsource.Rev` -> `killsource-2026-12-09`, `SchemaDesFaits` 35 -> 36,
+	//   `UsageSummaryRev` -> `us9`. Détail : `document_chronicle.go`.
+	if SchemaVersion != 151 {
+		t.Fatalf("SchemaVersion = %d, attendu 151 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)
 	}
 }
