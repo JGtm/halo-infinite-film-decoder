@@ -36,6 +36,10 @@ type KillCause struct {
 	// `SilentMelee` l'assassinat, `CollisionDamage` l'écrasement, `AttachedDamage` le
 	// collage...) ; absent quand il vaut `None`.
 	Category string `json:"category,omitempty"`
+	// Source dit où l'appelant a lu le kill quand ce n'est pas le fil des morts (par exemple les
+	// compteurs de kills et de morts d'un film sans fil) ; absent : le fil. Le décodeur ne le pose
+	// jamais, il recopie la valeur que l'appelant passe dans `Options.KillCauses`.
+	Source string `json:"source,omitempty"`
 }
 
 // keepKillCausesOfPublishedTracks garde les causes dont le tueur a une trajectoire publiée : une

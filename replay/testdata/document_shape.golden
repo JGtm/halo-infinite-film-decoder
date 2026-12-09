@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
 schema 151
-empreinte-stockee caf062a122dcebfb
-empreinte-servie caf062a122dcebfb
-empreinte-cuite 90b16397cd7e2b8c
+empreinte-stockee e949648654097223
+empreinte-servie e949648654097223
+empreinte-cuite 18d258d30e9332b1
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -1038,6 +1038,7 @@ KillCause
   Class json:"class" string
   FeedMs json:"feedMs" int
   Killer json:"killer" string
+  Source json:"source,omitempty" string
   Victim json:"victim,omitempty" string
 Knockback
   By json:"by,omitempty" *uint32
