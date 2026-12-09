@@ -89,3 +89,16 @@ func TestAttachScoreTimelinePoseLaCourbeSurLeDocument(t *testing.T) {
 		t.Error("sans Score, aucune couverture : un nil reste un nil")
 	}
 }
+
+// Sans Score, le document n'est pas touché : une courbe déjà posée reste telle quelle.
+func TestAttachScoreTimelineSansScoreLaisseLaCourbeDuDocument(t *testing.T) {
+	origine := int64(testOrigin)
+	deja := &ScoreTimeline{}
+	doc := &ReplayDocument{FrameCount: testFrames, FrameIntervalMS: testInterval, OriginMs: &origine, ScoreTimeline: deja}
+	if cov := AttachScoreTimeline(context.Background(), doc, Options{}, "m"); cov != nil {
+		t.Errorf("couverture %v : sans Score, attendu nil", cov)
+	}
+	if doc.ScoreTimeline != deja {
+		t.Error("sans Score, la courbe du document a été effacée")
+	}
+}

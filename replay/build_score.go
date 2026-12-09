@@ -163,6 +163,9 @@ func logHoldThreshold(ctx context.Context, matchID string, r *holdThresholdReadi
 // document (par ses vies et ses degats) : sa courbe de score se connait apres `BuildFromFilm`. `opt.Score` absent : nil, et
 // le document n'est pas touche. [ScoreInput.NoTeams] et [ScoreInput.Slots] y suivent leur contrat.
 func AttachScoreTimeline(ctx context.Context, doc *ReplayDocument, opt Options, matchID string) *ScoreCoverage {
+	if opt.Score == nil {
+		return nil
+	}
 	c := replayScoreClock(ctx, doc, doc.FrameIntervalMS, matchID, niveauDePublication(opt.documentInterne))
 	return attachScoreTimeline(ctx, doc, opt, c, matchID)
 }
