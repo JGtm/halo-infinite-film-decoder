@@ -151,6 +151,13 @@ func buildShots(tracks map[uint32]slotTrack, events []grammar.FireEvent, clock r
 	var out []Shot
 	var orphans []orphanShot
 	for _, e := range events {
+		// SANS UNITE, PAS DE TIR (meme regle que le bilan des tirs, `bilan_tirs.go`) : un enregistrement
+		// qui ne nomme aucune unite n'est pas publie ; il reste compte, sous `noSlot` et `position.noUnit`.
+		if !e.Unit.Present {
+			cov.count(reasonNoSlot)
+			cov.Position.NoUnit++
+			continue
+		}
 		// LA REFERENCE 0 D ABORD (lot M4b.4) : le record NOMME l unite qui a tire. Quand c est un
 		// bipede qui replique une position a l instant, le tir est le sien — sans passer par
 		// l index de tireur, qui n est pas le tireur sur toutes les builds (HI_1_4_1 : un champ

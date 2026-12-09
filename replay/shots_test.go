@@ -53,9 +53,9 @@ func TestBuildShots_PlacesShotOnItsOwnerSlot(t *testing.T) {
 		pos = append(pos, posAt(11, ts, 5, 5, 270)) // slot 11 regarde vers -Y
 	}
 	events := []grammar.FireEvent{
-		fireAt(1_200_000, 3, 90),
-		fireAt(1_300_000, 3, 90),
-		{TimestampUS: 1_400_000, FilmIndex: 3, WeaponID: 1}, // sans visée lue dans le record
+		surUnite(fireAt(1_200_000, 3, 90), 10),
+		surUnite(fireAt(1_300_000, 3, 90), 10),
+		{TimestampUS: 1_400_000, FilmIndex: 3, WeaponID: 1, Unit: grammar.UnitRef{Present: true, Slot: 10, Gen: 1}}, // sans visée lue dans le record
 	}
 	shots, _, cov := buildShots(indexBySlot(pos), events, grilleDeTest, occupantsPlats(map[uint32]int{10: 3}), nouveauViseur(pos, nil, nil))
 	// L'invariant de couverture vaut AUSSI sur le cas nominal : tout ce qui existait est
@@ -96,7 +96,9 @@ func TestBuildShots_AmbiguPoseSurLeSlotLePlusProche(t *testing.T) {
 		pos = append(pos, posAt(10, ts, 1, 1, 90))
 		pos = append(pos, posAt(11, ts, 5, 5, 90)) // même cap : ambigu
 	}
-	events := []grammar.FireEvent{fireAt(1_200_000, 3, 90), fireAt(1_300_000, 3, 90)}
+	// L'unité nomme un corps (slot 12) qui ne tient aucune position à ces instants : le tir passe par le pont, qui en trouve deux.
+	pos = append(pos, posAt(12, 90_000_000, 0, 0, 0))
+	events := []grammar.FireEvent{surUnite(fireAt(1_200_000, 3, 90), 12), surUnite(fireAt(1_300_000, 3, 90), 12)}
 	shots, orphans, cov := buildShots(indexBySlot(pos), events, grilleDeTest, occupantsPlats(map[uint32]int{10: 3, 11: 3}), nouveauViseur(pos, nil, nil))
 	if len(shots) != len(events) || len(orphans) != 0 {
 		t.Fatalf("tirs = %+v, orphelins = %+v ; attendu %d tirs posés, aucun orphelin", shots, orphans, len(events))
@@ -141,4 +143,11 @@ func TestUnTirTronqueAvecUniteSurUnePisteSortDansLesTirsSansArme(t *testing.T) {
 	if len(shots) != 0 || cov.NoSlot != 1 || !cov.Balanced() {
 		t.Errorf("unite sans piste : tirs %+v couverture %+v, attendu aucun tir et un tir sans slot", shots, cov)
 	}
+}
+
+// surUnite donne à un enregistrement de tir l'unité (référence 0) du corps `slot` : un enregistrement
+// sans unité n'est pas un tir.
+func surUnite(e grammar.FireEvent, slot uint32) grammar.FireEvent {
+	e.Unit = grammar.UnitRef{Present: true, Slot: slot, Gen: 1}
+	return e
 }

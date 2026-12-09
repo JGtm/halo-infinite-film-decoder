@@ -1,6 +1,12 @@
 package replay
 
-// TOUT ENREGISTREMENT DE TIR EST UN TIR (reprise 7).
+// TOUT ENREGISTREMENT DE TIR D'UN CORPS EST UN TIR.
+//
+// UN TIR A UNE UNITE, ET CETTE UNITE EST UN CORPS. Un enregistrement qui ne nomme aucune unité n'est pas un
+// tir ([buildShots], `position.noUnit`). Un enregistrement dont l'unité n'a aucune piste (objet de classe
+// véhicule ou tourelle sans corps publié, ou unité hors table) et que la porte du véhicule n'a pas posé
+// n'est pas un tir de joueur : le remplissage ne le publie pas et le compte (`position.notABody`). Une
+// unité qui a une piste, même hors de sa vie, reste un tir et suit la suite ci-dessous.
 //
 // Le calque des tirs sert à une diffusion de tournoi. Exigence de la copie du contributeur : aucune
 // condition pour qu'un tir existe, ni vitesse de marche, ni position, ni orientation. Un
@@ -86,6 +92,12 @@ type ShotPositionCoverage struct {
 	Ambiguous int `json:"ambiguous"`
 	// NoTrack : tirs dont le slot n'a aucune piste publiée (trop courte, ou pas de slot du tout).
 	NoTrack int `json:"noTrack"`
+	// NoUnit : enregistrements de tir qui ne nomment aucune unite ; NotABody : enregistrements dont l'unite
+	// n'est pas un corps publie (aucune piste de son slot : objet de classe vehicule ou tourelle, ou unite
+	// hors table) et que la porte du vehicule n'a pas pose. Ni l'un ni l'autre n'est un tir : ils ne sont
+	// pas dans `shots[]` ni dans la somme des sources, qui vaut `available` moins ces deux comptes.
+	NoUnit   int `json:"noUnit,omitempty"`
+	NotABody int `json:"notABody,omitempty"`
 }
 
 // compter range un tir sous sa source publiée ([Shot.Pos]). Nil ne compte rien.
@@ -149,7 +161,16 @@ func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanS
 	if doc.Coverage != nil {
 		cov = &doc.Coverage.Shots
 	}
+	pasUnCorps := 0
 	for _, o := range restants {
+		if !r.uniteEstUnCorps(o.ev) {
+			// Compte, jamais avale : l'enregistrement reste sous sa cause de rejet (`noSlot`, `outOfWindow`).
+			pasUnCorps++
+			if cov != nil && cov.Position != nil {
+				cov.Position.NotABody++
+			}
+			continue
+		}
 		s, ambigu := r.placer(o.ev)
 		doc.Shots = append(doc.Shots, s)
 		if cov == nil {
@@ -178,7 +199,7 @@ func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanS
 		doc.Coverage.Verdict["shots"] = verdictOf(*cov)
 	}
 	if len(restants) > 0 {
-		attrs := []any{"remplis", len(restants), "disponibles", cov.Available}
+		attrs := []any{"remplis", len(restants) - pasUnCorps, "pasUnCorps", pasUnCorps, "disponibles", cov.Available}
 		if p := cov.Position; p != nil {
 			attrs = append(attrs, "interp", p.Interpolated, "nearest", p.Nearest, "last", p.LastKnown,
 				"none", p.None, "ambiguous", p.Ambiguous, "noTrack", p.NoTrack)
@@ -411,4 +432,14 @@ func (r *remplissage) derniereConnue(pi int, tUS uint64) (uint32, grammar.BipedP
 		}
 	}
 	return 0, grammar.BipedPosition{}, false
+}
+
+// uniteEstUnCorps dit si l'enregistrement de tir nomme une unité qui est un corps : une piste de son
+// slot existe, même hors de sa vie. Un objet de classe véhicule ou tourelle sans corps publié, ou une
+// unité hors table, n'a aucune piste : l'enregistrement n'est pas un tir de joueur.
+func (r *remplissage) uniteEstUnCorps(e grammar.FireEvent) bool {
+	if !e.Unit.Present {
+		return false
+	}
+	return r.tracks[e.Unit.Slot].n() > 0
 }

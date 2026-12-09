@@ -34,12 +34,12 @@ func TestBuildShots_TireurImmobileTientSaPosition(t *testing.T) {
 	}
 }
 
-// TestBuildShots_TireurImmobileSansUniteTientSaPosition : même cas sans référence d'unité, par le
+// TestBuildShots_TireurImmobileParLePontTientSaPosition : même cas, l unité nommée et le tireur aussi, par le
 // pont slot -> joueur : la porte du slot accepte aussi la position tenue.
-func TestBuildShots_TireurImmobileSansUniteTientSaPosition(t *testing.T) {
+func TestBuildShots_TireurImmobileParLePontTientSaPosition(t *testing.T) {
 	q := [3]uint32{98590, 132097, 16529}
 	pos := []grammar.BipedPosition{immobileA(512, 1_000_000, q), immobileA(512, 1_300_000, q)}
-	e := fireAt(1_134_000, 4, 0)
+	e := surUnite(fireAt(1_134_000, 4, 0), 512)
 	shots, _, cov := buildShots(indexBySlot(pos), []grammar.FireEvent{e}, grilleDeTest,
 		occupantsPlats(map[uint32]int{512: 4}), nouveauViseur(pos, nil, nil))
 	if !cov.Balanced() || len(shots) != 1 || shots[0].Slot != 512 {

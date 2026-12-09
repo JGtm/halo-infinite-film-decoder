@@ -32,18 +32,20 @@ func TestTirsEtLancers_AttribuesALaVieALInstant(t *testing.T) {
 	const t16 = 16_000_000
 	origin, step := in.Clock.OriginUS, in.Clock.StepUS
 
-	tirB := fireAt(t16, 1, 90)
+	// Le tir de B porte l'unité du slot 100 : il se pose sur son corps. La porte par index (le pont
+	// slot -> joueur) reste celle des lancers et des relevés : à 16 s elle rend le corps de B pour B, et
+	// rien pour A, dont le slot 100 n'est plus le corps.
+	tirB := surUnite(fireAt(t16, 1, 90), 100)
 	tirB.HasShooter = true
 	shots, _, _ := buildShots(indexBySlot(in.Positions), []grammar.FireEvent{tirB}, replayClock{origin: origin, step: step}, occ, nouveauViseur(in.Positions, nil, nil))
 	if len(shots) != 1 || shots[0].Slot != 100 {
 		t.Fatalf("tir de B a 16 s : %+v, attendu pose sur le slot 100 (son corps a l'instant)", shots)
 	}
-	tirA := fireAt(t16, 0, 90)
-	tirA.HasShooter = true
-	shots, _, cov := buildShots(indexBySlot(in.Positions), []grammar.FireEvent{tirA}, replayClock{origin: origin, step: step}, occ, nouveauViseur(in.Positions, nil, nil))
-	if len(shots) != 0 || cov.NoSlot != 1 {
-		t.Fatalf("tir de A a 16 s : %+v (couverture %+v), attendu SANS slot — le slot 100 est le "+
-			"corps de B a cet instant", shots, cov)
+	if slot, raison := slotFor(indexBySlot(in.Positions), occ, 1, t16); raison != reasonAttached || slot != 100 {
+		t.Fatalf("slot de B a 16 s : %d (%v), attendu 100", slot, raison)
+	}
+	if slot, raison := slotFor(indexBySlot(in.Positions), occ, 0, t16); raison == reasonAttached {
+		t.Fatalf("slot de A a 16 s : %d, attendu SANS slot — le slot 100 est le corps de B a cet instant", slot)
 	}
 
 	lancer := grammar.GrenadeThrow{TimestampUS: t16, FilmIndex: 1, TypeID: grammar.GrenadeFragmentation}

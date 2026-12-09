@@ -184,7 +184,7 @@ func TestLeTirPorteSonDecalageDansLaFrame(t *testing.T) {
 	for i := range uint64(20) {
 		pos = append(pos, posAt(10, 1_000_000+i*50_000, 1, 1, 90))
 	}
-	events := []grammar.FireEvent{fireAt(1_237_000, 3, 90), fireAt(1_300_000, 3, 90)}
+	events := []grammar.FireEvent{surUnite(fireAt(1_237_000, 3, 90), 10), surUnite(fireAt(1_300_000, 3, 90), 10)}
 	shots, _, _ := buildShots(indexBySlot(pos), events, grilleDeTest, occupantsPlats(map[uint32]int{10: 3}), nouveauViseur(pos, nil, nil))
 	if len(shots) != 2 || shots[0].T != 2 || shots[0].O != 37 || shots[1].T != 3 || shots[1].O != 0 {
 		t.Fatalf("tirs à pied %+v, attendu (frame 2, 37 ms) puis (frame 3, 0 ms)", shots)

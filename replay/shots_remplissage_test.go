@@ -69,7 +69,7 @@ func avecQuanta(p grammar.BipedPosition, q [3]uint32) grammar.BipedPosition {
 func TestAucunTirPerdu_TireurImmobile(t *testing.T) {
 	q := [3]uint32{98590, 132097, 16529}
 	pos := []grammar.BipedPosition{immobileA(512, 1_000_000, q), immobileA(512, 1_300_000, q)}
-	e := fireAt(1_134_000, 0, 0)
+	e := surUnite(fireAt(1_134_000, 0, 0), 512)
 	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), nil)
 	exigerAucunePerte(t, doc, 1)
 	if s := doc.Shots[0]; s.Slot != 512 || s.X != 19.5 || s.Y != 10 || s.Pos != SourceTenue {
@@ -85,7 +85,7 @@ func TestAucunTirPerdu_TireurLent(t *testing.T) {
 		avecQuanta(posAt(526, 1_000_000, -5.36, 30.03, 90), [3]uint32{1, 2, 3}),
 		avecQuanta(posAt(526, 1_495_000, -5.29, 30.06, 90), [3]uint32{2, 2, 3}),
 	}
-	e := fireAt(1_239_000, 4, 90)
+	e := surUnite(fireAt(1_239_000, 4, 90), 526)
 	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{526: 4}),
 		[]lifeSpan{{slot: 526, from: 1_000_000, to: 1_495_000}})
 	exigerAucunePerte(t, doc, 1)
@@ -107,7 +107,7 @@ func TestAucunTirPerdu_AuTraversDUneReapparition(t *testing.T) {
 		{slot: 512, from: 1_500_000, to: 2_000_000, cause: CauseVieMort},
 		{slot: 513, from: 9_000_000, to: 9_500_000, cause: CauseVieFinFilm},
 	}
-	e := fireAt(8_500_000, 0, 0)
+	e := surUnite(fireAt(8_500_000, 0, 0), 513)
 	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0, 513: 0}), vies)
 	exigerAucunePerte(t, doc, 1)
 	if s := doc.Shots[0]; s.Slot != 513 || s.X != 15.51 || s.Y != 43.22 || s.Pos != SourceVoisine {
@@ -126,7 +126,7 @@ func TestAucunTirPerdu_RecycleSurLeMemeSlot(t *testing.T) {
 		{slot: 512, from: 1_500_000, to: 2_000_000, cause: CauseVieMort},
 		{slot: 512, from: 9_000_000, to: 9_500_000, cause: CauseVieFinFilm},
 	}
-	e := fireAt(8_500_000, 0, 0)
+	e := surUnite(fireAt(8_500_000, 0, 0), 512)
 	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), vies)
 	exigerAucunePerte(t, doc, 1)
 	if s := doc.Shots[0]; s.X != 15.51 || s.Y != 43.22 || s.Pos != SourceVoisine {
@@ -139,7 +139,7 @@ func TestAucunTirPerdu_RecycleSurLeMemeSlot(t *testing.T) {
 func TestAucunTirPerdu_ApresLaDerniereMort(t *testing.T) {
 	pos := []grammar.BipedPosition{quantifie(posAt(512, 1_500_000, -40, -40, 0)), quantifie(posAt(512, 2_000_000, -41, -40, 0))}
 	vies := []lifeSpan{{slot: 512, from: 1_500_000, to: 2_000_000, cause: CauseVieMort}}
-	e := fireAt(2_400_000, 0, 0)
+	e := surUnite(fireAt(2_400_000, 0, 0), 512)
 	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), vies)
 	exigerAucunePerte(t, doc, 1)
 	if s := doc.Shots[0]; s.Slot != 512 || s.X != -41 || s.Pos != SourceDerniere {
@@ -147,23 +147,40 @@ func TestAucunTirPerdu_ApresLaDerniereMort(t *testing.T) {
 	}
 }
 
-// TestAucunTirPerdu_SansAucunEchantillon : aucune position (et aucun pont) : les tirs gardent leur
-// instant, leur arme, la visée du record et le slot de l'unité, à (0, 0), marqués `none`. Ils étaient
-// tous `noSlot`. Ils restent comptés et ne se dessinent pas.
+// TestAucunTirPerdu_SansAucunEchantillon : l'unité nomme un slot qui n'a aucune piste (objet de classe
+// véhicule ou tourelle, ou unité hors table) : l'enregistrement n'est pas un tir de joueur, il est
+// compté sous `position.notABody` et n'entre pas dans `shots[]`. Sans unité, il est compté sous
+// `position.noUnit`. Dans les deux cas il reste dans `available` et sous une cause de rejet, jamais perdu.
 func TestAucunTirPerdu_SansAucunEchantillon(t *testing.T) {
 	sansUnite := fireAt(1_200_000, 3, 90)
-	avecUnite := fireAt(1_300_000, -1, 90)
-	avecUnite.Unit = grammar.UnitRef{Present: true, Slot: 600, Gen: 1}
-	doc := tirsDuPipeline(t, nil, []grammar.FireEvent{sansUnite, avecUnite}, occupantsDesSlots{}, nil)
-	exigerAucunePerte(t, doc, 2)
-	for i, wantSlot := range []uint32{0, 600} {
-		s := doc.Shots[i]
-		if s.Pos != SourceAucune || s.X != 0 || s.Y != 0 || s.Slot != wantSlot || s.Weapon == "" || s.H == 0 || s.T != 2+i {
-			t.Errorf("tir %d = %+v, attendu `none` sur le slot %d avec son arme, sa visée et sa frame", i, s, wantSlot)
-		}
+	horsTable := surUnite(fireAt(1_300_000, -1, 90), 600)
+	doc := tirsDuPipeline(t, nil, []grammar.FireEvent{sansUnite, horsTable}, occupantsDesSlots{}, nil)
+	c := doc.Coverage.Shots
+	if len(doc.Shots) != 0 || c.Available != 2 || c.Attached != 0 || !c.Balanced() {
+		t.Fatalf("tirs %+v, couverture %+v : attendu aucun tir publié, 2 disponibles, couverture équilibrée", doc.Shots, c)
 	}
-	if doc.Coverage.Shots.Position.NoTrack != 2 {
-		t.Errorf("noTrack = %d, attendu 2", doc.Coverage.Shots.Position.NoTrack)
+	if c.Position.NoUnit != 1 || c.Position.NotABody != 1 || c.Position.Total() != 0 {
+		t.Errorf("position %+v, attendu noUnit 1, notABody 1, aucune source", *c.Position)
+	}
+}
+
+// TestUneUniteSansCorpsNEntrePasDansLesTirs : parmi trois enregistrements, seuls ceux dont l'unité a une
+// piste sont publiés ; la piste hors de sa vie compte (elle est placée par le remplissage).
+func TestUneUniteSansCorpsNEntrePasDansLesTirs(t *testing.T) {
+	pos := []grammar.BipedPosition{quantifie(posAt(512, 1_500_000, -40, -40, 0)), quantifie(posAt(512, 2_000_000, -41, -40, 0))}
+	vies := []lifeSpan{{slot: 512, from: 1_500_000, to: 2_000_000, cause: CauseVieMort}}
+	events := []grammar.FireEvent{
+		surUnite(fireAt(2_400_000, 0, 0), 512),  // corps hors de sa vie : placé
+		surUnite(fireAt(2_500_000, 0, 0), 800),  // objet sans piste : pas un tir
+		surUnite(fireAt(2_600_000, 0, 0), 1100), // unité hors table : pas un tir
+	}
+	doc := tirsDuPipeline(t, pos, events, occupantsPlats(map[uint32]int{512: 0}), vies)
+	c := doc.Coverage.Shots
+	if len(doc.Shots) != 1 || doc.Shots[0].Slot != 512 || c.Position.NotABody != 2 || c.Position.NoUnit != 0 {
+		t.Fatalf("tirs %+v, position %+v : attendu 1 tir sur 512 et 2 notABody", doc.Shots, *c.Position)
+	}
+	if c.Available != 3 || c.Attached != 1 || !c.Balanced() {
+		t.Errorf("couverture %+v : attendu 3 disponibles, 1 rattaché, équilibrée", c)
 	}
 }
 
@@ -171,7 +188,7 @@ func TestAucunTirPerdu_SansAucunEchantillon(t *testing.T) {
 // (la différence non signée faisait le tour avant).
 func TestAucunTirPerdu_AvantLOrigine(t *testing.T) {
 	pos := []grammar.BipedPosition{posAt(512, 1_000_000, 1, 1, 0), posAt(512, 1_100_000, 1, 1, 0)}
-	e := fireAt(400_000, 0, 0)
+	e := surUnite(fireAt(400_000, 0, 0), 512)
 	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), nil)
 	exigerAucunePerte(t, doc, 1)
 	if s := doc.Shots[0]; s.T != 0 || s.O != 0 || s.Pos != SourceVoisine {
