@@ -336,7 +336,7 @@ func lireSectionJSON(charge []byte, cible any, libelle string) error {
 //	equipement porte  les lectures des objets portes et leurs denominateurs (schema des faits 13)
 //	medailles         le temoin de lecture et les medailles ; presence : plages de listage, `unit-control` (schema 24) et suppressions de bipede (schema 28) ; entrees du tableau des scores et masque des manches decidees (schema 27)
 //	emplacements      l emplacement des armes de chaque releve d image-cle (schema des faits 35)
-//	poussees d objets les 105 sans 104, apres les emplacements (schema des faits 36)
+//	poussees d objets les 105 sans 104, apres les emplacements, puis les cibles des lectures de grappin (schema des faits 36)
 //	verdict           le verdict du fil des morts (lot M8), EN DERNIER
 func encodeComplementDesEntrees(w *gwriter, g *FilmFacts) {
 	encodeGardesDeMode(w, g.FilmInputs)
@@ -349,6 +349,7 @@ func encodeComplementDesEntrees(w *gwriter, g *FilmFacts) {
 	encodeCanauxDeLaMarche(w, g)
 	encodeEmplacementsDesImagesCles(w, g.Loadouts)
 	encodePousseesDObjets(w, g.ObjectKnockbacks)
+	encodeCiblesDeGrappin(w, g)
 	encodeVerdictDuFilDesMorts(w, g.DeathsFeed)
 }
 
@@ -365,5 +366,6 @@ func decodeComplementDesEntrees(r *greader, g *FilmFacts) {
 	decodeCanauxDeLaMarche(r, g)
 	decodeEmplacementsDesImagesCles(r, g.Loadouts)
 	g.ObjectKnockbacks = decodePousseesDObjets(r)
+	decodeCiblesDeGrappin(r, g)
 	g.DeathsFeed = decodeVerdictDuFilDesMorts(r)
 }

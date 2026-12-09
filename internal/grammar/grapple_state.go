@@ -142,15 +142,39 @@ func (sc *grappleScanner) account(r *recordBipedeLu) {
 		sc.st.BodyBroken++
 		return
 	}
-	heavy := sc.last.Inner == anchorInnerHeavy
-	if !heavy && sc.last.Inner != anchorInnerLight {
-		return // valeur interne connue mais hors des deux corps de grappin : rien à publier
+	read := types.GrappleRead{Slot: slot, Chunk: chunk, PacketIndex: pk.Index, TimestampUS: pk.TimestampUS}
+	if !corpsDeGrappin(sc.last, &read) {
+		return
 	}
-	if !sc.last.PosCarte {
-		return // pas de position aux largeurs de la carte : aucun point d'ancre à publier
+	sc.out = append(sc.out, read)
+}
+
+// corpsDeGrappin pose sur `read` ce que le corps d'ancre lu `last` dit du grappin (corps léger ou lourd,
+// point ou objet visé) et dit s'il y a quelque chose à publier.
+func corpsDeGrappin(last AbilityNonPredictedState, read *types.GrappleRead) bool {
+	switch {
+	case last.PosCarte:
+		// L'ancre est un point du monde : le tir (étiquette 2) et l'accroche (étiquette 3).
+		read.Heavy = last.Inner == anchorInnerHeavy
+		if !read.Heavy && last.Inner != anchorInnerLight {
+			return false // valeur interne connue mais hors des deux corps de grappin : rien à publier
+		}
+		read.PosQ = last.PosQ
+	case last.Reference:
+		// Le crochet visait un OBJET : le préfixe porte la référence de l'objet à la place d'une position,
+		// et l'accroche est l'étiquette 6, pas la 3 (sur un film du parc : étiquette 1 à 3073,004 s, tir à
+		// 3073,104 s, étiquette 6 à 3073,254 s puis sa répétition à 3073,271 s, toutes sur le fusil à choc
+		// posé sur son socle, objet de slot 1405 génération 1). Cette branche sortait avant sur `!PosCarte` :
+		// aucun grappin sur objet n'était publié. L'étiquette 1 (le verrou du crochet, avant le tir) ne l'est pas.
+		read.Heavy = last.Inner == anchorInnerObjectAttach
+		if !read.Heavy && last.Inner != anchorInnerLight {
+			return false
+		}
+		read.HasTarget = true
+		read.TargetSlot = anchorRefBase + last.Ref.Val
+		read.TargetGen = last.Ref.Tail
+	default:
+		return false // ni position aux largeurs de la carte ni référence : aucune ancre à publier
 	}
-	sc.out = append(sc.out, types.GrappleRead{
-		Slot: slot, Chunk: chunk, PacketIndex: pk.Index, TimestampUS: pk.TimestampUS,
-		Heavy: heavy, PosQ: sc.last.PosQ,
-	})
+	return true
 }

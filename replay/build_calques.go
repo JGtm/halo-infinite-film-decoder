@@ -10,7 +10,9 @@ package replay
 // Voir `build.go` pour l ordre des passes et ce qu il protege.
 
 import (
+	"cmp"
 	"log/slog"
+	"slices"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 )
@@ -52,6 +54,27 @@ func (a *assemblage) poserGrappinEtPoses() {
 		replayClock{origin: a.origin, step: a.step, frames: a.doc.FrameCount, fb: a.opt.Fallbacks,
 			families: a.opt.Labels.EquipmentFamilies})
 	logPlacementCoverage(a.ctx, a.doc.Coverage.Placements)
+}
+
+// poserGrappinsSurObjet ajoute les tractions d'OBJET à `grappleLines` (grapple_items.go). Après les
+// ramassages et les socles : une traction finit au ramassage du porteur, et son objet est l'un des
+// objets arme du film.
+func (a *assemblage) poserGrappinsSurObjet() {
+	cov := a.doc.Coverage.Grapple
+	if a.opt.MapQuant == nil || cov == nil {
+		return // même porte que les tractions vers un point (poserGrappinEtPoses)
+	}
+	items := buildItemGrappleLines(a.opt.GrappleReads, a.gwObjs, a.doc.Pickups, a.origin, a.step, a.doc.Tracks, cov)
+	if len(items) == 0 {
+		return
+	}
+	a.doc.GrappleLines = append(a.doc.GrappleLines, items...)
+	slices.SortStableFunc(a.doc.GrappleLines, func(x, y GrappleLine) int {
+		return cmp.Or(cmp.Compare(x.T0, y.T0), cmp.Compare(x.Slot, y.Slot))
+	})
+	slog.InfoContext(a.ctx, "replay: grapple item pulls",
+		"tirs", cov.ItemFires, "accroches", cov.ItemAttaches, "tractions", cov.ItemPulls,
+		"sansObjet", cov.ItemUnresolved, "sansRamassage", cov.ItemNoPickup)
 }
 
 // poserPrisesEtSocles publie les prises et lachers d arme, les ramassages natifs, les socles,

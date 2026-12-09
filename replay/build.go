@@ -95,6 +95,7 @@ func BuildFromPositions(ctx context.Context, matchID, titleSlug string, pos []gr
 	a.poserLesRegles()
 	a.poserGrappinEtPoses()
 	a.poserPrisesEtSocles()
+	a.poserGrappinsSurObjet() // après les ramassages et les objets arme : une traction finit au ramassage
 	a.poserArmesAuSolEtVehicules()
 	a.poserLesProjectilesColles()
 	a.poserLesProjectilesCrees()
