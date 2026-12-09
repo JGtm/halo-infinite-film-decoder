@@ -222,6 +222,9 @@ type Coverage struct {
 	// messages lus, paires, 104 non appariés, publiées, écartées. Publiée même quand aucune ne l'est,
 	// pour la même raison que `translocations`.
 	Knockbacks *KnockbackCoverage `json:"knockbacks,omitempty"`
+	// Pings est la couverture des PINGS (cf. document_pings.go) : lus, publiés, avant l'origine, et combien
+	// portent chaque champ optionnel.
+	Pings *PingCoverage `json:"pings,omitempty"`
 	// GrenadeItems est la couverture des grenades de distributeur et de leurs détonations (cf.
 	// grenade_items.go).
 	GrenadeItems *GrenadeItemCoverage `json:"grenadeItems,omitempty"`

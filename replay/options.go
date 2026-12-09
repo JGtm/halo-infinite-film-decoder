@@ -172,14 +172,14 @@ type Options struct {
 	EquipmentChangeStats types.EquipmentChangeStats
 	// Translocations : les TÉLÉPORTATIONS du translocateur, datées par l'événement type 117
 	// du film (cf. filmdec/transloc_events.go). Entrée de DONNÉES, comme EquipmentChanges.
-	// Absente = rejeu sans téléportations. Les MÊMES événements exemptent le filtre de vitesse
-	// au décodage (décision D2) : le scan se fait UNE fois, avant les positions.
+	// Absente = rejeu sans téléportations. Les MÊMES événements exemptent le filtre de vitesse au décodage.
 	Translocations []types.TranslocatorTeleport
 	// Knockbacks / KnockbackStats : les POUSSÉES d'équipement de la vue A (paires 105 -> 104, grammar/poussees.go)
 	// et leurs dénominateurs ; ObjectKnockbacks : celles d'objets (105 sans 104). Entrées de DONNÉES.
 	Knockbacks       []types.Knockback
 	KnockbackStats   types.KnockbackStats
 	ObjectKnockbacks []grammar.ObjectKnockback
+	Pings            []types.PlayerCallout // les pings de la vue A, bruts (document_pings.go)
 	// CarriedEquipment / CarriedEquipmentStats : les lectures de l'équipement porté (grammar/equipement_porte.go)
 	// et leurs dénominateurs. Entrée de DONNÉES.
 	CarriedEquipment      []types.CarriedEquipmentRead

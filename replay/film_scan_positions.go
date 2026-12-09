@@ -31,6 +31,8 @@ func (s *filmScan) balayerPositions() error {
 	s.publierLaVersion(s.lireLaVersion())
 	s.publierPontDIdentite(s.lirePontDIdentite())
 	s.publierPoussees(s.lirePoussees())
+	s.in.Pings, _ = grammar.ScanPlayerCallouts(s.fc)
+	s.opt.observe(s.ctx, "pings", s.in.Pings)
 	if s.pont.ErrPositions != nil {
 		return s.pont.ErrPositions
 	}

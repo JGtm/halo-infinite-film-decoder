@@ -237,6 +237,11 @@ type VueA struct {
 	// inscrit auprès de la marche : vides sinon.
 	Repliques []MessageDeReplique
 	Annonces  []MessageDAnnonce
+	// Pings sont les messages `PlayerCalloutRequest` (genre 120, [MessagePlayerCallout]) lus, dans l'ordre ;
+	// Evenements les événements de jeu (genre 82) qui portent un ping ([EvenementCourt]), dans l'ordre. Comme
+	// Repliques, ils ne se rangent que sous un lecteur inscrit auprès de la marche.
+	Pings      []MessagePlayerCallout
+	Evenements []EvenementCourt
 }
 
 // MessageDePoussee est un message de poussée d'équipement de la vue A, avec ses deux premières

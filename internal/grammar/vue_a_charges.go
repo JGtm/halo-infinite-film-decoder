@@ -91,7 +91,7 @@ func chargeDuGenre(genre int, g grammaireDeLaVueA) func(*Lecteur) bool { //nolin
 			return chargeTeleportationDuTranslocateur
 		}
 		return nil
-	case 120:
+	case GenreAppelDeJoueur:
 		return chargeAppelDeJoueur
 	}
 	if c := chargeMesuree(genre); c != nil && g.chargesMesurees {
@@ -318,15 +318,35 @@ func chargeCycleDeVieIA(br *Lecteur) bool {
 	return true
 }
 
+// GenreAppelDeJoueur est le genre du message `PlayerCalloutRequest` de la vue A.
+const GenreAppelDeJoueur = 120
+
 // chargeAppelDeJoueur porte `FUN_142f163e0` (`PlayerCalloutRequest`) : `FUN_1424e2f20` R(5), une
 // position de niveau 0x10, puis deux listes comptees par `FUN_1424e1d48` (R(4)) de references
 // `FUN_1406d3140` en categorie 1 (`MOV R8D,0x1` @142f16454) puis 0 (`XOR R8D,R8D` @142f1648a).
+//
+// La valeur lue est rangee sur `br.calloutLu` quand un lecteur de pings est inscrit, SANS CONSOMMER UN BIT DE
+// PLUS NI DE MOINS ; la lecture de la vue A recueille le message ([messageAppelDeJoueur]).
 func chargeAppelDeJoueur(br *Lecteur) bool {
-	br.Skip(5)
-	lireE494(br, niveauPosition) // FUN_14076e494(..., 0x10, 1, 1, 0)
-	for _, categorie := range [2]int{varWidthProbeCategory, 0} {
+	br.calloutLu = lecture.MessagePlayerCallout{}
+	r5 := br.ReadBits(5)
+	pos := lireE494(br, niveauPosition) // FUN_14076e494(..., 0x10, 1, 1, 0)
+	if br.vueA.pings {
+		br.calloutLu.R5 = uint8(r5) //nolint:gosec // R(5), 0-31
+		dequantCalloutPosition(br, pos)
+	}
+	for i, categorie := range [2]int{varWidthProbeCategory, 0} {
+		var liste []lecture.CalloutRef
 		for range br.ReadBits(4) {
-			readVarWidthInt(br, categorie)
+			v, queue := readVarWidthInt(br, categorie)
+			if br.vueA.pings {
+				liste = append(liste, lecture.CalloutRef{Index: v, Gen: queue})
+			}
+		}
+		if i == 0 {
+			br.calloutLu.List1 = liste
+		} else {
+			br.calloutLu.List2 = liste
 		}
 	}
 	return true

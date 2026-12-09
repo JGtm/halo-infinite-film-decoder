@@ -159,6 +159,7 @@ var couchesDesCalques = map[string]string{
 	"translocations":      grammar.Rev, // build_inventaire.go <- FilmInputs.Translocations
 	"knockbacks":          grammar.Rev, // build_inventaire.go <- FilmInputs.Knockbacks
 	"objectKnockbacks":    grammar.Rev, // build_inventaire.go <- FilmInputs.ObjectKnockbacks
+	"pings":               grammar.Rev, // build_inventaire.go <- FilmInputs.Pings
 	"carriedEquipment":    grammar.Rev, // build_inventaire.go <- FilmInputs.CarriedEquipment
 	"riftPoses":           grammar.Rev, // build_inventaire.go <- FilmInputs.CarriedEquipment
 	"grenadeItems":        grammar.Rev, // grenade_items.go <- FilmInputs.CarriedEquipment + Pads.Powerups + Detonations

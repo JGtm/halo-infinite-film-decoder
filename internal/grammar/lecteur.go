@@ -74,6 +74,16 @@ type Lecteur struct {
 	// evenementLu : le dernier message `PlayerGameEventSmall` que la charge du genre 82 a lu, couple ou non
 	// ([chargeEvenementJoueurCourt]), que la lecture de la vue A recueille avec sa position.
 	evenementLu lecture.EvenementDeJeu
+	// evenementCourtLu : le meme message avec son sac texte et les proprietes que les pings lisent, range
+	// seulement quand un lecteur de pings est inscrit ([grammaireDeLaVueA.pings]) ; proprietesLues : les
+	// proprietes de ping de l en-tete du dernier evenement de jeu lu.
+	evenementCourtLu lecture.EvenementCourt
+	proprietesLues   []lecture.ProprieteDEvenement
+	// positionDeProprieteLue : la position que [lireValeurDePropriete] vient de lire a l etiquette de position.
+	positionDeProprieteLue positionQuantifiee
+	// calloutLu : la charge et la position du dernier message `PlayerCalloutRequest` (genre 120,
+	// [chargeAppelDeJoueur]) ; la lecture de la vue A le recueille avec ses references de message.
+	calloutLu lecture.MessagePlayerCallout
 	// degatLu : le dernier message `damage_aftermath` (genre 0) que sa charge a lu ([chargeDegatsApres]).
 	degatLu lecture.DegatDeJoueur
 	// refsDuMessage : les references du message de vue A en cours de lecture, telles que

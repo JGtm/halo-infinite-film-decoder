@@ -180,11 +180,11 @@ type ReplayDocument struct {
 	// qui saute, à quelle frame, d'où à où — daté et situé par l'événement du film (type 117), le
 	// va-et-vient absent en bloc quand sa charge n'est pas lue (`coverage.translocations.positioned`).
 	Translocations []Translocation `json:"translocations,omitempty"`
-	// Knockbacks : les POUSSÉES d'équipement lues dans le film (cf. document_knockbacks.go).
-	Knockbacks []Knockback `json:"knockbacks,omitempty"`
-	// ObjectKnockbacks : les poussées des objets qui ne sont pas des joueurs (véhicule, grenade, projectile),
-	// un 105 sans 104 (cf. document_knockbacks.go).
+	// Knockbacks : les POUSSÉES d'équipement ; ObjectKnockbacks : celles des objets sans joueur (105 sans 104) ;
+	// Pings : les pings, publiés bruts (document_knockbacks.go, document_pings.go).
+	Knockbacks       []Knockback       `json:"knockbacks,omitempty"`
 	ObjectKnockbacks []ObjectKnockback `json:"objectKnockbacks,omitempty"`
+	Pings            []Ping            `json:"pings,omitempty"`
 	// CarriedEquipment et RiftPoses : l'ÉQUIPEMENT PORTÉ (énergie, usages restants, activations) et les
 	// POSES de faille du translocateur (cf. document_equipement_porte.go).
 	CarriedEquipment []CarriedEquipment `json:"carriedEquipment,omitempty"`

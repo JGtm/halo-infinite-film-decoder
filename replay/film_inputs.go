@@ -54,6 +54,9 @@ type FilmInputs struct {
 	KnockbackStats types.KnockbackStats
 	// ObjectKnockbacks sont les poussees des objets qui ne sont pas des joueurs (tout 105 sans 104).
 	ObjectKnockbacks []grammar.ObjectKnockback
+	// Pings sont les pings lus dans la vue A (genre 120 et evenements de jeu), publies tels que lus
+	// (`grammar.ScanPlayerCallouts`).
+	Pings []types.PlayerCallout
 	// CarriedEquipment / CarriedEquipmentStats sont les lectures de l EQUIPEMENT PORTE (objets ti=37 crees
 	// attaches : energie, activations, signal, poignees) et leurs denominateurs.
 	CarriedEquipment      []types.CarriedEquipmentRead
@@ -306,6 +309,7 @@ func (in FilmInputs) applyTo(opt *Options) {
 	opt.Translocations = in.Translocations
 	opt.Knockbacks, opt.KnockbackStats = in.Knockbacks, in.KnockbackStats
 	opt.ObjectKnockbacks = in.ObjectKnockbacks
+	opt.Pings = in.Pings
 	opt.CarriedEquipment, opt.CarriedEquipmentStats = in.CarriedEquipment, in.CarriedEquipmentStats
 	opt.BipedCreations = in.BipedCreations
 	opt.Loadouts = in.Loadouts

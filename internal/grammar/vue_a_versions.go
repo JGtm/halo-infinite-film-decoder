@@ -118,6 +118,10 @@ type grammaireDeLaVueA struct {
 	// 75 et 76 se rangent alors dans le flux lu ([FluxVueA.Repliques], [FluxVueA.Annonces]). Faux, ils se
 	// traversent exactement de même et rien n'est gardé.
 	repliques bool
+	// pings : un lecteur est inscrit auprès de la marche ([canalDePings]) ; le message de genre 120 et les
+	// événements de jeu qui portent un ping se rangent alors dans le flux lu ([FluxVueA.Pings],
+	// [FluxVueA.Evenements]). Faux, ils se traversent exactement de même et rien n'est gardé.
+	pings bool
 }
 
 // grammaireDeLaVueASousFilm derive d un profil la grammaire de la vue A que le film declare : sa table

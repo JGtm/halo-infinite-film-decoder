@@ -29,6 +29,9 @@ func chargeEvenementJoueurCourt(br *Lecteur) bool {
 	}
 	masque := uint32(br.ReadBits(ParticipantsDuFil)) //nolint:gosec // R(32)
 	br.evenementLu = evenementDeJeu(e, masque)
+	if br.vueA.pings {
+		br.evenementCourtLu = evenementCourt(e, masque, br.proprietesLues)
+	}
 	if tueur, victime, couple := coupleDuSacTexte(e.texte); couple {
 		br.filLu = lecture.EvenementDeFil{Type: e.typ, Destinataires: masque, Tueur: tueur, Victime: victime}
 		br.filACouple = true
@@ -72,11 +75,22 @@ func coupleDuSacTexte(sac sacTexte) (tueur, victime int8, ok bool) {
 
 // lireSacDeProprietes porte `FUN_14080b1b8` (compte sur `largeurCompte` = 3 bits) et `FUN_142efb634`
 // (4 bits, dont l element est `FUN_140f8d4d0` : le meme nom puis `FUN_14080ef08`).
+//
+// Quand un lecteur de pings est inscrit, les deux proprietes du marqueur de ping se rangent sur
+// `br.proprietesLues` ([lireProprieteDePing]) ; pas un bit de plus ni de moins n'est lu.
 func lireSacDeProprietes(br *Lecteur, largeurCompte uint) bool {
+	br.proprietesLues = br.proprietesLues[:0]
 	n := br.ReadBits(largeurCompte)
 	for range n {
-		br.Skip(32) // FUN_14080dec4 « property-name »
-		if !lireValeurDePropriete(br, br.ReadBits(largeurEtiquetteDePropriete)) {
+		nom := uint32(br.ReadBits(32)) //nolint:gosec // FUN_14080dec4 « property-name »
+		etiquette := br.ReadBits(largeurEtiquetteDePropriete)
+		if br.vueA.pings && (nom == pingProprieteProprietaire || nom == pingProprietePosition) {
+			if !lireProprieteDePing(br, nom, etiquette) {
+				return false
+			}
+			continue
+		}
+		if !lireValeurDePropriete(br, etiquette) {
 			return false
 		}
 	}
@@ -94,7 +108,7 @@ func lireValeurDePropriete(br *Lecteur, etiquette uint64) bool {
 	case 5:
 		return lireChaine(br, longueurChaineDePropriete)
 	default: // FUN_140f04f18 : FUN_14076f91c ? R(96) : FUN_14076e524(..., 0x10)
-		lireE494(br, niveauPosition)
+		br.positionDeProprieteLue = lireE494(br, niveauPosition)
 	}
 	return true
 }
@@ -201,6 +215,18 @@ func chargeDEvenementDeJeu(genre int) func(*Lecteur) bool {
 		return chargeEvenementDEquipeCourt
 	}
 	return nil
+}
+
+// evenementCourt range le message de genre 82 avec son sac texte et les proprietes de ping lues.
+func evenementCourt(e enTeteDEvenementDeJeu, masque uint32, props []lecture.ProprieteDEvenement) lecture.EvenementCourt {
+	out := lecture.EvenementCourt{
+		Texte: uint32(e.texte.Nom), TextePresent: e.texte.Present, Destinataires: masque, //nolint:gosec // R(32)
+		Proprietes: append([]lecture.ProprieteDEvenement(nil), props...),
+	}
+	for _, en := range e.texte.Entrees {
+		out.Entrees = append(out.Entrees, lecture.EntreeDEvenement{SousType: uint8(en.SousType), Valeur: en.Valeur, AValeur: en.AValeur}) //nolint:gosec // R(3)
+	}
+	return out
 }
 
 // evenementDeJeu range le message de genre 82 que [chargeEvenementJoueurCourt] vient de lire : son rang, sa
