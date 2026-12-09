@@ -57,6 +57,9 @@ func TestModeDeclareContreScriptsDuFilm(t *testing.T) {
 	racine := depottest.Racine(t)
 	cache := filepath.Join(racine, "data", "cache")
 	films := filepath.Join(cache, "film_chunks")
+	if v := os.Getenv("MODE_DECLARE_CHUNKS"); v != "" { // dossier des chunks quand l'archive des films n'est pas sous la racine
+		films = v
+	}
 	entrees, err := os.ReadDir(films)
 	if err != nil {
 		t.Fatalf("dossier des films : %v", err)

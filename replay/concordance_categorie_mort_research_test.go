@@ -104,6 +104,9 @@ func TestConcordanceCategorieDegatCategorieMort(t *testing.T) {
 	racine := depottest.Racine(t)
 	cache := filepath.Join(racine, "data", "cache")
 	films := filepath.Join(cache, "film_chunks")
+	if v := os.Getenv("CONCORDANCE_CHUNKS"); v != "" { // dossier des chunks quand l'archive des films n'est pas sous la racine
+		films = v
+	}
 	faits := filepath.Join(cache, "film_facts", "halo_infinite")
 	cat, err := profile.LoadMapQuantCatalog(filepath.Join(racine, "data", "titles", "halo_infinite", "reference", "map_quant_bounds.json"))
 	if err != nil {
