@@ -161,3 +161,31 @@ func TestMesureSuitLaSequenceDeProduction(t *testing.T) {
 		t.Errorf("sequences differentes\nproduction %v\nmesure     %v", prod, mesure)
 	}
 }
+
+// TestMesureParImpact : responsable objet, une touche par (objet, victime) avec chaine de 2 s depuis le dernier enregistrement ; au-dela,
+// nouvelle touche ; responsable joueur, une touche par (instant, victime, effet) ; deux victimes, deux touches.
+func TestMesureParImpact(t *testing.T) {
+	degats := []grammar.DegatLu{
+		// charge 99 sur la victime 5 : chaine de 1,0 a 2,5 s (chaque pas <= 2 s) = une touche ; revenue a 5,0 s (> 2 s) = une deuxieme
+		degatDeObjet(secondes(1.0), effetDisrupteurD, 5, 99),
+		degatDeObjet(secondes(2.0), effetDegatContinu, 5, 99),
+		degatDeObjet(secondes(2.5), effetDegatContinu, 5, 99),
+		degatDeObjet(secondes(5.0), effetDegatContinu, 5, 99),
+		// la meme charge sur une autre victime : une touche de plus
+		degatDeObjet(secondes(1.1), effetDisrupteurD, 6, 99),
+	}
+	l := mesureDeTest(nil, degats, nil)[xuidA+"/84bd29ed"]
+	if l.TouchesImpact != 3 {
+		t.Errorf("charge : %d touches par impact, attendu 3 (chaine, retour apres 2 s, autre victime)", l.TouchesImpact)
+	}
+	joueur := []grammar.DegatLu{
+		degatDeTest(secondes(1.0), effetMA40, 0, 5),
+		degatDeTest(secondes(1.0), effetMA40, 0, 5), // meme impact ecrit deux fois : une touche
+		degatDeTest(secondes(1.0), effetMA40, 0, 6), // autre victime
+		degatDeTest(secondes(1.2), effetMA40, 0, 5), // autre instant
+	}
+	l = mesureDeTest(nil, joueur, nil)[xuidA+"/48c19d2d"]
+	if l.TouchesImpact != 3 || l.DegatsBruts != 4 {
+		t.Errorf("joueur : %d touches par impact (attendu 3), %d degats bruts (attendu 4)", l.TouchesImpact, l.DegatsBruts)
+	}
+}

@@ -36,3 +36,15 @@ func TestLigneTSVALesColonnesDeLEntete(t *testing.T) {
 		t.Errorf("%d separateurs dans la ligne, %d dans l'en-tete", a, b)
 	}
 }
+
+// TestTouchesImpactEnDerniereColonne : la colonne ajoutee est la derniere de l'en-tete et de la ligne.
+func TestTouchesImpactEnDerniereColonne(t *testing.T) {
+	cols := strings.Split(entete, "\t")
+	if len(cols) != 17 || cols[16] != "touches_impact" || cols[15] != "non_rattaches_heritables" {
+		t.Fatalf("en-tete : %d colonnes, fin %v", len(cols), cols[len(cols)-2:])
+	}
+	champs := strings.Split(ligneTSV(replay.LigneJordan{TouchesImpact: 7}), "\t")
+	if len(champs) != 17 || champs[16] != "7" {
+		t.Errorf("ligne : %d champs, dernier %q", len(champs), champs[len(champs)-1])
+	}
+}

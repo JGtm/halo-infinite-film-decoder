@@ -66,6 +66,8 @@ type LigneJordan struct {
 	// NonRattachesHeritables : parmi les non rattaches, ceux d'un objet responsable (non joueur) dont un enregistrement precedent, de
 	// moins de 2 s avant, est rattache : un degat continu qui depasse la fenetre.
 	NonRattachesHeritables int
+	// TouchesImpact : la regle par impact (cf. [mesureur.impact]), sans tir, sans coefficient ni regle par arme.
+	TouchesImpact int
 
 	jordanCles map[cleJordan]bool
 	unifCles   map[cleUnifiee]bool
@@ -250,6 +252,8 @@ type mesureur struct {
 	lignes  map[cleLigne]*LigneJordan
 	stats   map[string]ShotStat
 	attache map[objetResponsable]uint64
+	chaines map[chaineImpact]uint64
+	impacts map[impactDeJoueur]bool
 }
 
 // objetResponsable est un objet responsable (index d'unite) d'un tireur.
@@ -274,7 +278,8 @@ func MesurerLesDegats(in HitInput, fire []grammar.FireEvent, roster []RosterEntr
 	r := resolveurDeTouches{humains: humainsParIndex(roster), bots: botsDuRoster(roster), tracks: tracks, axe: axe, vehicles: in.Vehicles,
 		objets: rangerLesObjets(in.Objects)}
 	m := &mesureur{r: r, armes: rangerLesTirs(fire, r), fin: axe.finDuMatchUS(), lignes: map[cleLigne]*LigneJordan{},
-		stats: map[string]ShotStat{}, attache: map[objetResponsable]uint64{}}
+		stats: map[string]ShotStat{}, attache: map[objetResponsable]uint64{},
+		chaines: map[chaineImpact]uint64{}, impacts: map[impactDeJoueur]bool{}}
 	for _, s := range stats {
 		if s.Bot || s.XUID == "" {
 			continue
@@ -354,6 +359,7 @@ func (m *mesureur) unDegat(d grammar.DegatLu) {
 		return
 	}
 	m.ligne(tireur, tagActuel).DegatsBruts++
+	m.impact(d, t, tireur, tagActuel)
 	m.unifier(d, t, tireur, marteau)
 }
 
@@ -361,11 +367,7 @@ func (m *mesureur) unDegat(d grammar.DegatLu) {
 func (m *mesureur) unifier(d grammar.DegatLu, t int, tireur string, marteau bool) {
 	candidates := armesCompatiblesDeLEffet(d.Tag, marteau)
 	// responsable non joueur : un objet (projectile, charge, flaque) que ni un joueur ni un bot ne tient a cette frame
-	objet := false
-	if d.AResponsable {
-		xuid, piste := m.r.victime(d.Responsable, t)
-		objet = xuid == "" && !piste
-	}
+	objet := m.estObjet(d, t)
 	cle := objetResponsable{tireur, d.Responsable}
 	tir, n, ok := -1, 0, false
 	var arme uint64
@@ -428,4 +430,53 @@ func (m *mesureur) tirRecent(tireur string, joueur int, ts uint64, candidates []
 		n++
 	}
 	return indice, n, arme, indice >= 0
+}
+
+// estObjet dit que le responsable du degat est un objet que ni un joueur ni un bot ne tient a cette frame (projectile, charge, flaque).
+func (m *mesureur) estObjet(d grammar.DegatLu, t int) bool {
+	if !d.AResponsable {
+		return false
+	}
+	xuid, piste := m.r.victime(d.Responsable, t)
+	return xuid == "" && !piste
+}
+
+// chaineImpact est un couple (objet responsable, victime) d'un tireur ; impactDeJoueur, un impact a responsable joueur ou absent.
+type chaineImpact struct {
+	tireur string
+	objet  uint16
+	unite  uint16
+	gen    uint8
+}
+
+type impactDeJoueur struct {
+	tireur string
+	ts     uint64
+	unite  uint16
+	gen    uint8
+	effet  uint32
+}
+
+// impact compte le degat dans la regle PAR IMPACT, la meme pour toutes les armes, sans tir, sans coefficient :
+//   - responsable objet : une touche par (objet, victime unite+generation) ; un enregistrement du meme couple de moins de 2 s apres le
+//     DERNIER de ce couple se replie dans la touche en cours (chaine), au-dela c'est une nouvelle touche (l'index d'objet peut avoir
+//     ete recycle) ;
+//   - responsable joueur ou absent : une touche par (instant, victime unite+generation, effet) ; l'impact ecrit deux fois au meme
+//     instant compte une fois.
+func (m *mesureur) impact(d grammar.DegatLu, t int, tireur string, tagActuel uint32) {
+	l := m.ligne(tireur, tagActuel)
+	if m.estObjet(d, t) {
+		k := chaineImpact{tireur, d.Responsable, d.Victime, d.GenVictime}
+		dernier, vu := m.chaines[k]
+		m.chaines[k] = d.TS
+		if !vu || d.TS-dernier > fenetreDeRattachementUS {
+			l.TouchesImpact++
+		}
+		return
+	}
+	k := impactDeJoueur{tireur, d.TS, d.Victime, d.GenVictime, d.Tag}
+	if !m.impacts[k] {
+		m.impacts[k] = true
+		l.TouchesImpact++
+	}
 }
