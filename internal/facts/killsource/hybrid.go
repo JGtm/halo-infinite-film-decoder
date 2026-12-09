@@ -231,8 +231,9 @@ func (p *pass) runSelfSource() {
 		}
 		st.Population++
 		e, parLaFenetre := p.ctx.matchVictim(cd.candidate)
-		// Un tag sous 0x10000 que le catalogue des degats nomme passe au paquet MEME de la ligne du fil
-		// (selfSourceAuPaquet, match_paquet.go) ; la fenetre garde le test de magnitude.
+		// Un tag sous 0x10000 que le catalogue des degats nomme (tout tag de la table, pas seulement
+		// ceux qu une mesure a justifies) passe au paquet MEME de la ligne du fil (selfSourceAuPaquet,
+		// match_paquet.go) ; la fenetre garde le test de magnitude.
 		if e == nil || !(p.ctx.selfSourceOK(cd.candidate, p.mult) ||
 			(!parLaFenetre && p.ctx.selfSourceAuPaquet(cd.candidate, p.mult))) {
 			p.unexpSelf++
