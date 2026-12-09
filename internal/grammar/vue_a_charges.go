@@ -148,12 +148,19 @@ func chargeDegatsApres(br *Lecteur) bool {
 	if f58 == degatsF58AvecOctet {
 		br.Skip(8)
 	}
-	br.Skip(bitLen(10)) // FUN_1406d310c(10)
+	// FUN_1406d310c(10) : le modificateur de rapport de degat, l enum a dix valeurs que le dead-state d un kill porte aussi
+	// (`killsource.Category`). Une valeur hors de l enum n est pas gardee.
+	if v := br.ReadBits(uint(bitLen(modificateursDeDegats))); v < modificateursDeDegats {
+		br.degatLu.PoserModificateur(uint8(v)) //nolint:gosec // < 10
+	}
 	if br.ReadBit() {
 		readVarWidthInt(br, 0) // FUN_1406d3140(..., 0, ...)
 	}
 	return true
 }
+
+// modificateursDeDegats est le cardinal de l enum du modificateur de rapport de degat (`FUN_1406d310c(10)`).
+const modificateursDeDegats = 10
 
 // drapeauxDeDegats est le nombre de R(1) que `FUN_1407f15a4` range dans [+0x44] avant le R(32)
 // garde par le dernier (bits 1 a 6, 9, 7, 8, 11, 20, 21, 23, 30, 28).

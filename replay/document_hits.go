@@ -85,6 +85,9 @@ type Hit struct {
 	// celle que le nom de l effet désigne, à défaut celle de son propriétaire, à défaut celle du dernier tir de l auteur dans les deux
 	// secondes qui précèdent (document_hits_arme.go). Absent quand aucune des trois n existe. `coverage.hits` compte les touches par source.
 	Weapon string `json:"w,omitempty"`
+	// Category est le modificateur de rapport de dégât du message de la touche sous son nom moteur, comme [Damage.Category] ; absent
+	// quand il vaut `None`, est hors de l'enum ou n'a pas été lu.
+	Category string `json:"category,omitempty"`
 }
 
 // ShotStat est le bilan de tirs d'un joueur sur tout le film, et le verdict de suffisance de ses données.
@@ -429,7 +432,7 @@ func poserUneTouche(d grammar.DegatLu, tireur string, res issueDuDestinataire, r
 		dernier, aTir := armes.dernierTir(tireur, int(d.Joueur), d.TS)
 		id, src := armeDeLaTouche(d.Tag, dernier, aTir)
 		cov.compterLArme(id, src, dernier, aTir)
-		h := Hit{T: t, Shooter: tireur, Victim: victime, Effect: formaterLEffet(d.Tag)}
+		h := Hit{T: t, Shooter: tireur, Victim: victime, Effect: formaterLEffet(d.Tag), Category: nomDeLaCategorieDuDegat(d)}
 		if victime == "" {
 			h.VictimSlot = uint32(d.Victime) + decalageDesSlotsDUnite
 			cov.BotVictims++

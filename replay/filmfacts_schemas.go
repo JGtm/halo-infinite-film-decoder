@@ -144,4 +144,7 @@ package replay
 // armes de chaque releve d image-cle (`types.KeyframeLoadout.Emplacements`, que la grammaire lit sur un record admis ; un
 // releve de la fenetre de bits en porte zero : `filmfacts_emplacements.go`). `grammar.Rev` monte (`grammar-2026-12-08`) ; la
 // magie du blob d entrees ne change pas (le refus se lit sur ce numero, comme aux schemas 32 a 34).
-const SchemaDesFaits = 35
+// SCHEMA 36 (2026-12-09, reprises de la copie d un contributeur, branche non publiee) : chaque message `damage_aftermath` de la section 1
+// porte sa CATEGORIE, le modificateur de rapport de degat (`grammar.DegatLu.Categorie`, un octet apres l echelle). `grammar.Rev` monte
+// (`grammar-2026-12-09`) ; un fichier du schema 35 se relirait decale, le refus se lit sur ce numero.
+const SchemaDesFaits = 36

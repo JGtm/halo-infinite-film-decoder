@@ -25,8 +25,11 @@ type DegatLu struct {
 	// GenVictime est la generation de l unite blessee ; avec Victime elle designe sa vie.
 	GenVictime uint8
 	// Joueur est l'index de joueur de l'auteur, ou [lecture.RefAbsente].
-	Joueur                       int8
-	Echelle                      uint8
+	Joueur  int8
+	Echelle uint8
+	// Categorie est le modificateur de rapport de degat du message, dans l enum a dix valeurs du dead-state (`killsource.Category`) : de 1
+	// (`Headshot`) a 9, ou 0 quand il vaut `None`, est hors de l enum ou n a pas ete lu.
+	Categorie                    uint8
 	ATag, AVictime, AResponsable bool
 }
 
@@ -80,7 +83,7 @@ func (c *canalDesDegats) Tete(p *lecture.Paquet) {
 	}
 	for _, d := range p.VueA.Degats {
 		c.lus = append(c.lus, DegatLu{TS: p.TS, Tag: d.Tag, Victime: d.Victime, GenVictime: d.GenVictime, Responsable: d.Responsable,
-			Joueur: d.Joueur, Echelle: d.Echelle, ATag: d.Drapeaux&lecture.DegatTag != 0,
+			Joueur: d.Joueur, Echelle: d.Echelle, Categorie: d.Modificateur(), ATag: d.Drapeaux&lecture.DegatTag != 0,
 			AVictime: d.Drapeaux&lecture.DegatVictime != 0, AResponsable: d.Drapeaux&lecture.DegatResponsable != 0})
 		c.stats.Messages++
 	}

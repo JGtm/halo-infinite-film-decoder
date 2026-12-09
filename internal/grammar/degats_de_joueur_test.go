@@ -12,6 +12,12 @@ import (
 // ecrireDegatDeJoueur écrit un `damage_aftermath` : en-tête à gardes de référence fermées, effet (R(1) puis R(32)),
 // index de joueur (R(1) à zéro puis R(5), ou R(1) à un), direction R(19), le reste de la charge à zéro.
 func (w *bitWriter) ecrireDegatDeJoueur(tag *uint64, joueur *uint64, echelle uint64) {
+	w.ecrireDegatAvecModificateur(tag, joueur, echelle, 0)
+}
+
+// ecrireDegatAvecModificateur est [ecrireDegatDeJoueur] avec le modificateur de rapport de degat (les quatre bits de
+// `FUN_1406d310c(10)`) a la valeur `modificateur`.
+func (w *bitWriter) ecrireDegatAvecModificateur(tag *uint64, joueur *uint64, echelle, modificateur uint64) {
 	w.ecrireEnTeteDeMessage(GenreDegatsApres)
 	if tag == nil {
 		w.bit(0)
@@ -34,11 +40,11 @@ func (w *bitWriter) ecrireDegatDeJoueur(tag *uint64, joueur *uint64, echelle uin
 	w.bits(0, 1+3) // R(1), R(3)
 	w.bits(0, 5+5)
 	w.bits(0, 1+4)
-	w.bit(1)     // consumeGate0R(10) : porte à un, rien
-	w.bits(0, 4) // [+0x58]
-	w.bit(0)     // consumeGateR(32)
-	w.bits(0, 4) // bitLen(10)
-	w.bit(0)     // la dernière garde
+	w.bit(1)                // consumeGate0R(10) : porte à un, rien
+	w.bits(0, 4)            // [+0x58]
+	w.bit(0)                // consumeGateR(32)
+	w.bits(modificateur, 4) // bitLen(10)
+	w.bit(0)                // la dernière garde
 }
 
 func valeur(v uint64) *uint64 { return &v }
@@ -86,6 +92,35 @@ func TestToutDegatDeJoueurSeRangeTelQuIlEstLu(t *testing.T) {
 	}
 }
 
+// TestLeModificateurDeRapportDeDegatSeGarde : les quatre bits de `FUN_1406d310c(10)` sont gardes quand ils tombent dans
+// l'enum a dix valeurs (1 a 9 ; 0 est `None`, qui ne se publie pas) ; une valeur hors enum n'est pas gardee. Dans tous les
+// cas la lecture consomme les memes bits : le terminateur qui suit se lit.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ne pas garder le modificateur ; garder une valeur hors enum ; lire le modificateur
+// sur un autre nombre de bits (le terminateur se decalerait).
+func TestLeModificateurDeRapportDeDegatSeGarde(t *testing.T) {
+	for _, c := range []struct {
+		valeur  uint64
+		attendu uint8
+	}{{0, 0}, {1, 1}, {4, 4}, {9, 9}, {10, 0}, {15, 0}} {
+		var w bitWriter
+		w.bit(1)
+		w.ecrireDegatAvecModificateur(valeur(7), valeur(3), 15, c.valeur)
+		w.bit(0) // terminateur
+		w.bits(0, 16)
+		a := lireSous(w.buf, grammaireRecente())
+		if !a.Porte || len(a.Degats) != 1 {
+			t.Fatalf("modificateur %d : vue A %+v", c.valeur, a)
+		}
+		if got := a.Degats[0].Modificateur(); got != c.attendu {
+			t.Errorf("modificateur ecrit %d : garde %d, attendu %d", c.valeur, got, c.attendu)
+		}
+		if a.Degats[0].Tag != 7 || a.Degats[0].Joueur != 3 || a.Degats[0].Echelle != 15 {
+			t.Errorf("modificateur ecrit %d : les autres champs ont bouge : %+v", c.valeur, a.Degats[0])
+		}
+	}
+}
+
 // TestLeCanalDesDegatsLesRendAvecLHorodatageDeLaTrame : chaque message de la vue A d'une trame sort avec son
 // horodatage et ses drapeaux ; les trames et les messages sont comptés.
 //
@@ -100,13 +135,12 @@ func TestLeCanalDesDegatsLesRendAvecLHorodatageDeLaTrame(t *testing.T) {
 	var p lecture.Paquet
 	p.TS = 1_000
 	p.VueA.Etat = lecture.VueTerminee
-	p.VueA.Degats = []lecture.DegatDeJoueur{
-		{Tag: 0x563f, Joueur: 4, Echelle: 15, Victime: 9, Responsable: 2, Drapeaux: lecture.DegatTag | lecture.DegatVictime | lecture.DegatResponsable},
-		{Joueur: lecture.RefAbsente},
-	}
+	tete := lecture.DegatDeJoueur{Tag: 0x563f, Joueur: 4, Echelle: 15, Victime: 9, Responsable: 2, Drapeaux: lecture.DegatTag | lecture.DegatVictime | lecture.DegatResponsable}
+	tete.PoserModificateur(1)
+	p.VueA.Degats = []lecture.DegatDeJoueur{tete, {Joueur: lecture.RefAbsente}}
 	k.Tete(&p)
 	want := []DegatLu{
-		{TS: 1_000, Tag: 0x563f, Victime: 9, Responsable: 2, Joueur: 4, Echelle: 15, ATag: true, AVictime: true, AResponsable: true},
+		{TS: 1_000, Tag: 0x563f, Victime: 9, Responsable: 2, Joueur: 4, Echelle: 15, Categorie: 1, ATag: true, AVictime: true, AResponsable: true},
 		{TS: 1_000, Joueur: lecture.RefAbsente},
 	}
 	if len(k.lus) != len(want) || k.lus[0] != want[0] || k.lus[1] != want[1] {
