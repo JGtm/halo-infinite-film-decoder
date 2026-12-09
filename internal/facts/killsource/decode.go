@@ -290,6 +290,7 @@ func (c *decodeCtx) finish() *Result {
 		Coverage:        cov,
 		Stats:           stats,
 		Roster:          c.roster.public(),
+		FeedXUIDs:       copierLesXUID(c.feed.xuidDe),
 		Calibration:     c.calib.String(),
 		ProfilCalibre:   c.calib.Profil,
 		BijectionMargin: bijectionMargin(c.roster, c.feed.pairs, c.scanCands, c.bijScore),

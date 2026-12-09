@@ -69,6 +69,8 @@ type pass struct {
 	// unclaimedStats : les morts que PERSONNE ne revendique (temps 6). `Population` = morts
 	// orphelines du feed ; `Published` = celles dont un dead-state auto-inflige a ete lu.
 	unclaimedStats PathStats
+	// otherStats : les morts dont la source est un tiers (temps 3b, hybrid_autre.go).
+	otherStats PathStats
 	// unclaimed : ces memes morts, avec leur source. Elles ne sont JAMAIS des [Kill].
 	unclaimed []UnclaimedDeath
 	// botUsed : les positions de candidat consommees par les DEUX temps de bot. Elle sert au
@@ -229,7 +231,10 @@ func (p *pass) runSelfSource() {
 		}
 		st.Population++
 		e, parLaFenetre := p.ctx.matchVictim(cd.candidate)
-		if e == nil || !p.ctx.selfSourceOK(cd.candidate, p.mult) {
+		// Un tag sous 0x10000 que le catalogue des degats nomme passe au paquet MEME de la ligne du fil
+		// (selfSourceAuPaquet, match_paquet.go) ; la fenetre garde le test de magnitude.
+		if e == nil || !(p.ctx.selfSourceOK(cd.candidate, p.mult) ||
+			(!parLaFenetre && p.ctx.selfSourceAuPaquet(cd.candidate, p.mult))) {
 			p.unexpSelf++
 			continue
 		}
@@ -365,6 +370,7 @@ func (p *pass) stats(w *walkResult) Stats {
 		Bot:               p.botStats,
 		BotKiller:         p.botKillerStats,
 		Unclaimed:         p.unclaimedStats,
+		OtherSource:       p.otherStats,
 		Appariement:       p.appar,
 		Redundant:         p.redundant,
 		NoBit:             p.noBit,
@@ -401,6 +407,7 @@ func (c *decodeCtx) run() *pass {
 	p.runSelfSource()
 	p.runBots()
 	p.runBotKillers()
+	p.runOtherSource()
 	p.runUnclaimed()
 	p.countUnexplainedBot()
 	p.concordance(walkCands)

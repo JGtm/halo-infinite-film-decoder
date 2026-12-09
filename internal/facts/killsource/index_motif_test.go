@@ -80,15 +80,46 @@ func TestLeMotifNeCorrigeJamaisLaTable(t *testing.T) {
 	}
 }
 
-// TestLeMotifRefuseUnNomDejaEpingle — un meme nom ne peut porter deux indices, exactement comme
-// pour les sieges de la table.
-func TestLeMotifRefuseUnNomDejaEpingle(t *testing.T) {
+// TestLeMotifDonneUnSecondIndiceAuSiegeDeLaTable : la table du film assoit un joueur a un index, la
+// replication l ecrit a un autre. Le siege de la table est garde, le second index s ajoute : refuser
+// la lecture du motif laissait non publiees toutes les lignes du fil qui impliquent ce joueur.
+// Mutation qui doit le faire rougir : rendre false en tete de [roster.epinglerUnSecondIndice].
+func TestLeMotifDonneUnSecondIndiceAuSiegeDeLaTable(t *testing.T) {
 	kf := &killFeed{names: []string{"A"}}
 	table := FilmTable{Build: "b", Seats: map[int]string{0: "A"}}
 	motif := indexParMotif{nomParIndex: map[int]string{4: "A"}, lectures: 3}
 	r := buildRoster(kf, botMeta{}, true, table, motif)
-	if r.table.MotifDuplicate != 1 || r.table.MotifPinned != 0 {
-		t.Fatalf("provenance = %+v, attendu 1 doublon refuse", r.table)
+	if r.table.MotifSecondIndex != 1 || r.table.MotifDuplicate != 0 || r.table.MotifPinned != 0 {
+		t.Fatalf("provenance = %+v ; attendu 1 second index, 0 doublon, 0 epinglage", r.table)
+	}
+	for _, idx := range []int{0, 4} {
+		if nom, ok := r.nomEpingle(idx); !ok || nom != "A" {
+			t.Errorf("index %d epingle = %q (%v) ; attendu \"A\"", idx, nom, ok)
+		}
+	}
+	if r.nPlay != 5 {
+		t.Errorf("borne des index = %d ; attendu 5 (le second index entre au roster)", r.nPlay)
+	}
+	if r.isBotIndex(4) {
+		t.Error("le second index est pris pour un bot")
+	}
+	_, libres := r.freeSlots()
+	for _, p := range libres {
+		if !estNomDeRemplissage(r.names[p]) {
+			t.Errorf("nom libre %q : le joueur tient les deux index, seuls les noms de remplissage restent libres",
+				r.names[p])
+		}
+	}
+}
+
+// TestLeMotifRefuseUnNomDejaEpingleSansSiegeDeTable : un nom epingle par autre chose qu un siege de
+// la table (ici un autre motif) reste un doublon refuse.
+func TestLeMotifRefuseUnNomDejaEpingleSansSiegeDeTable(t *testing.T) {
+	kf := &killFeed{names: []string{"A"}}
+	motif := indexParMotif{nomParIndex: map[int]string{2: "A", 4: "A"}, lectures: 3}
+	r := buildRoster(kf, botMeta{}, true, FilmTable{}, motif)
+	if r.table.MotifSecondIndex != 0 || r.table.MotifDuplicate != 1 || r.table.MotifPinned != 1 {
+		t.Fatalf("provenance = %+v ; attendu 1 epinglage, 1 doublon refuse, 0 second index", r.table)
 	}
 }
 

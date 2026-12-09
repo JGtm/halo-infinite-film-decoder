@@ -362,3 +362,15 @@ package killsource
 // un kill qui portait ces tags etait classe inconnu ou sans arme, il est maintenant publiable. Aucune source Go de la couche ne change.
 // Mesure sur un parc de films : NON FAITE dans ce lot (DEDUIT) ; le pilote verifie par `cmd/killsource` avant / apres sur un film dont
 // un kill porte l un de ces tags. Le redecodage du parc reste un geste de production sur signal de l utilisateur.
+//
+// COMPLEMENT DU 2026-12-09 (lot A.2, reprise des regles de kills de la meme copie ; meme revision, la branche n est pas publiee) : cinq
+// regles Go entrent dans la couche. (1) `index_motif_deplace.go` : un xuid que la replication deplace d un index a un autre (une plage
+// contigue par index) garde son index final au lieu d annuler toutes les lectures du motif du film (`FilmTablePinning.MotifMoved`).
+// (2) `roster_second_indice.go` : un joueur que la table du film assoit et que le motif lit a un autre index, libre, recoit ce second index
+// (`MotifSecondIndex`, compte a part de `MotifDuplicate`). (3) `hybrid_autre.go`, temps 3b : une mort dont l etat de mort, au paquet de la ligne
+// du fil, nomme un coequipier de la victime comme source est publiee avec le credit du fil et `Diverges` (`OriginOtherSource`, `Stats.OtherSource`).
+// (4) `match_paquet.go` : une mort auto-infligee au paquet de la ligne du fil passe avec un tag catalogue meme sous 0x10000. (5) `Result.FeedXUIDs` :
+// la carte gamertag du fil vers xuid. Mesure sur 1 470 films de l archive (1 462 decodes dans les deux versions, 8 refuses dans les deux pour
+// carte absente ou film illisible) contre la v1.9.4, oracle = kills par joueur de l API : aucune ligne publiee ne disparait ni ne change de
+// tueur, 94 films gagnent 123 lignes (71 `source-autre-joueur`, 52 `source-victime`), 121 joueurs voient leur ecart a l API baisser, aucun ne
+// s eloigne ; (1) s applique a 2 films et (2) a aucun, sans changement de ligne sur ces films. Le redecodage du parc reste un geste de production.
