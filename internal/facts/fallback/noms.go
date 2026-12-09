@@ -360,4 +360,6 @@ const (
 	NomTirsDuMarteauParSaBatterie Nom = "repli_tirs_du_marteau_par_sa_batterie"
 	// NomBilanDuBotApproximatifEnEntier : `replay/bilan_tirs.go`, `fichesDesArmes`.
 	NomBilanDuBotApproximatifEnEntier Nom = "repli_bilan_du_bot_approximatif_en_entier"
+	// NomLancerPlaceAuPlusProcheDuLanceur : `replay/grenades.go`, `locateThrowFallback` (compte par `buildGrenades`).
+	NomLancerPlaceAuPlusProcheDuLanceur Nom = "repli_lancer_place_au_plus_proche_du_lanceur"
 )

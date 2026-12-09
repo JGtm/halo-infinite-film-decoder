@@ -6,6 +6,7 @@ import (
 	"slices"
 	"sort"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
@@ -110,6 +111,8 @@ type volsDeGrenades struct {
 	PubByRaw map[int]int
 	// Detonations sont les messages de détonation et d'impact lus, d'où sort Grenade.Deto.
 	Detonations []types.ProjectileDetonation
+	// Replis compte les lancers que [locateThrowFallback] place (nil admis : rien n'est compté).
+	Replis *fallback.Compteur
 }
 
 // buildGrenades situe les lancers et rend la couverture.
@@ -143,6 +146,9 @@ func buildGrenades(tracks map[uint32]slotTrack, throws []grammar.GrenadeThrow,
 		}
 		if gr.Proj == nil {
 			gr.Deto = grenadeDetonation(g, vols.Detonations, origin, step)
+		}
+		if gr.Src == GrenadeSrcBipedNearest || gr.Src == GrenadeSrcProjectileNearest {
+			vols.Replis.Declenche(fallback.NomLancerPlaceAuPlusProcheDuLanceur)
 		}
 		cov.count(reasonAttached)
 		gr.T = int((g.TimestampUS - origin) / step)

@@ -69,6 +69,7 @@ func Tranches() []Tranche {
 		{"replay/detonations", registreReplayDetonations},
 		{"replay/tirs", registreReplayTirs},
 		{"replay/precision", registreReplayPrecision},
+		{"replay/grenades", registreReplayGrenades},
 	}
 }
 
