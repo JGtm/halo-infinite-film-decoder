@@ -32,10 +32,6 @@ type EcritureDuBuild struct {
 	BasculeDeControleLue            bool
 	ActivationDeCapaciteLue         bool
 	TeleportationDuTranslocateurLue bool
-	// ActivationDEquipementLue : la charge du genre 30 (`biped_equipment_activation`), ouverte de la meme facon : toutes les
-	// occurrences lues sur le build sont dans une trame fermee au bit, et elles sont au moins cinq. Faux : la vue A s arrete sur le
-	// message du genre 30, arret compte.
-	ActivationDEquipementLue bool
 }
 
 // Les champs de la table du profil que ce fichier pose, et la date de leur mesure.
@@ -47,7 +43,6 @@ const (
 	champBascule            = "VueA.BasculeDeControle"
 	champCapacite           = "VueA.ActivationDeCapacite"
 	champTeleportation      = "VueA.TeleportationDuTranslocateur"
-	champActivation         = "VueA.ActivationDEquipement"
 	dateEcritureMesuree     = "2026-11-12"
 	dateInterruptionMesuree = "2026-11-24"
 	dateTeleportation1110   = "2026-11-29"
