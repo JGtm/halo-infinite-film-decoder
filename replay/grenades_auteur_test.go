@@ -119,10 +119,10 @@ func TestNaissanceTropLoinDeSonAuteurReplieSurLeBiped(t *testing.T) {
 	}
 }
 
-func TestSansAuteurDeuxCandidatesSAbstient(t *testing.T) {
-	// SANS le biped de l'auteur, rien ne departage deux naissances simultanees. Une seule
-	// candidate reste une lecture (cf. TestGrenadePlacedFromProjectileWithoutBridge) ;
-	// plusieurs sont un tirage au sort, et le lancer n'est pas publie.
+func TestSansAuteurDeuxCandidatesPrendLaPlusProche(t *testing.T) {
+	// SANS le biped de l'auteur, rien ne départage deux naissances simultanées. Un lancer que le film
+	// enregistre n'est pourtant plus écarté faute de position : il est publié sur la naissance la plus
+	// proche dans le temps, et sa source le dit (reprise 11).
 	throws := []grammar.GrenadeThrow{
 		{TimestampUS: 2_000_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation},
 	}
@@ -131,10 +131,40 @@ func TestSansAuteurDeuxCandidatesSAbstient(t *testing.T) {
 		grenNaissance(12, 2_040_000, -19.7, 0.1),
 	}
 	gren, cov := buildGrenades(indexBySlot(nil), throws, 1_000_000, 100_000, occupantsPlats(nil), volsDeGrenades{Tracks: proj})
-	if len(gren) != 0 {
-		t.Fatalf("sans auteur et avec deux candidates, le lancer ne doit PAS etre publie : %+v", gren)
+	if len(gren) != 1 || gren[0].Src != GrenadeSrcProjectileNearest || gren[0].X != 40.4 {
+		t.Fatalf("le lancer doit etre publie sur la naissance la plus proche et marque : %+v", gren)
 	}
-	if !cov.Balanced() || cov.NoSlot != 1 {
-		t.Errorf("le refus doit etre COMPTE (noSlot=1), obtenu %+v", cov)
+	if !cov.Balanced() || cov.NoSlot != 0 || cov.Attached != 1 {
+		t.Errorf("couverture = %+v, attendu 1 lancer rattache", cov)
+	}
+}
+
+func TestLancerLoinDuLanceurPrendSonEchantillonLePlusProche(t *testing.T) {
+	// Le lanceur est immobile : ses deux échantillons de part et d'autre du lancer portent les mêmes
+	// quanta, à 200 ms. La porte du slot le nomme (position tenue) mais aucun échantillon n'est à
+	// portée de la tolérance, et aucun projectile n'apparie : le lancer se pose sur l'échantillon le
+	// plus proche, source `biped_nearest`, au lieu d'être écarté.
+	pos := []grammar.BipedPosition{grenPos(1024, 2_000_000, 10, 10), grenPos(1024, 2_400_000, 10, 10)}
+	pos[0].Q, pos[1].Q = [3]uint32{1, 1, 1}, [3]uint32{1, 1, 1}
+	throws := []grammar.GrenadeThrow{
+		{TimestampUS: 2_200_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation},
+	}
+	gren, cov := buildGrenades(indexBySlot(pos), throws, 1_000_000, 100_000,
+		occupantsPlats(map[uint32]int{1024: 3}), volsDeGrenades{})
+	if len(gren) != 1 || gren[0].Src != GrenadeSrcBipedNearest || gren[0].Slot != 1024 || gren[0].X != 10 {
+		t.Fatalf("lancer %+v : attendu posé sur l'échantillon le plus proche du slot 1024, source biped_nearest", gren)
+	}
+	if !cov.Balanced() || cov.Attached != 1 {
+		t.Errorf("couverture = %+v, attendu 1 lancer rattaché", cov)
+	}
+}
+
+func TestLancerSansLanceurNiNaissanceResteNonPlace(t *testing.T) {
+	throws := []grammar.GrenadeThrow{
+		{TimestampUS: 2_200_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation},
+	}
+	gren, cov := buildGrenades(indexBySlot(nil), throws, 1_000_000, 100_000, occupantsPlats(nil), volsDeGrenades{})
+	if len(gren) != 0 || cov.NoSlot != 1 || !cov.Balanced() {
+		t.Fatalf("lancer %+v couverture %+v : sans lanceur ni naissance, il reste non placé et compté", gren, cov)
 	}
 }

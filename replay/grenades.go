@@ -30,9 +30,12 @@ import (
 //
 //	1. la naissance du PROJECTILE     position de l'objet lancé, décodée — aucun pont
 //	2. la position du BIPED du lanceur si le pont le connaît, et si aucun projectile n'apparie
+//	3. l'échantillon le plus proche du lanceur, même au-delà de la tolérance (`biped_nearest`)
+//	4. la naissance la plus proche dans le temps parmi plusieurs (`projectile_nearest`)
 //
-// La seconde n'est pas un repli voté : c'est la même grandeur lue ailleurs. Le champ `Src` dit
-// laquelle a servi, pour que l'écran puisse les distinguer s'il le veut.
+// La seconde n'est pas un repli voté : c'est la même grandeur lue ailleurs. Les deux dernières sont
+// des replis comptés : un lancer que le film enregistre n'est jamais écarté faute de position. Le
+// champ `Src` dit laquelle a servi, pour que l'écran puisse les distinguer s'il le veut.
 
 // grenadeBirthWindowUS est la fenêtre dans laquelle un projectile doit naître après un lancer
 // pour qu'on les tienne pour le même événement. Mesuré : 65 des 70 lancers apparient à
@@ -45,6 +48,12 @@ const (
 	GrenadeSrcProjectile = "projectile"
 	// GrenadeSrcBiped : position du biped du lanceur, quand aucun projectile n'apparie.
 	GrenadeSrcBiped = "biped"
+	// GrenadeSrcBipedNearest : l'échantillon répliqué du lanceur le plus proche du lancer, au-delà de
+	// la tolérance, quand le pont le nomme et qu'aucune des deux sources ci-dessus ne place le lancer.
+	GrenadeSrcBipedNearest = "biped_nearest"
+	// GrenadeSrcProjectileNearest : la naissance de projectile la plus proche dans le temps parmi
+	// plusieurs, quand aucun lanceur ne peut en choisir une.
+	GrenadeSrcProjectileNearest = "projectile_nearest"
 )
 
 // Grenade est un lancer de grenade, situé dans le temps et l'espace.
@@ -178,10 +187,47 @@ func locateThrow(g grammar.GrenadeThrow, births []projectileBirth,
 		// cette source) ; le slot, lui, est publié dès que le pont le connaît.
 		return Grenade{Slot: slot, X: round2(b.s.X), Y: round2(b.s.Y), Src: GrenadeSrcProjectile}, b.raw, true
 	}
-	if author == nil {
-		return Grenade{}, -1, false
+	if author != nil {
+		return Grenade{Slot: slot, X: round2(author.X), Y: round2(author.Y), Src: GrenadeSrcBiped}, -1, true
 	}
-	return Grenade{Slot: slot, X: round2(author.X), Y: round2(author.Y), Src: GrenadeSrcBiped}, -1, true
+	return locateThrowFallback(g, births, tracks, slot)
+}
+
+// locateThrowFallback situe un lancer que ni la naissance d'un projectile ni le biped de son auteur
+// ne placent : un lancer que le film enregistre n'est jamais écarté faute de position. La meilleure
+// source restante le place et `Src` dit laquelle : l'échantillon répliqué le plus proche du lanceur
+// quand le pont le nomme ([GrenadeSrcBipedNearest]), sinon la naissance la plus proche dans le temps
+// quand la fenêtre en porte plusieurs et qu'aucun lanceur ne peut choisir
+// ([GrenadeSrcProjectileNearest]). Seul un lancer sans l'un ni l'autre reste non placé.
+func locateThrowFallback(g grammar.GrenadeThrow, births []projectileBirth,
+	tracks map[uint32]slotTrack, slot uint32) (Grenade, int, bool) {
+	if slot != 0 {
+		if tr, ok := tracks[slot]; ok {
+			if p, _ := tr.at(g.TimestampUS); p.HasWorld {
+				return Grenade{Slot: slot, X: round2(p.X), Y: round2(p.Y), Src: GrenadeSrcBipedNearest}, -1, true
+			}
+		}
+	}
+	if b, ok := birthNearestInTime(births, g.TimestampUS); ok {
+		return Grenade{Slot: slot, X: round2(b.s.X), Y: round2(b.s.Y), Src: GrenadeSrcProjectileNearest}, b.raw, true
+	}
+	return Grenade{}, -1, false
+}
+
+// birthNearestInTime rend la naissance de la fenêtre la plus proche du lancer dans le temps : le
+// repli d'un lancer dont le pont ne sait pas placer le lanceur.
+func birthNearestInTime(births []projectileBirth, at uint64) (projectileBirth, bool) {
+	cands := birthsInWindow(births, at)
+	if len(cands) == 0 {
+		return projectileBirth{}, false
+	}
+	best, gap := cands[0], uint64(math.MaxUint64)
+	for _, c := range cands {
+		if d := absDiffU64(c.s.TimestampUS, at); d < gap {
+			best, gap = c, d
+		}
+	}
+	return best, true
 }
 
 // authorBiped rend le slot du lanceur et sa position répliquée, quand le pont et le film les
@@ -310,6 +356,6 @@ func projectileBirths(proj []types.ProjectileTrack) []projectileBirth {
 // parce qu'une donnée voisine manque.
 func keepGrenadesOfPublishedTracks(gren []Grenade, tracks []Track) []Grenade {
 	return keepOfPublishedTracks(gren, tracks, func(g Grenade, published map[uint32]bool) bool {
-		return g.Src == GrenadeSrcProjectile || published[g.Slot]
+		return g.Src == GrenadeSrcProjectile || g.Src == GrenadeSrcProjectileNearest || published[g.Slot]
 	})
 }
