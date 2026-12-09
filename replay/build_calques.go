@@ -129,6 +129,14 @@ func (a *assemblage) poserPrisesEtSocles() {
 		"occupations", padDating.Occupations, "datees", padDating.Dated, "nommees", padDating.Named,
 		"premieresDuCycle", padDating.FirstOfCycle,
 		"ambigues", padDating.Ambiguous, "nonCouvertes", padDating.Uncovered)
+	// Les occupations des candidats de socle, datées après celles des socles sur les ramassages que
+	// celles-ci ont laissés libres (pad_pickup_dating.go, daterLesCandidats).
+	candDating := datation.daterLesCandidats(a.doc.PadCandidates, a.doc.PadCandidatePicks, localiserParLeCanalNatif(judge.positionDe))
+	a.opt.Fallbacks.DeclencheN(fallback.NomPriseDeSoclePremiereDuCycle, candDating.FirstOfCycle)
+	slog.InfoContext(a.ctx, "replay: dating of pad candidate occupations",
+		"occupations", candDating.Occupations, "datees", candDating.Dated, "nommees", candDating.Named,
+		"premieresDuCycle", candDating.FirstOfCycle,
+		"ambigues", candDating.Ambiguous, "nonCouvertes", candDating.Uncovered)
 }
 
 // releverLesSocles releve les socles d arme hors de l emprise jouee au lieu ou leurs armes sont prises

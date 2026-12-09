@@ -265,6 +265,8 @@ type ReplayDocument struct {
 	// et `presence`, jamais de `cycle` (ground_weapon_pad_candidates.go). Absent quand aucune grappe
 	// n'est écartée.
 	PadCandidates []WeaponPad `json:"padCandidates,omitempty"`
+	// PadCandidatePicks : occupations achevées de PadCandidates (`pad` l'indexe), datées après celles des socles.
+	PadCandidatePicks []PadPickup `json:"padCandidatePicks,omitempty"`
 	// Grenades est la liste des LANCERS de grenade rattachés à un slot (cf. grenades.go).
 	// Contrairement aux tirs, chaque lancer porte son auteur DANS le film — il n'est pas
 	// deviné. Ce n'est pas l'inventaire de grenades (c'est i22, non résolu) : c'est

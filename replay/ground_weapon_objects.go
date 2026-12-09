@@ -104,8 +104,17 @@ type gwPickupObject struct {
 	FamilyID uint32
 	// Pos est la position de RÉFÉRENCE (dernier point de piste, ou création) ; Moved dit
 	// laquelle des deux.
-	Pos    [3]float32
-	Moved  bool
+	Pos   [3]float32
+	Moved bool
+	// RestUntilUS : pour un objet `spawned` dont la piste de vie commence plus tard que sa création (au-delà
+	// de gwPickupTrackTolUS), l'instant du premier échantillon de cette piste. Jusque-là le film ne donne aucun
+	// mouvement à l'objet : il gît à sa position de CRÉATION (Appar), sur son socle, arme de socle délogée plus
+	// tard par une explosion. 0 sinon. La chaîne des socles compte ce repos comme une occupation qui finit à
+	// RestUntilUS, et la couche des armes au sol commence l'objet déplacé là, pas à sa création (gwRestUntil).
+	RestUntilUS uint64
+	// Life est la piste de vie delta de l'objet quand il a bougé (gwPickupLifeTrack), le mouvement que la
+	// couche des armes au sol publie comme son `flight`.
+	Life   types.ProjectileTrack
 	Bounds gwPickupBounds
 	Picker gwPickupHit
 	Status string
@@ -330,6 +339,10 @@ func gwPickupResolve(
 	life, moved := gwPickupLifeTrack(in.tracks, c.TimestampUS, lifeEnd)
 	o.Appar.HasDelta = moved
 	o.Pos, o.Moved = gwPickupRefPos(c, life, moved)
+	o.RestUntilUS = gwRestUntil(o.Appar.Class, c.TimestampUS, life, moved)
+	if moved {
+		o.Life = life // publiée comme GroundWeapon.Flight
+	}
 	o.Bounds = gwPickupBoundsFrom(c.TimestampUS, lifeEnd, filmEnd, in.kfTimes,
 		gwPickupSeenWithin(in.seen, c.TimestampUS, lifeEnd))
 	// DEUX CHEMINS VERS `never`, ET UNE SEULE RAISON : aucune image-clé ne prouve la
@@ -396,11 +409,15 @@ func gwPickupPadGaps(objs []gwPickupObject, members []int) ([]float64, int) {
 	manques := 0
 	for i := 0; i+1 < len(ms); i++ {
 		prev, next := objs[ms[i]], objs[ms[i+1]]
-		if prev.Status != gwPickupStatusDated || prev.Picker.TUS > next.Appar.TUS {
+		left, dated := prev.Picker.TUS, prev.Status == gwPickupStatusDated
+		if prev.RestUntilUS > 0 { // il a quitté le socle à son premier mouvement
+			left, dated = prev.RestUntilUS, true
+		}
+		if !dated || left > next.Appar.TUS {
 			manques++
 			continue
 		}
-		gaps = append(gaps, float64(next.Appar.TUS-prev.Picker.TUS)/1e6)
+		gaps = append(gaps, float64(next.Appar.TUS-left)/1e6)
 	}
 	return gaps, manques
 }

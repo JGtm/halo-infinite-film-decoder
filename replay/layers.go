@@ -178,6 +178,7 @@ var couchesDesCalques = map[string]string{
 	"offUnitDamage":       grammar.Rev, // document_off_unit.go <- FilmInputs.Damages + Fire + les vies de vehicule publiees
 	"weaponPads":          grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads (ti=42 et ti=37)
 	"padPickups":          grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads
+	"padCandidatePicks":   grammar.Rev, // build_calques.go `daterLesCandidats` (pad_pickup_dating.go) <- FilmInputs.Pads + Pickups
 	"padCandidates":       grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads (grappes a une seule apparition, ti=42 et ti=37)
 	"attachments":         grammar.Rev, // projectiles_colles_calque.go <- FilmInputs.ProjectileAttaches (collages de projectile sans vol publie)
 	"projectileCreations": grammar.Rev, // projectiles_crees.go <- FilmInputs.ProjectileCreations (creation de tous les projectiles : type, createur, fin de vie)

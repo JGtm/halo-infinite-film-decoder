@@ -188,6 +188,8 @@ type padChainCounts struct {
 	clusters, pads                       int
 	// candidates : les grappes à une seule apparition que la voie met de côté ([gwPadCandidates]).
 	candidates []WeaponPad
+	// candidatePicks : leurs occupations achevées, `Pad` étant un index dans candidates.
+	candidatePicks []PadPickup
 }
 
 // buildWeaponPads assemble les socles du match — LES DEUX NATURES — et les occupations achevées.
@@ -219,6 +221,8 @@ type padChain struct {
 	Cov        *GroundWeaponCoverage
 	Objs       []gwPickupObject
 	Candidates []WeaponPad
+	// CandidatePicks : leurs occupations achevées, `Pad` indexant Candidates.
+	CandidatePicks []PadPickup
 }
 
 // buildPadsAndCandidates est la chaîne complète ; [buildWeaponPads] en est la projection sans les
@@ -250,11 +254,17 @@ func buildPadsAndCandidates(
 		puPicks[i].Pad += len(pads)
 	}
 	cands := append(wc.candidates, pc.candidates...)
+	// Les occupations des candidats se décalent de la même façon : les power-ups viennent après les armes
+	// dans les deux listes, leur `Pad` avance du nombre de candidats d'armes.
+	candPicks := append(wc.candidatePicks, pc.candidatePicks...)
+	for i := range pc.candidatePicks {
+		candPicks[len(wc.candidatePicks)+i].Pad += len(wc.candidates)
+	}
 	out := append(pads, pu...)
 	if len(out) == 0 {
-		return padChain{Cov: cov, Objs: wObjs, Candidates: cands}
+		return padChain{Cov: cov, Objs: wObjs, Candidates: cands, CandidatePicks: candPicks}
 	}
-	return padChain{Pads: out, Picks: append(picks, puPicks...), Cov: cov, Objs: wObjs, Candidates: cands}
+	return padChain{Pads: out, Picks: append(picks, puPicks...), Cov: cov, Objs: wObjs, Candidates: cands, CandidatePicks: candPicks}
 }
 
 // buildPadChain déroule UNE voie : identité, classement, grappes, socles, occupations.
@@ -295,7 +305,7 @@ func buildPadChain(
 	}
 	n.pads = len(out)
 	aside, asideSrc := gwPadsSetAside(pads)
-	n.candidates = gwPadCandidates(aside, asideSrc, objs, members, in.clock)
+	n.candidates, n.candidatePicks = gwPadCandidates(aside, asideSrc, objs, members, in.clock)
 	return out, picks, n, objs
 }
 
@@ -319,7 +329,9 @@ func gwAtRestOf(objs []gwPickupObject, n *padChainCounts) ([]gwPadApparition, []
 			continue
 		}
 		n.spawned++
-		if o.Appar.HasDelta {
+		// Un objet reposé à sa position de création avant son premier mouvement (gwRestUntil) était sur son
+		// socle pendant ce temps : il est donc au repos ici.
+		if o.Appar.HasDelta && o.RestUntilUS == 0 {
 			continue
 		}
 		n.atRest++
@@ -346,13 +358,22 @@ func gwBuildPad(
 	fam.Occupancies += len(ms)
 	for _, i := range ms {
 		o := objs[i]
-		low, high := gwFrameOf(o.Bounds.LowUS, clock), gwFrameOf(o.Bounds.HighUS, clock)
+		lowUS, highUS, status := o.Bounds.LowUS, o.Bounds.HighUS, o.Status
+		if o.RestUntilUS > 0 {
+			// L'objet a quitté le socle à son premier mouvement (gwRestUntil) ; le reste de sa vie est celui de
+			// la couche des armes au sol. La fenêtre va de la frame avant ce premier échantillon (dernier instant
+			// prouvé sur le socle) à l'échantillon lui-même (premier prouvé hors du socle). Elle doit rester
+			// ouverte : `tHigh <= tLow` est la sentinelle « jamais vidé » des lecteurs (weaponPadTime.ts
+			// padStateAt), et une fenêtre écrasée dessinait le socle plein pour tout le reste du film.
+			lowUS, highUS, status = gwRestLastOnPad(o.Appar.TUS, o.RestUntilUS, clock.step), o.RestUntilUS, gwPickupStatusDated
+		}
+		low, high := gwFrameOf(lowUS, clock), gwFrameOf(highUS, clock)
 		out.Spawns = append(out.Spawns, gwFrameOf(o.Appar.TUS, clock))
 		out.Presence = append(out.Presence, PadPresence{
 			T0: gwFrameOf(o.Appar.TUS, clock), TLow: low, THigh: high,
-			tUS: o.Appar.TUS, tLowUS: o.Bounds.LowUS, tHighUS: o.Bounds.HighUS,
+			tUS: o.Appar.TUS, tLowUS: lowUS, tHighUS: highUS,
 		})
-		switch o.Status {
+		switch status {
 		case gwPickupStatusNever:
 			cov.Never++
 			fam.Never++
@@ -364,7 +385,7 @@ func gwBuildPad(
 			cov.Unknown++
 			fam.Unknown++
 		}
-		picks = append(picks, PadPickup{TLow: low, THigh: high, tLowUS: o.Bounds.LowUS, tHighUS: o.Bounds.HighUS})
+		picks = append(picks, PadPickup{TLow: low, THigh: high, tLowUS: lowUS, tHighUS: highUS})
 	}
 	// `manques` VOYAGE AVEC LES ÉCARTS : ce sont les réapparitions dont la disparition
 	// précédente n'est pas datée, c'est-à-dire les écarts que ce socle offrait et que la mesure
