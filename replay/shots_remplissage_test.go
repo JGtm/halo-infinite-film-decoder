@@ -6,6 +6,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 )
 
@@ -24,7 +25,15 @@ func tirsDuPipelineEtendu(t *testing.T, pos []grammar.BipedPosition, events []gr
 	occ occupantsDesSlots, vies []lifeSpan, fenetres []Track, creations []grammar.BipedCreation,
 ) *ReplayDocument {
 	t.Helper()
-	viseur := nouveauViseur(pos, nil, nil)
+	return tirsDuPipelineCompte(t, nil, pos, events, occ, vies, fenetres, creations)
+}
+
+// tirsDuPipelineCompte est [tirsDuPipelineEtendu] avec le compteur de replis `fb` de la cuisson.
+func tirsDuPipelineCompte(t *testing.T, fb *fallback.Compteur, pos []grammar.BipedPosition, events []grammar.FireEvent,
+	occ occupantsDesSlots, vies []lifeSpan, fenetres []Track, creations []grammar.BipedCreation,
+) *ReplayDocument {
+	t.Helper()
+	viseur := nouveauViseur(pos, nil, fb)
 	pistes := indexBySlot(pos)
 	shots, orphelins, cov := buildShots(pistes, events, grilleDeTest, occ, viseur)
 	cov.Attached = len(shots)

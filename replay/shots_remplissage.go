@@ -173,6 +173,10 @@ func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanS
 			pasUnCorps++
 			if cov != nil && cov.Position != nil {
 				cov.Position.NotABody++
+				if o.ambigu {
+					// Le tir n'est pas publie : il ne compte plus comme ambigu.
+					cov.Position.Ambiguous--
+				}
 			}
 			continue
 		}
@@ -183,11 +187,12 @@ func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanS
 		}
 		vehicleShotMove(cov, o.reason, true)
 		cov.Position.compter(s.Pos)
-		if ambigu && cov.Position != nil {
+		if ambigu && !o.ambigu && cov.Position != nil {
 			cov.Position.Ambiguous++
 		}
 	}
 	trierTirsParInstant(doc.Shots)
+	declarerLesReplisDesTirs(r.pose.viseur.fb, doc)
 	if cov == nil {
 		return
 	}

@@ -52,4 +52,101 @@ var registreReplayTirs = []Repli{
 			"gate de rejeu, hors les films dont l index de tireur n est pas la place (un temoin par build)",
 		CompteurBranche: true,
 	},
+	{
+		Nom:  NomPositionDuTirTenueParLImmobilite,
+		Fait: "la position d un tir (`Shot.X`, `Shot.Y`, `Shot.Pos` = `held`) quand aucun echantillon du tireur n est a moins de 120 ms",
+		Mecanisme: "les deux echantillons de position qui encadrent le tir portent les memes quanta : le tireur n a pas bouge entre " +
+			"eux, la position tenue est celle du tir",
+		// Un bipede n ecrit sa position que lorsqu elle change : un tireur immobile n en ecrit aucune.
+		Condition: CondFilmMuet,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots.go", Ancre: "func (s slotTrack) poseeAvecSource("},
+		},
+		DatePose:        "2026-12-10",
+		CibleRetrait:    "la lecture de la position du tireur a l instant du tir, que le film n ecrit pas pour un joueur immobile",
+		CritereRetrait:  "coverage.shots.position.held mesure a 0 sur le corpus du gate de rejeu : alors aucun tir n est pose sur une position tenue",
+		CompteurBranche: true,
+	},
+	{
+		Nom:  NomPositionDuTirInterpoleeDansLaVie,
+		Fait: "la position d un tir (`Shot.X`, `Shot.Y`, `Shot.Pos` = `interp`) que ni un echantillon proche ni une position tenue ne donnent",
+		Mecanisme: "interpolation lineaire entre les deux echantillons du tireur qui encadrent le tir, dans la meme vie (jamais a travers " +
+			"une mort ou une reapparition)",
+		Condition: CondFilmMuet,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_remplissage.go", Ancre: "func entreLesEchantillons("},
+		},
+		DatePose:        "2026-12-10",
+		CibleRetrait:    "la lecture de la position du tireur a l instant du tir",
+		CritereRetrait:  "coverage.shots.position.interp mesure a 0 sur le corpus du gate de rejeu",
+		CompteurBranche: true,
+	},
+	{
+		Nom:  NomPositionDuTirSurLEchantillonVoisin,
+		Fait: "la position d un tir (`Shot.X`, `Shot.Y`, `Shot.Pos` = `nearest`) hors de toute vie de son tireur",
+		Mecanisme: "l echantillon le plus proche de la vie d avant (si elle ne finit pas sur une mort) ou de la vie d apres, ou l echantillon " +
+			"voisin quand un seul cote de la vie existe",
+		Condition: CondFilmMuet,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_remplissage.go", Ancre: "func (r *remplissage) dansUneVie("},
+		},
+		DatePose:        "2026-12-10",
+		CibleRetrait:    "la lecture de la position du tireur a l instant du tir",
+		CritereRetrait:  "coverage.shots.position.nearest mesure a 0 sur le corpus du gate de rejeu",
+		CompteurBranche: true,
+	},
+	{
+		Nom:       NomPositionDuTirALaDerniereConnue,
+		Fait:      "la position d un tir (`Shot.X`, `Shot.Y`, `Shot.Pos` = `last`) quand aucun slot du tireur ne peut le porter",
+		Mecanisme: "la derniere position connue du joueur, de n importe quelle vie, au plus tard au tir (a defaut sa premiere apres)",
+		Condition: CondFilmMuet,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_remplissage.go", Ancre: "func (r *remplissage) derniereConnue("},
+		},
+		DatePose:        "2026-12-10",
+		CibleRetrait:    "la lecture de la position du tireur a l instant du tir",
+		CritereRetrait:  "coverage.shots.position.last mesure a 0 sur le corpus du gate de rejeu",
+		CompteurBranche: true,
+	},
+	{
+		Nom:  NomTirAmbiguAttribueAuSlotLePlusProche,
+		Fait: "le slot d un tir dont le tireur a deux slots capables de le porter (`Shot.Slot`, `coverage.shots.position.ambiguous`)",
+		Mecanisme: "le slot du meme joueur dont l echantillon est le plus proche dans le temps, a egalite le plus petit slot ; compte une fois " +
+			"par tir publie",
+		// La lecture a tourne : deux slots du meme joueur repliquent a cet instant (defaut de pont), aucun ne tranche.
+		Condition: CondNonResolu,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots.go", Ancre: "func slotLePlusProche("},
+		},
+		DatePose:        "2026-12-10",
+		CibleRetrait:    "un pont slot -> joueur qui ne laisse jamais deux slots du meme joueur a un meme instant",
+		CritereRetrait:  "coverage.shots.position.ambiguous mesure a 0 sur le corpus du gate de rejeu",
+		CompteurBranche: true,
+	},
+	{
+		Nom:  NomViseeDuTirALaDerniereLectureDuSlot,
+		Fait: "la direction d un tir publiee au rejeu (`Shot.H`, `Shot.P`, `coverage.shots.aim.lastKnown`) quand le slot n a aucune lecture i21 recente",
+		Mecanisme: "la derniere lecture de visee du slot au plus tard au tir, quel que soit son age, a defaut la premiere apres, quand le " +
+			"record de tir ne porte pas non plus de visee",
+		Condition: CondFilmMuet,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_visee.go", Ancre: "func (v *viseurDesTirs) derniereConnue("},
+		},
+		DatePose:        "2026-12-10",
+		CibleRetrait:    "la lecture de la visee du tireur a l instant du tir",
+		CritereRetrait:  "coverage.shots.aim.lastKnown mesure a 0 sur le corpus du gate de rejeu",
+		CompteurBranche: true,
+	},
 }

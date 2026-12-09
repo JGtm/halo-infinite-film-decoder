@@ -360,4 +360,16 @@ const (
 	NomTirsDuMarteauParSaBatterie Nom = "repli_tirs_du_marteau_par_sa_batterie"
 	// NomBilanDuBotApproximatifEnEntier : `replay/bilan_tirs.go`, `fichesDesArmes`.
 	NomBilanDuBotApproximatifEnEntier Nom = "repli_bilan_du_bot_approximatif_en_entier"
+	// NomPositionDuTirTenueParLImmobilite : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `slotTrack.poseeAvecSource`).
+	NomPositionDuTirTenueParLImmobilite Nom = "repli_position_du_tir_tenue_par_l_immobilite"
+	// NomPositionDuTirInterpoleeDansLaVie : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `remplissage.dansUneVie`).
+	NomPositionDuTirInterpoleeDansLaVie Nom = "repli_position_du_tir_interpolee_dans_la_vie"
+	// NomPositionDuTirSurLEchantillonVoisin : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `remplissage.dansUneVie`).
+	NomPositionDuTirSurLEchantillonVoisin Nom = "repli_position_du_tir_sur_l_echantillon_voisin"
+	// NomPositionDuTirALaDerniereConnue : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `remplissage.derniereConnue`).
+	NomPositionDuTirALaDerniereConnue Nom = "repli_position_du_tir_a_la_derniere_connue"
+	// NomTirAmbiguAttribueAuSlotLePlusProche : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `buildShots` et `remplissage.placer`).
+	NomTirAmbiguAttribueAuSlotLePlusProche Nom = "repli_tir_ambigu_attribue_au_slot_le_plus_proche"
+	// NomViseeDuTirALaDerniereLectureDuSlot : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `viseurDesTirs.viser`).
+	NomViseeDuTirALaDerniereLectureDuSlot Nom = "repli_visee_du_tir_a_la_derniere_lecture_du_slot"
 )

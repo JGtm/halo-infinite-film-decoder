@@ -113,6 +113,8 @@ func (s slotTrack) poseeAvecSource(tUS uint64) (grammar.BipedPosition, string, b
 type orphanShot struct {
 	ev     grammar.FireEvent
 	reason rejectReason
+	// ambigu : le tir a deja ete compte `position.ambiguous` par la porte du bipede ; le remplissage ne le recompte pas.
+	ambigu bool
 }
 
 // orphelinsDesTirs est ce que la porte du vehicule recoit de celle du bipede : les orphelins, et le
@@ -151,6 +153,7 @@ func buildShots(tracks map[uint32]slotTrack, events []grammar.FireEvent, clock r
 	var out []Shot
 	var orphans []orphanShot
 	for _, e := range events {
+		ambigu := false
 		// SANS UNITE, PAS DE TIR (meme regle que le bilan des tirs, `bilan_tirs.go`) : un enregistrement
 		// qui ne nomme aucune unite n'est pas publie ; il reste compte, sous `noSlot` et `position.noUnit`.
 		if !e.Unit.Present {
@@ -179,17 +182,18 @@ func buildShots(tracks map[uint32]slotTrack, events []grammar.FireEvent, clock r
 			// proche dans le temps, et il est marqué.
 			slot = slotLePlusProche(tracks, occ, e.FilmIndex, e.TimestampUS)
 			cov.Position.Ambiguous++
+			ambigu = true
 			reason = reasonAttached
 		}
 		if reason != reasonAttached {
 			cov.count(reason)
-			orphans = append(orphans, orphanShot{ev: e, reason: reason})
+			orphans = append(orphans, orphanShot{ev: e, reason: reason, ambigu: ambigu})
 			continue
 		}
 		p, source, ok := tracks[slot].poseeAvecSource(e.TimestampUS)
 		if !ok {
 			cov.count(reasonOutOfWindow)
-			orphans = append(orphans, orphanShot{ev: e, reason: reasonOutOfWindow})
+			orphans = append(orphans, orphanShot{ev: e, reason: reasonOutOfWindow, ambigu: ambigu})
 			continue
 		}
 		cov.count(reasonAttached)
