@@ -119,10 +119,10 @@ func TestNaissanceTropLoinDeSonAuteurReplieSurLeBiped(t *testing.T) {
 	}
 }
 
-func TestSansAuteurDeuxCandidatesPrendLaPlusProche(t *testing.T) {
-	// SANS le biped de l'auteur, rien ne départage deux naissances simultanées. Un lancer que le film
-	// enregistre n'est pourtant plus écarté faute de position : il est publié sur la naissance la plus
-	// proche dans le temps, et sa source le dit (reprise 11).
+func TestSansAuteurDeuxCandidatesSansHandleResteNonPlace(t *testing.T) {
+	// SANS le biped de l'auteur, rien ne départage deux naissances simultanées, et le lancer ne porte
+	// pas de handle : il n'est pas posé sur la plus proche dans le temps (tirage au sort), il reste
+	// non placé et compté.
 	throws := []grammar.GrenadeThrow{
 		{TimestampUS: 2_000_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation},
 	}
@@ -131,31 +131,83 @@ func TestSansAuteurDeuxCandidatesPrendLaPlusProche(t *testing.T) {
 		grenNaissance(12, 2_040_000, -19.7, 0.1),
 	}
 	gren, cov := buildGrenades(indexBySlot(nil), throws, 1_000_000, 100_000, occupantsPlats(nil), volsDeGrenades{Tracks: proj})
-	if len(gren) != 1 || gren[0].Src != GrenadeSrcProjectileNearest || gren[0].X != 40.4 {
-		t.Fatalf("le lancer doit etre publie sur la naissance la plus proche et marque : %+v", gren)
-	}
-	if !cov.Balanced() || cov.NoSlot != 0 || cov.Attached != 1 {
-		t.Errorf("couverture = %+v, attendu 1 lancer rattache", cov)
+	if len(gren) != 0 || cov.NoSlot != 1 || cov.ByHandle != 0 || !cov.Balanced() {
+		t.Fatalf("lancer %+v couverture %+v : sans handle ni lanceur, il reste non placé et compté", gren, cov)
 	}
 }
 
-func TestLancerLoinDuLanceurPrendSonEchantillonLePlusProche(t *testing.T) {
-	// Le lanceur est immobile : ses deux échantillons de part et d'autre du lancer portent les mêmes
-	// quanta, à 200 ms. La porte du slot le nomme (position tenue) mais aucun échantillon n'est à
-	// portée de la tolérance, et aucun projectile n'apparie : le lancer se pose sur l'échantillon le
-	// plus proche, source `biped_nearest`, au lieu d'être écarté.
+func TestLancerPlaceParLeHandleDeSonProjectile(t *testing.T) {
+	// Deux naissances dans la fenêtre, aucun lanceur connu : seul le handle du lancer (slot, génération)
+	// désigne la bonne piste, même quand l'autre naît plus près dans le temps. Le lien `proj` est posé.
+	throws := []grammar.GrenadeThrow{{
+		TimestampUS: 2_000_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation,
+		HasLife: true, Life: types.LifeKey{Slot: 12, Gen: 1},
+	}}
+	proj := []types.ProjectileTrack{
+		grenNaissance(11, 2_010_000, 40.4, 0.2),
+		grenNaissance(12, 2_090_000, -19.7, 0.1),
+	}
+	gren, cov := buildGrenades(indexBySlot(nil), throws, 1_000_000, 100_000, occupantsPlats(nil),
+		volsDeGrenades{Tracks: proj, PubByRaw: map[int]int{0: 0, 1: 1}})
+	if len(gren) != 1 || gren[0].Src != GrenadeSrcProjectileHandle || gren[0].X != -19.7 {
+		t.Fatalf("le lancer doit être posé sur la naissance de son handle : %+v", gren)
+	}
+	if gren[0].Proj == nil || *gren[0].Proj != 1 {
+		t.Errorf("le lien proj doit désigner la piste du handle (1), obtenu %v", gren[0].Proj)
+	}
+	if !cov.Balanced() || cov.Attached != 1 || cov.ByHandle != 1 {
+		t.Errorf("couverture = %+v, attendu 1 lancer rattaché, 1 par handle", cov)
+	}
+}
+
+func TestLancerSurLeBipedNePasseJamaisParLeHandle(t *testing.T) {
+	// L'ordre des règles lues est inchangé : un lancer que le biped de son auteur place garde la source
+	// `biped`, même s'il porte un handle valide.
+	pos := []grammar.BipedPosition{grenPos(1024, 2_000_000, 10, 10)}
+	throws := []grammar.GrenadeThrow{{
+		TimestampUS: 2_000_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation,
+		HasLife: true, Life: types.LifeKey{Slot: 2048, Gen: 1},
+	}}
+	proj := []types.ProjectileTrack{grenNaissance(2048, 2_500_000, 50, 50)}
+	gren, cov := buildGrenades(indexBySlot(pos), throws, 1_000_000, 100_000,
+		occupantsPlats(map[uint32]int{1024: 3}), volsDeGrenades{Tracks: proj})
+	if len(gren) != 1 || gren[0].Src != GrenadeSrcBiped || cov.ByHandle != 0 {
+		t.Fatalf("lancer %+v couverture %+v : le biped passe avant le handle", gren, cov)
+	}
+}
+
+func TestLancerLoinDuLanceurPrendSaPisteParLeHandle(t *testing.T) {
+	// Le lanceur est immobile mais aucun échantillon n'est à portée de la tolérance, et aucune naissance
+	// n'est dans la fenêtre de temps : le handle désigne la piste, le lancer est posé sur sa naissance et
+	// le slot du lanceur reste publié.
 	pos := []grammar.BipedPosition{grenPos(1024, 2_000_000, 10, 10), grenPos(1024, 2_400_000, 10, 10)}
 	pos[0].Q, pos[1].Q = [3]uint32{1, 1, 1}, [3]uint32{1, 1, 1}
-	throws := []grammar.GrenadeThrow{
-		{TimestampUS: 2_200_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation},
-	}
+	throws := []grammar.GrenadeThrow{{
+		TimestampUS: 2_200_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation,
+		HasLife: true, Life: types.LifeKey{Slot: 2048, Gen: 1},
+	}}
+	proj := []types.ProjectileTrack{grenNaissance(2048, 2_700_000, 10.3, 10.1)}
 	gren, cov := buildGrenades(indexBySlot(pos), throws, 1_000_000, 100_000,
-		occupantsPlats(map[uint32]int{1024: 3}), volsDeGrenades{})
-	if len(gren) != 1 || gren[0].Src != GrenadeSrcBipedNearest || gren[0].Slot != 1024 || gren[0].X != 10 {
-		t.Fatalf("lancer %+v : attendu posé sur l'échantillon le plus proche du slot 1024, source biped_nearest", gren)
+		occupantsPlats(map[uint32]int{1024: 3}), volsDeGrenades{Tracks: proj})
+	if len(gren) != 1 || gren[0].Src != GrenadeSrcProjectileHandle || gren[0].Slot != 1024 || gren[0].X != 10.3 {
+		t.Fatalf("lancer %+v : attendu posé sur la naissance du handle, slot 1024 publié", gren)
 	}
-	if !cov.Balanced() || cov.Attached != 1 {
-		t.Errorf("couverture = %+v, attendu 1 lancer rattaché", cov)
+	if !cov.Balanced() || cov.ByHandle != 1 {
+		t.Errorf("couverture = %+v", cov)
+	}
+}
+
+func TestHandleDUneAutreGenerationNePlacePas(t *testing.T) {
+	// La clé est la paire (slot, génération) : un slot réutilisé par un autre projectile n'est pas le
+	// projectile du lancer.
+	throws := []grammar.GrenadeThrow{{
+		TimestampUS: 2_200_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation,
+		HasLife: true, Life: types.LifeKey{Slot: 2048, Gen: 2},
+	}}
+	proj := []types.ProjectileTrack{grenNaissance(2048, 2_700_000, 10.3, 10.1)}
+	gren, cov := buildGrenades(indexBySlot(nil), throws, 1_000_000, 100_000, occupantsPlats(nil), volsDeGrenades{Tracks: proj})
+	if len(gren) != 0 || cov.NoSlot != 1 || !cov.Balanced() {
+		t.Fatalf("lancer %+v couverture %+v : la génération diffère, le lancer reste non placé", gren, cov)
 	}
 }
 

@@ -52,6 +52,10 @@ type LayerCoverage struct {
 	// build HI_1_4_1, ou pont slot -> joueur en defaut). Peuples par le seul calque des tirs.
 	ByUnit         int `json:"byUnit,omitempty"`
 	UnitOtherIndex int `json:"unitOtherIndex,omitempty"`
+	// ByHandle : parmi `Attached`, les lancers de grenade poses par le HANDLE de leur projectile (source
+	// `projectile_handle`), quand ni la fenetre de temps ni le biped du lanceur ne les placent. Peuple
+	// par le seul calque des lancers.
+	ByHandle int `json:"byHandle,omitempty"`
 	// Aim : D OU VIENT la direction de chaque tir pose (cf. shots_visee.go). Nil quand le calque
 	// n a pose aucun tir (ni a pied, ni en vehicule) : un bloc de quatre zeros ne dirait rien.
 	// Peuplee par le seul calque des tirs.
