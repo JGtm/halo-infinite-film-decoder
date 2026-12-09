@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
 schema 151
-empreinte-stockee dc025d49f90d05a0
-empreinte-servie dc025d49f90d05a0
-empreinte-cuite 0cf2b1afeeef54b4
+empreinte-stockee 4876b80febce9eb8
+empreinte-servie 4876b80febce9eb8
+empreinte-cuite dd98977bb292a6fe
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -1070,6 +1070,7 @@ LayerCoverage
   Ambiguous json:"ambiguous" int
   Attached json:"attached" int
   Available json:"available" int
+  ByHandle json:"byHandle,omitempty" int
   ByUnit json:"byUnit,omitempty" int
   NoSlot json:"noSlot" int
   OutOfWindow json:"outOfWindow" int
@@ -1708,7 +1709,9 @@ ShotPositionCoverage
   LastKnown json:"last" int
   Nearest json:"nearest" int
   NoTrack json:"noTrack" int
+  NoUnit json:"noUnit,omitempty" int
   None json:"none" int
+  NotABody json:"notABody,omitempty" int
   Sample json:"sample" int
   Vehicle json:"vehicle" int
 ShotStat
