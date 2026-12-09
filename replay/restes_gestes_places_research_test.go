@@ -216,6 +216,8 @@ func sondePlaces(f restesFilm) string {
 	}
 	paires := map[[2]int]*paire{}
 	accordsParIndex := map[int]int{}
+	matrice := map[[2]int]int{} // (index du geste, index du proprietaire de la piste) -> gestes, accords compris
+	extrait := map[int][2]int{} // index du geste -> premiere et derniere image de ses gestes
 	origine := premierPaquetUS(f.in.Positions)
 	for _, g := range f.gestes {
 		if !g.aUnite || g.joueur < 0 {
@@ -230,6 +232,12 @@ func sondePlaces(f restesFilm) string {
 			continue
 		}
 		i := int(g.joueur)
+		matrice[[2]int{i, idx[piste.XUID]}]++
+		if e, vu := extrait[i]; vu {
+			extrait[i] = [2]int{min(e[0], t), max(e[1], t)}
+		} else {
+			extrait[i] = [2]int{t, t}
+		}
 		r1.compter(statique[i], piste.XUID)
 		a2, res := xuidALaFrame(humains, i, t)
 		if res != destinataireResolu {
@@ -270,6 +278,7 @@ func sondePlaces(f restesFilm) string {
 	}
 	fmt.Fprintf(&b, "\n  PLACES_PAR_FILM film=%s build=%s [accord desaccord sans-resultat] index-unique=%v index-a-l-instant=%v place=%v rang-de-table=%v",
 		f.id, f.build, r1, r2, r3, r4)
+	b.WriteString(matriceDesPaires(doc, matrice, extrait))
 	cles := make([][2]int, 0, len(paires))
 	for k := range paires {
 		cles = append(cles, k)
@@ -540,4 +549,50 @@ func (f restesFilm) diagnosticDuScore() string {
 	}
 	return fmt.Sprintf("entree refaite : %d enregistrements, %d lignes, %d camps, cible %d, scores d'equipe=%v ; joueurs publies %d ; couverture du score %s",
 		len(f.score.Records), len(f.score.Lines), len(f.score.TeamByXUID), f.score.TargetScore, f.score.TeamScores != nil, joueurs, cov)
+}
+
+// matriceDesPaires rend la matrice complete « index du geste -> index du proprietaire de la piste : gestes », accords compris,
+// puis, pour chaque index du roster, sa place, la source de sa place et sa presence (premiere image, derniere image).
+// Lecture : un index de geste dont tous les gestes vont a un proprietaire de MEME index est un accord ; l'ecart j - i d'une paire
+// se lit contre les rangs vacants de la table et contre l'arrivee des entrees (presence).
+func matriceDesPaires(doc *ReplayDocument, matrice map[[2]int]int, extrait map[int][2]int) string {
+	var b strings.Builder
+	parIndex := map[int][][2]int{}
+	for k, n := range matrice {
+		parIndex[k[0]] = append(parIndex[k[0]], [2]int{k[1], n})
+	}
+	indices := make([]int, 0, len(parIndex))
+	for i := range parIndex {
+		indices = append(indices, i)
+	}
+	sort.Ints(indices)
+	b.WriteString("\n  MATRICE (index du geste : proprietaire:gestes ; images du premier au dernier geste)")
+	for _, i := range indices {
+		l := parIndex[i]
+		sort.Slice(l, func(x, y int) bool { return l[x][1] > l[y][1] })
+		fmt.Fprintf(&b, "\n    %d :", i)
+		for _, p := range l {
+			fmt.Fprintf(&b, " %d:%d", p[0], p[1])
+		}
+		fmt.Fprintf(&b, " ; images %d a %d", extrait[i][0], extrait[i][1])
+	}
+	b.WriteString("\n  ROSTER (index, place, source, presence du premier au dernier instant)")
+	entrees := slices.Clone(doc.Roster)
+	sort.SliceStable(entrees, func(x, y int) bool { return entrees[x].FilmIndex < entrees[y].FilmIndex })
+	for _, e := range entrees {
+		debut, fin := -1, -1
+		for _, iv := range e.Presence {
+			f := iv.To
+			if iv.ToMax != nil && *iv.ToMax > f {
+				f = *iv.ToMax
+			}
+			if debut < 0 || iv.From < debut {
+				debut = iv.From
+			}
+			fin = max(fin, f)
+		}
+		fmt.Fprintf(&b, "\n    %s", resumeEntree(e))
+		fmt.Fprintf(&b, " premier-dernier %d-%d", debut, fin)
+	}
+	return b.String()
 }
