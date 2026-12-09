@@ -374,3 +374,8 @@ package killsource
 // carte absente ou film illisible) contre la v1.9.4, oracle = kills par joueur de l API : aucune ligne publiee ne disparait ni ne change de
 // tueur, 94 films gagnent 123 lignes (71 `source-autre-joueur`, 52 `source-victime`), 121 joueurs voient leur ecart a l API baisser, aucun ne
 // s eloigne ; (1) s applique a 2 films et (2) a aucun, sans changement de ligne sur ces films. Le redecodage du parc reste un geste de production.
+//
+// COMPLEMENT DU 2026-12-09 (lot A.6, `killCauses[]` ; meme revision, la branche n est pas publiee) : le document de rejeu publie la
+// cause de chaque kill (`replay.KillCause` : classe de la source, modificateur de rapport de degat), que l APPELANT fournit par
+// `replay.Options.KillCauses` depuis `Result.Kills[].Source` ; aucune source Go de cette couche ne change, et un appelant qui ne fournit
+// rien garde la sortie d avant. Le calque `killCauses` du document porte cette revision (`replay/layers.go`).

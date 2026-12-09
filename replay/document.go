@@ -297,9 +297,9 @@ type ReplayDocument struct {
 	// aucun effet à un kill. Une clé absente = effet neutre, jamais celui d'une voisine.
 	// Source : replay_labels.toml du titre ([shot_effects]).
 	KillEffects map[string]string `json:"killEffects,omitempty"`
-	// NeutralDeaths dit, pour les morts que PERSONNE ne revendique, DE QUOI le joueur est mort (lignes grises du fil, sans tueur ni arme).
-	// Absente = aucune mort de ce type etablie : le fil garde son repere neutre, jamais l icone d une autre mort.
+	// NeutralDeaths dit, pour les morts que PERSONNE ne revendique, DE QUOI le joueur est mort (lignes grises du fil, sans tueur ni arme). Absente = aucune mort de ce type etablie : le fil garde son repere neutre, jamais l icone d une autre mort.
 	NeutralDeaths []NeutralDeath `json:"neutralDeaths,omitempty"`
+	KillCauses    []KillCause    `json:"killCauses,omitempty"` // la cause de chaque kill, fournie par l appelant ; absente = rien fourni (document_kill_causes.go)
 	// Medals (document_medals.go), ScoreActions (document_score_actions.go), Hits, Damage et ShotStats (document_hits.go, document_damage.go) : les medailles gagnees,
 	// le score personnel par action, les touches (ESTIMATION) et le bilan de tirs par joueur. Datees sur l axe ; absents si rien n est pose.
 	Medals []Medal `json:"medals,omitempty"`

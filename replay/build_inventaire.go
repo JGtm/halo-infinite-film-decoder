@@ -29,6 +29,8 @@ func (a *assemblage) poserLibellesEtInventaire() {
 	// l'est : le client déduit ces lignes DE SES PISTES, une entrée sans piste ne rencontrerait
 	// jamais de ligne à décorer (même règle que les tirs, lancers et actions d'objectif).
 	a.doc.NeutralDeaths = keepNeutralDeathsOfPublishedTracks(a.ctx, a.opt.NeutralDeaths, a.doc.Tracks, a.reg.PontEpure())
+	// Les causes de kill suivent la meme regle : une cause sans piste de tueur ne rencontre aucune ligne.
+	a.doc.KillCauses = keepKillCausesOfPublishedTracks(a.ctx, a.opt.KillCauses, a.doc.Tracks, a.reg.PontEpure())
 	// LES PISTES ANONYMES QUE LE PONT NOMME, comptees UNE fois par cuisson (lot J8.7) : chaque calque
 	// qui interroge le pont les relit, compter a chaque lecture multiplierait le meme fait.
 	a.opt.Fallbacks.DeclencheN(fallback.NomNomPisteParLePont, pistesNommeesParLePont(a.doc.Tracks, a.reg.PontEpure()))

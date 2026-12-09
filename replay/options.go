@@ -392,7 +392,6 @@ type Options struct {
 	Bomb BombInput
 	// NeutralDeaths : les morts que personne ne revendique, AVEC LEUR TYPE DÉJÀ RÉSOLU
 	// (cf. NeutralDeath). Entrée de DONNÉES comme Deaths et Objectives.
-	//
 	// POURQUOI DÉJÀ RÉSOLUES, et pas décodées ici : la source du dégât fatal se lit dans le
 	// dead-state du film, et ce décodage a UN seul propriétaire dans le dépôt (le paquet
 	// `killsource` du titre). Le redécoder ici en ferait un second décodeur du même fait, et
@@ -400,6 +399,7 @@ type Options struct {
 	// les couples de `killpos.go`. L'appelant décode, résout le pictogramme du titre, fournit.
 	// Absente = rejeu dont les lignes de mort neutres gardent leur repère générique.
 	NeutralDeaths []NeutralDeath
+	KillCauses    []KillCause // la cause de chaque kill, résolue par l'appelant comme NeutralDeaths (document_kill_causes.go) ; absente = document sans `killCauses`
 	// Kills : les frags/assistances RÉSOLUS EN IDENTITÉ pour la jointure avec les épisodes
 	// d'état actif (camo, surbouclier — cf. equipment_episode_kills.go). Entrée de DONNÉES
 	// comme NeutralDeaths, MÊME RAISON : la source de dégât/crédit a un seul propriétaire

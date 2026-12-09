@@ -211,6 +211,7 @@ var couchesDesCalques = map[string]string{
 	// (`TestChaqueConsommateurDeFaitsDateUnCalqueNonGarde`).
 	"identity":          objectives.Rev, // build_pistes.go <- `reg.Section`, qui publie `statborgSlots` (facts/objectives)
 	"roster":            killsource.Rev, // build_pistes.go `buildRoster` <- opt.Bots AJOUTE des lignes (identity.go), et les bots sont decodes par facts/killsource
+	"killCauses":        killsource.Rev, // build_inventaire.go <- opt.KillCauses, resolues par l appelant sur `decfilm.Result` (Kills[].Source)
 	"neutralDeaths":     killsource.Rev, // build_inventaire.go <- opt.NeutralDeaths, resolues par `replaybuild.neutralDeaths` sur `decfilm.Result`
 	"equipmentEpisodes": killsource.Rev, // build_pistes.go : les episodes sortent de la grammaire, mais `attachAllEquipmentKills` y ECRIT `k`/`a` depuis opt.Kills (killsource)
 	"objectives":        objectives.Rev, // objectives.go <- opt.Objectives (`objectives.IdentifiedEvent`)

@@ -293,6 +293,7 @@ type Origin = killsource.Origin
 const OriginBot = killsource.OriginBot
 const OriginBotKiller = killsource.OriginBotKiller
 const OriginCredit = killsource.OriginCredit
+const OriginOtherSource = killsource.OriginOtherSource
 const OriginSelfSource = killsource.OriginSelfSource
 
 type Path = killsource.Path
