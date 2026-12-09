@@ -3,6 +3,7 @@ package replay
 import (
 	"testing"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/killsource"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 )
 
@@ -24,8 +25,8 @@ func TestLaCategorieDuDegatSePublieSurLaLigneEtSurLaTouche(t *testing.T) {
 	points := []PointsDeDegat{{Bouclier: 100}, {Bouclier: 100}, {Bouclier: 100}}
 	hits, lignes, _, _, _ := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}},
 		nil, roster, pistes, axe)
-	wantHits := []string{"Headshot", "HeadshotMultiplier", ""}
-	wantLignes := []string{"Headshot", "HeadshotMultiplier", ""}
+	wantHits := []string{killsource.CategoryHeadshot.Name(), killsource.CategoryHeadshotMultiplier.Name(), ""}
+	wantLignes := []string{killsource.CategoryHeadshot.Name(), killsource.CategoryHeadshotMultiplier.Name(), ""}
 	if len(hits) != 3 || len(lignes) != 3 {
 		t.Fatalf("%d touche(s) et %d ligne(s), attendu 3 et 3", len(hits), len(lignes))
 	}
@@ -55,9 +56,9 @@ func TestLaTouchePrendLaPremiereCategorieNonNulleDeSonGroupe(t *testing.T) {
 		categories []uint8
 		want       string
 	}{
-		{"sans puis Headshot", []uint8{0, 1}, "Headshot"},
-		{"Headshot puis sans", []uint8{1, 0}, "Headshot"},
-		{"deux categories, la premiere gagne", []uint8{2, 1}, "HeadshotMultiplier"},
+		{"sans puis Headshot", []uint8{0, 1}, killsource.CategoryHeadshot.Name()},
+		{"Headshot puis sans", []uint8{1, 0}, killsource.CategoryHeadshot.Name()},
+		{"deux categories, la premiere gagne", []uint8{2, 1}, killsource.CategoryHeadshotMultiplier.Name()},
 		{"sans categorie", []uint8{0, 0}, ""},
 	}
 	for _, c := range cas {
