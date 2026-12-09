@@ -17,7 +17,8 @@ const (
 	effetGrenade = 0xff768294
 )
 
-// tirDeTest : un tir ecrit du joueur d'index `joueur`, qui porte son unite (un message sans unite n'est pas un tir du bilan) ; l'unite est la
+// tirDeTest : un tir ecrit du joueur d'index `joueur`, qui porte son unite (un message sans unite, ou d'une arme que le jeu ne connait pas,
+// n'est pas un tir du bilan : `arme` est une arme du jeu) ; l'unite est la
 // meme pour tous les tirs de test, comme avant que le bilan ne la lise.
 func tirDeTest(joueur int, numero uint8, ts uint64, arme uint64) grammar.FireEvent {
 	return grammar.FireEvent{HasShooter: true, FilmIndex: joueur, FireNumber: numero, TimestampUS: ts, WeaponID: arme,
@@ -127,10 +128,10 @@ func TestLeBilanDeTirsDitSiLesDonneesSuffisent(t *testing.T) {
 	// A : numéros 250, 252, 255, 2 -> 1 + 2 + 3 + 3 = 9 tirs pour 4 écrits ; B et C : numéros 1, 2, 3 -> 3 tirs, 3 écrits.
 	// D (index 7, sans présence) tire sans être jamais résolu.
 	fire := []grammar.FireEvent{
-		tirDeTest(0, 250, instantDeLaFrame(1), 1), tirDeTest(0, 252, instantDeLaFrame(2), 1), tirDeTest(0, 255, instantDeLaFrame(3), 1), tirDeTest(0, 2, instantDeLaFrame(4), 1),
-		tirDeTest(1, 1, instantDeLaFrame(1), 1), tirDeTest(1, 2, instantDeLaFrame(2), 1), tirDeTest(1, 3, instantDeLaFrame(3), 1),
-		tirDeTest(2, 1, instantDeLaFrame(1), 1), tirDeTest(2, 2, instantDeLaFrame(2), 1), tirDeTest(2, 3, instantDeLaFrame(3), 1),
-		tirDeTest(7, 1, instantDeLaFrame(1), 1),
+		tirDeTest(0, 250, instantDeLaFrame(1), armeMA40), tirDeTest(0, 252, instantDeLaFrame(2), armeMA40), tirDeTest(0, 255, instantDeLaFrame(3), armeMA40), tirDeTest(0, 2, instantDeLaFrame(4), armeMA40),
+		tirDeTest(1, 1, instantDeLaFrame(1), armeMA40), tirDeTest(1, 2, instantDeLaFrame(2), armeMA40), tirDeTest(1, 3, instantDeLaFrame(3), armeMA40),
+		tirDeTest(2, 1, instantDeLaFrame(1), armeMA40), tirDeTest(2, 2, instantDeLaFrame(2), armeMA40), tirDeTest(2, 3, instantDeLaFrame(3), armeMA40),
+		tirDeTest(7, 1, instantDeLaFrame(1), armeMA40),
 	}
 	degats := []grammar.DegatLu{
 		degatDeTest(instantDeLaFrame(5), effetArme, 0, 5), // A : 1 touche
@@ -141,7 +142,7 @@ func TestLeBilanDeTirsDitSiLesDonneesSuffisent(t *testing.T) {
 	}
 	_, _, stats, _, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, fire, roster, pistes, axe)
 	arme := func(tirs int, touches float64) []WeaponStat {
-		return []WeaponStat{{Weapon: "0x0000000000000001", Shots: tirs, Hits: touches}}
+		return []WeaponStat{{Weapon: "0x48C19D2D42C9679F", Shots: tirs, Hits: touches}}
 	}
 	want := []ShotStat{
 		{XUID: xuidA, Shots: 9, ShotEvents: 4, Messages: 1, Hits: 1, Coverage: 4.0 / 9.0, Duplicates: 1, Weapons: arme(9, 1), ecritsOrdinaires: 4, tirsOrdinaires: 9},
@@ -166,7 +167,7 @@ func TestUneLectureArreteeRendTousLesJoueursInsuffisants(t *testing.T) {
 	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
 	roster := rosterDesActions()
 	pistes := []Track{pisteDeLaTouche(5, xuidD, 0, finDesActions-1)} // la victime n est aucun des tireurs
-	fire := []grammar.FireEvent{tirDeTest(1, 1, instantDeLaFrame(1), 1), tirDeTest(1, 2, instantDeLaFrame(2), 1)}
+	fire := []grammar.FireEvent{tirDeTest(1, 1, instantDeLaFrame(1), armeMA40), tirDeTest(1, 2, instantDeLaFrame(2), armeMA40)}
 	degats := []grammar.DegatLu{degatDeTest(instantDeLaFrame(3), effetArme, 1, 5)}
 	cas := []struct {
 		nom   string
@@ -245,7 +246,7 @@ func assemblageDeTouches(indexEstLaPlace bool, fire []grammar.FireEvent, degats 
 //
 // MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : inverser la condition ; lire les tirs bruts du film dans la pose des touches.
 func TestLesTouchesLisentLesTirsDuResteDeLAssemblage(t *testing.T) {
-	const arme = 0x00000000AB00CD00
+	const arme = armeMA40
 	fire := []grammar.FireEvent{
 		tirDeTest(0, 1, instantDeLaFrame(1), arme), tirDeTest(0, 2, instantDeLaFrame(2), arme), tirDeTest(0, 3, instantDeLaFrame(3), arme),
 	}
@@ -258,7 +259,7 @@ func TestLesTouchesLisentLesTirsDuResteDeLAssemblage(t *testing.T) {
 		suffisants int
 	}{
 		{"l'index n'est pas la place : aucune attribution", false, 0, "", 0},
-		{"l'index est la place : les tirs de l'index", true, 3, "0x00000000AB00CD00", 1},
+		{"l'index est la place : les tirs de l'index", true, 3, "0x48C19D2D42C9679F", 1},
 	}
 	for _, c := range cas {
 		t.Run(c.nom, func(t *testing.T) {
@@ -286,8 +287,8 @@ func TestLaNumerotationDesTirsEstCelleDuJoueur(t *testing.T) {
 	r := resolveurDeTouches{humains: humainsParIndex(rosterDesActions()), axe: axe}
 	// D (index 4) tire les numeros 250 et 251 avant de partir a la frame 49 ; E (meme index) prend le relais a la frame 50 avec les numeros 3 et 4.
 	fire := []grammar.FireEvent{
-		tirDeTest(4, 250, instantDeLaFrame(10), 1), tirDeTest(4, 251, instantDeLaFrame(11), 1),
-		tirDeTest(4, 3, instantDeLaFrame(60), 1), tirDeTest(4, 4, instantDeLaFrame(61), 1),
+		tirDeTest(4, 250, instantDeLaFrame(10), armeMA40), tirDeTest(4, 251, instantDeLaFrame(11), armeMA40),
+		tirDeTest(4, 3, instantDeLaFrame(60), armeMA40), tirDeTest(4, 4, instantDeLaFrame(61), armeMA40),
 	}
 	bilan := bilanDesTirs{}
 	armes := armesDuBilan{}
@@ -392,7 +393,7 @@ func TestLesDoublonsSontLesMessagesSurLesTouches(t *testing.T) {
 	var fire []grammar.FireEvent
 	for _, joueur := range []int{0, 1, 2} {
 		for n := 1; n <= 3; n++ {
-			fire = append(fire, tirDeTest(joueur, uint8(n), instantDeLaFrame(n), 1))
+			fire = append(fire, tirDeTest(joueur, uint8(n), instantDeLaFrame(n), armeMA40))
 		}
 	}
 	fire = append(fire, tirDeTest(2, 4, instantDeLaFrame(4), armeRayonBilan))      // C tient le Rayon quand il touche

@@ -29,6 +29,10 @@ package replay
 //   - UN MESSAGE DE TIR SANS UNITE N'EST PAS UN TIR : il n'entre ni dans la numerotation ni dans le bilan. Mesure du 2026-12-09 sur le parc :
 //     116 tels messages chez 72 joueurs, jamais de visee, des identifiants d'arme sans forme connue, des numeros sans suite (0, 53, 166) ;
 //     sur 084a804d, un numero 53 entre deux tirs de fusil 16 et 19 faisait compter +37 puis +222 pour trois tirs reels.
+//   - UN MESSAGE DE TIR D'UNE ARME QUE LE JEU NE CONNAIT PAS N'EST PAS UN TIR, meme s'il nomme une unite : le haut de son identifiant (le
+//     tag `weap`, que le film ecrit ; zero quand il ne l'ecrit pas) est absent du catalogue des canons du decodeur ([weaponcanon.Lookup],
+//     tous les tags `weap` du jeu). C'est une lecture, pas un repli. Sur 9b3b9c1a, un numero 80 d'une telle arme entre les tirs de fusil 42
+//     et 43 placait la tete en avant, et le tir 44 se lisait ensuite comme un tour : +256 pour deux tirs reels.
 //
 // CE QUI EST APPROXIMATIF EST DIT, ET NOMME. Une regle qui repose sur un repli (les rafales a defaut du chargeur, la batterie du Marteau a
 // defaut des projectiles crees, les tirs ecrits d'une arme dont les projectiles ne se lisent pas, la cadence ou le modele du tag d'une arme
@@ -287,7 +291,7 @@ func compterLesTirs(fire []grammar.FireEvent, r resolveurDeTouches, in HitInput,
 	tries := slices.Clone(fire)
 	slices.SortStableFunc(tries, func(a, b grammar.FireEvent) int { return cmp.Compare(a.TimestampUS, b.TimestampUS) })
 	for _, e := range tries {
-		if e.HasShooter && e.Unit.Present && e.TimestampUS < c.fin { // un message sans unite n'est pas un tir (cf. l'en-tete)
+		if e.HasShooter && e.Unit.Present && armeDuJeu(e.WeaponID) && e.TimestampUS < c.fin { // ni sans unite, ni d'une arme inconnue (cf. l'en-tete)
 			c.unTir(e)
 		}
 	}
@@ -423,3 +427,9 @@ func fichesDesArmes(m armesDuJoueur, bot bool, replis *fallback.Compteur) []Weap
 
 // arrondiAuCentieme arrondit un compte de touches au centieme : les coefficients s'additionnent en flottants.
 func arrondiAuCentieme(v float64) float64 { return math.Round(v*100) / 100 }
+
+// armeDuJeu dit que l'identifiant d'arme `id` d'un message de tir nomme une arme du jeu : son tag `weap` est au catalogue des canons.
+func armeDuJeu(id uint64) bool {
+	_, ok := weaponcanon.Lookup(id)
+	return ok
+}

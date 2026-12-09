@@ -392,3 +392,28 @@ func TestUnMessageDeTirSansUniteNEstPasUnTir(t *testing.T) {
 		t.Errorf("BR75 : %d tirs, attendu 0 (le message sans unite)", n)
 	}
 }
+
+// TestUnMessageDeTirDOuneArmeInconnueNEstPasUnTir : un message de tir dont l'arme n'est pas une arme du jeu (son tag `weap`, le haut de
+// l'identifiant, absent du catalogue des canons ; haut a zero quand le film n'ecrit pas l'arme) n'est pas un tir, meme s'il nomme une unite.
+// Film temoin du 2026-12-09 : un numero 80 entre les tirs 42 et 43 d'un fusil, la tete y saute, puis le tir 44 se lit comme un tour (+256).
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : compter le message ; lui laisser deplacer la numerotation ; ne regarder que le haut a zero.
+func TestUnMessageDeTirDUneArmeInconnueNEstPasUnTir(t *testing.T) {
+	for _, c := range []struct {
+		nom  string
+		arme uint64
+	}{{"haut a zero", 0x000000000badf00d}, {"tag inconnu", 0x123456789abcdef0}} {
+		inconnue := tirDeTest(0, 40, instantDeLaFrame(2), c.arme)
+		fire := []grammar.FireEvent{
+			tirDeTest(0, 1, instantDeLaFrame(1), armeMA40), tirDeTest(0, 2, instantDeLaFrame(2), armeMA40), inconnue,
+			tirDeTest(0, 3, instantDeLaFrame(3), armeMA40), tirDeTest(0, 4, instantDeLaFrame(80), armeMA40),
+		}
+		armes, _ := lesTirsDeTest(fire, HitInput{}, finDesActions, pasDesActions)
+		if n, ap := tirsDeLArme(armes, xuidA, armeMA40); n != 4 || ap != 0 {
+			t.Errorf("%s : MA40 %d tirs (%d approximatifs), attendu 4 (0)", c.nom, n, ap)
+		}
+		if n, _ := tirsDeLArme(armes, xuidA, c.arme); n != 0 {
+			t.Errorf("%s : arme inconnue %d tirs, attendu 0", c.nom, n)
+		}
+	}
+}
