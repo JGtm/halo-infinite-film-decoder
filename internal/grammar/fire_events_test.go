@@ -1,6 +1,10 @@
 package grammar
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar/lecture"
+)
 
 // fire_events_test.go — LA TÊTE DU RECORD `action_weapon_fire` (type 36), LUE PAR SA GRAMMAIRE
 // (lot M4b). Les records sont écrits par le constructeur à la grammaire de `fire_aim_modal_test.go`
@@ -150,5 +154,42 @@ func TestDecodeFireEventRefuseRecordTronque(t *testing.T) {
 	}
 	if _, ok := decodeFireEvent(complet[:(finTete+7)/8]); !ok {
 		t.Errorf("payload portant la tête entière (%d bits) refusé", finTete)
+	}
+}
+
+// TestUnTirDontLEnteteDepasseLePaquetGardeSonInstant : un record de tir en tete de liste dont l'en-tete deborde du payload (film coupe
+// par un telechargement partiel) n'est pas ecarte : il sort avec son instant, marque [FireEvent.Truncated], sans tireur ; un record
+// entier n'est pas marque. Un payload d'un octet ne porte pas de tete a lire et ne sort pas.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ecarter le record tronque ; marquer un record entier ; lui poser un tireur ; lire un
+// payload sans tete.
+func TestUnTirDontLEnteteDepasseLePaquetGardeSonInstant(t *testing.T) {
+	w := &bitWriter{}
+	writeModalHeader(w, modalHeaderOpts{ref0: true, ref0Wide: true, dExtra: true, tireur: 3, fWeapon: true})
+	finTete := w.n
+	complet := append([]byte(nil), w.buf...)
+	paquet := func(pay []byte) *lecture.Paquet {
+		var p lecture.Paquet
+		p.Chunk, p.Index, p.TS, p.Payload = 2, 7, 1_234_000, pay
+		p.VueA.Genres = []uint8{TypeTirArme}
+		return &p
+	}
+	lire := func(p *lecture.Paquet) []FireEvent {
+		c := &canalDesTirs{}
+		c.Tete(p)
+		return c.out
+	}
+	if got := lire(paquet(complet[:(finTete+7)/8])); len(got) != 1 || got[0].Truncated || !got[0].HasShooter {
+		t.Errorf("record entier : %+v, attendu un tir sans marque de coupure, avec tireur", got)
+	}
+	got := lire(paquet(complet[:2]))
+	if len(got) != 1 {
+		t.Fatalf("record tronque : %d evenement(s), attendu 1", len(got))
+	}
+	if e := got[0]; !e.Truncated || e.HasShooter || e.FilmIndex != -1 || e.TimestampUS != 1_234_000 || e.Chunk != 2 || e.PacketIndex != 7 {
+		t.Errorf("record tronque : %+v, attendu l'instant et la position, sans tireur, marque", e)
+	}
+	if got := lire(paquet(complet[:1])); len(got) != 0 {
+		t.Errorf("payload d'un octet : %+v, attendu aucun evenement", got)
 	}
 }

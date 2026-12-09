@@ -14,6 +14,7 @@ func TestEcritureDuBuildPourSuitLaTable(t *testing.T) {
 		champBascule:          func(e EcritureDuBuild) bool { return e.BasculeDeControleLue },
 		champCapacite:         func(e EcritureDuBuild) bool { return e.ActivationDeCapaciteLue },
 		champTeleportation:    func(e EcritureDuBuild) bool { return e.TeleportationDuTranslocateurLue },
+		champActivation:       func(e EcritureDuBuild) bool { return e.ActivationDEquipementLue },
 	}
 	lignes := map[string]bool{}
 	for _, l := range tableProfilEcriture() {
