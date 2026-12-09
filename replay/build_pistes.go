@@ -218,10 +218,12 @@ func (a *assemblage) poserTirsProjectilesEtGrenades() {
 	viseur := nouveauViseur(a.sorted, a.opt.Vehicles.Aims, a.opt.Fallbacks)
 	shots, orphelins, a.shotCov = buildShots(a.pistes(), fire, a.horloge(), a.reg.Occupants(), viseur)
 	a.shotOrphans = orphelinsDesTirs{tirs: orphelins, viseur: viseur}
-	a.doc.Shots = keepShotsOfPublishedTracks(shots, a.doc.Tracks)
-	a.shotCov.Unpublished = countUnpublished(len(shots), len(a.doc.Shots))
+	// Un tir dont le slot n'a aucune piste publiée est GARDÉ (il était écarté sous `unpublished`) : le
+	// remplissage le compte sous `position.noTrack`. Pas d'avertissement de perte ici : `noSlot` et
+	// `outOfWindow` sont des orphelins que la porte du véhicule et le remplissage placent encore
+	// (build_calques.go), jamais des pertes.
+	a.doc.Shots = shots
 	a.shotCov.Attached = len(a.doc.Shots)
-	a.shotCov.warnIfLossy(a.ctx, "tirs")
 
 	// LES DOTATIONS DE NAISSANCE (schéma 69, lot M3.2) rejoignent les relevés d'image-clé : elles
 	// sont le premier relevé PASSÉ de chaque vie, posées sur la vie que leur création ouvre.

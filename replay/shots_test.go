@@ -85,9 +85,11 @@ func TestBuildShots_PlacesShotOnItsOwnerSlot(t *testing.T) {
 	}
 }
 
-// TestBuildShots_RejectsAmbiguous : deux bipeds au même cap -> aucune désignation, donc
-// aucun tir publié. Un tir placé au mauvais endroit serait pire que pas de tir.
-func TestBuildShots_RejectsAmbiguous(t *testing.T) {
+// TestBuildShots_AmbiguPoseSurLeSlotLePlusProche : deux bipeds du même joueur répliquent au même
+// instant. Aucun n'est désigné par la visée (vote supprimé), mais le tir n'est plus écarté : il se
+// pose sur le slot dont l'échantillon est le plus proche dans le temps (à égalité, le plus petit) et
+// il est marqué `position.ambiguous`.
+func TestBuildShots_AmbiguPoseSurLeSlotLePlusProche(t *testing.T) {
 	var pos []grammar.BipedPosition
 	for i := range uint64(20) {
 		ts := 1_000_000 + i*50_000
@@ -95,14 +97,17 @@ func TestBuildShots_RejectsAmbiguous(t *testing.T) {
 		pos = append(pos, posAt(11, ts, 5, 5, 90)) // même cap : ambigu
 	}
 	events := []grammar.FireEvent{fireAt(1_200_000, 3, 90), fireAt(1_300_000, 3, 90)}
-	// DEUX slots pour le MEME joueur au meme instant : le rattachement est ambigu, et rien ne
-	// doit etre publie. C'est le cas que la categorie `Ambiguous` existe pour nommer.
-	shots, _, cov := buildShots(indexBySlot(pos), events, grilleDeTest, occupantsPlats(map[uint32]int{10: 3, 11: 3}), nouveauViseur(pos, nil, nil))
-	if len(shots) != 0 {
-		t.Fatalf("tirs publiés malgré l'ambiguïté : %+v", shots)
+	shots, orphans, cov := buildShots(indexBySlot(pos), events, grilleDeTest, occupantsPlats(map[uint32]int{10: 3, 11: 3}), nouveauViseur(pos, nil, nil))
+	if len(shots) != len(events) || len(orphans) != 0 {
+		t.Fatalf("tirs = %+v, orphelins = %+v ; attendu %d tirs posés, aucun orphelin", shots, orphans, len(events))
 	}
-	if cov.Ambiguous != len(events) {
-		t.Errorf("attendu %d rejets pour ambiguite, obtenu %+v", len(events), cov)
+	for i, s := range shots {
+		if s.Slot != 10 {
+			t.Errorf("tir %d sur le slot %d, attendu 10 (écart égal : le plus petit)", i, s.Slot)
+		}
+	}
+	if cov.Position.Ambiguous != len(events) || cov.Attached != len(events) || cov.Ambiguous != 0 {
+		t.Errorf("couverture %+v, position %+v : attendu %d tirs ambigus, tous rattachés", cov, cov.Position, len(events))
 	}
 	if !cov.Balanced() {
 		t.Errorf("fuite dans la couverture : %+v", cov)

@@ -265,13 +265,6 @@ func fireRefs(fire []grammar.FireEvent) []FireEventRef {
 	return out
 }
 
-// keepShotsOfPublishedTracks écarte les tirs dont le slot n'a pas de trajectoire publiée
-// (track trop courte) : le client n'aurait rien à quoi les rattacher.
-func keepShotsOfPublishedTracks(shots []Shot, tracks []Track) []Shot {
-	return keepOfPublishedTracks(shots, tracks,
-		func(s Shot, published map[uint32]bool) bool { return published[s.Slot] })
-}
-
 // frameSpan renvoie le nombre de frames couvrant tout le film (dernier index + 1).
 func frameSpan(sorted []grammar.BipedPosition, origin, step uint64) int {
 	last := sorted[len(sorted)-1].TimestampUS

@@ -120,18 +120,29 @@ func TestTirAmbiguDeuxVehicules(t *testing.T) {
 	}
 }
 
-// TestTirEnVehiculeSansTrajectoirePubliee — MEME PORTE QUE LES TIRS A PIED : sans trajectoire
-// publiee pour le tireur, le tir change de compteur (Unpublished) au lieu d'etre publie.
+// TestTirEnVehiculeSansTrajectoirePubliee — un tir placé en véhicule dont le tireur n'a aucune piste
+// publiée est publié quand même (il passait en `unpublished` et disparaissait) : tout enregistrement
+// de tir est un tir. Il quitte `noSlot` pour `attached`, sans rompre l'invariant.
 func TestTirEnVehiculeSansTrajectoirePubliee(t *testing.T) {
 	doc := vsDoc(nil, []VehicleSample{{T: 10, X: 0, Y: 0}})
 	doc.Tracks = nil
 	attachVehicleShots(context.Background(), doc, orphelinsSansVisee(vsOrphan(20, 0)), vsOwn(), vsClock())
-	if len(doc.Shots) != 0 {
-		t.Fatalf("tirs publies = %d, attendu 0", len(doc.Shots))
+	if len(doc.Shots) != 1 {
+		t.Fatalf("tirs publies = %d, attendu 1", len(doc.Shots))
 	}
 	c := doc.Coverage.Shots
-	if c.Attached != 1 || c.NoSlot != 1 || c.Unpublished != 1 || !c.Balanced() {
-		t.Errorf("couverture = %+v, attendu noSlot -> unpublished sans rompre l'invariant", c)
+	if c.Attached != 2 || c.NoSlot != 1 || c.Unpublished != 0 || !c.Balanced() {
+		t.Errorf("couverture = %+v, attendu noSlot -> attached sans rompre l'invariant", c)
+	}
+}
+
+// TestTirSansTrajetRendUnOrphelinAuRemplissage — la porte du véhicule rend les orphelins qu'elle ne
+// place pas, pour que le remplissage les publie : aucun ne disparaît ici.
+func TestTirSansTrajetRendUnOrphelinAuRemplissage(t *testing.T) {
+	doc := vsDoc(nil, []VehicleSample{{T: 10, X: 0, Y: 0}})
+	restants := attachVehicleShots(context.Background(), doc, orphelinsSansVisee(vsOrphan(70, 5)), vsOwn(), vsClock())
+	if len(restants) != 1 || len(doc.Shots) != 0 {
+		t.Fatalf("restants = %d, tirs = %d ; attendu 1 orphelin rendu, aucun tir posé", len(restants), len(doc.Shots))
 	}
 }
 

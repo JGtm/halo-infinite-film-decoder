@@ -56,6 +56,9 @@ type LayerCoverage struct {
 	// n a pose aucun tir (ni a pied, ni en vehicule) : un bloc de quatre zeros ne dirait rien.
 	// Peuplee par le seul calque des tirs.
 	Aim *ShotAimCoverage `json:"aim,omitempty"`
+	// Position dit d'où vient la position de chaque tir (cf. ShotPositionCoverage). Calque des tirs
+	// seul ; nil ailleurs.
+	Position *ShotPositionCoverage `json:"position,omitempty"`
 }
 
 // Balanced vérifie l'invariant : tout ce qui existait est soit rattaché, soit rejeté sous

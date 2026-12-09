@@ -1,0 +1,193 @@
+package replay
+
+// Tout enregistrement de tir est un tir (shots_remplissage.go).
+
+import (
+	"context"
+	"testing"
+
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
+)
+
+// tirsDuPipeline rejoue les trois poses de la cuisson, dans son ordre : la porte à pied (buildShots),
+// la porte du véhicule (attachVehicleShots), le remplissage (remplirLesTirs).
+func tirsDuPipeline(t *testing.T, pos []grammar.BipedPosition, events []grammar.FireEvent,
+	occ occupantsDesSlots, vies []lifeSpan,
+) *ReplayDocument {
+	t.Helper()
+	viseur := nouveauViseur(pos, nil, nil)
+	pistes := indexBySlot(pos)
+	shots, orphelins, cov := buildShots(pistes, events, grilleDeTest, occ, viseur)
+	cov.Attached = len(shots)
+	doc := &ReplayDocument{Shots: shots, Coverage: &Coverage{Shots: cov, Verdict: map[string]string{}}}
+	for slot := range pistes {
+		doc.Tracks = append(doc.Tracks, Track{Slot: slot})
+	}
+	restants := attachVehicleShots(context.Background(), doc, orphelinsDesTirs{tirs: orphelins, viseur: viseur},
+		IdentityRegistry{}, grilleDeTest)
+	remplirLesTirs(context.Background(), doc, restants, remplissage{
+		tracks: pistes, occ: occ, vies: vies,
+		pose: poseurDeTirs{origin: grilleDeTest.origin, step: grilleDeTest.step, viseur: viseur},
+	})
+	return doc
+}
+
+// exigerAucunePerte est l'invariant : chaque enregistrement de tir est un tir publié, et chaque tir a
+// une source de position comptée. Il échoue à la moindre perte.
+func exigerAucunePerte(t *testing.T, doc *ReplayDocument, events int) {
+	t.Helper()
+	c := doc.Coverage.Shots
+	if len(doc.Shots) != events || c.Available != events || c.Attached != events {
+		t.Fatalf("publiés %d, disponibles %d, rattachés %d : attendu %d partout (aucun tir ne doit se perdre)",
+			len(doc.Shots), c.Available, c.Attached, events)
+	}
+	if c.NoSlot != 0 || c.Ambiguous != 0 || c.OutOfWindow != 0 || c.Unpublished != 0 || !c.Balanced() {
+		t.Errorf("compteurs de rejet restants : %+v", c)
+	}
+	if c.Position == nil || c.Position.Total() != events {
+		t.Errorf("les sources de position %+v ne somment pas à %d", c.Position, events)
+	}
+	if doc.Coverage.Verdict["shots"] != VerdictNominal {
+		t.Errorf("verdict = %q", doc.Coverage.Verdict["shots"])
+	}
+}
+
+// quantifie donne à un échantillon les quanta de sa position (un par centimètre), comme le film les
+// écrit : deux échantillons à deux endroits ne portent jamais les mêmes quanta.
+func quantifie(p grammar.BipedPosition) grammar.BipedPosition {
+	p.Q = [3]uint32{uint32(int32(p.X*100) + 1<<12), uint32(int32(p.Y*100) + 1<<12), 0} //nolint:gosec // test
+	return p
+}
+
+func avecQuanta(p grammar.BipedPosition, q [3]uint32) grammar.BipedPosition {
+	p.Q = q
+	return p
+}
+
+// TestAucunTirPerdu_TireurImmobile : le tir du Fusil à chocs tombe à 134 ms de l'échantillon le plus
+// proche, entre deux échantillons de mêmes quanta : position tenue.
+func TestAucunTirPerdu_TireurImmobile(t *testing.T) {
+	q := [3]uint32{98590, 132097, 16529}
+	pos := []grammar.BipedPosition{immobileA(512, 1_000_000, q), immobileA(512, 1_300_000, q)}
+	e := fireAt(1_134_000, 0, 0)
+	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), nil)
+	exigerAucunePerte(t, doc, 1)
+	if s := doc.Shots[0]; s.Slot != 512 || s.X != 19.5 || s.Y != 10 || s.Pos != SourceTenue {
+		t.Errorf("tir = %+v, attendu tenu à (19,5 ; 10) sur 512", s)
+	}
+}
+
+// TestAucunTirPerdu_TireurLent : un tir à 8 ms d'une frame pendant que le joueur avance de 7 cm en
+// une demi-seconde : ses échantillons sont à 239 et 256 ms et diffèrent. Il était écarté
+// (`outOfWindow`) ; il est interpolé entre les deux.
+func TestAucunTirPerdu_TireurLent(t *testing.T) {
+	pos := []grammar.BipedPosition{
+		avecQuanta(posAt(526, 1_000_000, -5.36, 30.03, 90), [3]uint32{1, 2, 3}),
+		avecQuanta(posAt(526, 1_495_000, -5.29, 30.06, 90), [3]uint32{2, 2, 3}),
+	}
+	e := fireAt(1_239_000, 4, 90)
+	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{526: 4}),
+		[]lifeSpan{{slot: 526, from: 1_000_000, to: 1_495_000}})
+	exigerAucunePerte(t, doc, 1)
+	if s := doc.Shots[0]; s.Slot != 526 || s.X != -5.33 || s.Y != 30.04 || s.Pos != SourceInterpolee {
+		t.Errorf("tir = %+v, attendu interpolé à (-5,33 ; 30,04) sur 526", s)
+	}
+}
+
+// TestAucunTirPerdu_AuTraversDUneReapparition : la vie du slot 512 finit par une mort à 2,0 s (au bout
+// de la carte), le même joueur réapparaît sur le slot 513 à 9,0 s ; il tire à 8,5 s, avant le premier
+// échantillon de son nouveau corps. Le tir va sur le premier échantillon du nouveau corps, jamais
+// interpolé à travers la mort (ce qui le mettrait à mi-chemin de la carte).
+func TestAucunTirPerdu_AuTraversDUneReapparition(t *testing.T) {
+	pos := []grammar.BipedPosition{
+		quantifie(posAt(512, 1_500_000, -40, -40, 0)), quantifie(posAt(512, 2_000_000, -41, -40, 0)),
+		quantifie(posAt(513, 9_000_000, 15.51, 43.22, 0)), quantifie(posAt(513, 9_500_000, 15.6, 43.2, 0)),
+	}
+	vies := []lifeSpan{
+		{slot: 512, from: 1_500_000, to: 2_000_000, cause: CauseVieMort},
+		{slot: 513, from: 9_000_000, to: 9_500_000, cause: CauseVieFinFilm},
+	}
+	e := fireAt(8_500_000, 0, 0)
+	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0, 513: 0}), vies)
+	exigerAucunePerte(t, doc, 1)
+	if s := doc.Shots[0]; s.Slot != 513 || s.X != 15.51 || s.Y != 43.22 || s.Pos != SourceVoisine {
+		t.Errorf("tir = %+v, attendu le premier échantillon du nouveau corps (15,51 ; 43,22) sur 513", s)
+	}
+}
+
+// TestAucunTirPerdu_RecycleSurLeMemeSlot : pareil à travers une réapparition sur un slot RECYCLÉ : une
+// piste, deux vies. Le tir entre les deux va sur la seconde vie, pas entre les deux.
+func TestAucunTirPerdu_RecycleSurLeMemeSlot(t *testing.T) {
+	pos := []grammar.BipedPosition{
+		quantifie(posAt(512, 1_500_000, -40, -40, 0)), quantifie(posAt(512, 2_000_000, -41, -40, 0)),
+		quantifie(posAt(512, 9_000_000, 15.51, 43.22, 0)), quantifie(posAt(512, 9_500_000, 15.6, 43.2, 0)),
+	}
+	vies := []lifeSpan{
+		{slot: 512, from: 1_500_000, to: 2_000_000, cause: CauseVieMort},
+		{slot: 512, from: 9_000_000, to: 9_500_000, cause: CauseVieFinFilm},
+	}
+	e := fireAt(8_500_000, 0, 0)
+	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), vies)
+	exigerAucunePerte(t, doc, 1)
+	if s := doc.Shots[0]; s.X != 15.51 || s.Y != 43.22 || s.Pos != SourceVoisine {
+		t.Errorf("tir = %+v, attendu le premier échantillon de la seconde vie (15,51 ; 43,22)", s)
+	}
+}
+
+// TestAucunTirPerdu_ApresLaDerniereMort : l'unique vie du tireur a fini par une mort et aucune ne suit :
+// sa dernière position connue porte le tir.
+func TestAucunTirPerdu_ApresLaDerniereMort(t *testing.T) {
+	pos := []grammar.BipedPosition{quantifie(posAt(512, 1_500_000, -40, -40, 0)), quantifie(posAt(512, 2_000_000, -41, -40, 0))}
+	vies := []lifeSpan{{slot: 512, from: 1_500_000, to: 2_000_000, cause: CauseVieMort}}
+	e := fireAt(2_400_000, 0, 0)
+	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), vies)
+	exigerAucunePerte(t, doc, 1)
+	if s := doc.Shots[0]; s.Slot != 512 || s.X != -41 || s.Pos != SourceDerniere {
+		t.Errorf("tir = %+v, attendu la dernière position connue (-41 ; -40)", s)
+	}
+}
+
+// TestAucunTirPerdu_SansAucunEchantillon : aucune position (et aucun pont) : les tirs gardent leur
+// instant, leur arme, la visée du record et le slot de l'unité, à (0, 0), marqués `none`. Ils étaient
+// tous `noSlot`. Ils restent comptés et ne se dessinent pas.
+func TestAucunTirPerdu_SansAucunEchantillon(t *testing.T) {
+	sansUnite := fireAt(1_200_000, 3, 90)
+	avecUnite := fireAt(1_300_000, -1, 90)
+	avecUnite.Unit = grammar.UnitRef{Present: true, Slot: 600, Gen: 1}
+	doc := tirsDuPipeline(t, nil, []grammar.FireEvent{sansUnite, avecUnite}, occupantsDesSlots{}, nil)
+	exigerAucunePerte(t, doc, 2)
+	for i, wantSlot := range []uint32{0, 600} {
+		s := doc.Shots[i]
+		if s.Pos != SourceAucune || s.X != 0 || s.Y != 0 || s.Slot != wantSlot || s.Weapon == "" || s.H == 0 || s.T != 2+i {
+			t.Errorf("tir %d = %+v, attendu `none` sur le slot %d avec son arme, sa visée et sa frame", i, s, wantSlot)
+		}
+	}
+	if doc.Coverage.Shots.Position.NoTrack != 2 {
+		t.Errorf("noTrack = %d, attendu 2", doc.Coverage.Shots.Position.NoTrack)
+	}
+}
+
+// TestAucunTirPerdu_AvantLOrigine : un enregistrement avant l'origine du document tombe sur la frame 0
+// (la différence non signée faisait le tour avant).
+func TestAucunTirPerdu_AvantLOrigine(t *testing.T) {
+	pos := []grammar.BipedPosition{posAt(512, 1_000_000, 1, 1, 0), posAt(512, 1_100_000, 1, 1, 0)}
+	e := fireAt(400_000, 0, 0)
+	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), nil)
+	exigerAucunePerte(t, doc, 1)
+	if s := doc.Shots[0]; s.T != 0 || s.O != 0 || s.Pos != SourceVoisine {
+		t.Errorf("tir = %+v, attendu la frame 0 sur le premier échantillon", s)
+	}
+}
+
+// TestAucunTirPerdu_VisieeConnueEnDernierRecours : un tir sans visée lisible dans son record ni
+// lecture i21 récente prend la dernière visée connue du slot, comptée à part.
+func TestAucunTirPerdu_VisieeConnueEnDernierRecours(t *testing.T) {
+	pos := []grammar.BipedPosition{posAt(512, 1_000_000, 1, 1, 90)}
+	e := grammar.FireEvent{TimestampUS: 20_000_000, FilmIndex: 0, WeaponID: 1} // bien après la fenêtre de tenue
+	e.Unit = grammar.UnitRef{Present: true, Slot: 512, Gen: 1}
+	doc := tirsDuPipeline(t, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{512: 0}), nil)
+	exigerAucunePerte(t, doc, 1)
+	if doc.Shots[0].H == 0 || doc.Coverage.Shots.Aim.LastKnown != 1 {
+		t.Errorf("tir = %+v, visée %+v : attendu la dernière visée connue", doc.Shots[0], doc.Coverage.Shots.Aim)
+	}
+}

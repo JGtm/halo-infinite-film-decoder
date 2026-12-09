@@ -62,45 +62,49 @@ type vehicleShotRide struct {
 
 // attachVehicleShots publie, dans `doc.Shots`, les tirs des joueurs embarqués et met la
 // couverture à jour. Rien à faire sans épisode ni orphelin — le document sort inchangé.
+//
+// Elle rend les orphelins qu'elle n'a PAS placés (aucun trajet, deux véhicules, aucune position de
+// véhicule) : le remplissage ([remplirLesTirs]) les place, ils étaient écartés. Un tir placé dont
+// l'occupant n'a aucune piste publiée est publié aussi (il passait en `unpublished` et disparaissait) ;
+// le remplissage le compte sous `position.noTrack`.
 func attachVehicleShots(ctx context.Context,
 	doc *ReplayDocument, orphans orphelinsDesTirs, reg IdentityRegistry, clock replayClock,
-) {
+) []orphanShot {
 	cov := doc.Coverage
 	if len(orphans.tirs) == 0 || len(doc.Vehicles) == 0 || cov == nil {
-		return
+		return orphans.tirs
 	}
 	rides := vehicleRidesByOccupant(doc.Vehicles)
 	if len(rides) == 0 {
-		return
+		return orphans.tirs
 	}
 	// LE VISEUR EST CELUI DE LA PREMIERE PORTE (cf. shots.go) : les lectures i21 sont les memes
 	// pour les deux, et la couverture des visees est partagee.
 	occ := reg.Occupants()
-	published := publishedSlots(doc.Tracks)
 	board := vehicleShotBoard{
 		rides: rides, tracks: doc.Vehicles, lives: vehicleLifeIndex(doc.Vehicles), clock: clock,
 		parSlot: vehicleLivesBySlot(doc.Vehicles),
 		viseur:  orphans.viseur,
 	}
 	var added []Shot
+	var restants []orphanShot
 	for _, o := range orphans.tirs {
 		s, verdict, onCarrier, parUnite := board.shotOf(o, occ.slotsDe(o.ev.FilmIndex, int64(o.ev.TimestampUS)))
 		vehicleShotTally(doc.Coverage.Vehicles, verdict)
 		if verdict != vehicleShotPlaced {
+			restants = append(restants, o) // au remplissage
 			continue
 		}
 		parUnite.tally(cov.Vehicles)
 		if onCarrier && cov.Vehicles != nil {
 			cov.Vehicles.ShotsOnCarrier++
 		}
-		// MÊME PORTE QUE LES TIRS À PIED : un tir dont le tireur n'a aucune trajectoire publiée
-		// ne rencontrerait jamais de piste à décorer côté client (règle de
-		// `keepShotsOfPublishedTracks`). Il change alors de compteur, il ne disparaît pas.
-		if !published[s.Slot] {
-			vehicleShotMove(&cov.Shots, o.reason, false)
-			continue
-		}
+		// Un tir dont l'occupant n'a aucune piste publiée est publié quand même : le remplissage le
+		// compte sous `position.noTrack`.
 		vehicleShotMove(&cov.Shots, o.reason, true)
+		if cov.Shots.Position != nil {
+			cov.Shots.Position.Vehicle++
+		}
 		if cov.Vehicles != nil && o.ev.WeaponID != 0 &&
 			uint32(o.ev.WeaponID) != vehicleWeaponLowHalf {
 			cov.Vehicles.ShotsVehicleWeapon++
@@ -108,13 +112,14 @@ func attachVehicleShots(ctx context.Context,
 		added = append(added, s)
 	}
 	if len(added) == 0 {
-		return
+		return restants
 	}
 	doc.Shots = append(doc.Shots, added...)
-	slices.SortStableFunc(doc.Shots, func(a, b Shot) int { return cmp.Compare(a.T, b.T) })
+	trierTirsParInstant(doc.Shots)
 	cov.Verdict["shots"] = verdictOf(cov.Shots)
 	nameVariantsByWeapon(doc.Vehicles, added, cov.Vehicles)
 	logVehicleShots(ctx, doc.Coverage.Vehicles, len(added))
+	return restants
 }
 
 // Verdicts d'un orphelin passé devant la porte du véhicule.

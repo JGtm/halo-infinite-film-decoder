@@ -156,8 +156,15 @@ func (a *assemblage) poserArmesAuSolEtVehicules() {
 	// `slotFor` n'a rien a poser sur la carte). Elle exige les episodes d'occupation ET les
 	// trajectoires de vehicule : elle vient donc APRES `attachVehicles`, et elle met a jour la
 	// couverture des tirs deja publiee — cf. vehicle_shots.go.
-	attachVehicleShots(a.ctx, &a.doc, a.shotOrphans, a.reg,
+	restants := attachVehicleShots(a.ctx, &a.doc, a.shotOrphans, a.reg,
 		replayClock{origin: a.origin, step: a.step, frames: a.doc.FrameCount, fb: a.opt.Fallbacks})
+	// TOUT ENREGISTREMENT DE TIR EST UN TIR : ce qu'aucune des deux portes n'a placé se place ici avec
+	// la meilleure source restante (shots_remplissage.go), avant que le lien tir -> projectile lise les
+	// index de `doc.Shots`.
+	remplirLesTirs(a.ctx, &a.doc, restants, remplissage{
+		tracks: a.pistes(), occ: a.reg.Occupants(), vies: a.reg.Vies(),
+		pose: poseurDeTirs{origin: a.origin, step: a.step, frames: a.doc.FrameCount, viseur: a.shotOrphans.viseur},
+	})
 	// LA COUVERTURE DES VISEES EST PARTAGEE ENTRE LES DEUX PORTES : le viseur la tient a jour,
 	// et les tirs poses en vehicule y entrent comme ceux poses a pied.
 	a.shotCov.Aim = a.shotOrphans.viseur.cov
