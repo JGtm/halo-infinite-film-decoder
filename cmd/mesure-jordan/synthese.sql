@@ -2,10 +2,10 @@
 -- Lancement : duckdb -c ".read synthese.sql"   (depuis n'importe quel dossier ; les chemins ci-dessous sont a editer)
 --
 -- VARIABLE 1 : dossier des TSV (un <short8>.tsv par film), avec des barres obliques.
-SET VARIABLE chemin_tsv = 'D:/mesure-jordan/tsv';
+SET VARIABLE chemin_tsv = '/chemin/vers/les/tsv';
 -- VARIABLE 2 : chemin de la COPIE de la base partagee. DuckDB n'accepte qu'un litteral apres ATTACH (ni variable ni parametre) :
 -- le chemin se pose sur la ligne ATTACH qui suit. Ne jamais pointer la base de production : toujours une copie, ouverte en lecture seule.
-ATTACH 'D:/mesure-jordan/shared_matches_v2_copie.duckdb' AS partage (READ_ONLY);
+ATTACH '/chemin/vers/la/copie/shared_matches_v2.duckdb' AS partage (READ_ONLY);
 
 -- Variantes comparees (colonnes de joueur) : actuelle = touches_actuelle (regle servie par le document de rejeu, coefficients compris) ;
 -- degats_bruts = un enregistrement de degat = une touche ; jordan = methode du contributeur (Disrupteur ; ailleurs la regle actuelle) ;

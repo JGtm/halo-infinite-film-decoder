@@ -103,12 +103,16 @@ func mesurer(racine, sortie, arg string, cat *decfilm.MapQuantCatalog) error {
 }
 
 func main() {
-	racine := flag.String("racine", "D:/LevelUp/films/film_chunks", "films decoupes, un sous-dossier par short8 (lecture seule)")
+	racine := flag.String("racine", "", "dossier des films decoupes, un sous-dossier par short8 (lecture seule, obligatoire)")
 	catalogue := flag.String("catalogue", "", "catalogue des bornes de carte")
 	sortie := flag.String("sortie", "", "dossier des TSV produits")
 	plafond := flag.Int64("plafond-go", 6, "tas maximal en Go apres un film")
 	liste := flag.String("liste", "", "fichier des arguments, un par ligne (en plus des arguments de la ligne de commande)")
 	flag.Parse()
+	if *racine == "" || *catalogue == "" || *sortie == "" {
+		fmt.Fprintln(os.Stderr, "-racine, -catalogue et -sortie sont obligatoires")
+		os.Exit(2)
+	}
 	args := flag.Args()
 	if *liste != "" {
 		octets, err := os.ReadFile(*liste)
