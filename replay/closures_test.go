@@ -17,7 +17,14 @@ import (
 // at construit un échantillon de position au seul instant qui nous intéresse. Les helpers
 // `posAt` (shots_test.go) et `tracksOf` (lives_test.go) sont RÉUTILISÉS tels quels : une
 // troisième copie divergerait, et la règle du dépôt l'interdit.
-func at(slot uint32, tUS uint64) grammar.BipedPosition { return posAt(slot, tUS, 0, 0, 0) }
+// at fabrique un échantillon de position en mouvement : ses quanta changent à chaque instant, donc
+// deux échantillons de la même piste ne tiennent jamais une position (cf. [slotTrack.posee]) et un tir
+// à plus de 120 ms d'un échantillon reste orphelin.
+func at(slot uint32, tUS uint64) grammar.BipedPosition {
+	p := posAt(slot, tUS, 0, 0, 0)
+	p.Q = [3]uint32{uint32(tUS / 1000), 0, 0}
+	return p
+}
 
 // TestFermetureAAttribueLeCorpsQuiProlongeLeTireur : le cas nominal de la fermeture A, ET SA
 // SÉMANTIQUE EXACTE.
