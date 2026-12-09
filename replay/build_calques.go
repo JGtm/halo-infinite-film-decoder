@@ -193,7 +193,7 @@ func (a *assemblage) poserArmesAuSolEtVehicules() {
 	// la meilleure source restante (shots_remplissage.go), avant que le lien tir -> projectile lise les
 	// index de `doc.Shots`.
 	remplirLesTirs(a.ctx, &a.doc, restants, remplissage{
-		tracks: a.pistes(), occ: a.reg.Occupants(), vies: a.reg.Vies(),
+		tracks: a.pistes(), occ: a.reg.Occupants(), vies: a.reg.Vies(), creations: a.opt.BipedCreations,
 		pose: poseurDeTirs{origin: a.origin, step: a.step, frames: a.doc.FrameCount, viseur: a.shotOrphans.viseur},
 	})
 	// LA COUVERTURE DES VISEES EST PARTAGEE ENTRE LES DEUX PORTES : le viseur la tient a jour,

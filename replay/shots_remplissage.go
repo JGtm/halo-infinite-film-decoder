@@ -149,11 +149,16 @@ type remplissage struct {
 	pose   poseurDeTirs
 	// parSlot : les vies de chaque slot, triées par début (construit à la première demande).
 	parSlot map[uint32][]lifeSpan
+	// creations : les créations de corps lues du film ; fenetres : les pistes publiées (début, fin).
+	creations        []grammar.BipedCreation
+	creationsParSlot map[uint32][]grammar.BipedCreation
+	fenetres         []Track
 }
 
 // remplirLesTirs publie, dans `doc.Shots`, chaque orphelin que les deux portes ont laissé, et met la
 // couverture à jour : chaque orphelin quitte son compteur de rejet pour `attached`.
 func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanShot, r remplissage) {
+	r.fenetres = doc.Tracks
 	if r.pose.viseur == nil {
 		r.pose.viseur = nouveauViseur(nil, nil, nil)
 	}
@@ -163,7 +168,7 @@ func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanS
 	}
 	pasUnCorps := 0
 	for _, o := range restants {
-		if !r.uniteEstUnCorps(o.ev) {
+		if !r.uniteEstUnCorps(o.ev) && !r.designeUneViePubliee(o.ev) {
 			// Compte, jamais avale : l'enregistrement reste sous sa cause de rejet (`noSlot`, `outOfWindow`).
 			pasUnCorps++
 			if cov != nil && cov.Position != nil {
@@ -230,9 +235,15 @@ type candidatDeTir struct {
 func (r *remplissage) placer(e grammar.FireEvent) (Shot, bool) {
 	t := e.TimestampUS
 	if e.Unit.Present {
+		if p, source, ok := r.corpsDeLaCreation(e); ok {
+			return r.tir(e, e.Unit.Slot, p, source), false
+		}
 		if p, source, ok := r.dansUneVie(e.Unit.Slot, t); ok {
 			return r.tir(e, e.Unit.Slot, p, source), false
 		}
+	}
+	if slot, p, source, ok := r.parLaVieDuJoueur(e); ok {
+		return r.tir(e, slot, p, source), false
 	}
 	// L'index du tireur tel que la porte à pied le lit ([slotFor]) : -1 quand l'enregistrement n'en a
 	// pas, ou quand l'index n'est pas la place dans ce film (sansIndexDeTireur).
@@ -432,14 +443,4 @@ func (r *remplissage) derniereConnue(pi int, tUS uint64) (uint32, grammar.BipedP
 		}
 	}
 	return 0, grammar.BipedPosition{}, false
-}
-
-// uniteEstUnCorps dit si l'enregistrement de tir nomme une unité qui est un corps : une piste de son
-// slot existe, même hors de sa vie. Un objet de classe véhicule ou tourelle sans corps publié, ou une
-// unité hors table, n'a aucune piste : l'enregistrement n'est pas un tir de joueur.
-func (r *remplissage) uniteEstUnCorps(e grammar.FireEvent) bool {
-	if !e.Unit.Present {
-		return false
-	}
-	return r.tracks[e.Unit.Slot].n() > 0
 }
