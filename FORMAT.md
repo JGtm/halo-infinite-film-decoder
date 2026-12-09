@@ -343,11 +343,16 @@ means: the sum of `copies` over the film is `coverage.reloads.copies`, less the 
 `biped_throw_initiate` (genre 39: the throw is started). Each ends with the author's player index, as the reload message does. The message
 gives the instant the gesture starts, never its result: a strike leaves whether it hits or not (the document says that a blow was given, not that it landed), and a started throw is not yet a grenade (the
 projectile is born later and stays in `grenades[]`; the started throw and the release are two facts). The replay document publishes
-`gestures[]` (`t` frame of the packet that writes the message, `ms` the instant in milliseconds since frame 0, `place` the author's player
-index as the message writes it, the same index space as `reloads[].place` and `roster[].filmIndex`, `kind` `melee` or `throwStart`), with
+`gestures[]` (`t` frame of the packet that writes the message, `ms` the instant in milliseconds since frame 0, `place` the author's
+`roster[].filmIndex`, `kind` `melee` or `throwStart`), with
 `coverage.gestures`: `frames`, `closedFrames` and `stoppedFrames` (as for the reloads), `read`, `copies` (messages that copy a message of the
-same frame, same genre, author and references), `gated`, `withoutPlayer`, `beforeOrigin`, `afterEnd`, `published`; `read` = `copies` + `gated` +
-`withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. `gated` is deprecated and always 0 (it counted the gestures held back by a cadence gate that v1.7.0 lifted): gestures are published on every film, the two messages being written at each gesture whatever the cadence of the recorded commands. Measured on the
+same frame, same genre, author and references), `gated`, `withoutPlayer`, `beforeOrigin`, `afterEnd`, `published`, `reassigned`; `read` = `copies` + `gated` +
+`withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. The author is the player whose human track carries the unit of reference 0 of the
+header at that frame (the same route as the wounded unit of a damage message); `reassigned` counts the published gestures whose author differs
+from the player index the message writes. That index is a numbering of its own on some films (players who joined late, vacant seats), not
+always `roster[].filmIndex` nor the seat: on 74 films measured, the killer of a kill within one second of a melee whose two readings disagree is
+the track's player 277 times and the message's index once. Without a reference, a human track at that frame or a roster entry, the
+message's index is kept. `gated` is deprecated and always 0 (it counted the gestures held back by a cadence gate that v1.7.0 lifted): gestures are published on every film, the two messages being written at each gesture whatever the cadence of the recorded commands. Measured on the
 eliminations whose damage tag is the melee, for players present from the start: 1,219 of 1,229 (99.2 %) are preceded by a melee gesture of the same
 player within 2 s on 120 `HI_1_13_0` films at 60 Hz, against 228 of 229 (99.6 %) on six films at 30 Hz (`HI_1_10_0` to `HI_1_13_0`); a thrown grenade is
 preceded by a started throw in 99.8 % of cases at 60 Hz and 99.4 % at 30 Hz. Held commands (`crouchCommand`, `jumpCommand`) keep the cadence gate. The players who arrive

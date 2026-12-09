@@ -451,6 +451,8 @@ Copies	int	-
 TimestampUS	uint64	-
 Player	int8	-
 Kind	types.GestureKind	-
+Unit	uint16	-
+HasUnit	bool	-
 
 ## GestureStats (grammar)
 Frames	int	-

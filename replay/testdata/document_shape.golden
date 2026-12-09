@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
 schema 151
-empreinte-stockee e949648654097223
-empreinte-servie e949648654097223
-empreinte-cuite 18d258d30e9332b1
+empreinte-stockee dc025d49f90d05a0
+empreinte-servie dc025d49f90d05a0
+empreinte-cuite 0cf2b1afeeef54b4
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -788,6 +788,7 @@ GestureCoverage
   Gated json:"gated" int
   Published json:"published" int
   Read json:"read" int
+  Reassigned json:"reassigned,omitempty" int
   StoppedFrames json:"stoppedFrames" int
   WithoutPlayer json:"withoutPlayer" int
 GrappleCoverage
