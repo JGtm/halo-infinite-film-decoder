@@ -61,6 +61,15 @@ type restesFilm struct {
 	kills     []killsource.Kill
 	fil       []KillRef // le fil des kills en couples de xuid, tel que l'hote le passe (temoin des gestes)
 	gestes    []gesteAvecUnite
+
+	// Ce que les sondes de `restes_gestes_places_research_test.go` reprennent du balayage.
+	film      *source.Film
+	fc        *grammar.FilmContext
+	entry     profile.MapQuantEntry
+	profil    grammar.ProfilDeBalayage
+	cuit      *rejeuCuit                           // le rejeu cuit dont le tableau des scores est refait (nil sans RESTES_REJEUX)
+	filEcarte int                                  // kills du fil que l'hote n'aurait pas pu passer (tueur ou victime hors roster)
+	assemble  func(string, Options) ReplayDocument // l'assembleur du balayage, pour refaire un document avec d'autres options
 }
 
 // gesteAvecUnite est un geste lu avec la premiere reference de l'en-tete de son message (l'unite de l'auteur), que le canal de
@@ -158,7 +167,7 @@ func TestRestesDuBacklog(t *testing.T) {
 			t.Logf("film %s : illisible", court)
 			continue
 		}
-		rf, err := restesDecoder(t.Context(), id, film, entry)
+		rf, err := restesDecoder(t.Context(), id, film, entry, cuitDuFilm(t, court))
 		if err != nil {
 			refuses++
 			t.Logf("film %s : %v", court, err)
@@ -174,14 +183,20 @@ func TestRestesDuBacklog(t *testing.T) {
 		if sondes["gestes"] {
 			t.Log(sondeGestes(rf, cumul))
 		}
+		for nom, sonde := range sondesDeLaSuite {
+			if sondes[nom] {
+				t.Log(sonde(rf))
+			}
+		}
 	}
 	t.Logf("\nfilms lus %d, sans faits cuits (saut) %d, refuses %d\n%s", lus, sansFaits, refuses, cumul.resume())
 }
 
 // restesDecoder balaye un film comme `BuildFromFilmAvecFaits`, garde le balayage vivant, assemble le document sans le fil
 // des kills, decode le fil (`killsource`) pour en faire les couples que l'hote passe, puis assemble le document avec eux.
-func restesDecoder(ctx context.Context, id string, film *source.Film, entry profile.MapQuantEntry) (restesFilm, error) {
+func restesDecoder(ctx context.Context, id string, film *source.Film, entry profile.MapQuantEntry, cuit *rejeuCuit) (restesFilm, error) {
 	opt := Options{MapQuant: &entry, Fallbacks: fallback.NouveauCompteur()}
+	opt.Score = cuit.scoreRefait(film, id)
 	opt.ReplisHorsBalayage.Consultations = opt.enregistreurDesConsultations()
 	opt.Flag.Scripts = ScriptsDuFilm(film)
 	fc := grammar.NewFilmContextForMap(film, opt.MapQuant, decoupageForce(opt))
@@ -193,7 +208,8 @@ func restesDecoder(ctx context.Context, id string, film *source.Film, entry prof
 	if err != nil {
 		return restesFilm{}, fmt.Errorf("balayage refuse : %w", err)
 	}
-	out := restesFilm{id: idCourtDeConcordance(id), build: "(build illisible)", in: s.in}
+	out := restesFilm{id: idCourtDeConcordance(id), build: "(build illisible)", in: s.in,
+		film: film, fc: fc, entry: entry, cuit: cuit, assemble: s.assembler}
 	if reg, ok := grammar.FilmRegistryChunk(film); ok {
 		if ident, err := grammar.ReadFilmIdentity(reg); err == nil && ident.Build != "" {
 			out.build = ident.Build
@@ -210,6 +226,7 @@ func restesDecoder(ctx context.Context, id string, film *source.Film, entry prof
 		return restesFilm{}, fmt.Errorf("fil des kills refuse : %w", err)
 	}
 	out.kills = res.Kills
+	out.profil = res.ProfilCalibre
 	noms := nomsAuRoster(doc.Roster)
 	mk := MatchKillsInput{Read: true}
 	for _, k := range res.Kills {
@@ -224,6 +241,7 @@ func restesDecoder(ctx context.Context, id string, film *source.Film, entry prof
 		mk.Kills = append(mk.Kills, KillRef{KillerXUID: a, VictimXUID: b, TimeMS: int64(k.TimeMS)})
 	}
 	opt.MatchKills = mk
+	out.filEcarte = mk.Dropped
 	out.fil = mk.Kills
 	out.doc = s.assembler("halo_infinite", opt)
 	canal := &canalDesGestesAvecUnite{}
