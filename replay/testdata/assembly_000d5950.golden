@@ -1290,6 +1290,7 @@ coverage.gestures.withoutPlayer : 0 · 5feceb66ffc8
 coverage.gestures.beforeOrigin : 0 · 5feceb66ffc8
 coverage.gestures.afterEnd : 0 · 5feceb66ffc8
 coverage.gestures.published : 126 · 65a699905c02
+coverage.gestures.reassigned : 0 · 5feceb66ffc8
 coverage.drawnWeapons : absent
 coverage.vitals : ea1c363848bc
 coverage.vitals.read : 28218 · 2f5efbc4b9e7

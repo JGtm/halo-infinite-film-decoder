@@ -839,6 +839,7 @@ repli_effet_d_ecran_par_la_fin_de_la_grenade     4
 repli_fin_de_vie_sans_tableau_api                9
 repli_identite_premier_occupant_du_siege         75
 repli_impulsion_fusionnee_dans_le_geste          36
+repli_lancer_place_au_plus_proche_du_lanceur     6
 repli_origine_au_sol_lachee_par_fenetre          446
 repli_place_du_remplacant_par_chainage_d_equipe  2
 repli_queue_de_la_tourelle_au_modele_du_tag      1
@@ -1092,7 +1093,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : b38d9e6c7f79
+coverage : 63e4ee020efb
 coverage.shots : 783640773a99
 coverage.shots.available : 3128 · 82af498652ef
 coverage.shots.attached : 3128 · 82af498652ef
@@ -1555,6 +1556,7 @@ coverage.gestures.withoutPlayer : 3 · 4e07408562be
 coverage.gestures.beforeOrigin : 0 · 5feceb66ffc8
 coverage.gestures.afterEnd : 0 · 5feceb66ffc8
 coverage.gestures.published : 250 · 1e472b39b105
+coverage.gestures.reassigned : 0 · 5feceb66ffc8
 coverage.drawnWeapons : absent
 coverage.vitals : 3c2dee995c72
 coverage.vitals.read : 40312 · 15d8f73136d4
@@ -1957,7 +1959,7 @@ coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=13 · 5bb57584ffc1
+coverage.fallbacks : n=14 · bf93d797c687
 coverage.decoder : 828c584a4c57
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
