@@ -23,7 +23,8 @@ import (
 
 const entete = "match_id\txuid\tarme\tarme_nom\ttirs_film\ttouches_actuelle\tdegats_bruts\ttouches_jordan\tjordan_applique\ttouches_unifiee\t" +
 	"rattaches_sans_ambiguite\trattaches_ambigus\tnon_rattaches\tsuffisant\tignores_vehicule_objet\tnon_rattaches_heritables\ttouches_impact\t" +
-	"touches_projectile_sans_arcs\ttouches_projectile_avec_arcs\ttouches_projectile_par_effet\tprojectile_applique"
+	"touches_projectile_sans_arcs\ttouches_projectile_avec_arcs\ttouches_projectile_par_effet\tprojectile_applique\t" +
+	"touches_projectile_vehicules\ttouches_projectile_objets"
 
 // specDeFilm est un argument decoupe.
 type specDeFilm struct {
@@ -58,11 +59,11 @@ func b2i(b bool) int {
 
 // ligneTSV rend une ligne de mesure ; aucun champ ne porte de tabulation.
 func ligneTSV(l replay.LigneJordan) string {
-	return fmt.Sprintf("%s\t%s\t%s\t%s\t%d\t%.2f\t%d\t%.2f\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%.2f\t%.2f\t%.2f\t%d", l.MatchID, l.XUID, l.Arme,
+	return fmt.Sprintf("%s\t%s\t%s\t%s\t%d\t%.2f\t%d\t%.2f\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%.2f\t%.2f\t%.2f\t%d\t%d\t%d", l.MatchID, l.XUID, l.Arme,
 		strings.ReplaceAll(l.ArmeNom, "\t", " "), l.TirsFilm, l.TouchesActuelle, l.DegatsBruts, l.TouchesJordan, b2i(l.JordanApplique),
 		l.TouchesUnifiee, l.RattachesSansAmbiguite, l.RattachesAmbigus, l.NonRatt, b2i(l.Suffisant), l.IgnoresVehiculeObjet,
 		l.NonRattachesHeritables, l.TouchesImpact, l.TouchesProjetSansArcs, l.TouchesProjetAvecArcs, l.TouchesProjetParEffet,
-		b2i(l.ProjetApplique))
+		b2i(l.ProjetApplique), l.TouchesProjetVehicules, l.TouchesProjetObjets)
 }
 
 func ecrire(chemin string, lignes []replay.LigneJordan) error {

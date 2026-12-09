@@ -37,3 +37,26 @@ func TestMesureProjectile(t *testing.T) {
 			ma.TouchesProjetAvecArcs, ma.TouchesProjetParEffet)
 	}
 }
+
+// TestMesureProjectileCibles : sur un vehicule ou un objet, une touche par (instant, unite), arcs compris, degat continu exclu ; les
+// comptes restent a zero pour une arme hors de la mesure.
+func TestMesureProjectileCibles(t *testing.T) {
+	m := &mesureur{lignes: map[cleLigne]*LigneJordan{}, stats: map[string]ShotStat{}, projetVus: nouvellesClesProjet()}
+	const disrupteur, ma40 = 0x84bd29ed, 0x48c19d2d
+	m.projetCible(degatDeTest(secondes(1.0), effetDisrupteurD, 0, 20), 10, xuidA, disrupteur, true)
+	m.projetCible(degatDeTest(secondes(1.0), 0xeea85c26, 0, 20), 10, xuidA, disrupteur, true) // meme instant, meme vehicule
+	m.projetCible(degatDeTest(secondes(1.3), 0xffebe84e, 0, 21), 30, xuidA, disrupteur, true) // arc sur un autre vehicule
+	m.projetCible(degatDeTest(secondes(1.5), effetDegatContinu, 0, 20), 40, xuidA, disrupteur, true)
+	m.projetCible(degatDeTest(secondes(1.6), effetDisrupteurD, 0, 22), 50, xuidA, disrupteur, false) // un objet
+	m.projetCible(degatDeTest(secondes(2.0), effetMA40, 0, 23), 60, xuidA, ma40, true)
+	l := m.lignes[cleLigne{xuidA, disrupteur}]
+	finirProjet(l)
+	if l.TouchesProjetVehicules != 2 || l.TouchesProjetObjets != 1 {
+		t.Errorf("Disrupteur : %d touches sur vehicule (2), %d sur objet (1)", l.TouchesProjetVehicules, l.TouchesProjetObjets)
+	}
+	a := m.lignes[cleLigne{xuidA, ma40}]
+	finirProjet(a)
+	if a.TouchesProjetVehicules != 0 || a.TouchesProjetObjets != 0 {
+		t.Errorf("MA40 hors mesure : %d / %d, attendu 0 / 0", a.TouchesProjetVehicules, a.TouchesProjetObjets)
+	}
+}

@@ -71,6 +71,8 @@ type LigneJordan struct {
 	// TouchesProjet* et ProjetApplique : les regles physiques de [mesureur.projet] (Disrupteur, Fusil electrique, Ravageur).
 	TouchesProjetSansArcs, TouchesProjetAvecArcs, TouchesProjetParEffet float64
 	ProjetApplique                                                      bool
+	// TouchesProjetVehicules et TouchesProjetObjets : [mesureur.projetCible].
+	TouchesProjetVehicules, TouchesProjetObjets int
 
 	jordanCles map[cleJordan]bool
 	unifCles   map[cleUnifiee]bool
@@ -356,11 +358,12 @@ func (m *mesureur) unDegat(d grammar.DegatLu) {
 	if src != armeAucune {
 		tagActuel = tagDeLArme(idActuel)
 	}
-	switch m.r.classerLaCible(d, t, tireur, res) {
+	switch cible := m.r.classerLaCible(d, t, tireur, res); cible {
 	case uniteSoi:
 		return
 	case uniteVehicule, uniteObjet:
 		m.ligne(tireur, tagActuel).IgnoresVehiculeObjet++
+		m.projetCible(d, t, tireur, tagActuel, cible == uniteVehicule)
 		return
 	}
 	m.ligne(tireur, tagActuel).DegatsBruts++

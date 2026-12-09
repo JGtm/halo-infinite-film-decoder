@@ -37,18 +37,18 @@ func TestLigneTSVALesColonnesDeLEntete(t *testing.T) {
 	}
 }
 
-// TestColonnesAjoutees : touches_impact reste a sa place, les quatre colonnes de la mesure physique la suivent, dans l'en-tete
+// TestColonnesAjoutees : touches_impact reste a sa place, les six colonnes de la mesure physique la suivent, dans l'en-tete
 // et dans la ligne.
 func TestColonnesAjoutees(t *testing.T) {
 	cols := strings.Split(entete, "	")
 	fin := []string{"touches_impact", "touches_projectile_sans_arcs", "touches_projectile_avec_arcs", "touches_projectile_par_effet",
-		"projectile_applique"}
-	if len(cols) != 21 || strings.Join(cols[16:], ",") != strings.Join(fin, ",") {
+		"projectile_applique", "touches_projectile_vehicules", "touches_projectile_objets"}
+	if len(cols) != 23 || strings.Join(cols[16:], ",") != strings.Join(fin, ",") {
 		t.Fatalf("en-tete : %d colonnes, fin %v", len(cols), cols[16:])
 	}
 	champs := strings.Split(ligneTSV(replay.LigneJordan{TouchesImpact: 7, TouchesProjetSansArcs: 1, TouchesProjetAvecArcs: 2,
-		TouchesProjetParEffet: 3, ProjetApplique: true}), "	")
-	if len(champs) != 21 || strings.Join(champs[16:], ",") != "7,1.00,2.00,3.00,1" {
+		TouchesProjetParEffet: 3, ProjetApplique: true, TouchesProjetVehicules: 4, TouchesProjetObjets: 5}), "	")
+	if len(champs) != 23 || strings.Join(champs[16:], ",") != "7,1.00,2.00,3.00,1,4,5" {
 		t.Errorf("ligne : %d champs, fin %v", len(champs), champs[16:])
 	}
 }

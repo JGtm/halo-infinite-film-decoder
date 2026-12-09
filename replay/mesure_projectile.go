@@ -72,10 +72,11 @@ type cleProjetEffet struct {
 type projetCles struct {
 	sansArcs, avecArcs map[cleProjet]bool
 	parEffet           map[cleProjetEffet]bool
+	cibles             map[cleProjet]bool
 }
 
 func nouvellesClesProjet() projetCles {
-	return projetCles{sansArcs: map[cleProjet]bool{}, avecArcs: map[cleProjet]bool{}, parEffet: map[cleProjetEffet]bool{}}
+	return projetCles{sansArcs: map[cleProjet]bool{}, avecArcs: map[cleProjet]bool{}, parEffet: map[cleProjetEffet]bool{}, cibles: map[cleProjet]bool{}}
 }
 
 // projet compte le degat `d` (frame `t`, deja classe sur un bipede autre que le tireur) dans les trois variantes physiques, sous la
@@ -106,5 +107,26 @@ func finirProjet(l *LigneJordan) {
 	l.ProjetApplique = tagsArmesProjet()[tagDuTexteHex(l.Arme)]
 	if !l.ProjetApplique {
 		l.TouchesProjetSansArcs, l.TouchesProjetAvecArcs, l.TouchesProjetParEffet = l.TouchesActuelle, l.TouchesActuelle, l.TouchesActuelle
+		l.TouchesProjetVehicules, l.TouchesProjetObjets = 0, 0
+	}
+}
+
+// projetCible compte le degat `d` sur un vehicule (`vehicule`) ou un objet a la regle physique : une touche par (instant, unite
+// touchee), arcs compris, degat continu exclu. Les comptes sont separes (`TouchesProjetVehicules`, `TouchesProjetObjets`) : la
+// synthese les ajoute a la variante de son choix. Ils restent a zero pour une arme hors de la mesure (cf. [finirProjet]).
+func (m *mesureur) projetCible(d grammar.DegatLu, t int, tireur string, tagActuel uint32, vehicule bool) {
+	if effetsProjet[d.Tag] == roleProjetContinu {
+		return
+	}
+	k := cleProjet{tireur, t, d.Victime, d.GenVictime}
+	if m.projetVus.cibles[k] {
+		return
+	}
+	m.projetVus.cibles[k] = true
+	l := m.ligne(tireur, tagActuel)
+	if vehicule {
+		l.TouchesProjetVehicules++
+	} else {
+		l.TouchesProjetObjets++
 	}
 }
