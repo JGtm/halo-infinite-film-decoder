@@ -109,9 +109,9 @@ func TestLeCanalDesGestesRetireLesCopiesParGenre(t *testing.T) {
 	trame(300, lecture.VueTerminee, msg(39, lecture.RefAbsente, 5), msg(39, lecture.RefAbsente, 5))
 
 	attendus := []types.GestureRead{
-		{TimestampUS: 100, Player: 3, Kind: types.GestureMelee}, {TimestampUS: 100, Player: 3, Kind: types.GestureThrowStart},
-		{TimestampUS: 100, Player: 4, Kind: types.GestureMelee}, {TimestampUS: 100, Player: 3, Kind: types.GestureMelee},
-		{TimestampUS: 200, Player: 3, Kind: types.GestureMelee}, {TimestampUS: 300, Player: types.GestureNoPlayer, Kind: types.GestureThrowStart},
+		{TimestampUS: 100, Player: 3, Kind: types.GestureMelee, Unit: 17, HasUnit: true}, {TimestampUS: 100, Player: 3, Kind: types.GestureThrowStart, Unit: 17, HasUnit: true},
+		{TimestampUS: 100, Player: 4, Kind: types.GestureMelee, Unit: 17, HasUnit: true}, {TimestampUS: 100, Player: 3, Kind: types.GestureMelee, Unit: 18, HasUnit: true},
+		{TimestampUS: 200, Player: 3, Kind: types.GestureMelee, Unit: 17, HasUnit: true}, {TimestampUS: 300, Player: types.GestureNoPlayer, Kind: types.GestureThrowStart, Unit: 5, HasUnit: true},
 	}
 	if got := c.out; len(got) != len(attendus) {
 		t.Fatalf("%d gestes, attendu %d : %+v", len(got), len(attendus), got)

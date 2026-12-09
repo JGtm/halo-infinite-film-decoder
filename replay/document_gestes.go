@@ -49,8 +49,11 @@ type Gesture struct {
 	T int `json:"t"`
 	// Ms est l instant de la trame à la milliseconde, depuis l origine de l axe de frames (la frame 0).
 	Ms int `json:"ms"`
-	// Place est l index de joueur de l auteur tel que le message l écrit : le même espace que
-	// `reloads[].place` et que `roster[].filmIndex`.
+	// Place est l index de roster (`roster[].filmIndex`) de l auteur du geste. C est l occupant de la piste que désigne l unité
+	// de l en-tête du message à l instant du geste (comme la victime d une touche) ; sans piste humaine, c est l index de joueur
+	// que le message écrit, qui n est PAS toujours le `filmIndex` : sur plusieurs films, la numérotation des messages diffère de
+	// celle du roster, et un arrivant reprend la place d un partant. `coverage.gestures.reassigned` compte les gestes dont
+	// l unité a corrigé l index du message.
 	Place int `json:"place"`
 	// Kind est le geste : [GestureKindMelee] ou [GestureKindThrowStart].
 	Kind string `json:"kind"`
@@ -80,6 +83,9 @@ type GestureCoverage struct {
 	AfterEnd     int `json:"afterEnd"`
 	// Published : les gestes publiés.
 	Published int `json:"published"`
+	// Reassigned : parmi `published`, les gestes dont l auteur est l occupant de la piste que désigne l unité de l en-tête, et dont
+	// l index de roster diffère de l index que le message écrit. Absent à zéro.
+	Reassigned int `json:"reassigned,omitempty"`
 }
 
 // GestureInput est ce que la marche des trames donne au calque : les gestes lus et ce que leur canal a vu.
@@ -106,7 +112,7 @@ func nomDuGeste(k types.GestureKind) (string, bool) {
 }
 
 // buildGestures pose les gestes lus sur l axe de frames.
-func buildGestures(in GestureInput, axe axeDeFrames) ([]Gesture, GestureCoverage) {
+func buildGestures(in GestureInput, axe axeDeFrames, auteur auteurParUnite) ([]Gesture, GestureCoverage) {
 	st := in.Stats
 	cov := GestureCoverage{Frames: st.Frames, ClosedFrames: st.Closed, StoppedFrames: st.Stopped,
 		Read:   st.Melee.Messages + st.Melee.Copies + st.Throw.Messages + st.Throw.Copies,
@@ -124,7 +130,16 @@ func buildGestures(in GestureInput, axe axeDeFrames) ([]Gesture, GestureCoverage
 		t, refus := frameDeLAction(g.TimestampUS, axe)
 		switch refus {
 		case refusAucun:
-			out = append(out, Gesture{T: t, Ms: axe.millisecondes(g.TimestampUS), Place: int(g.Player), Kind: nom})
+			place := int(g.Player)
+			if g.HasUnit {
+				if p, ok := auteur(g.Unit, t); ok {
+					if p != place {
+						cov.Reassigned++
+					}
+					place = p
+				}
+			}
+			out = append(out, Gesture{T: t, Ms: axe.millisecondes(g.TimestampUS), Place: place, Kind: nom})
 		case refusAvantOrigine, refusSansOrigine:
 			cov.BeforeOrigin++
 		case refusApresFin:
@@ -143,10 +158,41 @@ func (a *assemblage) poserLesGestes() {
 	if a.opt.Gestures.Stats.Frames == 0 {
 		return
 	}
-	gestes, cov := buildGestures(a.opt.Gestures, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
+	gestes, cov := buildGestures(a.opt.Gestures, axeDeFrames{a.origin, a.step, a.doc.FrameCount}, auteurDeLUnite(a.doc.Tracks, a.doc.Roster))
 	a.doc.Gestures = gestes
 	a.doc.Coverage.Gestures = &cov
 	slog.InfoContext(a.ctx, "replay: gestures", "lus", cov.Read, "copies", cov.Copies, "sansJoueur", cov.WithoutPlayer,
-		"avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "publies", cov.Published,
+		"avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "publies", cov.Published, "reaffectes", cov.Reassigned,
 		"tramesArretees", cov.StoppedFrames, "trames", cov.Frames)
+}
+
+// auteurParUnite rend l index de roster de l humain qui fait un geste depuis l unité `unite` à la frame `t`, et vrai quand
+// une piste humaine tient cette unité à cette frame et que le roster la nomme.
+type auteurParUnite func(unite uint16, t int) (int, bool)
+
+// auteurDeLUnite résout l auteur d un geste comme la victime d une touche : la piste dont le slot est l unité plus
+// [decalageDesSlotsDUnite] et qui couvre la frame (une image de grâce après sa fin) donne le xuid, et le roster donne son
+// index. Une piste de bot, une unité sans piste ou un xuid hors roster ne donnent rien : l index du message reste, on
+// n attribue pas un geste de bot.
+func auteurDeLUnite(tracks []Track, roster []RosterEntry) auteurParUnite {
+	index := map[string]int{}
+	for _, e := range roster {
+		if e.XUID != "" && !e.Bot {
+			if _, deja := index[e.XUID]; !deja {
+				index[e.XUID] = e.FilmIndex
+			}
+		}
+	}
+	return func(unite uint16, t int) (int, bool) {
+		for i := range tracks {
+			tr := &tracks[i]
+			if tr.Slot != uint32(unite)+decalageDesSlotsDUnite || t < tr.StartFrame || (tr.EndFrame != 0 && t > tr.EndFrame+1) {
+				continue
+			}
+			if p, ok := index[tr.XUID]; ok && tr.XUID != "" {
+				return p, true
+			}
+		}
+		return 0, false
+	}
 }
