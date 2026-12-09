@@ -14,7 +14,7 @@ package replay
 //	            du fil que l'hote aurait pu passer, et ce que le fil ajoute.
 //	gestes      (points 7 et 8) les gestes sans index de joueur : genre, unite de l'en-tete, piste que la regle « unite vers
 //	            piste » (slot = unite + 512) donne, humaine ou bot ; et, sur les gestes qui portent un joueur, l'accord de la
-//	            regle avec cet index, avec pour temoin independant l'auteur de l'elimination qu'un coup de melee precede.
+//	            regle avec cet index, avec pour temoin independant le tueur du kill du fil (killsource) qu'un coup de melee precede d'au plus 1 s.
 //	            Les messages se lisent par un canal propre a la sonde, branche sur la distribution publique de la grammaire
 //	            (le canal de production ne garde pas l'unite de l'en-tete) : un second parcours des entetes de trame.
 //
@@ -28,7 +28,7 @@ package replay
 // RESTES_MAX (optionnelle) borne le nombre de films lus. RESTES_SONDES (optionnelle) : sondes a jouer, separees par des
 // virgules (defaut : les trois).
 //
-//	DECODEUR_FILM_RACINE_DONNEES=<racine> RESTES_CHUNKS=<dossier des films> RESTES_SONDES=fin-de-vie CGO_ENABLED=0 \
+//	DECODEUR_FILM_RACINE_DONNEES=<racine> RESTES_CHUNKS=<dossier des films> RESTES_SONDES=gestes RESTES_FILMS=<id8>,<id8> CGO_ENABLED=0 \
 //	  go test -tags research -count=1 -timeout 7200s -v -run '^TestRestesDuBacklog$' ./replay/
 
 import (
@@ -59,6 +59,7 @@ type restesFilm struct {
 	doc       ReplayDocument
 	in        FilmInputs
 	kills     []killsource.Kill
+	fil       []KillRef // le fil des kills en couples de xuid, tel que l'hote le passe (temoin des gestes)
 	gestes    []gesteAvecUnite
 }
 
@@ -223,6 +224,7 @@ func restesDecoder(ctx context.Context, id string, film *source.Film, entry prof
 		mk.Kills = append(mk.Kills, KillRef{KillerXUID: a, VictimXUID: b, TimeMS: int64(k.TimeMS)})
 	}
 	opt.MatchKills = mk
+	out.fil = mk.Kills
 	out.doc = s.assembler("halo_infinite", opt)
 	canal := &canalDesGestesAvecUnite{}
 	if err := grammar.Distribuer(grammar.NewFilmContextForMap(film, &entry, nil), canal); err != nil {
@@ -399,6 +401,9 @@ func sondeGestes(f restesFilm, c *restesCumul) string {
 	fmt.Fprintf(&b, "film %s (%s) gestes : %d lus", f.id, f.build, len(f.gestes))
 	paires := map[[2]int]int{} // (index du geste, index du proprietaire de la piste) -> gestes en desaccord
 	var temoin [3]int          // desaccords departages : l'index du geste, la regle, aucun des deux
+	var controle [2]int        // accords departages : tueur = auteur du geste, autre
+	fil, _ := feedDuMatch(MatchKillsInput{Read: true, Kills: f.fil}, doc.OriginMs, doc.FrameIntervalMS)
+	avecJoueur, desaccords := 0, 0
 	for _, g := range f.gestes {
 		genre := "melee"
 		if !g.melee {
@@ -429,15 +434,24 @@ func sondeGestes(f restesFilm, c *restesCumul) string {
 		}
 		c.ajouter(&c.gestes, cle(genre, "avec joueur, piste humaine"), 1)
 		auteur := filmIndex[int(g.joueur)]
+		avecJoueur++
 		if auteur == piste.XUID {
 			c.ajouter(&c.gestes, cle(genre, "accord de la regle"), 1)
+			if tueur := tueurDuFilApresLeCoup(fil, t, doc.FrameIntervalMS); genre == "melee" && ok && tueur != "" {
+				if tueur == auteur {
+					controle[0]++
+				} else {
+					controle[1]++
+				}
+			}
 			continue
 		}
+		desaccords++
 		c.ajouter(&c.gestes, cle(genre, "desaccord de la regle"), 1)
 		paires[[2]int{int(g.joueur), idx[piste.XUID]}]++
 		if genre == "melee" {
-			switch tueur := tueurApresLeCoup(doc, t); {
-			case tueur == "":
+			switch tueur := tueurDuFilApresLeCoup(fil, t, doc.FrameIntervalMS); {
+			case !ok || tueur == "":
 			case tueur == auteur:
 				temoin[0]++
 			case tueur == piste.XUID:
@@ -447,6 +461,10 @@ func sondeGestes(f restesFilm, c *restesCumul) string {
 			}
 		}
 	}
+	fmt.Fprintf(&b, "\n  RESTES_PAR_FILM film=%s build=%s desaccords=%d avec_joueur=%d", f.id, f.build, desaccords, avecJoueur)
+	fmt.Fprintf(&b, "\n  controle (accords suivis d'un kill du fil dans la seconde) : tueur = auteur du geste %d, autre %d", controle[0], controle[1])
+	c.ajouter(&c.gestes, f.build+"|melee|controle : accord, tueur = auteur", controle[0])
+	c.ajouter(&c.gestes, f.build+"|melee|controle : accord, tueur autre", controle[1])
 	if len(paires) > 0 {
 		cles := make([][2]int, 0, len(paires))
 		for k := range paires {
@@ -457,7 +475,7 @@ func sondeGestes(f restesFilm, c *restesCumul) string {
 		for _, k := range cles {
 			fmt.Fprintf(&b, " %d->%d:%d", k[0], k[1], paires[k])
 		}
-		fmt.Fprintf(&b, "\n  coups de melee en desaccord suivis d'une elimination dans la seconde : tueur = index du geste %d, tueur = proprietaire de la piste %d, ni l'un ni l'autre %d",
+		fmt.Fprintf(&b, "\n  coups de melee en desaccord suivis d'un kill du fil dans la seconde : tueur = index du geste %d, tueur = proprietaire de la piste %d, ni l'un ni l'autre %d",
 			temoin[0], temoin[1], temoin[2])
 		c.ajouter(&c.gestes, f.build+"|melee|temoin : tueur = index du geste", temoin[0])
 		c.ajouter(&c.gestes, f.build+"|melee|temoin : tueur = piste de la regle", temoin[1])
@@ -487,12 +505,15 @@ func pisteDeLUnite(doc *ReplayDocument, unite uint16, t int) *Track {
 	return nil
 }
 
-// tueurApresLeCoup rend le tueur de la premiere elimination du document dans la seconde qui suit l'image `t`, vide sinon.
-func tueurApresLeCoup(doc *ReplayDocument, t int) string {
-	fenetre := 1000 / max(doc.FrameIntervalMS, 1)
-	for _, e := range doc.Eliminations {
-		if e.T >= t && e.T <= t+fenetre {
-			return e.XUID
+// fenetreTemoinMS est la fenetre, apres un coup de melee, ou le kill du fil est pris pour son resultat.
+const fenetreTemoinMS = 1000
+
+// tueurDuFilApresLeCoup rend le tueur (xuid) du premier kill du fil dont l'image tombe de `t` a `t` + fenetreTemoinMS, vide sinon.
+func tueurDuFilApresLeCoup(fil []feedKill, t, frameIntervalMS int) string {
+	fenetre := fenetreTemoinMS / max(frameIntervalMS, 1)
+	for _, k := range fil {
+		if k.T >= t && k.T <= t+fenetre {
+			return k.Killer
 		}
 	}
 	return ""
