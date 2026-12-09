@@ -157,3 +157,12 @@ func logHoldThreshold(ctx context.Context, matchID string, r *holdThresholdReadi
 	}
 	slog.InfoContext(ctx, "replay: hill hold threshold", attrs...)
 }
+
+// AttachScoreTimeline pose la courbe de score sur un document DEJA construit, depuis `opt.Score`, et rend sa couverture
+// (elle n'est pas posee). Un film encore en cours d'ecriture ne nomme les slots du statborg qu'apres la construction du
+// document (par ses vies et ses degats) : sa courbe de score se connait apres `BuildFromFilm`. `opt.Score` absent : nil, et
+// le document n'est pas touche. [ScoreInput.NoTeams] et [ScoreInput.Slots] y suivent leur contrat.
+func AttachScoreTimeline(ctx context.Context, doc *ReplayDocument, opt Options, matchID string) *ScoreCoverage {
+	c := replayScoreClock(ctx, doc, doc.FrameIntervalMS, matchID, niveauDePublication(opt.documentInterne))
+	return attachScoreTimeline(ctx, doc, opt, c, matchID)
+}

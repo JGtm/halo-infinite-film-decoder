@@ -380,4 +380,6 @@ package objectives
 // player as before. The flag pick-ups named by a bot seat and the drops read on the flag object of v1.8.0 are decided in the publication
 // layer (`replay`), from facts this package already returned. The `score`, `objectives`, `scoreTimeline` and `flag` steps of
 // `replay-equiv` are identical on the 20 films of the corpus. Golden regenerated at a constant revision.
+//
+// A REVISION CONSTANTE (2026-12-09, branche non publiee) : `declared_mode.go` ajoute le mode que le match declare ([DeclareMode], [ModeOfVariantOptions], [FamilyOfMode], [ModeOfCategory]). Aucune sortie de cette couche ne le lit : le verdict du film de drapeau reste celui des scripts du film ([FlagFilmSignals.IsFlagFilm]). Empreinte du golden regeneree.
 const Rev = "objectives-2026-11-29"

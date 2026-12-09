@@ -69,10 +69,10 @@ func buildPlayerScoresFlat(recs []types.StatRecord, identity map[int]string, c s
 	if len(identity) == 0 {
 		return nil
 	}
-	personal := loadScoreSeries(recs, objectives.PersonalScoreComponent(), false, c.cons)
-	kills := loadScoreSeries(recs, objectives.KillsComponent(), false, c.cons)
-	deaths := loadScoreSeries(recs, objectives.DeathsComponent(), false, c.cons)
-	assists := loadScoreSeries(recs, objectives.AssistsComponent(), false, c.cons)
+	personal := loadPlayerSeries(recs, objectives.PersonalScoreComponent(), c)
+	kills := loadPlayerSeries(recs, objectives.KillsComponent(), c)
+	deaths := loadPlayerSeries(recs, objectives.DeathsComponent(), c)
+	assists := loadPlayerSeries(recs, objectives.AssistsComponent(), c)
 	stats := loadNamedStats(recs, c)
 
 	slots := make([]int, 0, len(identity))
@@ -276,3 +276,27 @@ func (p PlayerScore) empty() bool {
 
 // empty dit qu'une serie ne porte aucun point.
 func (s ScoreSeries) empty() bool { return len(s.Rounds) == 0 && len(s.Total) == 0 }
+
+// loadPlayerSeries lit une serie sur les slots de joueur, et aussi sur les slots d'equipe quand le film ne declare aucune
+// equipe ([ScoreInput.NoTeams]) : les slots bas d'un match pour tous sont des joueurs. Sans cela (defaut), c'est
+// exactement `loadScoreSeries(..., false, ...)`.
+func loadPlayerSeries(recs []types.StatRecord, comp objectives.StatComponent, c scoreClock) scoreSeriesSet {
+	s := loadScoreSeries(recs, comp, false, c.cons)
+	if !c.allSlots {
+		return s
+	}
+	t := loadScoreSeries(recs, comp, true, c.cons)
+	if s.byRound == nil {
+		s.byRound = map[int]map[int][]types.ScorePoint{}
+	}
+	if s.total == nil {
+		s.total = map[int][]types.ScorePoint{}
+	}
+	for slot, v := range t.byRound {
+		s.byRound[slot] = v
+	}
+	for slot, v := range t.total {
+		s.total[slot] = v
+	}
+	return s
+}

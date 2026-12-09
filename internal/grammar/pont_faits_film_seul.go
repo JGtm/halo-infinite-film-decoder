@@ -40,7 +40,7 @@ type FaitsDuFilmSeul struct {
 
 // LireLesFaitsDuFilmSeul lit les temps forts, la table d index et l origine d horloge d un film
 // DEJA CHARGE. `roster` construit la liste des joueurs de la table d index a partir du fil des morts
-// lu ; il n est appele que si ce fil a rendu au moins une mort, et nil laisse la table non lue.
+// lu ; il est appele avec les morts lues, ou sans mort quand le fil n en rend aucune (film en cours d ecriture), et nil laisse la table non lue.
 //
 // SANS ETAT PARTAGE : la fonction ne lit que le film (immuable apres chargement) et n ecrit aucune
 // variable de paquet ; elle n a pas de contexte de film et ne verse aucun repli. `roster` doit etre
@@ -53,6 +53,13 @@ func LireLesFaitsDuFilmSeul(film *source.Film, roster func([]types.Death) []uint
 	if f.errMorts == nil && len(f.morts) > 0 && roster != nil {
 		f.indexLu = true
 		f.index, f.chunksDeReplicationSautes, f.errIndex = scanPlayerIndices(film, roster(f.morts))
+	} else if roster != nil {
+		// Un film encore en cours d ecriture n a pas de chunk des temps forts, donc pas de mort : les chunks de replication
+		// portent deja l index de chaque joueur. La table se lit avec le roster que l appelant nomme sans mort, quand il en nomme.
+		if joueurs := roster(nil); len(joueurs) > 0 {
+			f.indexLu = true
+			f.index, f.chunksDeReplicationSautes, f.errIndex = scanPlayerIndices(film, joueurs)
+		}
 	}
 	f.origineUS, f.errOrigine = ScanClockOrigin(film)
 	return f
