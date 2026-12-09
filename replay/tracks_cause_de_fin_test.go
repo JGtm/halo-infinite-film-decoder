@@ -36,7 +36,7 @@ var horlogeDesCauses = []ClockSample{{T: 0, Left: 600, Limit: 600, State: etatHo
 
 func entreeDesCauses(tracks []Track, players []PlayerScore, elims []Elimination, ls []types.RosterListing) causeDeFinInput {
 	return causeDeFinInput{Tracks: tracks, Players: players, Eliminations: elims, Listings: ls, ListingsScanned: true,
-		Clock: horlogeDesCauses, Frames: 1000}
+		Clock: horlogeDesCauses, Frames: 1000, FrameIntervalMS: DefaultFrameIntervalMS}
 }
 
 // Les six causes, chacune lue dans le film.
@@ -151,7 +151,7 @@ func TestCausesDeFin_UneMonteeUneVie(t *testing.T) {
 // dit que le compteur n'est pas lu. Les causes se comptent et leur somme vaut le nombre de pistes.
 func TestCausesDeFin_CouvertureEtTableauAbsent(t *testing.T) {
 	in := causeDeFinInput{Tracks: []Track{vieDesCauses(1, xuidDeTestA, 10, 100, EndReasonReleased), vieDesCauses(2, "", 10, 999, "")},
-		Frames: 1000}
+		Frames: 1000, FrameIntervalMS: DefaultFrameIntervalMS}
 	got, cov := causesDeFin(in)
 	if want := []string{EndCauseUnknown, EndCauseFilmEnd}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("causes %v, attendu %v", got, want)
@@ -164,5 +164,40 @@ func TestCausesDeFin_CouvertureEtTableauAbsent(t *testing.T) {
 	_, cov = causesDeFin(in)
 	if !cov.DeathsRead || cov.Died != 1 || cov.DeathsWithoutLife != 1 {
 		t.Errorf("couverture %+v : une mort rattachee, une montee sans vie attendues", cov)
+	}
+}
+
+// Les deux fenêtres sont des durées : à 33 ms par image (la cadence du document) elles valent 5 et 1 images, à 100 ms 1 et 0.
+// La même durée de 165 ms sépare la montée du compteur de la fin lue de la vie dans les deux cas ; une durée plus longue ne
+// la rattache pas.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : compter la fenêtre en images (5 à toute cadence) ; ignorer le pas du document.
+func TestCausesDeFin_FenetresEnMillisecondes(t *testing.T) {
+	cas := []struct {
+		nom             string
+		pas, montee     int
+		elimination     int
+		rattachee, tuee bool
+	}{
+		{"33 ms : 5 images, 165 ms", 33, 105, 106, true, true},
+		{"33 ms : 6 images, 198 ms", 33, 106, 106, false, false},
+		{"33 ms : elimination a une image", 33, 100, 101, true, true},
+		{"33 ms : elimination a deux images", 33, 100, 102, true, false},
+		{"100 ms : une image, 100 ms", 100, 101, 101, true, true},
+		{"100 ms : deux images, 200 ms", 100, 102, 102, false, false},
+		{"100 ms : elimination a la meme image", 100, 100, 100, true, true},
+		{"100 ms : elimination a une image, 100 ms", 100, 100, 101, true, false},
+	}
+	for _, c := range cas {
+		in := entreeDesCauses([]Track{vieDesCauses(1, xuidDeTestA, 10, 100, EndReasonReleased)},
+			[]PlayerScore{mortsDesCauses(xuidDeTestA, c.montee)}, []Elimination{{T: c.elimination, XUID: xuidDeTestB, Victim: xuidDeTestA}}, nil)
+		in.FrameIntervalMS = c.pas
+		got, cov := causesDeFin(in)
+		if rattachee := cov.DeathsWithoutLife == 0; rattachee != c.rattachee {
+			t.Errorf("%s : montee rattachee %v, attendu %v", c.nom, rattachee, c.rattachee)
+		}
+		if tuee := got[0] == EndCauseKilled; tuee != c.tuee {
+			t.Errorf("%s : cause %s, tuee attendu %v", c.nom, got[0], c.tuee)
+		}
 	}
 }
