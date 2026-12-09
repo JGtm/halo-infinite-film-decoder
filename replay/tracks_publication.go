@@ -140,6 +140,8 @@ func decimateTracks(sorted []grammar.BipedPosition, in decoupeDesTraces) ([]Trac
 		// les points, jamais ce que la vie porte (cf. tracks_plein_debit.go).
 		a.plein.ajouter(p, origin, rouvre)
 		if frame == a.lastFrame {
+			// Le dernier enregistrement de la trame fixe le bouclier et la santé.
+			vitaliteDuDernierRecord(&a.pts[len(a.pts)-1], p)
 			continue
 		}
 		a.lastFrame = frame
@@ -480,21 +482,19 @@ func pointPublie(p grammar.BipedPosition, frame, lacuneMS int,
 	if scoped != nil {
 		pt.S = scoped(p.Slot, p.TimestampUS)
 	}
-	// Vitalité du MÊME record que la position (i4 / i5). La décimation garde le PREMIER
-	// échantillon de chaque frame : si deux records du même slot tombent dans la même
-	// frame de la grille (100 ms avant le schéma 111) et que seul le second porte le bouclier, il est perdu. Cela
-	// n'invente rien — c'est une perte, pas une erreur — et le témoin publié est mesuré
-	// sur les positions NON décimées.
-	// Témoin : P(bouclier nul | 500 ms avant une mort connue) = 50,49 % contre 38,18 %
-	// chez un vivant à plus de 5 s d'une mort, soit un rapport de 1,32x — FAIBLE, et
-	// c'est normal : le film ne réplique le bouclier que lorsqu'il CHANGE, donc une
-	// mesure de bouclier est déjà une mesure de combat. Ce qui porte le rendu est le
-	// témoin de FORME (27 404/27 404 quanta dans [0,64]), pas ce rapport.
+	// Vitalité du MÊME record que la position (i4 / i5) ; les records suivants de la trame la
+	// corrigent (decimateTracks). Le témoin publié est mesuré sur les positions NON décimées.
+	vitaliteDuDernierRecord(&pt, p)
+	return pt
+}
+
+// vitaliteDuDernierRecord pose sur le point le bouclier et la santé du record p quand il en porte ;
+// appelée pour chaque record de la trame dans l'ordre, le dernier l'emporte.
+func vitaliteDuDernierRecord(pt *Point, p grammar.BipedPosition) {
 	if sh, ok := p.ShieldAt(); ok {
 		pt.Sh = fractionForJSON(sh)
 	}
 	if hp, ok := p.HealthAt(); ok {
 		pt.Hp = fractionForJSON(hp)
 	}
-	return pt
 }
