@@ -16,6 +16,8 @@ import (
 // TestLeGhostDuFilmTemoinRetrouveSesTours : sur le film temoin `0e809d10` (Team Slayer, HI_1_12_0, carte High Ground), deux joueurs tirent au
 // Ghost, qui n'ecrit aucun tir ; chacun perd un tour de 256 dans sa numerotation avant la derniere ecriture du compteur de tirs du tableau
 // des scores, qui le lit. Leur bilan passe de 494 et 260 tirs a 750 et 516 (l'API : 751 et 602), avec 256 tirs exacts sur la ligne du Ghost.
+// Les tirs d'avant le premier tir ecrit, quand une rafale du Ghost le precede, vont ensuite au Ghost (2026-12-09) : le joueur a 516 passe a
+// 602, et un troisieme joueur, de 174 a 274 (l'API : 274), toujours exacts.
 // Le film est charge avec son manifeste (le tableau des scores se date par lui) et le statborg passe en entree, comme le fait l'hote.
 //
 //	PORTE_FILMS=<archive des films>/film_chunks go test ./replay/ -run '^TestLeGhostDuFilmTemoinRetrouveSesTours$' -count=1
@@ -46,15 +48,15 @@ func TestLeGhostDuFilmTemoinRetrouveSesTours(t *testing.T) {
 	for _, s := range doc.ShotStats {
 		for _, w := range s.Weapons {
 			if strings.ToUpper(strings.TrimPrefix(w.Weapon, "0x")) == ghost {
-				if w.Shots != 256 || w.ShotsApprox != 0 {
-					t.Errorf("ligne du Ghost %+v : 256 tirs exacts attendus", w)
+				if w.ShotsApprox != 0 {
+					t.Errorf("ligne du Ghost %+v : tirs exacts attendus", w)
 				}
 				totaux = append(totaux, s.Shots)
 			}
 		}
 	}
 	slices.Sort(totaux)
-	if !slices.Equal(totaux, []int{516, 750}) {
-		t.Fatalf("tirs des joueurs au Ghost %v : attendu [516 750] (sans les tours : 260 et 494 ; l'API : 602 et 751)", totaux)
+	if !slices.Equal(totaux, []int{274, 602, 750}) {
+		t.Fatalf("tirs des joueurs au Ghost %v : attendu [274 602 750] (sans les tours : 260 et 494 ; sans les tirs d'avant : 174 et 516 ; l'API : 274, 602 et 751)", totaux)
 	}
 }

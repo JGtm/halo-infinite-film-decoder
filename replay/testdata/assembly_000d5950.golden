@@ -624,6 +624,10 @@ repli_fin_de_vie_sans_tableau_api                4
 repli_identite_premier_occupant_du_siege         38
 repli_impulsion_fusionnee_dans_le_geste          48
 repli_origine_au_sol_lachee_par_fenetre          264
+repli_tirs_du_marteau_par_sa_batterie            7
+repli_tirs_du_rayon_par_ses_rafales              7
+repli_tirs_ecrits_a_defaut_des_projectiles_crees 7
+repli_touche_par_coefficient_ajuste              1
 repli_visee_du_tir_lue_dans_le_record            1
 
 ## LIBELLES D ARMES — le tag brut reste A COTE du libelle, jamais a sa place
@@ -818,7 +822,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : d2b8b754b5c2
+coverage : d38731398dac
 coverage.shots : b25d7813ba0a
 coverage.shots.available : 605 · 90b5bc7f03c8
 coverage.shots.attached : 589 · fbe697429f16
@@ -1628,7 +1632,7 @@ coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=6 · cb7c10df001c
+coverage.fallbacks : n=10 · 6ccaab39eebd
 coverage.decoder : ec8efd16c7b1
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258

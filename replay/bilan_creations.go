@@ -21,6 +21,7 @@ import (
 	"cmp"
 	"slices"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 	"github.com/JGtm/halo-infinite-film-decoder/precisionrules"
 	"github.com/JGtm/halo-infinite-film-decoder/weaponcanon"
 )
@@ -52,6 +53,8 @@ type creationsDuFilm struct {
 	parJoueur map[string]*creationsDuJoueur
 	// rattachees compte les secondaires du Marteau sans createur que la tete precedente a rattaches.
 	rattachees int
+	// replis compte les parts approximatives que ces regles posent, sous leur nom de registre ; nil ne compte rien.
+	replis *fallback.Compteur
 }
 
 func (c creationsDuFilm) de(cle string) *creationsDuJoueur {
@@ -70,7 +73,7 @@ type teteDuMarteau struct {
 
 // compterLesCreations compte, par joueur et par role, les creations de `in` avant l'instant `fin`.
 func compterLesCreations(in HitInput, r resolveurDeTouches, fin uint64) creationsDuFilm {
-	out := creationsDuFilm{lues: in.CreationsLues, parJoueur: map[string]*creationsDuJoueur{}}
+	out := creationsDuFilm{lues: in.CreationsLues, parJoueur: map[string]*creationsDuJoueur{}, replis: in.replis}
 	if !in.CreationsLues {
 		return out
 	}
@@ -153,6 +156,7 @@ func (c creationsDuFilm) ajouterLesTouchesDuCremateur(armes armesDuBilan) {
 		a := armes.arme(cle, weaponcanon.IDCatalogue(tags[0]))
 		a.hits += coeff * float64(j.cremateurSecondaires)
 		a.hitsApprox += coeff * float64(j.cremateurSecondaires)
+		c.replis.Declenche(fallback.NomTouchesDuCremateurParSesSecondaires)
 	}
 }
 
@@ -170,6 +174,9 @@ func (c creationsDuFilm) remplacer(cle string, role precisionrules.Role, a *arme
 	instants := c.instants(cle, role)
 	if !c.lues || len(instants) == 0 && a.shots > 0 {
 		a.shotsApprox = a.shots
+		if a.shots > 0 {
+			c.replis.Declenche(fallback.NomTirsEcritsADefautDesProjectilesCrees)
+		}
 		return
 	}
 	a.poser(instants)
@@ -182,6 +189,9 @@ func (c creationsDuFilm) remplacer(cle string, role precisionrules.Role, a *arme
 func (c creationsDuFilm) completerLePlasma(cle string, a *armeDuBilan, axe axeDeFrames) {
 	if !c.lues {
 		a.shotsApprox = a.shots
+		if a.shots > 0 {
+			c.replis.Declenche(fallback.NomTirsEcritsADefautDesProjectilesCrees)
+		}
 		return
 	}
 	j := c.parJoueur[cle]

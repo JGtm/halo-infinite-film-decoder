@@ -31,6 +31,7 @@ import (
 
 	"github.com/JGtm/halo-infinite-film-decoder/damageeffects"
 	"github.com/JGtm/halo-infinite-film-decoder/damagetag"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/precisionrules"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
@@ -160,6 +161,7 @@ func (c *compteurDeTouches) unMessage(d grammar.DegatLu) {
 	a.hits += valeur
 	if approx {
 		a.hitsApprox += valeur
+		c.in.replis.Declenche(fallback.NomToucheParCoefficientAjuste)
 	}
 }
 

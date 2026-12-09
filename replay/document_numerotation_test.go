@@ -46,14 +46,15 @@ func TestLaNumerotationNeCompteJamaisUnRetard(t *testing.T) {
 	}
 }
 
-// TestLaNumerotationNeCompteJamaisUneRelecture : le film réécrit un événement déjà écrit, mêlé à des tirs neufs (mesuré : 3, 2, 4, 3 dans un
-// même paquet). Un numéro que la même unité a déjà écrit, derrière la tête, revenu plus vite que la cadence maximale ne laisse faire un
-// tour, est une relecture : il n'ajoute rien et ne déplace pas la tête. Revenu assez tard pour un tour, ou écrit par une autre unité, ou
-// jamais écrit, il garde sa règle.
+// TestUnTourImpossibleNEstPasUnTour : un numéro derrière la tête de moins d'un demi-tour, revenu plus vite que la cadence maximale ne laisse
+// faire un tour, n'est pas un tour : il n'ajoute rien et ne déplace pas la tête. C'est vrai d'une relecture (le film réécrit un événement
+// déjà écrit, mêlé à des tirs neufs : 3, 2, 4, 3 dans un même paquet), d'un numéro écrit par une autre unité ou jamais écrit (un numéro
+// sauté pendant un changement d'unité, qui arrive en retard hors de tout trou enregistré). Revenu assez tard pour un tour, il est un tour.
+// Un saut AVANT, même trop grand pour le temps écoulé, reste compté.
 //
-// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : compter la relecture comme un tour ; la déplacer sur la tête ; ignorer l'unité ; ignorer le temps ;
-// relire un numéro que personne n'a écrit.
-func TestLaNumerotationNeCompteJamaisUneRelecture(t *testing.T) {
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : compter le numéro comme un tour ; le déplacer sur la tête ; exiger la même unité ou un numéro
+// déjà écrit (la règle de la v1.9.4, qui comptait 255 pour les deux cas d'une autre unité) ; ignorer le temps ; refuser un saut avant.
+func TestUnTourImpossibleNEstPasUnTour(t *testing.T) {
 	type tir struct {
 		numero  int
 		unite   uint32
@@ -71,9 +72,11 @@ func TestLaNumerotationNeCompteJamaisUneRelecture(t *testing.T) {
 		{"une seule suite : rien ne change", []tir{{10, 1, 0}, {11, 1, 100 * ms}, {12, 1, 200 * ms}, {13, 1, 300 * ms}}, []int{1, 1, 1, 1}},
 		{"la suite repart après 255 : un saut avant de un", []tir{{254, 1, 0}, {255, 1, 100 * ms}, {0, 1, 200 * ms}, {1, 1, 300 * ms}}, []int{1, 1, 1, 1}},
 		{"le même numéro revenu après un tour possible est un tour", []tir{{10, 1, 0}, {11, 1, 100 * ms}, {12, 1, 200 * ms}, {11, 1, 200*ms + dixSecondes}}, []int{1, 1, 1, 255}},
-		{"un numéro écrit par une autre unité n'est pas relu", []tir{{10, 1, 0}, {11, 1, 100 * ms}, {12, 1, 200 * ms}, {11, 2, 300 * ms}}, []int{1, 1, 1, 255}},
-		{"un numéro jamais écrit n'est pas une relecture", []tir{{10, 1, 0}, {14, 1, 100 * ms}, {13, 2, 200 * ms}}, []int{1, 4, 255}},
-		{"une relecture ne déplace pas la tête", []tir{{10, 1, 0}, {11, 1, 100 * ms}, {10, 1, 150 * ms}, {12, 1, 200 * ms}}, []int{1, 1, 0, 1}},
+		{"un numéro écrit par une autre unité, revenu trop tôt, n'est pas un tour", []tir{{10, 1, 0}, {11, 1, 100 * ms}, {12, 1, 200 * ms}, {11, 2, 300 * ms}}, []int{1, 1, 1, 0}},
+		{"un numéro jamais écrit, revenu trop tôt, n'est pas un tour", []tir{{10, 1, 0}, {14, 1, 100 * ms}, {13, 2, 200 * ms}}, []int{1, 4, 0}},
+		{"un numéro sauté entre deux unités arrive en retard", []tir{{14, 1, 0}, {17, 2, 100 * ms}, {18, 2, 200 * ms}, {16, 2, 300 * ms}, {19, 2, 400 * ms}}, []int{1, 3, 1, 0, 1}},
+		{"il ne déplace pas la tête", []tir{{10, 1, 0}, {11, 1, 100 * ms}, {10, 1, 150 * ms}, {12, 1, 200 * ms}}, []int{1, 1, 0, 1}},
+		{"un saut avant de moins d'un demi-tour reste compté, même trop rapide pour la cadence", []tir{{10, 1, 0}, {110, 1, 100 * ms}, {111, 1, 200 * ms}}, []int{1, 100, 1}},
 	}
 	for _, c := range cas {
 		var n numerotationDuTireur
@@ -85,7 +88,7 @@ func TestLaNumerotationNeCompteJamaisUneRelecture(t *testing.T) {
 	}
 }
 
-// TestLaCadenceMaximaleEstCelleDeLaTable : la borne d'une relecture vient de la table des armes, pas d'un nombre posé ici.
+// TestLaCadenceMaximaleEstCelleDeLaTable : la borne d'un tour vient de la table des armes, pas d'un nombre posé ici.
 func TestLaCadenceMaximaleEstCelleDeLaTable(t *testing.T) {
 	if c := cadenceMaximaleDesArmes(); c != 60 {
 		t.Errorf("cadence maximale = %v, attendu 60 (Rayon de Sentinelle)", c)

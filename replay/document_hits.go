@@ -51,6 +51,7 @@ import (
 	"slices"
 
 	"github.com/JGtm/halo-infinite-film-decoder/damageeffects"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/objectives"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
@@ -157,6 +158,8 @@ type HitInput struct {
 	// munitions : par xuid, depuis quand la passe des munitions lit le Rayon et le Marteau ([assemblage.munitionsTenuesParJoueur]) ; ces
 	// tirs ne sont pas encore au bilan quand la regle des vehicules lit le compteur (bilan_vehicules.go).
 	munitions map[string]munitionsTenues
+	// replis compte les parts approximatives du bilan (le compteur de la cuisson, [Options.Fallbacks]) ; nil ne compte rien.
+	replis *fallback.Compteur
 }
 
 // HitCoverage dit ce que le calque a lu, publié et écarté.
@@ -406,7 +409,7 @@ func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, trac
 	lecturePleine := cov.Frames > 0 && float64(cov.StoppedFrames+cov.VitalsUnread) <= maxPartDeTramesArretees*float64(cov.Frames)
 	damages := poserLesDegats(msgs, r, armes, bilan, &cov)
 	horsPiste := poserLesDegatsHorsPiste(msgs, r, armes, &cov)
-	stats := arreterLesBilans(bilan, armesBilan, lecturePleine, &cov)
+	stats := arreterLesBilans(bilan, armesBilan, lecturePleine, &cov, in.replis)
 	return hits, damages, stats, horsPiste, cov
 }
 
@@ -468,7 +471,7 @@ func (a *assemblage) poserLesTouches() {
 	in := a.opt.Damages
 	in.Vehicles = a.doc.Vehicles
 	in.Creations, in.CreationsLues, in.Bursts = a.doc.ProjectileCreations, a.opt.ProjectileCreations.Stats.Scanned, a.doc.Bursts
-	in.RandomStarts = a.opt.RandomStarts
+	in.RandomStarts, in.replis = a.opt.RandomStarts, a.opt.Fallbacks
 	if res := entryResolverOf(a.opt); res != nil && a.opt.Score != nil {
 		in.TirsDuTableau = res.ShotsFiredWrites(a.opt.Score.Records)
 	}

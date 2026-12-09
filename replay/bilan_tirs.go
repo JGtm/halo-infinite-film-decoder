@@ -21,13 +21,21 @@ package replay
 //   - une arme dont le film ecrit les projectiles crees (Cremateur, Dechiqueteur, Marteau) compte un tir par projectile cree
 //     (bilan_creations.go) ; le Pistolet a plasma compte un tir par projectile cree quand le tir en cree, sinon un ;
 //   - l'Epee n'a aucun tir ;
-//   - le Ghost, la Banshee et le Chopper (aucun tir ecrit) : les tours de 256 que leurs rafales font perdre a la numerotation, lus sur le
-//     compteur de tirs du tableau des scores puis estimes a la cadence, et leurs rafales apres le dernier tir ecrit (bilan_vehicules.go) ;
-//   - aucun tir ecrit apres le debut de la queue du film ([axeDeFrames.finDuMatchUS]) : l'API ne le compte pas.
+//   - les armes de vehicule et les tourelles, qui n'ecrivent aucun tir (Ghost, Banshee, Chopper ; tourelles du Warthog, du Wasp, du
+//     Wraith, du Scorpion et du Falcon) : les tirs d'avant le premier tir ecrit quand une de leurs rafales le precede, la part lue sur le
+//     compteur de tirs du tableau des scores, puis, approximatifs, les trous a la cadence ou au modele du tag (rien pour le Scorpion et le
+//     Falcon) et leurs rafales apres le dernier tir ecrit (bilan_vehicules.go, bilan_vehicules_estimes.go) ;
+//   - aucun tir ecrit apres le debut de la queue du film ([axeDeFrames.finDuMatchUS]) : l'API ne le compte pas ;
+//   - UN MESSAGE DE TIR SANS UNITE N'EST PAS UN TIR : il n'entre ni dans la numerotation ni dans le bilan. Mesure du 2026-12-09 sur le parc :
+//     116 tels messages chez 72 joueurs, jamais de visee, des identifiants d'arme sans forme connue, des numeros sans suite (0, 53, 166) ;
+//     sur 084a804d, un numero 53 entre deux tirs de fusil 16 et 19 faisait compter +37 puis +222 pour trois tirs reels.
 //
-// CE QUI EST APPROXIMATIF EST DIT. Une regle qui repose sur un repli (les rafales a defaut du chargeur, la batterie du Marteau a
-// defaut des projectiles crees, les tirs ecrits d'une arme dont les projectiles ne se lisent pas) porte ses tirs dans
-// [WeaponStat.ShotsApprox] ; un bot est approximatif en entier. Le bilan publie la part, jamais un verdict.
+// CE QUI EST APPROXIMATIF EST DIT, ET NOMME. Une regle qui repose sur un repli (les rafales a defaut du chargeur, la batterie du Marteau a
+// defaut des projectiles crees, les tirs ecrits d'une arme dont les projectiles ne se lisent pas, la cadence ou le modele du tag d'une arme
+// de vehicule, les coefficients ajustes des touches) porte sa part dans [WeaponStat.ShotsApprox] ou [WeaponStat.HitsApprox] ; un bot est
+// approximatif en entier. Chaque part approximative est un repli du registre (`internal/facts/fallback`, tranche `replay/precision`), compte
+// par film dans `coverage.fallbacks` : le jour ou le film se lit mieux, la regle devient caduque et son compte le dit. Le bilan publie la
+// part, jamais un verdict.
 
 import (
 	"cmp"
@@ -35,6 +43,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/precisionrules"
 	"github.com/JGtm/halo-infinite-film-decoder/weaponcanon"
@@ -261,8 +270,10 @@ type compteurDeTirs struct {
 	// dernier est l'instant du dernier evenement de chaque joueur : un saut de numerotation s'etend de la depuis l'evenement qui le revele.
 	dernier map[string]uint64
 	rayons  map[string][]intervalleDeRafale
-	// vehicules suit les joueurs qui tirent au Ghost, a la Banshee ou au Chopper (bilan_vehicules.go).
+	// vehicules suit les joueurs qui tirent avec une arme de vehicule ou une tourelle (bilan_vehicules.go).
 	vehicules suiviDesVehicules
+	// replis compte les parts approximatives du bilan, chacune sous son nom de registre ; nil ne compte rien.
+	replis *fallback.Compteur
 }
 
 // compterLesTirs ajoute au bilan les tirs ecrits et la numerotation des tirs de chaque joueur, par arme, puis applique les regles par
@@ -270,13 +281,13 @@ type compteurDeTirs struct {
 func compterLesTirs(fire []grammar.FireEvent, r resolveurDeTouches, in HitInput, bilan bilanDesTirs, armes armesDuBilan) {
 	c := &compteurDeTirs{r: r, in: in, bilan: bilan, armes: armes, fin: r.axe.finDuMatchUS(),
 		numeros: map[string]*numerotationDuTireur{}, dernier: map[string]uint64{}, rayons: rafalesDuRayon(in.Bursts, r),
-		vehicules: suivreLesVehicules(in.Bursts, r)}
+		vehicules: suivreLesVehicules(in.Bursts, r), replis: in.replis}
 	// LA NUMEROTATION EST CELLE D UN JOUEUR, pas celle d un index : deux humains successifs sur le meme index (un remplacant) ont chacun la leur,
 	// et le saut du premier numero du remplacant ne se compte pas contre le dernier du partant.
 	tries := slices.Clone(fire)
 	slices.SortStableFunc(tries, func(a, b grammar.FireEvent) int { return cmp.Compare(a.TimestampUS, b.TimestampUS) })
 	for _, e := range tries {
-		if e.HasShooter && e.TimestampUS < c.fin {
+		if e.HasShooter && e.Unit.Present && e.TimestampUS < c.fin { // un message sans unite n'est pas un tir (cf. l'en-tete)
 			c.unTir(e)
 		}
 	}
@@ -308,6 +319,7 @@ func (c *compteurDeTirs) unTir(e grammar.FireEvent) {
 		rayon := c.armes.arme(cle, rayonDuCatalogue())
 		rayon.ajouter(e.TimestampUS, trou)
 		rayon.shotsApprox += trou
+		c.replis.Declenche(fallback.NomTirsDuRayonParSesRafales)
 		n -= trou
 	}
 	c.dernier[cle] = e.TimestampUS
@@ -352,10 +364,10 @@ func (c *compteurDeTirs) appliquerLesRoles() {
 
 // arreterLesBilans pose les armes de chaque joueur, calcule les deux rapports et le verdict, trie le bilan par xuid (les bots d'abord, sans xuid, par
 // identifiant) et complete la couverture de leur compte. Un bot n'est jamais suffisant.
-func arreterLesBilans(bilan bilanDesTirs, armes armesDuBilan, lecturePleine bool, cov *HitCoverage) []ShotStat {
+func arreterLesBilans(bilan bilanDesTirs, armes armesDuBilan, lecturePleine bool, cov *HitCoverage, replis *fallback.Compteur) []ShotStat {
 	stats := make([]ShotStat, 0, len(bilan))
 	for cle, s := range bilan {
-		s.Weapons = fichesDesArmes(armes[cle], s.Bot)
+		s.Weapons = fichesDesArmes(armes[cle], s.Bot, replis)
 		s.Shots = armes[cle].total()
 		s.Hits = int(math.Round(armes[cle].totalDesTouches()))
 		s.ecritsOrdinaires, s.tirsOrdinaires = armes[cle].ordinaires()
@@ -388,8 +400,8 @@ func evaluerLaSuffisance(s *ShotStat, lecturePleine bool) {
 }
 
 // fichesDesArmes rend les lignes publiees des armes d'un joueur, triees par identifiant ; une arme sans tir ni touche n'en a pas. Un
-// bot est approximatif en entier.
-func fichesDesArmes(m armesDuJoueur, bot bool) []WeaponStat {
+// bot est approximatif en entier : chaque ligne d'un bot compte son repli.
+func fichesDesArmes(m armesDuJoueur, bot bool, replis *fallback.Compteur) []WeaponStat {
 	var out []WeaponStat
 	for _, a := range m {
 		if a.shots == 0 && a.hits == 0 {
@@ -401,6 +413,7 @@ func fichesDesArmes(m armesDuJoueur, bot bool) []WeaponStat {
 		}
 		if bot {
 			w.ShotsApprox, w.HitsApprox = w.Shots, w.Hits
+			replis.Declenche(fallback.NomBilanDuBotApproximatifEnEntier)
 		}
 		out = append(out, w)
 	}

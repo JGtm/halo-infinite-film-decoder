@@ -17,8 +17,11 @@ const (
 	effetGrenade = 0xff768294
 )
 
+// tirDeTest : un tir ecrit du joueur d'index `joueur`, qui porte son unite (un message sans unite n'est pas un tir du bilan) ; l'unite est la
+// meme pour tous les tirs de test, comme avant que le bilan ne la lise.
 func tirDeTest(joueur int, numero uint8, ts uint64, arme uint64) grammar.FireEvent {
-	return grammar.FireEvent{HasShooter: true, FilmIndex: joueur, FireNumber: numero, TimestampUS: ts, WeaponID: arme}
+	return grammar.FireEvent{HasShooter: true, FilmIndex: joueur, FireNumber: numero, TimestampUS: ts, WeaponID: arme,
+		Unit: grammar.UnitRef{Present: true}}
 }
 
 func degatDeTest(ts uint64, tag uint32, joueur int8, victime uint16) grammar.DegatLu {

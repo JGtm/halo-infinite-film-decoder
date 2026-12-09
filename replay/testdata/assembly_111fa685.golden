@@ -1035,6 +1035,11 @@ repli_identite_premier_occupant_du_siege         84
 repli_impulsion_fusionnee_dans_le_geste          23
 repli_origine_au_sol_lachee_par_fenetre          532
 repli_position_hors_emprise_ecartee              1
+repli_queue_de_la_tourelle_au_modele_du_tag      1
+repli_tirs_du_marteau_par_sa_batterie            3
+repli_tirs_du_rayon_par_ses_rafales              8
+repli_tirs_ecrits_a_defaut_des_projectiles_crees 21
+repli_touche_par_coefficient_ajuste              123
 
 ## LIBELLES D ARMES — le tag brut reste A COTE du libelle, jamais a sa place
 48 identifiant(s) nomme(s) ; un identifiant absent garde son hexadecimal a l ecran et
@@ -1167,13 +1172,13 @@ première : t=1266 xuid=2623439693412443 assistPersonalScore 50 cible="" · dern
   2622820642692942 : 152 tir(s) dont 149 écrit(s) · 45 message(s) · 39 touche(s) · couverture 0.98 · doublons 1.15 · infligé 1383.7 · subi 2266.2 · suffisant false
   2622914491964387 : 140 tir(s) dont 95 écrit(s) · 22 message(s) · 20 touche(s) · couverture 0.85 · doublons 1.10 · infligé 1915.8 · subi 2018.5 · suffisant false
   2623439693412443 : 606 tir(s) dont 288 écrit(s) · 116 message(s) · 116 touche(s) · couverture 0.82 · doublons 1.00 · infligé 2199.1 · subi 2192.2 · suffisant false
-  2633507608265908 : 100 tir(s) dont 6 écrit(s) · 73 message(s) · 69 touche(s) · couverture 1.00 · doublons 1.06 · infligé 1123.6 · subi 695.7 · suffisant false
+  2633507608265908 : 1001 tir(s) dont 6 écrit(s) · 73 message(s) · 69 touche(s) · couverture 1.00 · doublons 1.06 · infligé 1123.6 · subi 695.7 · suffisant false
   2638361987159048 : 289 tir(s) dont 133 écrit(s) · 295 message(s) · 160 touche(s) · couverture 0.94 · doublons 1.84 · infligé 2240.4 · subi 2263.2 · suffisant false
   2650413550713845 : 443 tir(s) dont 143 écrit(s) · 175 message(s) · 117 touche(s) · couverture 0.34 · doublons 1.50 · infligé 3842.1 · subi 1370.9 · suffisant false
   2659442864008108 : 405 tir(s) dont 260 écrit(s) · 49 message(s) · 40 touche(s) · couverture 0.98 · doublons 1.23 · infligé 585.4 · subi 1365.5 · suffisant false
   2661033160009544 : 183 tir(s) dont 75 écrit(s) · 25 message(s) · 23 touche(s) · couverture 0.41 · doublons 1.09 · infligé 585.9 · subi 1209.0 · suffisant false
   2668839413788202 : 208 tir(s) dont 208 écrit(s) · 55 message(s) · 51 touche(s) · couverture 1.00 · doublons 1.08 · infligé 3294.4 · subi 2541.0 · suffisant false
-  2684473603096081 : 122 tir(s) dont 48 écrit(s) · 59 message(s) · 7 touche(s) · couverture 0.87 · doublons 8.43 · infligé 504.2 · subi 1519.3 · suffisant false
+  2684473603096081 : 192 tir(s) dont 48 écrit(s) · 59 message(s) · 7 touche(s) · couverture 0.87 · doublons 8.43 · infligé 504.2 · subi 1519.3 · suffisant false
   2689721669992408 : 162 tir(s) dont 96 écrit(s) · 31 message(s) · 27 touche(s) · couverture 0.77 · doublons 1.15 · infligé 1334.6 · subi 1657.0 · suffisant false
   2705856997339206 : 107 tir(s) dont 102 écrit(s) · 135 message(s) · 36 touche(s) · couverture 0.95 · doublons 3.75 · infligé 3111.1 · subi 1535.0 · suffisant false
   2708565297653894 : 201 tir(s) dont 195 écrit(s) · 101 message(s) · 20 touche(s) · couverture 0.97 · doublons 5.05 · infligé 1210.5 · subi 1463.1 · suffisant false
@@ -1252,7 +1257,7 @@ scoreActions : n=207 · 5a3297d4aa14
 hits : n=1182 · baf736803f90
 damage : n=2919 · d0d26903796c
 offUnitDamage : n=343 · 0b2c2169311f
-shotStats : n=24 · 9f7a7cdaf762
+shotStats : n=24 · d5d000f756b6
 reloads : n=0 · 74234e98afe7
 chatter : n=431 · fa49ab6a3e10
 announcements : n=234 · d2da6f280934
@@ -1279,7 +1284,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : 2fa29c444975
+coverage : 351c0985e18b
 coverage.shots : c8d7a994054b
 coverage.shots.available : 3540 · 1df8153c919b
 coverage.shots.attached : 3458 · ee43ec7cc83b
@@ -2105,7 +2110,7 @@ coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=7 · eafb355b3d8f
+coverage.fallbacks : n=12 · a400190ac8d8
 coverage.decoder : ec8efd16c7b1
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258

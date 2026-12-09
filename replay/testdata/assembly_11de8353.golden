@@ -841,6 +841,11 @@ repli_identite_premier_occupant_du_siege         75
 repli_impulsion_fusionnee_dans_le_geste          36
 repli_origine_au_sol_lachee_par_fenetre          446
 repli_place_du_remplacant_par_chainage_d_equipe  2
+repli_queue_de_la_tourelle_au_modele_du_tag      1
+repli_tirs_du_marteau_par_sa_batterie            5
+repli_tirs_du_rayon_par_ses_rafales              11
+repli_tirs_ecrits_a_defaut_des_projectiles_crees 22
+repli_touche_par_coefficient_ajuste              151
 
 ## LIBELLES D ARMES — le tag brut reste A COTE du libelle, jamais a sa place
 45 identifiant(s) nomme(s) ; un identifiant absent garde son hexadecimal a l ecran et
@@ -986,7 +991,7 @@ première : t=986 xuid=2649451507849234 killPersonalScore 100 cible="26783167817
   2746409228518711 : 165 tir(s) dont 127 écrit(s) · 31 message(s) · 17 touche(s) · couverture 0.98 · doublons 1.82 · infligé 1061.3 · subi 924.2 · suffisant false
   2765430746281581 : 50 tir(s) dont 50 écrit(s) · 10 message(s) · 10 touche(s) · couverture 1.00 · doublons 1.00 · infligé 315.5 · subi 544.6 · suffisant false
   2769745370848087 : 57 tir(s) dont 55 écrit(s) · 62 message(s) · 22 touche(s) · couverture 0.95 · doublons 2.82 · infligé 1469.2 · subi 928.4 · suffisant false
-  2788613520028391 : 86 tir(s) dont 86 écrit(s) · 57 message(s) · 44 touche(s) · couverture 1.00 · doublons 1.30 · infligé 1644.7 · subi 1352.3 · suffisant false
+  2788613520028391 : 163 tir(s) dont 86 écrit(s) · 57 message(s) · 44 touche(s) · couverture 1.00 · doublons 1.30 · infligé 1644.7 · subi 1352.3 · suffisant false
   2795415847885860 : 137 tir(s) dont 136 écrit(s) · 66 message(s) · 37 touche(s) · couverture 0.99 · doublons 1.78 · infligé 2118.7 · subi 742.9 · suffisant false
   2812024117143317 : 58 tir(s) dont 60 écrit(s) · 19 message(s) · 18 touche(s) · couverture 1.03 · doublons 1.06 · infligé 226.0 · subi 1140.7 · suffisant false
 première : t=986 2649451507849234 -> 2678316781767380 d468178e w=0x71AB0A2C42C9679F · dernière : t=15358 2746409228518711 -> 2706469099639436 003ce739 w=0x767DB96D42C9679F
@@ -1055,7 +1060,7 @@ scoreActions : n=184 · 825ea7251c2f
 hits : n=956 · 964d6057f30d
 damage : n=2471 · be8349028f53
 offUnitDamage : n=870 · 592bd546bb9c
-shotStats : n=26 · 7a898cb0409e
+shotStats : n=26 · b30ff48035ac
 reloads : n=0 · 74234e98afe7
 chatter : n=433 · 42eb532decb9
 announcements : n=159 · 389774bf9065
@@ -1082,7 +1087,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : e65f5c92e92b
+coverage : 77eafb0ebc93
 coverage.shots : f87eb42ff4cf
 coverage.shots.available : 3128 · 82af498652ef
 coverage.shots.attached : 3097 · 591d48eb061e
@@ -1908,7 +1913,7 @@ coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=8 · 210b32556545
+coverage.fallbacks : n=13 · 5bb57584ffc1
 coverage.decoder : ec8efd16c7b1
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
