@@ -29,7 +29,7 @@ import (
 const viseeTenueMaxUS = lifeGapUS
 
 // ShotAimCoverage dit D OU VIENT la direction de chaque tir pose sur la carte (a pied ou en
-// vehicule, avant la porte des pistes publiees) : Track + Record + None = Attached + Unpublished.
+// vehicule, avant la porte des pistes publiees) : Track + Record + LastKnown + None = Attached + Unpublished.
 type ShotAimCoverage struct {
 	// Track : visee i21 du tireur, la derniere au plus tard a l instant du tir.
 	Track int `json:"track"`

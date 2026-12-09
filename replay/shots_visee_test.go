@@ -75,7 +75,10 @@ func TestLaViseeSansPositionSertLeTireur(t *testing.T) {
 }
 
 // TestLaCouvertureDesVisesCouvreChaqueTirPose : sur les builds figes, chaque tir pose (publie ou non)
-// a une source de direction, et une seule.
+// a une source de direction, et une seule : visee i21 tenue (Track), champ du record (Record), derniere
+// lecture connue du slot (LastKnown) ou aucune (None). LastKnown est la source ajoutee par la reprise 7 :
+// un tir sans lecture tenable ni champ de visee dans son record garde la derniere lecture du tireur
+// plutot que de se publier sans direction (il etait compte sous None) ; la somme des quatre sources reste le nombre de tirs poses.
 func TestLaCouvertureDesVisesCouvreChaqueTirPose(t *testing.T) {
 	for _, b := range goldenBuilds() {
 		t.Run(b.Build+"/"+b.Short8, func(t *testing.T) {
@@ -85,7 +88,7 @@ func TestLaCouvertureDesVisesCouvreChaqueTirPose(t *testing.T) {
 			if c.Aim == nil {
 				t.Fatal("coverage.shots.aim absente")
 			}
-			if a := c.Aim; a.Track+a.Record+a.None != c.Attached+c.Unpublished || a.SameTick > a.Track || a.SansPosition > a.Track {
+			if a := c.Aim; a.Track+a.Record+a.LastKnown+a.None != c.Attached+c.Unpublished || a.SameTick > a.Track || a.SansPosition > a.Track {
 				t.Errorf("visees %+v pour %d tirs poses (%d publies)", *a, c.Attached+c.Unpublished, c.Attached)
 			}
 		})
