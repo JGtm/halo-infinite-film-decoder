@@ -6,7 +6,7 @@ package replay
 // lecture qui s applique l emporte :
 //
 //	killed    le compteur de morts du joueur monte au tableau des scores a la fin lue de la vie, et une ligne de
-//	          `eliminations[]` nomme ce joueur victime a [eliminationDeathWindowFrames] image de cette montee
+//	          `eliminations[]` nomme ce joueur victime a [eliminationDeathWindowMS] de cette montee
 //	died      le compteur monte, aucune elimination ne le nomme : suicide, trahison, mort sans tueur, ou elimination
 //	          dont la victime n est pas lue
 //	filmEnd   la vie finit sur la derniere image de l axe, ou c est la derniere vie du joueur et son corps est encore
@@ -22,7 +22,7 @@ package replay
 // MIT, `src/lives.rs`). Un lacher de commande seul n en est pas une : la fin du match fait lacher leur corps aux
 // survivants sans compter de mort. La FIN LUE d une vie est son lacher quand le film l ecrit ([Track.ReleaseFrame]),
 // sinon la fin de la piste. Une montee du compteur se rattache a la vie du meme joueur dont la fin lue est la plus
-// proche, a [deathCounterWindowFrames] images au plus, et a une seule vie ; une elimination ne nomme qu une mort. Une
+// proche, a [deathCounterWindowMS] au plus, et a une seule vie ; une elimination ne nomme qu une mort. Une
 // vie dont le joueur n a pas de ligne au tableau (bot, vie sans nom, joueur que le tableau ne nomme pas) ne peut pas
 // finir par une mort, et une `unknown` de ce cas se compte a part ([EndCauseCoverage.UnknownNoCounter]).
 
@@ -44,12 +44,13 @@ const (
 )
 
 const (
-	// deathCounterWindowFrames borne l ecart entre la montee du compteur de morts et la fin lue de la vie : le tableau
-	// ecrit la mort a une image du lacher, et jusqu a cinq images apres la derniere position d un corps supprime.
-	deathCounterWindowFrames = 5
-	// eliminationDeathWindowFrames borne l ecart entre l elimination et la montee du compteur de sa victime : les deux
-	// compteurs sont ecrits par le meme tableau, a la meme image ou a la suivante.
-	eliminationDeathWindowFrames = 1
+	// deathCounterWindowMS borne l ecart, en millisecondes, entre la montee du compteur de morts et la fin lue de la vie :
+	// le tableau ecrit la mort a un pas du lacher, et jusqu a cinq pas apres la derniere position d un corps supprime. 165 ms
+	// sont cinq images a 33 ms ; la fenetre se convertit avec le pas du document ([framesOfMS]).
+	deathCounterWindowMS = 165
+	// eliminationDeathWindowMS borne l ecart, en millisecondes, entre l elimination et la montee du compteur de sa victime :
+	// les deux compteurs sont ecrits par le meme tableau, a la meme image ou a la suivante. 33 ms sont une image a 33 ms.
+	eliminationDeathWindowMS = 33
 )
 
 // EndCauseCoverage compte les causes de fin des pistes publiees ; les six comptes de causes somment le nombre de pistes.
@@ -83,13 +84,16 @@ type causeDeFinInput struct {
 	OpenAtFilmEnd []bool
 	// Frames est le nombre d images de l axe.
 	Frames int
+	// FrameIntervalMS est le pas de l axe, en millisecondes : les fenetres de la decision s y convertissent.
+	FrameIntervalMS int
 }
 
 // causesDeFin rend la cause de fin de chaque piste, dans l ordre des pistes, et leurs comptes.
 func causesDeFin(in causeDeFinInput) ([]string, EndCauseCoverage) {
 	cov := EndCauseCoverage{DeathsRead: len(in.Players) > 0}
-	montees := rattacherLesMorts(in.Tracks, in.Players, &cov)
+	montees := rattacherLesMorts(in.Tracks, in.Players, framesOfMS(deathCounterWindowMS, in.FrameIntervalMS), &cov)
 	victimes := victimesParJoueur(in.Eliminations)
+	fenetreElimination := framesOfMS(eliminationDeathWindowMS, in.FrameIntervalMS)
 	derniere := dernieresVies(in.Tracks)
 	partis := joueursPartis(in)
 	avecLigne := joueursAvecLigne(in.Players)
@@ -97,7 +101,7 @@ func causesDeFin(in causeDeFinInput) ([]string, EndCauseCoverage) {
 	for i, t := range in.Tracks {
 		ouverte := in.ouverteALaFin(i) && derniere[i]
 		switch {
-		case montees[i] >= 0 && prendreUneVictime(victimes[t.XUID], montees[i]):
+		case montees[i] >= 0 && prendreUneVictime(victimes[t.XUID], montees[i], fenetreElimination):
 			out[i] = EndCauseKilled
 		case montees[i] >= 0:
 			out[i] = EndCauseDied
@@ -160,8 +164,8 @@ func finLueDeLaVie(t Track) int {
 
 // rattacherLesMorts rend, par piste, l image de la montee du compteur de morts qu elle prend, -1 sans montee. Chaque
 // montee va a la piste du joueur dont la fin lue est la plus proche dans la fenetre et qui n en a pas deja une ; une
-// montee qu aucune piste ne prend se compte.
-func rattacherLesMorts(tracks []Track, players []PlayerScore, cov *EndCauseCoverage) []int {
+// montee qu aucune piste ne prend se compte. `fenetre` est la fenetre de rattachement, en images.
+func rattacherLesMorts(tracks []Track, players []PlayerScore, fenetre int, cov *EndCauseCoverage) []int {
 	out := make([]int, len(tracks))
 	parJoueur := map[string][]int{}
 	for i, t := range tracks {
@@ -175,7 +179,7 @@ func rattacherLesMorts(tracks []Track, players []PlayerScore, cov *EndCauseCover
 			best := -1
 			for _, i := range parJoueur[p.XUID] {
 				d := abs(finLueDeLaVie(tracks[i]) - f)
-				if out[i] < 0 && d <= deathCounterWindowFrames && (best < 0 || d < abs(finLueDeLaVie(tracks[best])-f)) {
+				if out[i] < 0 && d <= fenetre && (best < 0 || d < abs(finLueDeLaVie(tracks[best])-f)) {
 					best = i
 				}
 			}
@@ -226,14 +230,14 @@ func victimesParJoueur(elims []Elimination) map[string]*eliminationsSubies {
 	return out
 }
 
-// prendreUneVictime prend la premiere elimination non prise a [eliminationDeathWindowFrames] image de `f` et dit si
-// elle existe.
-func prendreUneVictime(s *eliminationsSubies, f int) bool {
+// prendreUneVictime prend la premiere elimination non prise a `fenetre` images au plus de `f` ([eliminationDeathWindowMS]
+// converti) et dit si elle existe.
+func prendreUneVictime(s *eliminationsSubies, f, fenetre int) bool {
 	if s == nil {
 		return false
 	}
 	for k, t := range s.frames {
-		if !s.prises[k] && abs(t-f) <= eliminationDeathWindowFrames {
+		if !s.prises[k] && abs(t-f) <= fenetre {
 			s.prises[k] = true
 			return true
 		}
@@ -282,7 +286,8 @@ func (a *assemblage) poserLesCausesDeFin() {
 		return
 	}
 	in := causeDeFinInput{Tracks: a.doc.Tracks, Eliminations: a.doc.Eliminations, Listings: a.opt.Presences.Listings,
-		ListingsScanned: a.opt.Presences.ListingStats.Scanned, Clock: a.doc.RoundClock, Frames: a.doc.FrameCount}
+		ListingsScanned: a.opt.Presences.ListingStats.Scanned, Clock: a.doc.RoundClock, Frames: a.doc.FrameCount,
+		FrameIntervalMS: a.interval}
 	if a.doc.ScoreTimeline != nil {
 		in.Players = a.doc.ScoreTimeline.Players
 	}
