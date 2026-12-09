@@ -186,6 +186,9 @@ type ReplayDocument struct {
 	// POSES de faille du translocateur (cf. document_equipement_porte.go).
 	CarriedEquipment []CarriedEquipment `json:"carriedEquipment,omitempty"`
 	RiftPoses        []RiftPose         `json:"riftPoses,omitempty"`
+	// GrenadeItems : les grenades que les distributeurs portent, de leur création à leur fin, et la
+	// détonation de celles qu'on a tirées (cf. grenade_items.go).
+	GrenadeItems []GrenadeItem `json:"grenadeItems,omitempty"`
 	// AbilityImpulses est la liste des IMPULSIONS DE CAPACITÉ (cf.
 	// document_ability_impulses.go) : qui, à quelle frame, et de quel ÉQUIPEMENT — l'usage
 	// MESURÉ du propulseur, daté par le corps `tag == 1` des composants i57/i59 (le même dont

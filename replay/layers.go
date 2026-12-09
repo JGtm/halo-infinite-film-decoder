@@ -160,6 +160,7 @@ var couchesDesCalques = map[string]string{
 	"knockbacks":          grammar.Rev, // build_inventaire.go <- FilmInputs.Knockbacks
 	"carriedEquipment":    grammar.Rev, // build_inventaire.go <- FilmInputs.CarriedEquipment
 	"riftPoses":           grammar.Rev, // build_inventaire.go <- FilmInputs.CarriedEquipment
+	"grenadeItems":        grammar.Rev, // grenade_items.go <- FilmInputs.CarriedEquipment + Pads.Powerups + Detonations
 	"abilityImpulses":     grammar.Rev, // build_inventaire.go <- FilmInputs.AbilityImpulses
 	"abilityCharges":      grammar.Rev, // build_inventaire.go <- FilmInputs.AbilityCharges
 	"weaponLabels":        grammar.Rev, // build_inventaire.go `buildWeaponLabels` <- les identifiants d armes de loadouts / shots / weaponPads

@@ -222,6 +222,9 @@ type Coverage struct {
 	// messages lus, paires, 104 non appariés, publiées, écartées. Publiée même quand aucune ne l'est,
 	// pour la même raison que `translocations`.
 	Knockbacks *KnockbackCoverage `json:"knockbacks,omitempty"`
+	// GrenadeItems est la couverture des grenades de distributeur et de leurs détonations (cf.
+	// grenade_items.go).
+	GrenadeItems *GrenadeItemCoverage `json:"grenadeItems,omitempty"`
 	// CarriedEquipment est la couverture de l'ÉQUIPEMENT PORTÉ et des poses de faille (schéma 95, cf.
 	// document_equipement_porte.go). Publiée même quand rien ne l'est.
 	CarriedEquipment *CarriedEquipmentCoverage `json:"carriedEquipment,omitempty"`

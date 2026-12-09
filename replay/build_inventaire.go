@@ -109,6 +109,7 @@ func (a *assemblage) poserCapacitesEtTranslocations() {
 		"a.palette", paletteIDOrNone(a.palette), "lectures", len(a.doc.Abilities),
 		"rangsNommes", len(a.doc.AbilityLabels))
 	a.poserLEquipementPorte()
+	a.poserLesGrenadesDeDistributeur()
 }
 
 // poserImpulsionsEtCharges publie les impulsions de capacite et les charges restantes, nommees
