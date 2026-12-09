@@ -286,6 +286,7 @@ func TestGoldenBuildsInputsRoundTrip(t *testing.T) {
 			// suivent les entrees relues, sans quoi les objets qu ils publient (repli de l effet d ecran, par
 			// exemple) manqueraient a l assemblage relu.
 			again.Knockbacks, again.KnockbackStats = g.Knockbacks, g.KnockbackStats
+			again.ObjectKnockbacks = g.ObjectKnockbacks
 			again.CarriedEquipment, again.CarriedEquipmentStats = g.CarriedEquipment, g.CarriedEquipmentStats
 			again.MedalsRead, again.Medals = g.MedalsRead, g.Medals // hors du blob, cf. golden_medailles_test.go
 			// LES PLAGES DE LISTAGE aussi (golden_presences_test.go).

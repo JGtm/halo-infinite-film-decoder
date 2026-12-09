@@ -182,6 +182,9 @@ type ReplayDocument struct {
 	Translocations []Translocation `json:"translocations,omitempty"`
 	// Knockbacks : les POUSSÉES d'équipement lues dans le film (cf. document_knockbacks.go).
 	Knockbacks []Knockback `json:"knockbacks,omitempty"`
+	// ObjectKnockbacks : les poussées des objets qui ne sont pas des joueurs (véhicule, grenade, projectile),
+	// un 105 sans 104 (cf. document_knockbacks.go).
+	ObjectKnockbacks []ObjectKnockback `json:"objectKnockbacks,omitempty"`
 	// CarriedEquipment et RiftPoses : l'ÉQUIPEMENT PORTÉ (énergie, usages restants, activations) et les
 	// POSES de faille du translocateur (cf. document_equipement_porte.go).
 	CarriedEquipment []CarriedEquipment `json:"carriedEquipment,omitempty"`

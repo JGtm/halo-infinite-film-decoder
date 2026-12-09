@@ -101,6 +101,7 @@ func (a *assemblage) poserCapacitesEtTranslocations() {
 	logTranslocationCoverage(a.ctx, trCov)
 	var kbCov KnockbackCoverage
 	a.doc.Knockbacks, kbCov = buildKnockbacks(a.opt.Knockbacks, a.opt.KnockbackStats, a.doc.Tracks, a.origin, a.step)
+	a.doc.ObjectKnockbacks = buildObjectKnockbacks(a.opt.ObjectKnockbacks, a.doc.Tracks, a.origin, a.step, &kbCov)
 	a.doc.Coverage.Knockbacks = &kbCov
 	logKnockbackCoverage(a.ctx, kbCov)
 	a.palette = classifyAbilityPalette(a.doc.Abilities, a.opt.Labels.Abilities)

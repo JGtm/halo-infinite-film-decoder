@@ -62,3 +62,12 @@ func TestBuildShots_TireurEnMouvementResteHorsFenetre(t *testing.T) {
 		t.Fatalf("tirs = %d, couverture %+v ; attendu aucun, équilibrée", len(shots), cov)
 	}
 }
+
+// at fabrique un échantillon de position en mouvement au seul instant qui nous intéresse : ses quanta
+// changent, donc aucune position n'est tenue ([slotTrack.posee]). Les aides `posAt` (shots_test.go) et
+// `tracksOf` (lives_test.go) sont réutilisées telles quelles.
+func at(slot uint32, tUS uint64) grammar.BipedPosition {
+	p := posAt(slot, tUS, 0, 0, 0)
+	p.Q = [3]uint32{uint32(tUS / 1000), 0, 0}
+	return p
+}

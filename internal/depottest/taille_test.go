@@ -34,7 +34,7 @@ var plafondsGeles = map[string]int{
 	"killicon/killicon_test.go":                                              610,
 	"replay/assaut_manches_research_test.go":                                 635,
 	"replay/attachement_phase0_bord_test.go":                                 522,
-	"replay/closures_test.go":                                                598,
+	"replay/closures_test.go":                                                592,
 	"replay/ctf_retour_zone_research_test.go":                                798,
 	"replay/document_chronicle.go":                                           5135, // 2026-12-08, schema 130 (correction note of v1.9.3, six points; before: 5115 on 2026-12-08, note of v1.9.2)
 	"replay/equipment_uses_join_test.go":                                     573,

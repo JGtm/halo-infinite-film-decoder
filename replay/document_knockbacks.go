@@ -16,8 +16,10 @@ package replay
 
 import (
 	"context"
+	"fmt"
 	"log/slog"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
@@ -56,6 +58,53 @@ type KnockbackCoverage struct {
 	WithoutImpulse int `json:"withoutImpulse"`
 	// WithoutAuthor : poussées publiées sans `by` (auteur non nommé, ou sans piste publiée).
 	WithoutAuthor int `json:"withoutAuthor"`
+	// Objects : les poussées d'objets publiées (`objectKnockbacks`, chaque 105 sans son 104) ;
+	// ObjectsBeforeOrigin : celles d'avant la première frame, non publiées.
+	Objects             int `json:"objects"`
+	ObjectsBeforeOrigin int `json:"objectsBeforeOrigin"`
+}
+
+// ObjectKnockback est UNE poussée d'un objet qui n'est pas un joueur (un véhicule, une grenade, un
+// projectile) : le `EquipmentObjectKnockedBack` (105) du film que ne suit aucun `EquipmentKnockbackPlayer`
+// (104). Ces messages étaient lus puis écartés.
+type ObjectKnockback struct {
+	// T est la frame du paquet qui l'écrit, sur l'axe de Knockback.T.
+	T int `json:"t"`
+	// Object et Gen : le handle de l'objet poussé (référence 0 plus la base 512 ; DÉDUIT : l'espace de
+	// handles de VehicleTrack.Slot/Gen et de Track.Slot) et sa génération ; 0 quand le message n'en nomme aucun.
+	Object uint32 `json:"object"`
+	Gen    uint32 `json:"gen"`
+	// By désigne la Track de l'unité qui pousse ; absent quand le message ne la nomme pas ou que sa piste n'est pas publiée.
+	By *uint32 `json:"by,omitempty"`
+	// Effect est l'effet que le jeu a joué sur l'objet (le mot R(32) du message, 8 chiffres hexadécimaux) ; absent quand il n'est pas lu.
+	Effect string `json:"effect,omitempty"`
+}
+
+// buildObjectKnockbacks pose les poussées d'objets sur l'axe de frames et les compte dans cov ; rien
+// avant l'origine (compté).
+func buildObjectKnockbacks(evts []grammar.ObjectKnockback, tracks []Track, origin, step uint64, cov *KnockbackCoverage) []ObjectKnockback {
+	if len(evts) == 0 || step == 0 {
+		return nil
+	}
+	published := publishedSlots(tracks)
+	var out []ObjectKnockback
+	for _, e := range evts {
+		if e.TimestampUS < origin {
+			cov.ObjectsBeforeOrigin++
+			continue
+		}
+		k := ObjectKnockback{T: int((e.TimestampUS - origin) / step), Object: e.Object.Slot, Gen: e.Object.Gen}
+		if e.HasAuthor && published[e.Author.Slot] {
+			by := e.Author.Slot
+			k.By = &by
+		}
+		if e.HasEffect {
+			k.Effect = fmt.Sprintf("%08x", e.Effect)
+		}
+		out = append(out, k)
+		cov.Objects++
+	}
+	return out
 }
 
 // L IDENTITE DE LA COUVERTURE : read104 = published + unpaired + noIdentity + withoutImpulse +
@@ -103,5 +152,6 @@ func logKnockbackCoverage(ctx context.Context, cov KnockbackCoverage) {
 	slog.InfoContext(ctx, "replay: equipment knockbacks",
 		"lus104", cov.Read104, "lus105", cov.Read105, "appariees", cov.Paired, "nonAppariees", cov.Unpaired,
 		"publiees", cov.Published, "avantOrigine", cov.BeforeOrigin, "sansIdentite", cov.NoIdentity,
-		"sansImpulsion", cov.WithoutImpulse, "sansAuteur", cov.WithoutAuthor)
+		"sansImpulsion", cov.WithoutImpulse, "sansAuteur", cov.WithoutAuthor,
+		"objets", cov.Objects, "objetsAvantOrigine", cov.ObjectsBeforeOrigin)
 }
