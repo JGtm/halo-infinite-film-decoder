@@ -101,7 +101,8 @@ func (c *canalDesGestes) Tete(p *lecture.Paquet) {
 			continue
 		}
 		c.vus = append(c.vus, id)
-		c.out = append(c.out, types.GestureRead{TimestampUS: p.TS, Player: m.Joueur, Kind: kind})
+		c.out = append(c.out, types.GestureRead{TimestampUS: p.TS, Player: m.Joueur, Kind: kind,
+			Unit: m.Ref[0], HasUnit: m.Drapeaux&lecture.GesteRef0 != 0})
 		compte.Messages++
 	}
 }
