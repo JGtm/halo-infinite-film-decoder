@@ -368,7 +368,7 @@ package killsource
 // contigue par index) garde son index final au lieu d annuler toutes les lectures du motif du film (`FilmTablePinning.MotifMoved`).
 // (2) `roster_second_indice.go` : un joueur que la table du film assoit et que le motif lit a un autre index, libre, recoit ce second index
 // (`MotifSecondIndex`, compte a part de `MotifDuplicate`). (3) `hybrid_autre.go`, temps 3b : une mort dont l etat de mort, au paquet de la ligne
-// du fil, nomme un coequipier de la victime comme source est publiee avec le credit du fil et `Diverges` (`OriginOtherSource`, `Stats.OtherSource`).
+// du fil, nomme comme source un autre joueur que le tueur du fil (sans lire d equipe ; sur le parc, un coequipier de la victime) est publiee avec le credit du fil et `Diverges` (`OriginOtherSource`, `Stats.OtherSource`).
 // (4) `match_paquet.go` : une mort auto-infligee au paquet de la ligne du fil passe avec un tag catalogue meme sous 0x10000. (5) `Result.FeedXUIDs` :
 // la carte gamertag du fil vers xuid. Mesure sur 1 470 films de l archive (1 462 decodes dans les deux versions, 8 refuses dans les deux pour
 // carte absente ou film illisible) contre la v1.9.4, oracle = kills par joueur de l API : aucune ligne publiee ne disparait ni ne change de

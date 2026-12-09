@@ -6,8 +6,10 @@ package killsource
 // CE QUE LES FILMS DISENT. Sur 21 films, 23 lignes du fil n etaient jamais publiees alors que le film
 // ecrit la mort de la victime au paquet MEME de la ligne du fil (identite de paquet, pas la fenetre de
 // 2,5 s) : l etat de mort nomme la bonne victime, un tag de degat catalogue a multiplicite 1, et un
-// index de tueur qui n est PAS le tueur du fil. Dans les 23, le tueur de l etat de mort est un
-// COEQUIPIER de la victime (equipes lues dans le registre du match) : grenade a fragmentation (11),
+// index de tueur qui n est PAS le tueur du fil. Ce temps ne lit AUCUNE equipe : la source est celle d un
+// autre joueur que le tueur du fil, nomme par l etat de mort au paquet. Sur le parc, dans les 23, ce
+// tueur etait un COEQUIPIER de la victime (equipes lues dans le registre du match) ; c est une
+// observation, pas une condition de la regle. Sources : grenade a fragmentation (11),
 // Bandit (5), grenade a plasma (3), roquette (2), Stalker Rifle (1), collision (1), et le fil credite
 // l adversaire. Le critere fort (couple exact) ne peut pas les apparier, et le temps de la source de
 // la victime (temps 3) ne prend que `victime == tueur`. C est le meme partage des deux verites que le
