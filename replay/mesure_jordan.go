@@ -68,6 +68,9 @@ type LigneJordan struct {
 	NonRattachesHeritables int
 	// TouchesImpact : la regle par impact (cf. [mesureur.impact]), sans tir, sans coefficient ni regle par arme.
 	TouchesImpact int
+	// TouchesProjet* et ProjetApplique : les regles physiques de [mesureur.projet] (Disrupteur, Fusil electrique, Ravageur).
+	TouchesProjetSansArcs, TouchesProjetAvecArcs, TouchesProjetParEffet float64
+	ProjetApplique                                                      bool
 
 	jordanCles map[cleJordan]bool
 	unifCles   map[cleUnifiee]bool
@@ -246,14 +249,15 @@ func nomDeLArme(tag uint32) string {
 
 // mesureur porte l'etat d'une mesure.
 type mesureur struct {
-	r       resolveurDeTouches
-	armes   armesDesTirs
-	fin     uint64
-	lignes  map[cleLigne]*LigneJordan
-	stats   map[string]ShotStat
-	attache map[objetResponsable]uint64
-	chaines map[chaineImpact]uint64
-	impacts map[impactDeJoueur]bool
+	r         resolveurDeTouches
+	armes     armesDesTirs
+	fin       uint64
+	lignes    map[cleLigne]*LigneJordan
+	stats     map[string]ShotStat
+	attache   map[objetResponsable]uint64
+	chaines   map[chaineImpact]uint64
+	impacts   map[impactDeJoueur]bool
+	projetVus projetCles
 }
 
 // objetResponsable est un objet responsable (index d'unite) d'un tireur.
@@ -279,7 +283,7 @@ func MesurerLesDegats(in HitInput, fire []grammar.FireEvent, roster []RosterEntr
 		objets: rangerLesObjets(in.Objects)}
 	m := &mesureur{r: r, armes: rangerLesTirs(fire, r), fin: axe.finDuMatchUS(), lignes: map[cleLigne]*LigneJordan{},
 		stats: map[string]ShotStat{}, attache: map[objetResponsable]uint64{},
-		chaines: map[chaineImpact]uint64{}, impacts: map[impactDeJoueur]bool{}}
+		chaines: map[chaineImpact]uint64{}, impacts: map[impactDeJoueur]bool{}, projetVus: nouvellesClesProjet()}
 	for _, s := range stats {
 		if s.Bot || s.XUID == "" {
 			continue
@@ -296,6 +300,7 @@ func MesurerLesDegats(in HitInput, fire []grammar.FireEvent, roster []RosterEntr
 	out := make([]LigneJordan, 0, len(m.lignes))
 	for _, l := range m.lignes {
 		l.TouchesUnifiee = len(l.unifCles)
+		finirProjet(l)
 		l.JordanApplique = tagsArmesDisrupteur()[tagDuTexteHex(l.Arme)]
 		if l.JordanApplique {
 			l.TouchesJordan = float64(len(l.jordanCles))
@@ -360,6 +365,7 @@ func (m *mesureur) unDegat(d grammar.DegatLu) {
 	}
 	m.ligne(tireur, tagActuel).DegatsBruts++
 	m.impact(d, t, tireur, tagActuel)
+	m.projet(d, t, tireur, tagActuel)
 	m.unifier(d, t, tireur, marteau)
 }
 
