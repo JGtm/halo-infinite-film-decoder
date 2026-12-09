@@ -101,6 +101,13 @@ type Shot struct {
 	// compté, mais il ne se dessine pas en 2D, le dessin est côté appelant). Tout enregistrement de
 	// tir est un tir : `coverage.shots.position` compte chaque source.
 	Pos string `json:"ps,omitempty"`
+	// Charged dit que la jauge de batterie du film (AmmoRead.Gauge) montre ce tir comme le
+	// RELÂCHEMENT d'une charge tenue : une série d'au moins [minDrainSteps] lectures d'un quantum sur
+	// le slot du tireur, close par un saut de plus d'un quantum (le coût du tir chargé), à moins de
+	// [shotChargeToleranceMs] de l'instant du tir (shot_charge.go). CONFIRMÉ sur la montée documentée
+	// par le client pour le Pistolet à plasma. Absent pour une arme dont le film ne donne aucune jauge,
+	// ou pour un tir qui n'est pas un relâchement (tir ordinaire au coup par coup, canon non chargé).
+	Charged bool `json:"charged,omitempty"`
 
 	// tUS est l'instant EXACT du tir (microsecondes du film), dont T est la frame. Il ne se publie pas : le lien
 	// tir -> projectile compare deux instants a une duree, jamais deux frames.
