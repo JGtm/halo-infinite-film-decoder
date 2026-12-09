@@ -48,6 +48,9 @@ type MapWeaponPads struct {
 	// non. Il dit ce que le calque n'affiche pas : Cliffhanger en CTF sert dix Pads pour
 	// un CatalogN de dix-sept.
 	CatalogN int `json:"catalogN"`
+	// EquipmentPads sont tous les socles d'équipement que la carte pose, résolus (EquipmentPadDTO), que le
+	// film les confirme ou non.
+	EquipmentPads []EquipmentPadDTO `json:"equipmentPads,omitempty"`
 }
 
 // MapWeaponPadDTO est UN emplacement allumé : la position du fichier de carte, et le socle
@@ -88,6 +91,34 @@ type MapWeaponPadDTO struct {
 	// Scale est l'échelle locale de l'arme posée dans Forge (trois composantes) ; même origine
 	// et même absence que Forward et Up.
 	Scale *[3]float32 `json:"scale,omitempty"`
+	// EquipClass et EquipGlow : quand un socle d'équipement de la carte (`EquipmentPads`) se tient à cet
+	// emplacement, sa classe résolue ("PowerUp", "Equipment", "Grenade" ; "" pour aucune) et la lueur que son
+	// script de pose choisit (8 chiffres hexadécimaux). EquipGlow absent : aucun socle d'équipement résolu ici.
+	// Posés par l'hôte, jamais lus du film ni remplis par [BuildMapWeaponPads].
+	EquipClass string `json:"equipClass,omitempty"`
+	EquipGlow  string `json:"equipGlow,omitempty"`
+}
+
+// EquipmentPadDTO est un socle d'équipement (équipement, bonus ou distributeur de grenades) de la carte, résolu
+// par l'hôte depuis la carte et la variante de jeu du match : son objet de carte, sa position (axes du jeu,
+// mètres), sa classe finale et son objet, et l'aspect que le script de pose tire de la classe.
+type EquipmentPadDTO struct {
+	Index     int     `json:"index"`
+	ForgeType string  `json:"forgeType"`
+	X         float32 `json:"x"`
+	Y         float32 `json:"y"`
+	Z         float32 `json:"z"`
+	Class     string  `json:"class"`
+	Item      string  `json:"item,omitempty"`
+	Glow      string  `json:"glow"`
+	Container string  `json:"container"`
+	Hologram  string  `json:"hologram"`
+	// ModeApplied : la variante de jeu du match a été lue et ses remplacements appliqués.
+	ModeApplied bool `json:"modeApplied"`
+	// InFilm : un socle allumé de ce match (`Pads`, un socle que le film confirme) se tient à ce socle. Une
+	// ligne de carte dit que l'objet est posé dans la carte, pas que le mode le fait apparaître ; tant que la
+	// bibliothèque ne publie pas si un objet posé existe dans un mode, le socle du film en est la preuve.
+	InFilm bool `json:"inFilm"`
 }
 
 // BuildMapWeaponPads croise les emplacements d'une carte avec les socles d'un match.
