@@ -108,3 +108,32 @@ func TestBuildShots_RejectsAmbiguous(t *testing.T) {
 		t.Errorf("fuite dans la couverture : %+v", cov)
 	}
 }
+
+// TestUnTirTronqueAvecUniteSurUnePisteSortDansLesTirsSansArme : un record de tir dont l'en-tete deborde du paquet
+// ([grammar.FireEvent.Truncated]) mais dont la reference d'unite tient est un tir qui a eu lieu et dont l'instant est lu. Quand
+// l'unite a une piste, il est publie comme les autres tirs de l'unite : une ligne `shots[]`, SANS arme, comptee rattachee par
+// l'unite dans `coverage.shots`. Sans piste pour son unite, il est ecarte et compte comme tout tir sans slot. DECISION ACCEPTEE
+// (revue de c023896 et edb1b3b) : l'effet est voulu, il est fige ici.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ecarter les tirs tronques de buildShots ; leur poser l'arme d'un autre tir.
+func TestUnTirTronqueAvecUniteSurUnePisteSortDansLesTirsSansArme(t *testing.T) {
+	pos := []grammar.BipedPosition{posAt(10, 1_000_000, 1, 1, 90)}
+	tronque := func(slot uint32) grammar.FireEvent {
+		return grammar.FireEvent{TimestampUS: 1_000_000, FilmIndex: -1, Truncated: true,
+			Unit: grammar.UnitRef{Present: true, Slot: slot}}
+	}
+	horloge := replayClock{origin: 1_000_000, step: 100_000}
+
+	shots, _, cov := buildShots(indexBySlot(pos), []grammar.FireEvent{tronque(10)}, horloge, occupantsPlats(map[uint32]int{10: 3}), nouveauViseur(pos, nil, nil))
+	if len(shots) != 1 || shots[0].Slot != 10 || shots[0].Weapon != "" {
+		t.Fatalf("tirs %+v : attendu une ligne du slot 10 sans arme", shots)
+	}
+	if cov.Available != 1 || cov.ByUnit != 1 || !cov.Balanced() {
+		t.Errorf("couverture %+v : attendu 1 tir disponible, rattache par l'unite, bilan juste", cov)
+	}
+
+	shots, _, cov = buildShots(indexBySlot(pos), []grammar.FireEvent{tronque(99)}, horloge, occupantsPlats(map[uint32]int{10: 3}), nouveauViseur(pos, nil, nil))
+	if len(shots) != 0 || cov.NoSlot != 1 || !cov.Balanced() {
+		t.Errorf("unite sans piste : tirs %+v couverture %+v, attendu aucun tir et un tir sans slot", shots, cov)
+	}
+}

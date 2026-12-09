@@ -193,3 +193,47 @@ func TestUnTirDontLEnteteDepasseLePaquetGardeSonInstant(t *testing.T) {
 		t.Errorf("payload d'un octet : %+v, attendu aucun evenement", got)
 	}
 }
+
+// TestUnTirTronqueGardeSonUniteQuandSaReferenceTient : un record dont l'en-tete deborde du paquet garde l'unite qu'il nomme tant
+// que SA reference tient dans le paquet ; si la reference deborde aussi, aucune unite n'est posee. La reference de l'unite est la
+// premiere de l'en-tete : 2 bits de prefixe, 7 de type, 2 de garde et de largeur, puis 9 + 2 bits de corps, soit 22 bits ; le
+// gabarit historique (index brut 0x2AB) donne l'index 170 et la generation 3.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : `if false` a la place de la condition de l'unite ; le retrait de la garde
+// `EndBit <= longueurPayload` (une unite posee sur une reference coupee) ; le retrait de la garde `Present`.
+func TestUnTirTronqueGardeSonUniteQuandSaReferenceTient(t *testing.T) {
+	w := &bitWriter{}
+	writeModalHeader(w, modalHeaderOpts{ref0: true, ref0Wide: true, dExtra: true, tireur: 3, fWeapon: true})
+	complet := append([]byte(nil), w.buf...)
+	lire := func(pay []byte) []FireEvent {
+		var p lecture.Paquet
+		p.Chunk, p.Index, p.TS, p.Payload = 2, 7, 1_234_000, pay
+		p.VueA.Genres = []uint8{TypeTirArme}
+		c := &canalDesTirs{}
+		c.Tete(&p)
+		return c.out
+	}
+	// Trois octets : 24 bits, la reference (22 bits) tient, le reste de l'en-tete non.
+	got := lire(complet[:3])
+	if len(got) != 1 || !got[0].Truncated {
+		t.Fatalf("trois octets : %+v, attendu un tir tronque", got)
+	}
+	if u := got[0].Unit; !u.Present || u.Slot != parentHandleBase+170 || u.Gen != 3 {
+		t.Errorf("reference entiere : unite %+v, attendu slot %d generation 3", u, parentHandleBase+170)
+	}
+	// Deux octets : 16 bits, la reference deborde.
+	got = lire(complet[:2])
+	if len(got) != 1 || !got[0].Truncated {
+		t.Fatalf("deux octets : %+v, attendu un tir tronque", got)
+	}
+	if got[0].Unit.Present {
+		t.Errorf("reference coupee : unite %+v posee, attendu aucune", got[0].Unit)
+	}
+	// Un en-tete sans reference d unite (garde a zero) : aucune unite, meme quand le paquet est assez long pour la tenir.
+	w2 := &bitWriter{}
+	writeModalHeader(w2, modalHeaderOpts{dExtra: true, tireur: 3, fWeapon: true})
+	got = lire(append([]byte(nil), w2.buf[:3]...))
+	if len(got) != 1 || !got[0].Truncated || got[0].Unit.Present {
+		t.Errorf("sans reference d unite : %+v, attendu un tir tronque sans unite", got)
+	}
+}

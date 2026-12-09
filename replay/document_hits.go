@@ -373,6 +373,7 @@ func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, trac
 	msgs := messagesParInstant(in)
 	compterLesTouches(msgs, r, in, armes, bilan, armesBilan)
 	vues := map[cleDeTouche]bool{}
+	categories := categoriesDesTouches(msgs)
 	var hits []Hit
 	for _, m := range msgs {
 		d := m.d
@@ -399,6 +400,7 @@ func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, trac
 		vues[cle] = true
 		cov.Hits++
 		if h, ok := poserUneTouche(d, tireur, res, r, armes, &cov); ok {
+			h.Category = categories[cle]
 			hits = append(hits, h)
 		}
 	}
@@ -432,7 +434,7 @@ func poserUneTouche(d grammar.DegatLu, tireur string, res issueDuDestinataire, r
 		dernier, aTir := armes.dernierTir(tireur, int(d.Joueur), d.TS)
 		id, src := armeDeLaTouche(d.Tag, dernier, aTir)
 		cov.compterLArme(id, src, dernier, aTir)
-		h := Hit{T: t, Shooter: tireur, Victim: victime, Effect: formaterLEffet(d.Tag), Category: nomDeLaCategorieDuDegat(d)}
+		h := Hit{T: t, Shooter: tireur, Victim: victime, Effect: formaterLEffet(d.Tag)}
 		if victime == "" {
 			h.VictimSlot = uint32(d.Victime) + decalageDesSlotsDUnite
 			cov.BotVictims++
