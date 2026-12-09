@@ -28,7 +28,7 @@ const OriginOtherSource Origin = "source-autre-joueur"
 // runOtherSource : temps 3b, voir l en-tete du fichier.
 func (p *pass) runOtherSource() {
 	for _, cd := range p.all {
-		if cd.victim == cd.killer || p.ctx.isBotSide(cd.candidate) {
+		if cd.victim == cd.killer || p.ctx.isBotSide(cd.candidate) || !tagAdmisAuPaquet(cd.tag) {
 			continue
 		}
 		e, parLaFenetre := p.ctx.matchVictim(cd.candidate)

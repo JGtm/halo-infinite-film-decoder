@@ -379,3 +379,9 @@ package killsource
 // cause de chaque kill (`replay.KillCause` : classe de la source, modificateur de rapport de degat), que l APPELANT fournit par
 // `replay.Options.KillCauses` depuis `Result.Kills[].Source` ; aucune source Go de cette couche ne change, et un appelant qui ne fournit
 // rien garde la sortie d avant. Le calque `killCauses` du document porte cette revision (`replay/layers.go`).
+//
+// COMPLEMENT DU 2026-12-09 (restriction des tags faibles ; meme revision, la branche n est pas publiee) : sous 0x10000, la source de la
+// victime au paquet de la ligne du fil (`match_paquet.go`) et le temps 3b (`hybrid_autre.go`) n admettent plus que `0000005f` et les
+// classes ARME et GRENADE du catalogue (`tagAdmisAuPaquet`, un seul point de decision) ; un tag faible DEGAT_GLOBAL ou INCONNU autre
+// que `0000005f` est refuse. Mesure sur 1 462 films : les tags faibles retenus par ces chemins etaient `0000005f` (84 lignes), `0000d627`
+// (13), `0000d57e` (10), `00000027` (2 lignes, 1 film) et `0000b2a5` (1 ligne) ; effet : au plus 3 lignes du parc perdent ce repli.
