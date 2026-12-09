@@ -70,6 +70,7 @@ type restesFilm struct {
 	cuit      *rejeuCuit                           // le rejeu cuit dont le tableau des scores est refait (nil sans RESTES_REJEUX)
 	filEcarte int                                  // kills du fil que l'hote n'aurait pas pu passer (tueur ou victime hors roster)
 	assemble  func(string, Options) ReplayDocument // l'assembleur du balayage, pour refaire un document avec d'autres options
+	score     *ScoreInput                          // l'entree du tableau des scores refaite (nil sans rejeu cuit)
 }
 
 // gesteAvecUnite est un geste lu avec la premiere reference de l'en-tete de son message (l'unite de l'auteur), que le canal de
@@ -209,7 +210,7 @@ func restesDecoder(ctx context.Context, id string, film *source.Film, entry prof
 		return restesFilm{}, fmt.Errorf("balayage refuse : %w", err)
 	}
 	out := restesFilm{id: idCourtDeConcordance(id), build: "(build illisible)", in: s.in,
-		film: film, fc: fc, entry: entry, cuit: cuit, assemble: s.assembler}
+		film: film, fc: fc, entry: entry, cuit: cuit, assemble: s.assembler, score: opt.Score}
 	if reg, ok := grammar.FilmRegistryChunk(film); ok {
 		if ident, err := grammar.ReadFilmIdentity(reg); err == nil && ident.Build != "" {
 			out.build = ident.Build

@@ -303,13 +303,14 @@ func sondePlaces(f restesFilm) string {
 // sondeCorps : points 3 et 6.
 func sondeCorps(f restesFilm) string {
 	doc := &f.doc
+	diagScore := f.diagnosticDuScore()
 	var b strings.Builder
 	cov := (*EndCauseCoverage)(nil)
 	if doc.Coverage != nil && doc.Coverage.Tracks != nil {
 		cov = doc.Coverage.Tracks.EndCauses
 	}
 	if cov == nil || !cov.DeathsRead {
-		return fmt.Sprintf("film %s (%s) corps : tableau des scores absent (RESTES_REJEUX ?)", f.id, f.build)
+		return fmt.Sprintf("film %s (%s) corps : tableau des scores absent ; %s", f.id, f.build, diagScore)
 	}
 	fmt.Fprintf(&b, "film %s (%s) corps : refait killed %d died %d left %d roundEnd %d filmEnd %d unknown %d (sans ligne %d) deathsWithoutLife %d",
 		f.id, f.build, cov.Killed, cov.Died, cov.Left, cov.RoundEnd, cov.FilmEnd, cov.Unknown, cov.UnknownNoCounter, cov.DeathsWithoutLife)
@@ -420,7 +421,7 @@ func sondeVictimesBis(f restesFilm) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "film %s (%s) victimes-bis :", f.id, f.build)
 	if doc.Coverage == nil || doc.Coverage.Eliminations == nil {
-		return b.String() + " aucun calque d'eliminations (RESTES_REJEUX ?)"
+		return b.String() + " aucun calque d'eliminations ; " + f.diagnosticDuScore()
 	}
 	e := doc.Coverage.Eliminations
 	fmt.Fprintf(&b, " eliminations %d avec victime %d (fil %d) ambigues %d ambigues au fil %d fil lu=%v ; kills du fil decodes %d, passes a l'hote %d, ecartes %d",
@@ -518,4 +519,25 @@ func sommeDePortage(ivs []IntervalleDePort) int64 {
 		}
 	}
 	return total
+}
+
+// diagnosticDuScore dit ce que la sonde a fourni comme tableau des scores et ce que le document en a fait : sans lui, une
+// ligne « tableau absent » ne dit pas si le rejeu cuit manquait, s'il etait vide ou si le pont n'a nomme aucun joueur.
+func (f restesFilm) diagnosticDuScore() string {
+	if f.cuit == nil {
+		return "aucun rejeu cuit lu (RESTES_REJEUX absente ou fichier manquant)"
+	}
+	if f.score == nil {
+		return "rejeu cuit lu sans scoreTimeline : aucune entree de score refaite"
+	}
+	joueurs := 0
+	if f.doc.ScoreTimeline != nil {
+		joueurs = len(f.doc.ScoreTimeline.Players)
+	}
+	cov := "absente"
+	if f.doc.Coverage != nil && f.doc.Coverage.Score != nil {
+		cov = fmt.Sprintf("%+v", *f.doc.Coverage.Score)
+	}
+	return fmt.Sprintf("entree refaite : %d enregistrements, %d lignes, %d camps, cible %d, scores d'equipe=%v ; joueurs publies %d ; couverture du score %s",
+		len(f.score.Records), len(f.score.Lines), len(f.score.TeamByXUID), f.score.TargetScore, f.score.TeamScores != nil, joueurs, cov)
 }
