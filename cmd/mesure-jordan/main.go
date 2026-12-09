@@ -107,7 +107,21 @@ func main() {
 	catalogue := flag.String("catalogue", "", "catalogue des bornes de carte")
 	sortie := flag.String("sortie", "", "dossier des TSV produits")
 	plafond := flag.Int64("plafond-go", 6, "tas maximal en Go apres un film")
+	liste := flag.String("liste", "", "fichier des arguments, un par ligne (en plus des arguments de la ligne de commande)")
 	flag.Parse()
+	args := flag.Args()
+	if *liste != "" {
+		octets, err := os.ReadFile(*liste)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "liste :", err)
+			os.Exit(1)
+		}
+		for _, l := range strings.Split(string(octets), "\n") {
+			if l = strings.TrimSpace(l); l != "" {
+				args = append(args, l)
+			}
+		}
+	}
 	debug.SetMemoryLimit(*plafond << 30)
 	cat, err := decfilm.LoadMapQuantCatalog(*catalogue)
 	if err != nil {
@@ -119,7 +133,7 @@ func main() {
 		os.Exit(1)
 	}
 	echecs := 0
-	for i, arg := range flag.Args() {
+	for i, arg := range args {
 		err := mesurer(*racine, *sortie, arg, cat)
 		runtime.GC()
 		var ms runtime.MemStats
@@ -128,12 +142,12 @@ func main() {
 			echecs++
 			fmt.Fprintln(os.Stderr, "ECHEC", err)
 		} else {
-			fmt.Fprintf(os.Stderr, "fait %d/%d %s tas=%d Mo\n", i+1, len(flag.Args()), arg[:8], ms.HeapAlloc>>20)
+			fmt.Fprintf(os.Stderr, "fait %d/%d %s tas=%d Mo\n", i+1, len(args), arg[:8], ms.HeapAlloc>>20)
 		}
 		if int64(ms.Sys) > *plafond<<30 {
 			fmt.Fprintln(os.Stderr, "ARRET : memoire du processus au-dessus du plafond")
 			os.Exit(3)
 		}
 	}
-	fmt.Printf("films %d, en echec %d\n", len(flag.Args()), echecs)
+	fmt.Printf("films %d, en echec %d\n", len(args), echecs)
 }
