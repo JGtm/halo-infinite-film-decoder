@@ -216,6 +216,7 @@ func (a *assemblage) poserLesMunitions() {
 		publishedSlots(a.doc.Tracks), axeDeFrames{a.origin, a.step, a.doc.FrameCount})
 	a.doc.AmmoReads = reads
 	a.doc.Coverage.AmmoReads = &cov
+	markChargedShots(a.doc.Shots, reads, a.origin)
 	slog.InfoContext(a.ctx, "replay: carried ammo", "lues", cov.Read, "vides", cov.Empty, "avantOrigine", cov.BeforeOrigin,
 		"apresFin", cov.AfterEnd, "sansPiste", cov.NoTrack, "inchangees", cov.Unchanged,
 		"imagesCles", cov.FromKeyframe, "delta", cov.FromDelta, "canalDeltaRefuse", cov.DeltaRefused)

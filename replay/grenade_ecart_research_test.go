@@ -178,7 +178,7 @@ func grenEcartCas2(doc ReplayDocument, l *grenEcartLectures) []grenEcartCas {
 		if _, known := g.Rank(); !known {
 			continue
 		}
-		gr, _, ok := locateThrow(g, births, tracks, owner)
+		gr, _, ok := locateThrow(g, births, projectileBirthsByHandle(l.proj), tracks, owner)
 		if !ok {
 			continue
 		}

@@ -27,6 +27,7 @@ import (
 	"sort"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
@@ -49,6 +50,8 @@ type clotureParMort struct {
 	tableau map[uint64]presenceAPI
 	// calageInconnu : le fil porte des morts mais le calage n est pas resolu, aucune ne se place.
 	calageInconnu bool
+	// unites : les creations de corps et les tirs par unite (lives_unites.go) ; zero, aucun tir ne prolonge.
+	unites unitesDesTirs
 }
 
 // nouvelleClotureParMort pose les morts du fil sur l'horloge du film. `calage` est celui du
@@ -97,7 +100,36 @@ func (c clotureParMort) fin(l lifeSpan, derniere int) (int, motifFin) {
 	if f, ok := c.finParMort(l, derniere); ok {
 		return f, finParMort
 	}
-	return c.finParPresence(l, derniere)
+	f, motif := c.finParPresence(l, derniere)
+	if f > derniere {
+		return f, motif
+	}
+	if ft, ok := c.finParTir(l, derniere); ok {
+		return ft, finParTir
+	}
+	return f, motif
+}
+
+// finParTir rend la frame du dernier tir du corps de la vie `l` apres son dernier point `derniere`, et vrai. La
+// marge est celle de la mort ecrite : dans le film, et dans une frame anterieure a l ouverture de la vie suivante
+// du joueur ou du slot. Aucune position n est posee entre le dernier point et ce tir.
+func (c clotureParMort) finParTir(l lifeSpan, derniere int) (int, bool) {
+	suivante := c.ouvertureSuivante(l)
+	t, ok := c.unites.dernierTirDuCorps(l, suivante)
+	if !ok || t < c.origin {
+		return derniere, false
+	}
+	f := int((t - c.origin) / c.step)
+	if f <= derniere || f >= c.frames || f >= c.frameDe(suivante) {
+		return derniere, false
+	}
+	return f, true
+}
+
+// avecLesTirs rend la cloture qui connait les creations de corps et les tirs par unite.
+func (c clotureParMort) avecLesTirs(creations []grammar.BipedCreation, tirs []FireEventRef) clotureParMort {
+	c.unites = nouvellesUnitesDesTirs(creations, tirs)
+	return c
 }
 
 // finParMort rend la frame de la mort ecrite qui clot la vie `l` apres son dernier point `derniere`,

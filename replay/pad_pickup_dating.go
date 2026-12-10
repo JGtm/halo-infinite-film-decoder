@@ -235,6 +235,36 @@ func (d *datationDesSocles) poser(i, c int) {
 	}
 }
 
+// daterLesCandidats date les occupations achevées des candidats de socle (`PadCandidatePicks`, `Pad`
+// indexant `cands`) par les deux mêmes phases, APRÈS la datation des socles, sur les ramassages natifs que
+// celle-ci a laissés libres. Un lecteur qui connaît la carte promeut les candidats qu'elle confirme en
+// socles et leur rattache ces lignes ; non datées, il laissait dessinée l'arme prise d'un socle promu
+// jusqu'à la fermeture de sa fenêtre.
+//
+// Les socles passent d'abord et gardent la priorité : un ramassage natif qui a daté une occupation de socle
+// n'est jamais offert à un candidat (un ramassage date au plus une occupation), et un candidat ne rend jamais
+// ambiguë la fenêtre d'un socle ; la datation des socles et `coverage.padDating` sont donc ce qu'ils étaient.
+// Elle se fait à la cuisson parce que les champs en microsecondes que la datation compare ne se publient pas.
+// Modifie `picks` en place et rend les compteurs propres aux candidats (journalisés, pas publiés).
+func (d *datationDesSocles) daterLesCandidats(cands []WeaponPad, picks []PadPickup, localiser localiserRamasseur) PadDatingStats {
+	if len(picks) == 0 {
+		return PadDatingStats{}
+	}
+	pris := map[int]bool{}
+	for _, c := range d.retenu {
+		if c >= 0 {
+			pris[c] = true
+		}
+	}
+	libres := make([]Pickup, 0, len(d.pickups))
+	for j, p := range d.pickups {
+		if !pris[j] {
+			libres = append(libres, p)
+		}
+	}
+	return lireLesOccupations(cands, picks, libres).trancherParLeCycle(localiser)
+}
+
 // candidatNonDate : la valeur retenue pour une occupation qui ne sera pas datée.
 const candidatNonDate = -1
 

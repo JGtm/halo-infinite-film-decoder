@@ -95,6 +95,7 @@ func BuildFromPositions(ctx context.Context, matchID, titleSlug string, pos []gr
 	a.poserLesRegles()
 	a.poserGrappinEtPoses()
 	a.poserPrisesEtSocles()
+	a.poserGrappinsSurObjet() // après les ramassages et les objets arme : une traction finit au ramassage
 	a.poserArmesAuSolEtVehicules()
 	a.poserLesProjectilesColles()
 	a.poserLesProjectilesCrees()
@@ -260,16 +261,9 @@ func (a *assemblage) passerLaPorte() {
 func fireRefs(fire []grammar.FireEvent) []FireEventRef {
 	out := make([]FireEventRef, len(fire))
 	for i, e := range fire {
-		out[i] = FireEventRef{FilmIndex: e.FilmIndex, TimestampUS: e.TimestampUS}
+		out[i] = FireEventRef{FilmIndex: e.FilmIndex, TimestampUS: e.TimestampUS, Unit: e.Unit}
 	}
 	return out
-}
-
-// keepShotsOfPublishedTracks écarte les tirs dont le slot n'a pas de trajectoire publiée
-// (track trop courte) : le client n'aurait rien à quoi les rattacher.
-func keepShotsOfPublishedTracks(shots []Shot, tracks []Track) []Shot {
-	return keepOfPublishedTracks(shots, tracks,
-		func(s Shot, published map[uint32]bool) bool { return published[s.Slot] })
 }
 
 // frameSpan renvoie le nombre de frames couvrant tout le film (dernier index + 1).

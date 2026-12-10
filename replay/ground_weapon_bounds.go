@@ -216,6 +216,32 @@ func gwPickupRefPos(
 	return [3]float32{p.X, p.Y, p.Z}, true
 }
 
+// gwRestUntil rend le premier échantillon de la piste de vie d'un objet `spawned` quand cette piste
+// commence plus de gwPickupTrackTolUS après le record de création, 0 sinon. Le record de création porte la
+// position de l'objet (le socle) ; la piste de vie est le mouvement répliqué, et un objet au repos n'en
+// réplique aucun. Une piste qui commence plus tard dit donc que l'objet est resté à sa position de création
+// jusque-là : l'arme de socle qu'une grenade déloge de son socle (un fusil à choc créé sur son socle au
+// début du match, bougé à 75 s). Sans cela, la dernière position de l'objet déplacé se dessinait dès sa
+// création et son socle paraissait vide. Un objet `dropped` ne se repose jamais d'abord (il tombe de son lâcheur).
+func gwRestUntil(class string, t0 uint64, life types.ProjectileTrack, moved bool) uint64 {
+	if !moved || class == gwClassDropped || len(life.Pts) == 0 {
+		return 0
+	}
+	if first := life.Pts[0].TimestampUS; first > t0+gwPickupTrackTolUS {
+		return first
+	}
+	return 0
+}
+
+// gwRestLastOnPad est le dernier instant où un objet reposé est prouvé sur son socle : un pas de frame
+// avant son premier mouvement (gwRestUntil), jamais avant sa création.
+func gwRestLastOnPad(t0, restUntil, step uint64) uint64 {
+	if restUntil > t0+step {
+		return restUntil - step
+	}
+	return t0
+}
+
 // naissanceDObjet est une creation d'objet du monde vue par le bornage des vies de cle : sa date,
 // sa generation, et ce qui PROUVE qu'elle est un objet reel (RB2-3, lot J5.4, 2026-09-27).
 type naissanceDObjet struct {

@@ -10,7 +10,9 @@ package replay
 // Voir `build.go` pour l ordre des passes et ce qu il protege.
 
 import (
+	"cmp"
 	"log/slog"
+	"slices"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
 )
@@ -52,6 +54,27 @@ func (a *assemblage) poserGrappinEtPoses() {
 		replayClock{origin: a.origin, step: a.step, frames: a.doc.FrameCount, fb: a.opt.Fallbacks,
 			families: a.opt.Labels.EquipmentFamilies})
 	logPlacementCoverage(a.ctx, a.doc.Coverage.Placements)
+}
+
+// poserGrappinsSurObjet ajoute les tractions d'OBJET à `grappleLines` (grapple_items.go). Après les
+// ramassages et les socles : une traction finit au ramassage du porteur, et son objet est l'un des
+// objets arme du film.
+func (a *assemblage) poserGrappinsSurObjet() {
+	cov := a.doc.Coverage.Grapple
+	if a.opt.MapQuant == nil || cov == nil {
+		return // même porte que les tractions vers un point (poserGrappinEtPoses)
+	}
+	items := buildItemGrappleLines(a.opt.GrappleReads, a.gwObjs, a.doc.Pickups, a.origin, a.step, a.doc.Tracks, cov)
+	if len(items) == 0 {
+		return
+	}
+	a.doc.GrappleLines = append(a.doc.GrappleLines, items...)
+	slices.SortStableFunc(a.doc.GrappleLines, func(x, y GrappleLine) int {
+		return cmp.Or(cmp.Compare(x.T0, y.T0), cmp.Compare(x.Slot, y.Slot))
+	})
+	slog.InfoContext(a.ctx, "replay: grapple item pulls",
+		"tirs", cov.ItemFires, "accroches", cov.ItemAttaches, "tractions", cov.ItemPulls,
+		"sansObjet", cov.ItemUnresolved, "sansRamassage", cov.ItemNoPickup)
 }
 
 // poserPrisesEtSocles publie les prises et lachers d arme, les ramassages natifs, les socles,
@@ -106,6 +129,14 @@ func (a *assemblage) poserPrisesEtSocles() {
 		"occupations", padDating.Occupations, "datees", padDating.Dated, "nommees", padDating.Named,
 		"premieresDuCycle", padDating.FirstOfCycle,
 		"ambigues", padDating.Ambiguous, "nonCouvertes", padDating.Uncovered)
+	// Les occupations des candidats de socle, datées après celles des socles sur les ramassages que
+	// celles-ci ont laissés libres (pad_pickup_dating.go, daterLesCandidats).
+	candDating := datation.daterLesCandidats(a.doc.PadCandidates, a.doc.PadCandidatePicks, localiserParLeCanalNatif(judge.positionDe))
+	a.opt.Fallbacks.DeclencheN(fallback.NomPriseDeSoclePremiereDuCycle, candDating.FirstOfCycle)
+	slog.InfoContext(a.ctx, "replay: dating of pad candidate occupations",
+		"occupations", candDating.Occupations, "datees", candDating.Dated, "nommees", candDating.Named,
+		"premieresDuCycle", candDating.FirstOfCycle,
+		"ambigues", candDating.Ambiguous, "nonCouvertes", candDating.Uncovered)
 }
 
 // releverLesSocles releve les socles d arme hors de l emprise jouee au lieu ou leurs armes sont prises
@@ -156,8 +187,15 @@ func (a *assemblage) poserArmesAuSolEtVehicules() {
 	// `slotFor` n'a rien a poser sur la carte). Elle exige les episodes d'occupation ET les
 	// trajectoires de vehicule : elle vient donc APRES `attachVehicles`, et elle met a jour la
 	// couverture des tirs deja publiee — cf. vehicle_shots.go.
-	attachVehicleShots(a.ctx, &a.doc, a.shotOrphans, a.reg,
+	restants := attachVehicleShots(a.ctx, &a.doc, a.shotOrphans, a.reg,
 		replayClock{origin: a.origin, step: a.step, frames: a.doc.FrameCount, fb: a.opt.Fallbacks})
+	// TOUT ENREGISTREMENT DE TIR EST UN TIR : ce qu'aucune des deux portes n'a placé se place ici avec
+	// la meilleure source restante (shots_remplissage.go), avant que le lien tir -> projectile lise les
+	// index de `doc.Shots`.
+	remplirLesTirs(a.ctx, &a.doc, restants, remplissage{
+		tracks: a.pistes(), occ: a.reg.Occupants(), vies: a.reg.Vies(), creations: a.opt.BipedCreations,
+		pose: poseurDeTirs{origin: a.origin, step: a.step, frames: a.doc.FrameCount, viseur: a.shotOrphans.viseur},
+	})
 	// LA COUVERTURE DES VISEES EST PARTAGEE ENTRE LES DEUX PORTES : le viseur la tient a jour,
 	// et les tirs poses en vehicule y entrent comme ceux poses a pied.
 	a.shotCov.Aim = a.shotOrphans.viseur.cov

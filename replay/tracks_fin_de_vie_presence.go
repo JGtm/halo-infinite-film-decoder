@@ -56,6 +56,8 @@ const (
 	finSansTableau
 	// finMortManquante : l API compte plus de morts que le film n en ecrit.
 	finMortManquante
+	// finParTir : un tir du corps de la vie, apres son dernier point, prouve la vie jusqu a lui.
+	finParTir
 )
 
 // compter verse au compteur de replis le motif d une fin laissee au dernier point faute de pouvoir
@@ -66,7 +68,7 @@ func (m motifFin) compter(fb *fallback.Compteur) {
 		fb.Declenche(fallback.NomFinDeVieSansTableauAPI)
 	case finMortManquante:
 		fb.Declenche(fallback.NomFinDeVieMortManquante)
-	case finAuDernierPoint, finParMort, finParPresence:
+	case finAuDernierPoint, finParMort, finParPresence, finParTir:
 	}
 }
 

@@ -47,6 +47,8 @@ func rangerLaVueA(p *lecture.Paquet, a *FluxVueA) {
 	p.VueA.Tirs = append(p.VueA.Tirs[:0], a.Tirs...)
 	p.VueA.Repliques = append(p.VueA.Repliques[:0], a.Repliques...)
 	p.VueA.Annonces = append(p.VueA.Annonces[:0], a.Annonces...)
+	p.VueA.Pings = append(p.VueA.Pings[:0], a.Pings...)
+	p.VueA.Evenements = append(p.VueA.Evenements[:0], a.Evenements...)
 	p.VueA.PremierPresume = uint16(a.PremierPresume) //nolint:gosec // rang dans la vue A d un payload
 }
 
@@ -111,6 +113,7 @@ func distribuerLesTetes(fc *FilmContext, canaux []CanalDesTetes) int {
 	var p lecture.Paquet
 	bal, g := fc.profilDeLaVueA(), fc.grammaireDeLaVueA()
 	g.repliques = veutLesRepliques(canaux)
+	g.pings = veutLesPings(canaux)
 	lus := 0
 	for _, num := range fc.ChunkNumbers() {
 		data, pks, ok := fc.ChunkAt(num)

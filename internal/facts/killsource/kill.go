@@ -147,7 +147,8 @@ const (
 // dit ce que la ligne AFFIRME, la voie dit avec quelle precision.
 type Origin string
 
-// Les CINQ origines d appariement. Les troisieme et quatrieme sont les deux populations de bot,
+// Les CINQ origines d appariement, plus [OriginOtherSource] (hybrid_autre.go) : la source d un tiers, au
+// paquet de la ligne du fil. Les troisieme et quatrieme sont les deux populations de bot,
 // et elles sont SYMETRIQUES : le feed porte le kill sans la mort, ou la mort sans le kill. La
 // cinquieme ne qualifie PAS un [Kill] : c est celle des morts que personne ne revendique.
 const (
@@ -337,6 +338,11 @@ type Result struct {
 	Stats Stats
 	// Roster : les noms retenus, bots compris, et la bijection indice -> joueur.
 	Roster Roster
+	// FeedXUIDs : le xuid que le fil des morts porte pour chaque gamertag qu il nomme, tueurs compris. Un
+	// joueur qui tue sans mourir et que la table du film ne nomme pas (arrive en cours de match) n est
+	// nomme nulle part ailleurs : sans cette carte, un consommateur qui joint les kills par xuid perd la
+	// ligne de ce tueur.
+	FeedXUIDs map[string]uint64
 	// Calibration : la calibration map-dependante retenue, sous forme lisible. Aucune valeur
 	// n est a fournir a la main : les quatre films de reference rendent quatre couples
 	// DISTINCTS (RE_LOG 7ter.40).
@@ -405,6 +411,9 @@ type Stats struct {
 	// feed, l un les explique par un tueur bot, l autre par la victime elle-meme. Un ecart
 	// entre la somme des deux `Published` et la population dit ce qui reste inexplique.
 	Unclaimed PathStats
+	// OtherSource : les morts dont l etat de mort nomme un TIERS comme source alors que le fil en credite
+	// un autre (hybrid_autre.go).
+	OtherSource PathStats
 	// Redundant : candidats du scan portant la MEME position qu un enregistrement de la marche.
 	// Ce sont les memes objets lus deux fois : 346 sur la serie de reference.
 	Redundant int

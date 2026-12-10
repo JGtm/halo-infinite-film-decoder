@@ -135,6 +135,10 @@ type BridgeHealth struct {
 	// n'a pas été construit ou n'a apparié AUCUNE mort (`OwnerReport.DeathOffsetMatches == 0`,
 	// cf. buildCoverage) — le calage n'existe alors pas, ce n'est pas une valeur.
 	DeathOffsetMs *int64 `json:"deathOffsetMs,omitempty"`
+	// LivesCutContradicted : coupures de vie sur un trou de réplication que le tir du même corps (slot et génération)
+	// contredit ; le trou est resté une lacune de la même vie. Zéro, donc absent, sur un film dont les générations de
+	// corps ne varient pas.
+	LivesCutContradicted int `json:"livesCutContradicted,omitempty"`
 	// ClosedByShot : entrées ajoutées par la fermeture A (le corps disponible).
 	ClosedByShot int `json:"closedByShot"`
 	// ClosedByRespawn : entrées ajoutées par la fermeture B (la réapparition).

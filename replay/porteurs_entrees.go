@@ -73,6 +73,20 @@ func GardesDeLaVariante(variante string) GardesDesPorteurs {
 	}
 }
 
+// GardesDuMode rend les gardes de calque d une variante d apres le mode que le match DECLARE ([objectives.DeclareMode] :
+// sa GameVariantCategory, ou les options de la variante de son film), et non d apres le mot-cle de son nom
+// ([GardesDeLaVariante]). C est un AJOUT : le sync et la cuisson de ce module gardent [GardesDeLaVariante], et le mode
+// declare ne decide pas du verdict du film de drapeau (ce sont les scripts du film, [EntreeDuDrapeauAvecScripts]) ;
+// l hote qui connait le mode declare s en sert pour ne payer que les lectures de calque utiles.
+func GardesDuMode(m objectives.DeclaredMode) GardesDesPorteurs {
+	return GardesDesPorteurs{
+		Drapeau: m.Family == objectives.ObjectiveTypeFlag,
+		Crane:   m.Family == objectives.ObjectiveTypeSkull,
+		Bombe:   m.Family == objectives.ObjectiveTypeBomb,
+		VIP:     m.Family == objectives.ObjectiveTypeVip,
+	}
+}
+
 // EntreeDuDrapeau assemble ce que le calque du DRAPEAU VIVANT lit dans le film : les
 // enregistrements d'entite (evenements nommes et progressions du compteur de morts) et les BURSTS
 // DE CAPTURE — sans eux le discriminant de mode ne tient pas (la table d'emplacements du drapeau,

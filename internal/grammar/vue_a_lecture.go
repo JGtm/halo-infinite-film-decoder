@@ -103,6 +103,11 @@ type FluxVueA struct {
 	// quand un lecteur est inscrit ([canalDeRepliques]).
 	Repliques []lecture.MessageDeReplique
 	Annonces  []lecture.MessageDAnnonce
+	// Pings : les messages `PlayerCalloutRequest` (genre 120) lus, dans l ordre ([messageAppelDeJoueur]) ;
+	// Evenements : les evenements de jeu (genre 82) qui portent un ping. Ranges seulement quand un lecteur est
+	// inscrit ([canalDePings]).
+	Pings      []lecture.MessagePlayerCallout
+	Evenements []lecture.EvenementCourt
 }
 
 // refDeMessage est une reference d entite d un message de vue A : sa porte, son index et sa
@@ -164,7 +169,7 @@ func lireLaVueA(pay []byte, debut int, bal ProfilDeBalayage, g grammaireDeLaVueA
 // lire a la position `debut` : kill, fil, poussee ou detonation/impact selon le genre. Extraite de
 // [lireLaVueA] (lot detonations, 2026-10-22) pour tenir sa complexite sous le seuil du depot — un
 // cas par genre collecte, jamais une decision.
-func recueillirLeMessage(br *Lecteur, out *FluxVueA, genre, debut int) {
+func recueillirLeMessage(br *Lecteur, out *FluxVueA, genre, debut int) { //nolint:gocyclo // un cas par genre de message collecté, jamais une décision (déjà extraite de lireLaVueA) ; une extraction de plus changerait l empreinte de la couche grammar
 	if recueillirUnDialogue(br, out, genre, debut) {
 		return
 	}
@@ -175,6 +180,12 @@ func recueillirLeMessage(br *Lecteur, out *FluxVueA, genre, debut int) {
 		e := br.evenementLu
 		e.Debut = uint32(debut) //nolint:gosec // position dans un payload
 		out.Jeu = append(out.Jeu, e)
+		if br.vueA.pings && evenementDePing(br.evenementCourtLu) {
+			out.Evenements = append(out.Evenements, br.evenementCourtLu)
+		}
+	}
+	if genre == GenreAppelDeJoueur && br.vueA.pings {
+		out.Pings = append(out.Pings, messageAppelDeJoueur(br, debut))
 	}
 	switch {
 	case genre == GenreJoueurTue:

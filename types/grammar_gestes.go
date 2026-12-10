@@ -32,6 +32,11 @@ type GestureRead struct {
 	Player int8
 	// Kind est le geste engagé.
 	Kind GestureKind
+	// Unit est l unité (première référence de l en-tête du message) dont le corps fait le geste : la même référence que
+	// l unité d un message de dégât, qui se rattache à une piste par son slot. Vaut zéro, et HasUnit est faux, quand
+	// l en-tête ne porte pas de première référence.
+	Unit    uint16
+	HasUnit bool
 }
 
 // GestureCounts est le compte des messages d'un geste : ceux que le canal rend, et les copies qu'il retire.

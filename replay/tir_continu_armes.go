@@ -54,19 +54,30 @@ type continuousWeapon struct {
 	rate0 float64
 	// ramp : la duree de la montee, en secondes (« acceleration time » du barillet).
 	ramp float64
+	// decel : la duree de la retombee du regime quand la gachette est lachee, en secondes (« deceleration time » du barillet, +0x18) ;
+	// zero quand la cadence est constante. Le regime atteint se garde d une rafale a la suivante et retombe pendant cette duree
+	// (tir_continu_cadence.go).
+	decel float64
+	// barillets : le nombre de barillets que `rate` et `rate0` somment ; zero vaut un. La periode entre deux coups se compte par barillet.
+	barillets int
 }
 
 // continuousWeaponsByTag : les armes a tir continu, par tag `weap` (cf. l en-tete).
+//
+// LA RETOMBEE (`decel`) ET LE NOMBRE DE BARILLETS ont ete lus le 2026-12-09 dans les memes tags `weap` de l installation, en lecture
+// seule, par un instrument hors depot (element de barillet : cadence min et max a +0x04 et +0x08, acceleration a +0x10, deceleration a
+// +0x18) : seules les valeurs sont ici, aucun fichier du jeu. Wasp (acceleration et retombee 2 s) et Falcon (1,25 s et 2 s) ont une
+// cadence constante : leur montee ne change rien, la table ne la porte pas.
 var continuousWeaponsByTag = map[uint32]continuousWeapon{
-	0x00015435: {rate: 7.5},                     // Ghost : 2 barillets x 3,75/s
-	0x0000aa68: {rate: 8},                       // canons de la Banshee : 2 x 4,0/s
-	0xb40e9618: {rate: 4},                       // canons du Chopper : 2 x 2,0/s
-	0xd3c407ed: {rate: 10},                      // LMG du Wasp : 10/s (acceleration 2 s, min = max)
-	0x0c6fd911: {rate: 18, rate0: 5, ramp: 1.6}, // LAAG du Warthog : 5 -> 18/s en 1,6 s
-	0xe2066f44: {rate: 13},                      // LMG de la tourelle du Falcon : 13/s
-	0x00015cd3: {rate: 13},                      // mitrailleuse du collier du Scorpion : 13/s
-	0x001b33e8: {rate: 12, rate0: 6, ramp: 0.4}, // tourelle plasma du Wraith : 6 -> 12/s en 0,4 s
-	0xa0955e9e: {rate: 60},                      // Rayon de Sentinelle (a pied) : 60/s
+	0x00015435: {rate: 7.5, barillets: 2},                   // Ghost : 2 barillets x 3,75/s
+	0x0000aa68: {rate: 8, barillets: 2},                     // canons de la Banshee : 2 x 4,0/s
+	0xb40e9618: {rate: 4, barillets: 2},                     // canons du Chopper : 2 x 2,0/s
+	0xd3c407ed: {rate: 10},                                  // LMG du Wasp : 10/s (acceleration 2 s, min = max)
+	0x0c6fd911: {rate: 18, rate0: 5, ramp: 1.6, decel: 1.1}, // LAAG du Warthog : 5 -> 18/s en 1,6 s, retombee 1,1 s
+	0xe2066f44: {rate: 13},                                  // LMG de la tourelle du Falcon : 13/s
+	0x00015cd3: {rate: 13},                                  // mitrailleuse du collier du Scorpion : 13/s
+	0x001b33e8: {rate: 12, rate0: 6, ramp: 0.4, decel: 0.5}, // tourelle plasma du Wraith : 6 -> 12/s en 0,4 s, retombee 0,5 s
+	0xa0955e9e: {rate: 60},                                  // Rayon de Sentinelle (a pied) : 60/s
 }
 
 // continuousWeaponByChassis : l arme a tir continu que le chassis (ou la piece montee) DECLARE

@@ -28,7 +28,7 @@ package replay
 // Clés de famille du manifeste dupliquées 4 fois ou plus dans le paquet (corpus de
 // test compris) : golangci-lint (goconst, min-occurrences: 4) exige une constante
 // nommée plutôt que le littéral répété. Les autres membres des mêmes maps
-// (grenade_plasma, grenade_dynamo, grenade_spike, repulsor) restent en littéral :
+// (grenade_dynamo) reste en littéral :
 // sous le seuil, aucune obligation.
 //
 // LES QUATRE CLÉS DU BILAN (mur, capteur, les deux bonus) ONT UNE COPIE JUMELLE dans
@@ -50,6 +50,9 @@ const (
 	// Ajoutée le 2026-10-29 (plan D2, item 2.8) : la liste du bilan, copiée dans ce paquet, lui fait
 	// franchir le seuil de goconst.
 	usageFamilyRepairField = "repair_field"
+	// Les deux familles de grenade que la table des rangs et celle des familles de grenade nomment toutes deux.
+	usageFamilyGrenadePlasma = "grenade_plasma"
+	usageFamilyGrenadeSpike  = "grenade_spike"
 )
 
 // UsageFamilyWallKey — LA clé de famille du mur de protection, exportée pour les
@@ -65,8 +68,8 @@ const UsageFamilyWallKey = usageFamilyWall
 // équipements), et un « déploiement » de grenade est un LANCER, déjà compté par
 // `grenades_thrown` — le compter deux fois ferait deux colonnes d'un même geste.
 var usageGrenadeFamilies = map[string]bool{
-	usageFamilyGrenadeFrag: true, "grenade_plasma": true, "grenade_dynamo": true,
-	"grenade_spike": true,
+	usageFamilyGrenadeFrag: true, usageFamilyGrenadePlasma: true, "grenade_dynamo": true,
+	usageFamilyGrenadeSpike: true,
 }
 
 // usageCarriedCapacityFamilies — les capacités qui agissent SUR LEUR PORTEUR :

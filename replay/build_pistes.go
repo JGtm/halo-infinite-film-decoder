@@ -63,7 +63,8 @@ func (a *assemblage) poserLesPistes() {
 	a.trackCov = poserLesTraces(a.ctx, &a.doc, a.sorted, decoupeDesTraces{
 		origin: a.origin, step: a.step, minPoints: a.opt.minPoints(), scoped: a.opt.Scoped,
 		vies: a.reg.Vies(), fb: a.opt.Fallbacks, sansPleineCadence: a.opt.documentInterne, viseesSeules: a.opt.Vehicles.Aims,
-		fin: nouvelleClotureParMort(a.opt.Deaths, a.reg.CalageSiConnu(), a.reg.Vies(), a.opt.Participants, a.horloge()),
+		fin: nouvelleClotureParMort(a.opt.Deaths, a.reg.CalageSiConnu(), a.reg.Vies(), a.opt.Participants, a.horloge()).
+			avecLesTirs(a.opt.BipedCreations, refs),
 	})
 	// CE QUE LA PORTE DES POSITIONS A ECARTE se publie avec la couverture des traces : un point
 	// ecarte est un point que le seuil de publication n a jamais vu (cf. positions_porte.go).
@@ -218,10 +219,12 @@ func (a *assemblage) poserTirsProjectilesEtGrenades() {
 	viseur := nouveauViseur(a.sorted, a.opt.Vehicles.Aims, a.opt.Fallbacks)
 	shots, orphelins, a.shotCov = buildShots(a.pistes(), fire, a.horloge(), a.reg.Occupants(), viseur)
 	a.shotOrphans = orphelinsDesTirs{tirs: orphelins, viseur: viseur}
-	a.doc.Shots = keepShotsOfPublishedTracks(shots, a.doc.Tracks)
-	a.shotCov.Unpublished = countUnpublished(len(shots), len(a.doc.Shots))
+	// Un tir dont le slot n'a aucune piste publiée est GARDÉ (il était écarté sous `unpublished`) : le
+	// remplissage le compte sous `position.noTrack`. Pas d'avertissement de perte ici : `noSlot` et
+	// `outOfWindow` sont des orphelins que la porte du véhicule et le remplissage placent encore
+	// (build_calques.go), jamais des pertes.
+	a.doc.Shots = shots
 	a.shotCov.Attached = len(a.doc.Shots)
-	a.shotCov.warnIfLossy(a.ctx, "tirs")
 
 	// LES DOTATIONS DE NAISSANCE (schéma 69, lot M3.2) rejoignent les relevés d'image-clé : elles
 	// sont le premier relevé PASSÉ de chaque vie, posées sur la vie que leur création ouvre.

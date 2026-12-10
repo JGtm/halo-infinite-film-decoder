@@ -141,6 +141,10 @@ func TestAucunLecteurNeLitLaTableSansLesListages(t *testing.T) {
 		}
 		for i, ligne := range strings.Split(string(octets), "\n") {
 			code, _, _ := strings.Cut(ligne, "//")
+			// La facade `decfilm` DECLARE une fonction de ce nom, dont le corps passe par les listes : une declaration n'est pas un appel.
+			if strings.HasPrefix(code, "func ScanFilmPlayerTable(") {
+				continue
+			}
 			if strings.Contains(code, "ScanFilmPlayerTable(") {
 				t.Errorf("%s:%d appelle ScanFilmPlayerTable : passer par ScanFilmPlayerTableAuxListages", rel, i+1)
 			}

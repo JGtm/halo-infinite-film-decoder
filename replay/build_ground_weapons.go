@@ -177,7 +177,7 @@ func attachWeaponPads(ctx context.Context,
 		ObjectiveObjects: cat.ObjectiveObjects, EquipmentFamilies: cat.EquipmentFamilies,
 		DeployedEquipment: cat.DeployedEquipment})
 	doc.WeaponPads, doc.PadPickups, doc.Coverage.GroundWeapons = c.Pads, c.Picks, c.Cov
-	doc.PadCandidates = c.Candidates
+	doc.PadCandidates, doc.PadCandidatePicks = c.Candidates, c.CandidatePicks
 	logGroundWeaponCoverage(ctx, doc.Coverage.GroundWeapons)
 	return c.Objs
 }

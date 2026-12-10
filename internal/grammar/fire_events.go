@@ -105,6 +105,9 @@ type FireEvent struct {
 	HasAim bool
 	// Aim est la direction UNITAIRE monde du tir (cubemap 30 bits déquantifié).
 	Aim [3]float32
+	// Truncated : l'en-tête du record dépasse le payload (film coupé par un téléchargement partiel). Seuls l'instant, la position du
+	// paquet et, quand la référence tient, l'unité sont lus ; le tir n'a ni tireur ni arme.
+	Truncated bool
 }
 
 // UnitRef est la référence d'unité d'un record : sa présence, son slot (`0x200 + index`), sa
@@ -150,9 +153,17 @@ type canalDesTirs struct {
 func (*canalDesTirs) Interets() []Interet { return nil }
 
 func (c *canalDesTirs) Tete(p *lecture.Paquet) {
-	if h, ok := lireEnteteTir36Sous(p.Payload, teteDe(p)); ok { // sinon : autre type d'événement de tête, ou record tronqué
+	t := teteDe(p)
+	if h, ok := lireEnteteTir36Sous(p.Payload, t); ok { // sinon : autre type d'événement de tête, ou record tronqué
 		e := evenementDeTir(p.Payload, h)
 		e.Chunk, e.PacketIndex, e.TimestampUS = p.Chunk, p.Index, p.TS
+		c.out = append(c.out, e)
+	} else if len(p.Payload) >= 2 && t.liste && t.genre == TypeTirArme {
+		// Un record de tir en tête dont l'en-tête dépasse le payload garde son instant, marqué, sans tireur.
+		e := FireEvent{Chunk: p.Chunk, PacketIndex: p.Index, TimestampUS: p.TS, FilmIndex: -1, Truncated: true}
+		if h.unite.Present && h.unite.EndBit <= h.longueurPayload {
+			e.Unit = UnitRef{Present: true, Slot: parentHandleBase + h.unite.Index, Gen: h.unite.Gen, Probe: h.unite.Sonde == 1}
+		}
 		c.out = append(c.out, e)
 	}
 	c.tirsApresLaTete(p)

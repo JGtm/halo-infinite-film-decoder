@@ -45,6 +45,13 @@ const (
 	// RoleVehicule : arme de vehicule a tir continu qui n ecrit aucun tir ; les tours de 256 que la numerotation perd se lisent sur le
 	// compteur de tirs du tableau des scores, a defaut a la cadence de l arme.
 	RoleVehicule Role = "vehicule"
+	// RoleTourelle : tourelle de vehicule a tir continu qui n ecrit aucun tir et dont la cadence se tire du tag d arme (Warthog, Wasp, Wraith) ; la
+	// part exacte se lit sur le compteur de tirs du tableau des scores, les trous qu il ne couvre pas et la queue se comptent a la cadence du tag
+	// d arme, sous la garde de concordance du saut de numero.
+	RoleTourelle Role = "tourelle"
+	// RoleTourelleExacte : tourelle de vehicule a tir continu dont seule la part lue sur le compteur de tirs se compte (Scorpion, Falcon : leur
+	// cadence n est pas etablie par la mesure).
+	RoleTourelleExacte Role = "tourelle_exacte"
 )
 
 // Nature est la place d'un projectile cree dans le tir de son arme.
@@ -267,7 +274,8 @@ func (t *table) ligneDePaire(f []string, tag uint32) error {
 // roleConnu rend le role de ce nom.
 func roleConnu(nom string) (Role, bool) {
 	switch r := Role(nom); r {
-	case RoleRayon, RoleEpee, RoleMarteau, RoleCremateur, RoleDechiqueteur, RolePlasma, RoleMultiProjectile, RoleVehicule:
+	case RoleRayon, RoleEpee, RoleMarteau, RoleCremateur, RoleDechiqueteur, RolePlasma, RoleMultiProjectile, RoleVehicule, RoleTourelle,
+		RoleTourelleExacte:
 		return r, true
 	}
 	return "", false

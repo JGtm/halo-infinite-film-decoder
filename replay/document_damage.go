@@ -34,6 +34,7 @@ import (
 	"math"
 	"slices"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/killsource"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 )
 
@@ -58,6 +59,9 @@ type Damage struct {
 	By   uint32 `json:"by,omitempty"`
 	// Measured : les points viennent de la vie lue autour du coup (bons à deux points de bouclier près), pas de la table.
 	Measured bool `json:"measured,omitempty"`
+	// Category est le modificateur de rapport de dégât du message sous son nom moteur (`Headshot`, `HeadshotMultiplier`, `WeakSpot`...),
+	// l'enum que le dead-state de la victime porte aussi pour un kill ; absent quand il vaut `None`, est hors de l'enum ou n'a pas été lu.
+	Category string `json:"category,omitempty"`
 }
 
 // messageEtPoints est un message de dégât avec ce qu'il retire.
@@ -77,6 +81,14 @@ func messagesParInstant(in HitInput) []messageEtPoints {
 	}
 	slices.SortStableFunc(out, func(a, b messageEtPoints) int { return cmp.Compare(a.d.TS, b.d.TS) })
 	return out
+}
+
+// nomDeLaCategorieDuDegat rend le nom moteur du modificateur de rapport de dégât du message `d`, vide quand il n'en porte pas.
+func nomDeLaCategorieDuDegat(d grammar.DegatLu) string {
+	if d.Categorie == 0 {
+		return ""
+	}
+	return killsource.Category(d.Categorie).Name()
 }
 
 // dixiemes rend un nombre de points en dixièmes comme un flottant au dixième près.
@@ -172,7 +184,7 @@ func ligneDeDegat(m messageEtPoints, attaquant, victime string, r resolveurDeTou
 	}
 	l := Damage{T: t, Attacker: attaquant, Victim: victime, Effect: formaterLEffet(m.d.Tag),
 		Shield: dixiemes(m.p.Bouclier), Body: dixiemes(m.p.Corps), Measured: m.p.Mesure,
-		Slot: uint32(m.d.Victime) + decalageDesSlotsDUnite}
+		Slot: uint32(m.d.Victime) + decalageDesSlotsDUnite, Category: nomDeLaCategorieDuDegat(m.d)}
 	if m.d.AResponsable {
 		if _, piste := r.victime(m.d.Responsable, t); piste {
 			l.By = uint32(m.d.Responsable) + decalageDesSlotsDUnite

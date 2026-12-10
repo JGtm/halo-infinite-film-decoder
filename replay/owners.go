@@ -44,6 +44,9 @@ package replay
 // OwnerReport porte le pont et de quoi juger sa qualité. Publier un pont sans dire sur quoi il
 // repose reviendrait à masquer la faiblesse de sa source.
 type OwnerReport struct {
+	// CutsContradicted compte les coupures de vie sur un trou de réplication que le tir du même corps (slot et
+	// génération) contredit : le trou est resté une lacune de la même vie (lives_unites.go).
+	CutsContradicted int
 	// Owner est le pont : slot -> index de joueur du film.
 	Owner map[uint32]int
 	// SlotXUID est le MÊME pont exprimé en identités : slot -> xuid. Il sort du même parcours

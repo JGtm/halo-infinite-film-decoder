@@ -46,7 +46,7 @@ type OptionsDuPont struct {
 	// Carte est l entree de catalogue du match : la charge des teleportations est quantifiee a ses
 	// bornes. Nil : les instants et les slots se lisent, les positions de la charge non.
 	Carte *profile.MapQuantEntry
-	// RosterDesMorts construit le roster de la table d index a partir du fil des morts lu. Il
+	// RosterDesMorts construit le roster de la table d index a partir du fil des morts lu (nil quand il n en rend aucune). Il
 	// n est appele que si le fil a rendu au moins une mort ; nil : la table n est pas lue.
 	RosterDesMorts func([]types.Death) []uint64
 	// FaitsDuFilm, quand il n est pas nil, tient les lectures du film seul deja faites par

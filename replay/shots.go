@@ -63,6 +63,44 @@ func (s slotTrack) at(tUS uint64) (grammar.BipedPosition, uint64) {
 	return best, bestD
 }
 
+// posee rend la position sur laquelle un tir de l'instant tUS se pose, et dit si elle existe.
+func (s slotTrack) posee(tUS uint64) (grammar.BipedPosition, bool) {
+	p, _, ok := s.poseeAvecSource(tUS)
+	return p, ok
+}
+
+// poseeAvecSource est [slotTrack.posee] avec la source de la position : un échantillon à moins de
+// [shotPosToleranceUS] ([SourceEchantillon]) ou la position tenue ([SourceTenue]).
+//
+// UN BIPÈDE N'ÉCRIT SA POSITION QUE LORSQU'ELLE CHANGE : un joueur immobile n'écrit aucun
+// enregistrement de position, aussi longtemps qu'il reste là. Un tir tiré à plus de
+// [shotPosToleranceUS] de l'échantillon le plus proche n'est donc pas forcément hors fenêtre : si les
+// deux échantillons qui encadrent l'instant portent les mêmes quanta, le joueur n'a pas bougé entre
+// eux, et le film le dit. On garde la tolérance pour un bipède en mouvement et, au-delà, on pose le
+// tir sur la position tenue.
+//
+// LA FENÊTRE DE 120 MS N'EST PLUS UN REJET. Elle vient du squelette du décodeur, et ses raisons sont
+// écrites où elle sert : deux quanta de réplication bornent le bruit d'horloge SANS permettre une
+// extrapolation (killpos.go), et le tir d'un joueur en véhicule n'a aucun échantillon de bipède près
+// de lui, il doit donc atteindre la porte du véhicule (vehicle_shots.go) au lieu d'être posé sur le
+// bipède. Elle décide encore, en premier, quels tirs se posent ici ; ce qu'elle laisse passe à la
+// porte du véhicule, puis au remplissage ([remplirLesTirs]), jamais hors du document.
+func (s slotTrack) poseeAvecSource(tUS uint64) (grammar.BipedPosition, string, bool) {
+	p, d := s.at(tUS)
+	if d <= shotPosToleranceUS {
+		return p, SourceEchantillon, p.HasWorld
+	}
+	i := sort.Search(s.n(), func(i int) bool { return s.ts(i) >= tUS })
+	if i == 0 || i >= s.n() {
+		return grammar.BipedPosition{}, "", false
+	}
+	avant, apres := s.pt(i-1), s.pt(i)
+	if !avant.HasWorld || !apres.HasWorld || avant.Q != apres.Q {
+		return grammar.BipedPosition{}, "", false
+	}
+	return avant, SourceTenue, true
+}
+
 // orphanShot est un événement de tir que la porte du BIPÈDE a écarté, avec la cause du rejet.
 //
 // IL EXISTE PARCE QUE LE REJET N'EST PAS LA FIN DE L'HISTOIRE. Un joueur EMBARQUÉ cesse de
@@ -75,6 +113,8 @@ func (s slotTrack) at(tUS uint64) (grammar.BipedPosition, uint64) {
 type orphanShot struct {
 	ev     grammar.FireEvent
 	reason rejectReason
+	// ambigu : le tir a deja ete compte `position.ambiguous` par la porte du bipede ; le remplissage ne le recompte pas.
+	ambigu bool
 }
 
 // orphelinsDesTirs est ce que la porte du vehicule recoit de celle du bipede : les orphelins, et le
@@ -90,30 +130,44 @@ type orphelinsDesTirs struct {
 // AUCUN CHEMIN DE REJET N'EST MUET ICI. C'est l'invariant que le test vérifie :
 // rattachés + rejetés = disponibles, exactement.
 //
-// LE SECOND RETOUR est la liste des ORPHELINS reprenables par la porte du véhicule : les rejets
-// « sans slot » et « hors fenêtre », ceux dont la signature est celle d'un tireur embarqué. Les
-// AMBIGUS n'y sont PAS, et c'est une mesure : l'ambiguïté naît de DEUX slots du même joueur qui
-// répliquent tous deux une position à cet instant — donc d'un joueur qui n'est PAS embarqué.
+// TOUT ENREGISTREMENT DE TIR DEVIENT UN TIR (shots_remplissage.go). Un enregistrement que cette porte
+// ne sait pas placer à pied est un ORPHELIN, compté sous sa cause (`noSlot`, `outOfWindow`) jusqu'à ce
+// que la porte du véhicule ou le remplissage ([remplirLesTirs]) le place et le passe à `attached`.
+// Aucun enregistrement n'est compté perdu sans que quelqu'un le place.
+//
+// LE SECOND RETOUR est la liste des ORPHELINS, que la porte du véhicule reprend en premier : ceux
+// dont la signature est celle d'un tireur embarqué (« sans slot » et « hors fenêtre »). Les AMBIGUS
+// n'y sont PAS : l'ambiguïté naît de DEUX slots du même joueur qui répliquent tous deux une position
+// à cet instant, donc d'un joueur qui n'est PAS embarqué. Un tir ambigu est posé sur le slot dont
+// l'échantillon est le plus proche dans le temps, et marqué (`position.ambiguous`).
 //
 // LA VISEE de chaque tir pose vient de viseur (cf. shots_visee.go), qui en tient la couverture :
 // la porte du vehicule la partage, et cov.Aim pointe la meme.
 func buildShots(tracks map[uint32]slotTrack, events []grammar.FireEvent, clock replayClock,
 	occ occupantsDesSlots, viseur *viseurDesTirs) ([]Shot, []orphanShot, LayerCoverage) {
-	cov := LayerCoverage{Available: len(events), Aim: viseur.cov}
-	if len(tracks) == 0 || len(events) == 0 || occ.vide() {
-		cov.NoSlot = len(events) // rien pour rattacher : tout est écarté, et c'est dit
+	cov := LayerCoverage{Available: len(events), Aim: viseur.cov, Position: &ShotPositionCoverage{}}
+	if len(events) == 0 {
 		return nil, nil, cov
 	}
-	pose := poseurDeTirs{origin: clock.origin, step: clock.step, viseur: viseur}
+	pose := poseurDeTirs{origin: clock.origin, step: clock.step, frames: clock.frames, viseur: viseur}
 	var out []Shot
 	var orphans []orphanShot
 	for _, e := range events {
+		ambigu := false
+		// SANS UNITE, PAS DE TIR (meme regle que le bilan des tirs, `bilan_tirs.go`) : un enregistrement
+		// qui ne nomme aucune unite n'est pas publie ; il reste compte, sous `noSlot` et `position.noUnit`.
+		if !e.Unit.Present {
+			cov.count(reasonNoSlot)
+			cov.Position.NoUnit++
+			continue
+		}
 		// LA REFERENCE 0 D ABORD (lot M4b.4) : le record NOMME l unite qui a tire. Quand c est un
 		// bipede qui replique une position a l instant, le tir est le sien — sans passer par
 		// l index de tireur, qui n est pas le tireur sur toutes les builds (HI_1_4_1 : un champ
 		// `d` constant d un tireur a l autre, mesure sur a521164d).
 		if s, ok := tirParLUnite(tracks, e, pose); ok {
 			cov.count(reasonAttached)
+			cov.Position.compter(s.Pos)
 			cov.ByUnit++
 			if pi, connu := occ.indexA(s.Slot, int64(e.TimestampUS)); connu && e.HasShooter && pi != e.FilmIndex {
 				cov.UnitOtherIndex++
@@ -122,24 +176,53 @@ func buildShots(tracks map[uint32]slotTrack, events []grammar.FireEvent, clock r
 			continue
 		}
 		slot, reason := slotFor(tracks, occ, e.FilmIndex, e.TimestampUS)
+		if reason == reasonAmbiguous {
+			// Deux slots du tireur répliquent près de l'instant (défaut de pont, jamais un trajet :
+			// vehicle_shots.go). Le tir était écarté ; il prend le slot dont l'échantillon est le plus
+			// proche dans le temps, et il est marqué.
+			slot = slotLePlusProche(tracks, occ, e.FilmIndex, e.TimestampUS)
+			cov.Position.Ambiguous++
+			ambigu = true
+			reason = reasonAttached
+		}
 		if reason != reasonAttached {
 			cov.count(reason)
-			if reason == reasonNoSlot {
-				orphans = append(orphans, orphanShot{ev: e, reason: reason})
-			}
+			orphans = append(orphans, orphanShot{ev: e, reason: reason, ambigu: ambigu})
 			continue
 		}
-		p, d := tracks[slot].at(e.TimestampUS)
-		if d > shotPosToleranceUS || !p.HasWorld {
+		p, source, ok := tracks[slot].poseeAvecSource(e.TimestampUS)
+		if !ok {
 			cov.count(reasonOutOfWindow)
-			orphans = append(orphans, orphanShot{ev: e, reason: reasonOutOfWindow})
+			orphans = append(orphans, orphanShot{ev: e, reason: reasonOutOfWindow, ambigu: ambigu})
 			continue
 		}
 		cov.count(reasonAttached)
-		out = append(out, pose.tir(e, slot, p))
+		s := pose.tir(e, slot, p)
+		s.Pos = sourcePubliee(source)
+		cov.Position.compter(s.Pos)
+		out = append(out, s)
 	}
 	trierTirs(out)
 	return out, orphans, cov
+}
+
+// slotLePlusProche rend, parmi les slots que [slotFor] trouve au joueur `pi` à `tUS`, celui dont
+// l'échantillon est le plus proche de l'instant ; à égalité, le plus petit.
+func slotLePlusProche(tracks map[uint32]slotTrack, occ occupantsDesSlots, pi int, tUS uint64) uint32 {
+	best, bestD, trouve := uint32(0), uint64(math.MaxUint64), false
+	for slot, tr := range tracks {
+		if idx, ok := occ.indexA(slot, int64(tUS)); !ok || idx != pi {
+			continue
+		}
+		_, d := tr.at(tUS)
+		if _, tenue := tr.posee(tUS); d > shotPosToleranceUS && !tenue {
+			continue
+		}
+		if !trouve || d < bestD || (d == bestD && slot < best) {
+			best, bestD, trouve = slot, d, true
+		}
+	}
+	return best
 }
 
 // tirParLUnite pose un tir sur le bipede que sa reference 0 designe, quand ce bipede replique une
@@ -152,26 +235,30 @@ func tirParLUnite(tracks map[uint32]slotTrack, e grammar.FireEvent, pose poseurD
 	if !ok {
 		return Shot{}, false
 	}
-	p, d := tr.at(e.TimestampUS)
-	if d > shotPosToleranceUS || !p.HasWorld {
+	p, source, posee := tr.poseeAvecSource(e.TimestampUS)
+	if !posee {
 		return Shot{}, false
 	}
-	return pose.tir(e, e.Unit.Slot, p), true
+	s := pose.tir(e, e.Unit.Slot, p)
+	s.Pos = sourcePubliee(source)
+	return s, true
 }
 
 // poseurDeTirs construit les tirs publies a pied : la grille du document et le viseur.
 type poseurDeTirs struct {
 	origin, step uint64
-	viseur       *viseurDesTirs
+	// frames borne la frame d'un tir à la grille du document (zéro : non bornée).
+	frames int
+	viseur *viseurDesTirs
 }
 
 // tir construit le tir publie d un evenement, pose sur le slot et la position donnes, avec la
 // visee du tireur a l instant du tir (cf. shots_visee.go).
 func (b poseurDeTirs) tir(e grammar.FireEvent, slot uint32, p grammar.BipedPosition) Shot {
-	frame := int((e.TimestampUS - b.origin) / b.step)
+	frame, decalage := b.instant(e.TimestampUS)
 	s := Shot{
 		T:    frame,
-		O:    decalageDansLaFrame(e.TimestampUS, b.origin, b.step, frame),
+		O:    decalage,
 		Slot: slot,
 		X:    round2(p.X),
 		Y:    round2(p.Y),

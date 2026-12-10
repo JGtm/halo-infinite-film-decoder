@@ -29,6 +29,8 @@ func (a *assemblage) poserLibellesEtInventaire() {
 	// l'est : le client déduit ces lignes DE SES PISTES, une entrée sans piste ne rencontrerait
 	// jamais de ligne à décorer (même règle que les tirs, lancers et actions d'objectif).
 	a.doc.NeutralDeaths = keepNeutralDeathsOfPublishedTracks(a.ctx, a.opt.NeutralDeaths, a.doc.Tracks, a.reg.PontEpure())
+	// Les causes de kill suivent la meme regle : une cause sans piste de tueur ne rencontre aucune ligne.
+	a.doc.KillCauses = keepKillCausesOfPublishedTracks(a.ctx, a.opt.KillCauses, a.doc.Tracks, a.reg.PontEpure())
 	// LES PISTES ANONYMES QUE LE PONT NOMME, comptees UNE fois par cuisson (lot J8.7) : chaque calque
 	// qui interroge le pont les relit, compter a chaque lecture multiplierait le meme fait.
 	a.opt.Fallbacks.DeclencheN(fallback.NomNomPisteParLePont, pistesNommeesParLePont(a.doc.Tracks, a.reg.PontEpure()))
@@ -101,7 +103,12 @@ func (a *assemblage) poserCapacitesEtTranslocations() {
 	logTranslocationCoverage(a.ctx, trCov)
 	var kbCov KnockbackCoverage
 	a.doc.Knockbacks, kbCov = buildKnockbacks(a.opt.Knockbacks, a.opt.KnockbackStats, a.doc.Tracks, a.origin, a.step)
+	a.doc.ObjectKnockbacks = buildObjectKnockbacks(a.opt.ObjectKnockbacks, a.doc.Tracks, a.origin, a.step, &kbCov)
 	a.doc.Coverage.Knockbacks = &kbCov
+	var pingCov PingCoverage
+	a.doc.Pings, pingCov = buildPings(a.opt.Pings, a.origin, a.step)
+	a.doc.Coverage.Pings = &pingCov
+	logPingCoverage(a.ctx, pingCov)
 	logKnockbackCoverage(a.ctx, kbCov)
 	a.palette = classifyAbilityPalette(a.doc.Abilities, a.opt.Labels.Abilities)
 	a.doc.AbilityLabels = abilityLabelsUsed(a.doc.Abilities, a.palette)
@@ -109,6 +116,7 @@ func (a *assemblage) poserCapacitesEtTranslocations() {
 		"a.palette", paletteIDOrNone(a.palette), "lectures", len(a.doc.Abilities),
 		"rangsNommes", len(a.doc.AbilityLabels))
 	a.poserLEquipementPorte()
+	a.poserLesGrenadesDeDistributeur()
 }
 
 // poserImpulsionsEtCharges publie les impulsions de capacite et les charges restantes, nommees

@@ -30,9 +30,11 @@ import (
 //
 //	1. la naissance du PROJECTILE     position de l'objet lancé, décodée — aucun pont
 //	2. la position du BIPED du lanceur si le pont le connaît, et si aucun projectile n'apparie
+//	3. la naissance du projectile dont le HANDLE est celui du lancer (`projectile_handle`)
 //
-// La seconde n'est pas un repli voté : c'est la même grandeur lue ailleurs. Le champ `Src` dit
-// laquelle a servi, pour que l'écran puisse les distinguer s'il le veut.
+// Les deux premières lisent la même grandeur par deux chemins ; la troisième la lit par la CLÉ du
+// projectile (slot, génération) que le message de lancer écrit, sans temps ni lanceur. Un lancer sans
+// aucune des trois reste non placé et compté (`noSlot`). Le champ `Src` dit laquelle a servi.
 
 // grenadeBirthWindowUS est la fenêtre dans laquelle un projectile doit naître après un lancer
 // pour qu'on les tienne pour le même événement. Mesuré : 65 des 70 lancers apparient à
@@ -45,6 +47,10 @@ const (
 	GrenadeSrcProjectile = "projectile"
 	// GrenadeSrcBiped : position du biped du lanceur, quand aucun projectile n'apparie.
 	GrenadeSrcBiped = "biped"
+	// GrenadeSrcProjectileHandle : la naissance de la piste de projectile dont la clé (slot, génération)
+	// est le handle écrit dans le message de lancer, quand ni la fenêtre de temps ni le biped du lanceur
+	// ne placent le lancer. Le lien `proj` est posé.
+	GrenadeSrcProjectileHandle = "projectile_handle"
 )
 
 // Grenade est un lancer de grenade, situé dans le temps et l'espace.
@@ -71,7 +77,7 @@ type Grenade struct {
 	// « Dynamo », sur la même fiche. Un index ne peut pas diverger de sa table.
 	// Pas d'omitempty : le rang 0 (fragmentation) est une valeur, pas une absence.
 	Rank int `json:"rank"`
-	// Src dit d'où vient la position : GrenadeSrcProjectile ou GrenadeSrcBiped.
+	// Src dit d'où vient la position : GrenadeSrcProjectile, GrenadeSrcBiped ou GrenadeSrcProjectileHandle.
 	Src string `json:"s"`
 	// Proj est l'index, dans ReplayDocument.Projectiles, du projectile né de ce lancer
 	// (appariement à ±200 ms, cf. grenadeBirthWindowUS). C'est le lien qui permet au
@@ -111,6 +117,7 @@ func buildGrenades(tracks map[uint32]slotTrack, throws []grammar.GrenadeThrow,
 		return nil, cov
 	}
 	births := projectileBirths(vols.Tracks)
+	byHandle := projectileBirthsByHandle(vols.Tracks)
 	var out []Grenade
 	for _, g := range throws {
 		rank, known := g.Rank()
@@ -121,7 +128,7 @@ func buildGrenades(tracks map[uint32]slotTrack, throws []grammar.GrenadeThrow,
 			cov.count(reasonNoSlot)
 			continue
 		}
-		gr, rawProj, ok := locateThrow(g, births, tracks, occ)
+		gr, rawProj, ok := locateThrow(g, births, byHandle, tracks, occ)
 		if !ok {
 			cov.count(reasonNoSlot)
 			continue
@@ -134,6 +141,9 @@ func buildGrenades(tracks map[uint32]slotTrack, throws []grammar.GrenadeThrow,
 		}
 		if gr.Proj == nil {
 			gr.Deto = grenadeDetonation(g, vols.Detonations, origin, step)
+		}
+		if gr.Src == GrenadeSrcProjectileHandle {
+			cov.ByHandle++
 		}
 		cov.count(reasonAttached)
 		gr.T = int((g.TimestampUS - origin) / step)
@@ -167,7 +177,7 @@ func buildGrenades(tracks map[uint32]slotTrack, throws []grammar.GrenadeThrow,
 // fenêtre, on retient celle qui est à portée de sa main, et aucune si elle n'y est pas. Sans
 // pont, la source reste utilisable — c'était sa raison d'être — mais une fenêtre qui porte
 // PLUSIEURS naissances n'est plus tranchée au hasard : elle n'est pas publiée.
-func locateThrow(g grammar.GrenadeThrow, births []projectileBirth,
+func locateThrow(g grammar.GrenadeThrow, births []projectileBirth, byHandle map[types.LifeKey][]projectileBirth,
 	tracks map[uint32]slotTrack, occ occupantsDesSlots) (Grenade, int, bool) {
 	slot, author := authorBiped(g, tracks, occ)
 	if b, ok := birthForThrow(births, g.TimestampUS, author); ok {
@@ -178,10 +188,28 @@ func locateThrow(g grammar.GrenadeThrow, births []projectileBirth,
 		// cette source) ; le slot, lui, est publié dès que le pont le connaît.
 		return Grenade{Slot: slot, X: round2(b.s.X), Y: round2(b.s.Y), Src: GrenadeSrcProjectile}, b.raw, true
 	}
-	if author == nil {
+	if author != nil {
+		return Grenade{Slot: slot, X: round2(author.X), Y: round2(author.Y), Src: GrenadeSrcBiped}, -1, true
+	}
+	return locateThrowByHandle(g, byHandle, slot)
+}
+
+// locateThrowByHandle situe un lancer par le HANDLE de son projectile : le message de lancer écrit la
+// vie (slot, génération) de l'objet créé, et c'est la clé de la piste de projectile. La position est
+// la naissance de la piste de cette clé qui naît à l'instant du lancer ou après : la clé se réutilise
+// dans un match, et le handle écrit au lancer désigne l'objet que CE lancer crée, jamais un objet né
+// avant lui. Sans fenêtre de temps ni lanceur. Un lancer sans handle, ou dont la clé n'a aucune piste née
+// à partir du lancer, reste non placé.
+func locateThrowByHandle(g grammar.GrenadeThrow, byHandle map[types.LifeKey][]projectileBirth,
+	slot uint32) (Grenade, int, bool) {
+	if !g.HasLife {
 		return Grenade{}, -1, false
 	}
-	return Grenade{Slot: slot, X: round2(author.X), Y: round2(author.Y), Src: GrenadeSrcBiped}, -1, true
+	b, ok := premiereNaissanceDepuis(byHandle[g.Life], g.TimestampUS)
+	if !ok {
+		return Grenade{}, -1, false
+	}
+	return Grenade{Slot: slot, X: round2(b.s.X), Y: round2(b.s.Y), Src: GrenadeSrcProjectileHandle}, b.raw, true
 }
 
 // authorBiped rend le slot du lanceur et sa position répliquée, quand le pont et le film les
@@ -302,6 +330,36 @@ func projectileBirths(proj []types.ProjectileTrack) []projectileBirth {
 	return out
 }
 
+// projectileBirthsByHandle indexe les naissances des pistes de projectile par leur clé (slot, génération), la
+// même que le handle d'un lancer, chaque clé triée par instant puis par rang de piste : une clé se réutilise
+// dans un match et porte plusieurs pistes.
+func projectileBirthsByHandle(proj []types.ProjectileTrack) map[types.LifeKey][]projectileBirth {
+	out := make(map[types.LifeKey][]projectileBirth, len(proj))
+	for raw, p := range proj {
+		if len(p.Pts) == 0 {
+			continue
+		}
+		k := types.LifeKey{Slot: p.Slot, Gen: p.Gen}
+		out[k] = append(out[k], projectileBirth{s: p.Pts[0], raw: raw})
+	}
+	for _, bs := range out {
+		slices.SortStableFunc(bs, func(a, b projectileBirth) int {
+			return cmp.Or(cmp.Compare(a.s.TimestampUS, b.s.TimestampUS), cmp.Compare(a.raw, b.raw))
+		})
+	}
+	return out
+}
+
+// premiereNaissanceDepuis rend la première naissance (la tranche est triée par instant) à l'instant depuisUS ou après.
+func premiereNaissanceDepuis(births []projectileBirth, depuisUS uint64) (projectileBirth, bool) {
+	for _, b := range births {
+		if b.s.TimestampUS >= depuisUS {
+			return b, true
+		}
+	}
+	return projectileBirth{}, false
+}
+
 // keepGrenadesOfPublishedTracks écarte les lancers rattachés à un biped SANS trajectoire
 // publiée.
 //
@@ -310,6 +368,6 @@ func projectileBirths(proj []types.ProjectileTrack) []projectileBirth {
 // parce qu'une donnée voisine manque.
 func keepGrenadesOfPublishedTracks(gren []Grenade, tracks []Track) []Grenade {
 	return keepOfPublishedTracks(gren, tracks, func(g Grenade, published map[uint32]bool) bool {
-		return g.Src == GrenadeSrcProjectile || published[g.Slot]
+		return g.Src == GrenadeSrcProjectile || g.Src == GrenadeSrcProjectileHandle || published[g.Slot]
 	})
 }

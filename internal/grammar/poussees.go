@@ -25,6 +25,26 @@ import (
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
+// ObjectKnockback est UN `EquipmentObjectKnockedBack` (genre 105) que le film écrit pour un objet qui
+// n'est pas un joueur : aucun `EquipmentKnockbackPlayer` (104) de même référence 0 ne le suit dans sa
+// liste (un véhicule, une grenade ou un projectile poussé). Ces 105 étaient comptés dans Read105 puis
+// écartés ; tout événement écrit s'enregistre. Le type vit dans ce paquet et pas dans `types`, pour que la
+// couche source (dont le périmètre hache `types` octet par octet) ne bouge pas.
+type ObjectKnockback struct {
+	// TimestampUS est l'horodatage du paquet porteur, la même horloge que Knockback.TimestampUS.
+	TimestampUS uint64
+	// Object est le handle de l'objet poussé : la référence 0 plus la base 512 (la base qui fait de la
+	// référence d'un joueur poussé son slot de bipède ; DÉDUIT : la même table de handles pour tout objet).
+	Object types.LifeKey
+	// Author est l'unité qui pousse, valable seulement quand HasAuthor (référence 1 envoyée).
+	Author    types.LifeKey
+	HasAuthor bool
+	// Effect est le mot R(32) du message quand sa porte est ouverte (HasEffect) : l'effet que le jeu a
+	// joué sur l'objet (3c38cb9c, l'effet de poussée de bipède, dans la fixture du décodeur).
+	Effect    uint32
+	HasEffect bool
+}
+
 // knockbackRefBase est la base des references du domaine 0 des genres 104 et 105 (cf. l en-tete).
 const knockbackRefBase = 512
 
@@ -43,15 +63,23 @@ const (
 // ScanKnockbacks lit les poussees d equipement d un film DEJA CHARGE, dans la passe des tetes, triees
 // par instant puis par slot pousse.
 func ScanKnockbacks(fc *FilmContext) ([]types.Knockback, types.KnockbackStats) {
+	ks, _, st := ScanAllKnockbacks(fc)
+	return ks, st
+}
+
+// ScanAllKnockbacks est [ScanKnockbacks] plus les poussées des objets qui ne sont pas des joueurs (tout
+// 105 qu'aucun 104 de même référence 0 ne suit dans sa liste), triées par instant puis par objet.
+func ScanAllKnockbacks(fc *FilmContext) ([]types.Knockback, []ObjectKnockback, types.KnockbackStats) {
 	c := &canalDesPoussees{}
 	distribuerLesTetesSeules(fc, []Canal{c})
-	return c.out, c.st
+	return c.out, c.objets, c.st
 }
 
 // canalDesPoussees recueille les messages de poussee de la vue A de chaque trame.
 type canalDesPoussees struct {
-	out []types.Knockback
-	st  types.KnockbackStats
+	out    []types.Knockback
+	objets []ObjectKnockback
+	st     types.KnockbackStats
 }
 
 func (*canalDesPoussees) Interets() []Interet { return nil }
@@ -62,6 +90,10 @@ func (c *canalDesPoussees) Tete(p *lecture.Paquet) {
 		switch m.Genre {
 		case GenreObjetRepousse:
 			c.st.Read105++
+			if o, ok := pousseeDObjet(ms[i+1:], m); ok {
+				o.TimestampUS = p.TS
+				c.objets = append(c.objets, o)
+			}
 		case GenrePousseeDuJoueur:
 			c.st.Read104++
 			k, ok := apparierLaPoussee(ms[:i], m)
@@ -86,7 +118,37 @@ func (c *canalDesPoussees) compter(k types.Knockback) {
 	}
 }
 
-func (c *canalDesPoussees) Clore(BilanDeMarche) { trierLesPoussees(c.out) }
+func (c *canalDesPoussees) Clore(BilanDeMarche) {
+	trierLesPoussees(c.out)
+	slices.SortStableFunc(c.objets, func(a, b ObjectKnockback) int {
+		return cmp.Or(cmp.Compare(a.TimestampUS, b.TimestampUS), cmp.Compare(a.Object.Slot, b.Object.Slot))
+	})
+}
+
+// pousseeDObjet rend la poussée d'objet du 105 `m` quand aucun 104 de même référence 0 ne le suit dans
+// sa liste (`apres`) : le 105 d'un joueur poussé se publie par son 104 ([apparierLaPoussee]). Un 105 sans
+// référence 0 ne nomme aucun objet : il est publié quand même (handle d'objet à zéro) pour que
+// l'événement s'enregistre.
+func pousseeDObjet(apres []lecture.MessageDePoussee, m lecture.MessageDePoussee) (ObjectKnockback, bool) {
+	if aLeDrapeau(m, lecture.PousseeRef0) {
+		for _, o := range apres {
+			if o.Genre == GenrePousseeDuJoueur && aLeDrapeau(o, lecture.PousseeRef0) && o.Ref[0] == m.Ref[0] && o.Gen[0] == m.Gen[0] {
+				return ObjectKnockback{}, false
+			}
+		}
+	}
+	var k ObjectKnockback
+	if aLeDrapeau(m, lecture.PousseeRef0) {
+		k.Object = vieDeLaReference(m.Ref[0], m.Gen[0])
+	}
+	if aLeDrapeau(m, lecture.PousseeRef1) {
+		k.Author, k.HasAuthor = vieDeLaReference(m.Ref[1], m.Gen[1]), true
+	}
+	if aLeDrapeau(m, lecture.PousseeMotLu) {
+		k.Effect, k.HasEffect = m.Mot, true
+	}
+	return k, true
+}
 
 // apparierLaPoussee rend la poussee du 104 `m` quand un 105 de meme reference 0 le precede dans sa
 // liste (`avant`) : le plus proche, l ecrivain les ecrivant a la suite.

@@ -53,9 +53,9 @@ func TestBuildShots_PlacesShotOnItsOwnerSlot(t *testing.T) {
 		pos = append(pos, posAt(11, ts, 5, 5, 270)) // slot 11 regarde vers -Y
 	}
 	events := []grammar.FireEvent{
-		fireAt(1_200_000, 3, 90),
-		fireAt(1_300_000, 3, 90),
-		{TimestampUS: 1_400_000, FilmIndex: 3, WeaponID: 1}, // sans visée lue dans le record
+		surUnite(fireAt(1_200_000, 3, 90), 10),
+		surUnite(fireAt(1_300_000, 3, 90), 10),
+		{TimestampUS: 1_400_000, FilmIndex: 3, WeaponID: 1, Unit: grammar.UnitRef{Present: true, Slot: 10, Gen: 1}}, // sans visée lue dans le record
 	}
 	shots, _, cov := buildShots(indexBySlot(pos), events, grilleDeTest, occupantsPlats(map[uint32]int{10: 3}), nouveauViseur(pos, nil, nil))
 	// L'invariant de couverture vaut AUSSI sur le cas nominal : tout ce qui existait est
@@ -85,26 +85,69 @@ func TestBuildShots_PlacesShotOnItsOwnerSlot(t *testing.T) {
 	}
 }
 
-// TestBuildShots_RejectsAmbiguous : deux bipeds au même cap -> aucune désignation, donc
-// aucun tir publié. Un tir placé au mauvais endroit serait pire que pas de tir.
-func TestBuildShots_RejectsAmbiguous(t *testing.T) {
+// TestBuildShots_AmbiguPoseSurLeSlotLePlusProche : deux bipeds du même joueur répliquent au même
+// instant. Aucun n'est désigné par la visée (vote supprimé), mais le tir n'est plus écarté : il se
+// pose sur le slot dont l'échantillon est le plus proche dans le temps (à égalité, le plus petit) et
+// il est marqué `position.ambiguous`.
+func TestBuildShots_AmbiguPoseSurLeSlotLePlusProche(t *testing.T) {
 	var pos []grammar.BipedPosition
 	for i := range uint64(20) {
 		ts := 1_000_000 + i*50_000
 		pos = append(pos, posAt(10, ts, 1, 1, 90))
 		pos = append(pos, posAt(11, ts, 5, 5, 90)) // même cap : ambigu
 	}
-	events := []grammar.FireEvent{fireAt(1_200_000, 3, 90), fireAt(1_300_000, 3, 90)}
-	// DEUX slots pour le MEME joueur au meme instant : le rattachement est ambigu, et rien ne
-	// doit etre publie. C'est le cas que la categorie `Ambiguous` existe pour nommer.
-	shots, _, cov := buildShots(indexBySlot(pos), events, grilleDeTest, occupantsPlats(map[uint32]int{10: 3, 11: 3}), nouveauViseur(pos, nil, nil))
-	if len(shots) != 0 {
-		t.Fatalf("tirs publiés malgré l'ambiguïté : %+v", shots)
+	// L'unité nomme un corps (slot 12) qui ne tient aucune position à ces instants : le tir passe par le pont, qui en trouve deux.
+	pos = append(pos, posAt(12, 90_000_000, 0, 0, 0))
+	events := []grammar.FireEvent{surUnite(fireAt(1_200_000, 3, 90), 12), surUnite(fireAt(1_300_000, 3, 90), 12)}
+	shots, orphans, cov := buildShots(indexBySlot(pos), events, grilleDeTest, occupantsPlats(map[uint32]int{10: 3, 11: 3}), nouveauViseur(pos, nil, nil))
+	if len(shots) != len(events) || len(orphans) != 0 {
+		t.Fatalf("tirs = %+v, orphelins = %+v ; attendu %d tirs posés, aucun orphelin", shots, orphans, len(events))
 	}
-	if cov.Ambiguous != len(events) {
-		t.Errorf("attendu %d rejets pour ambiguite, obtenu %+v", len(events), cov)
+	for i, s := range shots {
+		if s.Slot != 10 {
+			t.Errorf("tir %d sur le slot %d, attendu 10 (écart égal : le plus petit)", i, s.Slot)
+		}
+	}
+	if cov.Position.Ambiguous != len(events) || cov.Attached != len(events) || cov.Ambiguous != 0 {
+		t.Errorf("couverture %+v, position %+v : attendu %d tirs ambigus, tous rattachés", cov, cov.Position, len(events))
 	}
 	if !cov.Balanced() {
 		t.Errorf("fuite dans la couverture : %+v", cov)
 	}
+}
+
+// TestUnTirTronqueAvecUniteSurUnePisteSortDansLesTirsSansArme : un record de tir dont l'en-tete deborde du paquet
+// ([grammar.FireEvent.Truncated]) mais dont la reference d'unite tient est un tir qui a eu lieu et dont l'instant est lu. Quand
+// l'unite a une piste, il est publie comme les autres tirs de l'unite : une ligne `shots[]`, SANS arme, comptee rattachee par
+// l'unite dans `coverage.shots`. Sans piste pour son unite, il est ecarte et compte comme tout tir sans slot. DECISION ACCEPTEE
+// (revue de c023896 et edb1b3b) : l'effet est voulu, il est fige ici.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ecarter les tirs tronques de buildShots ; leur poser l'arme d'un autre tir.
+func TestUnTirTronqueAvecUniteSurUnePisteSortDansLesTirsSansArme(t *testing.T) {
+	pos := []grammar.BipedPosition{posAt(10, 1_000_000, 1, 1, 90)}
+	tronque := func(slot uint32) grammar.FireEvent {
+		return grammar.FireEvent{TimestampUS: 1_000_000, FilmIndex: -1, Truncated: true,
+			Unit: grammar.UnitRef{Present: true, Slot: slot}}
+	}
+	horloge := replayClock{origin: 1_000_000, step: 100_000}
+
+	shots, _, cov := buildShots(indexBySlot(pos), []grammar.FireEvent{tronque(10)}, horloge, occupantsPlats(map[uint32]int{10: 3}), nouveauViseur(pos, nil, nil))
+	if len(shots) != 1 || shots[0].Slot != 10 || shots[0].Weapon != "" {
+		t.Fatalf("tirs %+v : attendu une ligne du slot 10 sans arme", shots)
+	}
+	if cov.Available != 1 || cov.ByUnit != 1 || !cov.Balanced() {
+		t.Errorf("couverture %+v : attendu 1 tir disponible, rattache par l'unite, bilan juste", cov)
+	}
+
+	shots, _, cov = buildShots(indexBySlot(pos), []grammar.FireEvent{tronque(99)}, horloge, occupantsPlats(map[uint32]int{10: 3}), nouveauViseur(pos, nil, nil))
+	if len(shots) != 0 || cov.NoSlot != 1 || !cov.Balanced() {
+		t.Errorf("unite sans piste : tirs %+v couverture %+v, attendu aucun tir et un tir sans slot", shots, cov)
+	}
+}
+
+// surUnite donne à un enregistrement de tir l'unité (référence 0) du corps `slot` : un enregistrement
+// sans unité n'est pas un tir.
+func surUnite(e grammar.FireEvent, slot uint32) grammar.FireEvent {
+	e.Unit = grammar.UnitRef{Present: true, Slot: slot, Gen: 1}
+	return e
 }

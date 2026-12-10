@@ -51,6 +51,13 @@ type FilmTablePinning struct {
 	// table de `chunk_00` garde la main, elle est la plus eprouvee. `MotifDuplicate` : le nom lu
 	// est deja epingle ailleurs.
 	MotifPinned, MotifAgree, MotifContradict, MotifDuplicate int
+	// MotifSecondIndex : lectures du motif qui donnent a un joueur que la table assoit deja un SECOND
+	// index, celui que la replication ecrit pour lui (roster_second_indice.go). Comptees a part de
+	// `MotifDuplicate`, dont elles relevaient avant.
+	MotifSecondIndex int
+	// MotifMoved : xuids que la replication a deplaces d un index a un autre pendant le film, lus a
+	// leur index final au lieu d etre comptes comme desaccords (index_motif_deplace.go).
+	MotifMoved int
 	// MotifReleve : indices de BOT dont toutes les declarations BOT_METADATA sont closes et que le
 	// motif nomme a un humain — le successeur du bot, qui tient l indice apres la fin de la derniere
 	// declaration (roster_releve.go). Ni accord ni contradiction : les deux lectures portent sur

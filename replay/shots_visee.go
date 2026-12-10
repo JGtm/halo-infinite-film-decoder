@@ -29,7 +29,7 @@ import (
 const viseeTenueMaxUS = lifeGapUS
 
 // ShotAimCoverage dit D OU VIENT la direction de chaque tir pose sur la carte (a pied ou en
-// vehicule, avant la porte des pistes publiees) : Track + Record + None = Attached + Unpublished.
+// vehicule, avant la porte des pistes publiees) : Track + Record + LastKnown + None = Attached + Unpublished.
 type ShotAimCoverage struct {
 	// Track : visee i21 du tireur, la derniere au plus tard a l instant du tir.
 	Track int `json:"track"`
@@ -41,7 +41,10 @@ type ShotAimCoverage struct {
 	// Record : champ de visee du record de tir, faute de visee i21 tenable (repli
 	// `fallback.NomViseeDuTirLueDansLeRecord`).
 	Record int `json:"record"`
-	// None : ni l une ni l autre, le tir se publie sans direction.
+	// LastKnown : ni l une ni l autre, la derniere lecture i21 connue du slot, quel que soit son age
+	// (a defaut la premiere apres le tir).
+	LastKnown int `json:"lastKnown,omitempty"`
+	// None : aucune lecture du slot ni champ du record, le tir se publie sans direction.
 	None int `json:"none"`
 }
 
@@ -98,6 +101,13 @@ func (v *viseurDesTirs) viser(s *Shot, e grammar.FireEvent, slot uint32) {
 	}
 	h, ok := e.AimHeadingDeg()
 	if !ok {
+		// La derniere visee connue du tireur, au-dela de la fenetre de tenue (ou sa premiere lecture
+		// apres le tir), avant de renoncer a toute direction.
+		if l, connue := v.derniereConnue(slot, e.TimestampUS); connue {
+			s.H, s.P = headingForJSON(l.h), pitchForJSON(l.p)
+			v.cov.LastKnown++
+			return
+		}
 		v.cov.None++
 		return
 	}
@@ -113,6 +123,20 @@ func (v *viseurDesTirs) tenue(slot uint32, tUS uint64) (lectureVisee, bool) {
 	i := sort.Search(len(ls), func(i int) bool { return ls[i].tUS > tUS }) - 1
 	if i < 0 || tUS-ls[i].tUS > viseeTenueMaxUS {
 		return lectureVisee{}, false
+	}
+	return ls[i], true
+}
+
+// derniereConnue rend la derniere lecture i21 du slot au plus tard a `tUS`, quel que soit son age,
+// a defaut la premiere apres.
+func (v *viseurDesTirs) derniereConnue(slot uint32, tUS uint64) (lectureVisee, bool) {
+	ls := v.parSlot[slot]
+	if len(ls) == 0 {
+		return lectureVisee{}, false
+	}
+	i := sort.Search(len(ls), func(i int) bool { return ls[i].tUS > tUS }) - 1
+	if i < 0 {
+		return ls[0], true
 	}
 	return ls[i], true
 }

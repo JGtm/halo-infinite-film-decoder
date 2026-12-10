@@ -79,3 +79,32 @@ func TestLEntreeDuDrapeauAvecScriptsPorteLesScripts(t *testing.T) {
 		t.Errorf("entree %+v : elle porte les scripts du film", got)
 	}
 }
+
+// GardesDuMode lit la famille du mode declare, pas un mot-cle : un film de drapeau sans rafale s'ouvre par les scripts
+// (verdict, test ci-dessus), et l'hote qui connait le mode declare obtient la meme garde du drapeau sans passer par le
+// nom de la variante. Un mode sans objectif porte n'ouvre aucun calque.
+// MUTATIONS — une famille lue pour une autre : ROUGE ; le mode declare qui change le verdict : ROUGE (dernier cas).
+func TestGardesDuModeSuitLaFamilleDuModeDeclare(t *testing.T) {
+	cas := []struct {
+		nom  string
+		mode objectives.DeclaredMode
+		want GardesDesPorteurs
+	}{
+		{"drapeau", objectives.DeclareMode(15, nil), GardesDesPorteurs{Drapeau: true}},
+		{"crane", objectives.DeclareMode(18, nil), GardesDesPorteurs{Crane: true}},
+		{"assaut", objectives.DeclareMode(16, nil), GardesDesPorteurs{Bombe: true}},
+		{"vip", objectives.DeclareMode(23, nil), GardesDesPorteurs{VIP: true}},
+		{"mise a mort", objectives.DeclareMode(6, nil), GardesDesPorteurs{}},
+		{"rien de declare", objectives.DeclareMode(0, nil), GardesDesPorteurs{}},
+	}
+	for _, c := range cas {
+		if got := GardesDuMode(c.mode); got != c.want {
+			t.Errorf("%s : %+v, attendu %+v", c.nom, got, c.want)
+		}
+	}
+	// Le mode declare ne change aucun verdict : un film non reconnu par ses scripts reste non reconnu.
+	in := FlagInput{Scanned: true, Records: recsDeDrapeau(), Scripts: scriptsDEscarmouche}
+	if !GardesDuMode(objectives.DeclareMode(15, nil)).Drapeau || flagFilmSignalsOf(in, &objectives.ReplisALaConsultation{}).IsFlagFilm() {
+		t.Error("le verdict suit les scripts, jamais le mode declare")
+	}
+}

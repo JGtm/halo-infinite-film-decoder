@@ -93,6 +93,21 @@ type Shot struct {
 	// `omitempty` sur un entier effacerait ce zéro exactement comme une absence de véhicule.
 	// Nil = tir à pied, et c'est le cas nominal.
 	Vehicle *uint32 `json:"v,omitempty"`
+	// Pos (facultatif) dit d'où viennent X, Y quand ce n'est pas un échantillon du tireur à moins de
+	// 120 ms du tir (alors absent) : `held` (les échantillons de part et d'autre sont égaux), `interp`
+	// (interpolée entre les échantillons du tireur dans la même vie), `nearest` (l'échantillon le plus
+	// proche de la même vie), `last` (la dernière position connue du tireur, dans une autre vie),
+	// `none` (aucune position : X, Y valent 0 et RIEN NE DOIT SE DESSINER à (0, 0) ; le tir reste
+	// compté, mais il ne se dessine pas en 2D, le dessin est côté appelant). Tout enregistrement de
+	// tir est un tir : `coverage.shots.position` compte chaque source.
+	Pos string `json:"ps,omitempty"`
+	// Charged dit que la jauge de batterie du film (AmmoRead.Gauge) montre ce tir comme le
+	// RELÂCHEMENT d'une charge tenue : une série d'au moins [minDrainSteps] lectures d'un quantum sur
+	// le slot du tireur, close par un saut de plus d'un quantum (le coût du tir chargé), à moins de
+	// [shotChargeToleranceMs] de l'instant du tir (shot_charge.go). CONFIRMÉ sur la montée documentée
+	// par le client pour le Pistolet à plasma. Absent pour une arme dont le film ne donne aucune jauge,
+	// ou pour un tir qui n'est pas un relâchement (tir ordinaire au coup par coup, canon non chargé).
+	Charged bool `json:"charged,omitempty"`
 
 	// tUS est l'instant EXACT du tir (microsecondes du film), dont T est la frame. Il ne se publie pas : le lien
 	// tir -> projectile compare deux instants a une duree, jamais deux frames.

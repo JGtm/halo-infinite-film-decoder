@@ -107,8 +107,15 @@ type GrappleRead struct {
 	// Le corps léger est le tir.
 	Heavy bool
 	// PosQ : les trois quanta de la position de l'ancre, aux largeurs d'axe de la carte
-	// installées au moment du balayage (WorldObjectPrecision.AxisW).
+	// installées au moment du balayage (WorldObjectPrecision.AxisW). Nuls quand HasTarget.
 	PosQ [3]uint32
+	// Le crochet visait un OBJET. Le préfixe du corps porte soit la position de l'ancre (PosQ), soit une
+	// référence d'objet : avec une référence, HasTarget est posé et TargetSlot / TargetGen nomment la vie de
+	// l'objet (la valeur de la référence plus la base 0x200 de sa catégorie, et sa queue de génération de
+	// 2 bits). Mesuré sur un film du parc : le tir et l'accroche d'un grappin sur le fusil à choc posé sur
+	// son socle nomment tous deux le slot 1405 génération 1, l'objet que le film y crée avec la famille 0x1a22fee6.
+	HasTarget             bool
+	TargetSlot, TargetGen uint32
 }
 
 // HeldWeaponChangeKind qualifie un changement d'arme en main.

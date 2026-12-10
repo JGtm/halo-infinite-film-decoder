@@ -21,6 +21,7 @@ func encodeDegats(w *gwriter, g *FilmFacts) {
 		w.u(uint64(d.Responsable))
 		w.i(int64(d.Joueur))
 		w.byte8(d.Echelle)
+		w.byte8(d.Categorie)
 		var drapeaux byte
 		for k, v := range []bool{d.ATag, d.AVictime, d.AResponsable} {
 			if v {
@@ -57,6 +58,7 @@ func decodeDegats(r *greader, g *FilmFacts) {
 		d.Responsable = uint16(r.u()) //nolint:gosec // idem
 		d.Joueur = int8(r.i())        //nolint:gosec // indice R(5) ou -1
 		d.Echelle = r.byte8()
+		d.Categorie = r.byte8()
 		drapeaux := r.byte8()
 		d.ATag, d.AVictime, d.AResponsable = drapeaux&1 != 0, drapeaux&2 != 0, drapeaux&4 != 0
 		p := PointsDeDegat{Mesure: drapeaux&8 != 0}

@@ -59,6 +59,20 @@ type GrappleLine struct {
 	// déquantification à mi-bucket (min + step*(q+0,5)) rend un zéro exact hors
 	// d'atteinte en pratique (même argument que Bounds.MinZ).
 	AZ float32 `json:"az,omitempty"`
+	// Item : le crochet tenait un OBJET et l'a tiré à la main du porteur (grapple_items.go). L'ancre
+	// (AX/AY/AZ) est alors la position de l'objet quand le crochet l'a pris, et T1 le ramassage par le
+	// porteur. Absent sur une traction vers un point.
+	Item *GrappleItem `json:"item,omitempty"`
+}
+
+// GrappleItem est l'objet qu'une traction d'objet amène au porteur.
+type GrappleItem struct {
+	// Obj est le slot de l'objet, tel que la référence du crochet le nomme (et son enregistrement de création).
+	Obj uint32 `json:"obj"`
+	// W est l'identifiant de catalogue de l'objet : la convention de `Pickup.W` (8 chiffres hexadécimaux minuscules).
+	W string `json:"w"`
+	// TA est la frame d'accroche : le crochet tient l'objet, qui quitte sa place vers la main et l'atteint à T1.
+	TA int `json:"ta"`
 }
 
 // GrappleCoverage dit ce que le calque a lu et ce qu'il en a publié — le dénominateur
@@ -75,6 +89,15 @@ type GrappleCoverage struct {
 	// BrokenBodies : corps tag==3 non décodables (grammaire non établie, cf.
 	// components_biped_anchor.go) — comptés, jamais devinés.
 	BrokenBodies int `json:"brokenBodies"`
+	// Les tractions d'un OBJET (grapple_items.go). ItemFires et ItemAttaches : les lectures dont le crochet
+	// nomme un objet, tir et accroche (une accroche répétée compte une fois). ItemPulls : les tractions
+	// publiées. ItemUnresolved : les accroches dont l'objet n'est pas un objet arme que le film crée ;
+	// ItemNoPickup : celles que le porteur ne ramasse jamais dans la borne de la traction. Aucune des deux n'est dessinée.
+	ItemFires      int `json:"itemFires,omitempty"`
+	ItemAttaches   int `json:"itemAttaches,omitempty"`
+	ItemPulls      int `json:"itemPulls,omitempty"`
+	ItemUnresolved int `json:"itemUnresolved,omitempty"`
+	ItemNoPickup   int `json:"itemNoPickup,omitempty"`
 }
 
 // buildGrappleLines assemble les tractions : appariement tir->accroche par vie, ancre
@@ -97,6 +120,9 @@ func buildGrappleLines(reads []types.GrappleRead, entry profile.MapQuantEntry,
 	}
 	bySlot := map[uint32][]types.GrappleRead{}
 	for _, r := range reads {
+		if r.HasTarget {
+			continue // traction d'objet, cf. grapple_items.go
+		}
 		if r.Heavy {
 			cov.HeavyReads++
 		} else {

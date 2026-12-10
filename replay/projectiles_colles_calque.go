@@ -79,8 +79,11 @@ func (c cadreDesCollages) cibleDe(p types.LifeKey, t int) cibleDuCollage {
 // nomCibleJoueur est le mot publie d'une cible resolue en joueur.
 const nomCibleJoueur = "player"
 
+// nomCibleVehicule est le mot publie d'une cible resolue en vehicule (meme vocabulaire que `Attachment.Target`).
+const nomCibleVehicule = "vehicle"
+
 // nomsDesCibles donne le mot publie de chaque cible resolue ; la cible non resolue n'a pas de mot.
-var nomsDesCibles = map[cibleDuCollage]string{cibleJoueur: nomCibleJoueur, cibleVehicule: "vehicle"}
+var nomsDesCibles = map[cibleDuCollage]string{cibleJoueur: nomCibleJoueur, cibleVehicule: nomCibleVehicule}
 
 // unitePortee rend le xuid du joueur dont la piste tient le slot `slot` a la frame `t`, et si une piste le tient : la resolution des degats
 // ([resolveurDeTouches.victime]).

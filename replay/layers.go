@@ -158,8 +158,11 @@ var couchesDesCalques = map[string]string{
 	"equipmentChanges":    grammar.Rev, // build_inventaire.go <- FilmInputs.EquipmentChanges
 	"translocations":      grammar.Rev, // build_inventaire.go <- FilmInputs.Translocations
 	"knockbacks":          grammar.Rev, // build_inventaire.go <- FilmInputs.Knockbacks
+	"objectKnockbacks":    grammar.Rev, // build_inventaire.go <- FilmInputs.ObjectKnockbacks
+	"pings":               grammar.Rev, // build_inventaire.go <- FilmInputs.Pings
 	"carriedEquipment":    grammar.Rev, // build_inventaire.go <- FilmInputs.CarriedEquipment
 	"riftPoses":           grammar.Rev, // build_inventaire.go <- FilmInputs.CarriedEquipment
+	"grenadeItems":        grammar.Rev, // grenade_items.go <- FilmInputs.CarriedEquipment + Pads.Powerups + Detonations
 	"abilityImpulses":     grammar.Rev, // build_inventaire.go <- FilmInputs.AbilityImpulses
 	"abilityCharges":      grammar.Rev, // build_inventaire.go <- FilmInputs.AbilityCharges
 	"weaponLabels":        grammar.Rev, // build_inventaire.go `buildWeaponLabels` <- les identifiants d armes de loadouts / shots / weaponPads
@@ -176,6 +179,7 @@ var couchesDesCalques = map[string]string{
 	"offUnitDamage":       grammar.Rev, // document_off_unit.go <- FilmInputs.Damages + Fire + les vies de vehicule publiees
 	"weaponPads":          grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads (ti=42 et ti=37)
 	"padPickups":          grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads
+	"padCandidatePicks":   grammar.Rev, // build_calques.go `daterLesCandidats` (pad_pickup_dating.go) <- FilmInputs.Pads + Pickups
 	"padCandidates":       grammar.Rev, // build_ground_weapons.go <- FilmInputs.Pads (grappes a une seule apparition, ti=42 et ti=37)
 	"attachments":         grammar.Rev, // projectiles_colles_calque.go <- FilmInputs.ProjectileAttaches (collages de projectile sans vol publie)
 	"projectileCreations": grammar.Rev, // projectiles_crees.go <- FilmInputs.ProjectileCreations (creation de tous les projectiles : type, createur, fin de vie)
@@ -207,6 +211,7 @@ var couchesDesCalques = map[string]string{
 	// (`TestChaqueConsommateurDeFaitsDateUnCalqueNonGarde`).
 	"identity":          objectives.Rev, // build_pistes.go <- `reg.Section`, qui publie `statborgSlots` (facts/objectives)
 	"roster":            killsource.Rev, // build_pistes.go `buildRoster` <- opt.Bots AJOUTE des lignes (identity.go), et les bots sont decodes par facts/killsource
+	"killCauses":        killsource.Rev, // build_inventaire.go <- opt.KillCauses, resolues par l appelant sur `decfilm.Result` (Kills[].Source)
 	"neutralDeaths":     killsource.Rev, // build_inventaire.go <- opt.NeutralDeaths, resolues par `replaybuild.neutralDeaths` sur `decfilm.Result`
 	"equipmentEpisodes": killsource.Rev, // build_pistes.go : les episodes sortent de la grammaire, mais `attachAllEquipmentKills` y ECRIT `k`/`a` depuis opt.Kills (killsource)
 	"objectives":        objectives.Rev, // objectives.go <- opt.Objectives (`objectives.IdentifiedEvent`)

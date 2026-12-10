@@ -51,6 +51,13 @@ type ScoreInput struct {
 	// Truncated propage le plafond de lecture des enregistrements : les courbes s'arretent
 	// alors avant la fin du match, et la couverture le dit.
 	Truncated bool
+	// NoTeams : le film ne declare aucune equipe (chaque designateur d equipe qu il ecrit est « sans equipe », un match
+	// pour tous). Aucune courbe d equipe n est publiee, et les slots bas qu un match par equipes donne a ses equipes (6, 8)
+	// se lisent comme les joueurs qu ils sont. Faux (defaut) : la sortie est celle d un match par equipes.
+	NoTeams bool
+	// Slots est la table slot de statborg -> joueur (xuid ou identifiant de bot) que l appelant a deja resolue. Posee, elle
+	// remplace le pont des totaux ; absente (defaut), le pont des totaux nomme les joueurs.
+	Slots map[int]string
 }
 
 // scoreClock convertit un instant du film en frame du document.
@@ -74,6 +81,8 @@ type scoreClock struct {
 	// teamRows donne le numero d'equipe que l'entree de chaque ligne d'equipe du tableau porte, par slot
 	// d'enregistrement ([teamRowsOf]) ; nil quand les entrees ne se lisent pas.
 	teamRows map[int]int
+	// allSlots : les slots bas d un match par equipes se lisent comme des joueurs ([ScoreInput.NoTeams]).
+	allSlots bool
 }
 
 // frameOf pose un instant du film sur la grille, ou dit qu'il n'y tient pas.
@@ -196,14 +205,21 @@ func assembleScoreTimeline(in *ScoreInput, deaths []types.Death, entries *object
 		return nil, nil, nil
 	}
 	recs := in.Records
-	teamScore := loadScoreSeries(recs, objectives.ModeScoreComponent(), true, c.cons)
-	teamFrags := loadScoreSeries(recs, objectives.KillsComponent(), true, c.cons)
+	var teamScore, teamFrags scoreSeriesSet
+	if !in.NoTeams {
+		teamScore = loadScoreSeries(recs, objectives.ModeScoreComponent(), true, c.cons)
+		teamFrags = loadScoreSeries(recs, objectives.KillsComponent(), true, c.cons)
+	}
+	c.allSlots = in.NoTeams
 	playerFrags := loadScoreSeries(recs, objectives.KillsComponent(), false, c.cons)
 	// L'identite PLATE par TOTAUX reste la source de la preuve (b) d'identite des CAMPS
 	// (`resolveTeamIdentity`) : les courbes d'equipe ne bougent pas. En MONO-MANCHE elle nomme
 	// aussi les joueurs (le slot n'est pas reattribue) ; en MULTI-MANCHE, `buildPlayerScores`
 	// passe par l'identite PAR MANCHE (les instants de mort). Cf. buildPlayerScores.
 	identity := objectives.SlotIdentityFrom(recs, in.Lines, c.cons)
+	if len(in.Slots) > 0 {
+		identity = in.Slots
+	}
 
 	slots := teamSlotsOf(teamScore, teamFrags)
 	teamID, method := resolveTeamIdentity(in, slots, teamScore, teamFrags, playerFrags, identity, c.teamRows)

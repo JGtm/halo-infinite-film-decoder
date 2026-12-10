@@ -55,6 +55,14 @@ type ObjectiveZoneDTO struct {
 	// une valeur (boîte alignée sur un axe), pas une absence.
 	FwdX float32 `json:"fwdX"`
 	FwdY float32 `json:"fwdY"`
+	// UpZ et DownZ sont l'extension verticale de la forme au-dessus et au-dessous de son centre
+	// (mapvar.Shape.UpZ et DownZ). Le mur d'une colline s'étend sur elles. Pas d'omitempty : zéro est une
+	// valeur.
+	UpZ   float32 `json:"upZ"`
+	DownZ float32 `json:"downZ"`
+	// TypeID est l'identifiant de type mvar de l'objet de la zone (Zone.TypeID) : le client dessine le mur
+	// de l'objet par lui. Pas d'omitempty : zéro est une valeur.
+	TypeID int32 `json:"typeId"`
 }
 
 // ObjectiveMarkerDTO est un objectif ponctuel prêt à dessiner.
@@ -200,6 +208,9 @@ func poserLesZonesDuRole(out *MapObjectives, e MapObjectivesEntry, spec Objectiv
 		}
 		dto.FwdX = float32(z.Shape.Forward.X)
 		dto.FwdY = float32(z.Shape.Forward.Y)
+		dto.UpZ = float32(z.Shape.UpZ)
+		dto.DownZ = float32(z.Shape.DownZ)
+		dto.TypeID = z.TypeID
 		out.Zones = append(out.Zones, dto)
 	}
 }

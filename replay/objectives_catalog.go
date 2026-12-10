@@ -138,6 +138,10 @@ type Zone struct {
 	// publie pas son repère : la sérialisation du calque d'objectifs (lot 4) a besoin des
 	// demi-extents, du rayon et du Forward pour que le client dessine la boîte orientée.
 	Shape *mapvar.Shape
+	// TypeID est l'identifiant de type mvar de l'objet de la zone. Le jeu dessine le shader de bord de
+	// l'OBJET de la zone, pas de son rôle (une colline peut être une zone de capture de Bastions) : le
+	// client choisit son mur par lui.
+	TypeID int32
 }
 
 // ZoneSet est l'ensemble des zones exploitables d'une carte, avec ce qui a été écarté.
@@ -185,6 +189,7 @@ func (e MapObjectivesEntry) ZonesOfRole(role mapvar.Role) ZoneSet {
 			Center:     o.Pos,
 			Volume:     vol,
 			Shape:      o.Shape,
+			TypeID:     o.TypeID,
 		})
 	}
 	sortZonesSpatially(set.Zones)

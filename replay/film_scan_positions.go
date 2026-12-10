@@ -31,6 +31,8 @@ func (s *filmScan) balayerPositions() error {
 	s.publierLaVersion(s.lireLaVersion())
 	s.publierPontDIdentite(s.lirePontDIdentite())
 	s.publierPoussees(s.lirePoussees())
+	s.in.Pings, _ = grammar.ScanPlayerCallouts(s.fc)
+	s.opt.observe(s.ctx, "pings", s.in.Pings)
 	if s.pont.ErrPositions != nil {
 		return s.pont.ErrPositions
 	}
@@ -122,15 +124,22 @@ func (s *filmScan) publierPontDIdentite(pont grammar.LecturesDuPont) {
 	s.opt.observe(s.ctx, "translocations", s.in.Translocations)
 }
 
-// lirePoussees lit les poussees (knockbacks) du film.
-func (s *filmScan) lirePoussees() lectureStats[[]types.Knockback, types.KnockbackStats] {
-	k, st := grammar.ScanKnockbacks(s.fc)
-	return lectureStats[[]types.Knockback, types.KnockbackStats]{val: k, st: st}
+// poussees est ce que la lecture des poussees rend : celles des joueurs et celles des autres objets.
+type poussees struct {
+	joueurs []types.Knockback
+	objets  []grammar.ObjectKnockback
+}
+
+// lirePoussees lit les poussees (knockbacks) du film, celles des joueurs et celles des objets.
+func (s *filmScan) lirePoussees() lectureStats[poussees, types.KnockbackStats] {
+	k, o, st := grammar.ScanAllKnockbacks(s.fc)
+	return lectureStats[poussees, types.KnockbackStats]{val: poussees{joueurs: k, objets: o}, st: st}
 }
 
 // publierPoussees pose les poussees et observe l'etape `knockbacks`.
-func (s *filmScan) publierPoussees(lu lectureStats[[]types.Knockback, types.KnockbackStats]) {
-	s.in.Knockbacks, s.in.KnockbackStats = lu.val, lu.st
+func (s *filmScan) publierPoussees(lu lectureStats[poussees, types.KnockbackStats]) {
+	s.in.Knockbacks, s.in.KnockbackStats = lu.val.joueurs, lu.st
+	s.in.ObjectKnockbacks = lu.val.objets
 	s.opt.observe(s.ctx, "knockbacks", s.in.Knockbacks)
 }
 

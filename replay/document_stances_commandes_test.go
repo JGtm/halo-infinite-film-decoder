@@ -100,3 +100,20 @@ func TestLesCommandesFontLAllerRetourDesFaits(t *testing.T) {
 		}
 	}
 }
+
+// TestUneCommandeSeRattacheAuSiegeDuRoster : sur un film sans tir (aucune place lue dans les tirs), la
+// commande d'une place est posée sur la vie de l'occupant du SIÈGE du roster, pas sur le joueur de même
+// index que la place. Ici la place 3 est tenue par le joueur 7 : la commande va sur son corps (slot 520),
+// pas sur ceux du joueur 3 (reprise 14 : couverte, la pose des commandes ne lit jamais les places des tirs).
+func TestUneCommandeSeRattacheAuSiegeDuRoster(t *testing.T) {
+	in := entreeDesCommandes(holdDeTest(3, 5_000, 20_000))
+	in.pont.places = tireursParPlace{3: {{index: 7, presence: []PresenceInterval{{From: 0, To: 30}}}}}
+	got, cov := buildControlStances(in)
+	want := []Stance{{Slot: 520, Kind: "moveCommand", T0: 5, T1: 20}}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("intervalles %+v, attendu %+v", got, want)
+	}
+	if cov.Published != 1 || cov.NoPlayer != 0 {
+		t.Errorf("couverture %+v", cov)
+	}
+}

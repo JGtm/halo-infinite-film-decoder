@@ -52,8 +52,17 @@ const (
 	// decrivait donc un pont bati SANS sa source premiere. La production, elle, le lit depuis le
 	// 2026-09-08 : ce fixture rattrape le document servi, il ne change pas de regle. Mesure du
 	// meme geste : les rejets « slot introuvable » passent de 36 a 15.
-	wantShotsAttached  = 589
+	//
+	// 605/605 = 100 % DEPUIS LA REPRISE 7 (schema 151) : tout enregistrement de tir est un tir. Les 589
+	// tirs d avant sont publies a l identique (meme instant, slot, position, visee) ; les 16 autres,
+	// rejetes avant sous `noSlot`, sont places par le remplissage (shots_remplissage.go) : 14 `held`,
+	// 1 `interp`, 1 `nearest`, dont 1 pris sur le slot le plus proche faute de pouvoir departager deux
+	// slots (`ambiguous`). Aucun n est sans position : cf. wantShotsFilled.
+	wantShotsAttached  = 605
 	wantShotsAvailable = 605
+	// wantShotsFilled : les tirs places par le remplissage (tout sauf `sample`) sur ce film. Le film
+	// de reference en compte 16, et aucun `last` ni `none`.
+	wantShotsFilled = 16
 	// wantClosedByShot / wantClosedByRespawn : ce que les fermetures ajoutent sur ce film.
 	// La fermeture A n y ferme RIEN (ses candidates sont contestees) ; B en portait 3 — 5 avant
 	// la ronde de correction du 2026-08-09, dont DEUX revendiquaient la meme mort qu une autre
@@ -194,33 +203,6 @@ func ligneAssembly(ls []string, i int) string {
 // ---------------------------------------------------------------------------
 // Les tests NOMMES : un chiffre du chantier, une phrase, un test.
 // ---------------------------------------------------------------------------
-
-// TestShotsCoverageIsFiveHundredEightyNineOfSixHundredFive : LE CHIFFRE CENTRAL DU CHANTIER.
-//
-// 589 tirs rattaches sur 605 disponibles. Le denominateur compte autant que le numerateur :
-// publier 589 sans dire 605 laisserait croire a l exhaustivite. Le rapport et la ventilation
-// des rejets sont donc verifies ensemble. (483/519 jusqu au lot 1.0 du 2026-09-14, puis 504/519 jusqu au 2026-11-22 ; il fait
-// entrer au fixture le lien direct corps -> joueur : cf. wantShotsAttached.)
-func TestShotsCoverageIsFiveHundredFourOfFiveNineteen(t *testing.T) {
-	doc := buildGolden(t)
-	c := doc.Coverage.Shots
-	if c.Attached != wantShotsAttached || c.Available != wantShotsAvailable {
-		t.Errorf("tirs : %d/%d, attendu %d/%d — le rattachement des tirs a bouge",
-			c.Attached, c.Available, wantShotsAttached, wantShotsAvailable)
-	}
-	if !c.Balanced() {
-		t.Errorf("tirs : %d rattaches + %d sansSlot + %d ambigus + %d horsFenetre + %d nonPublies "+
-			"!= %d disponibles — un chemin de rejet ne compte plus",
-			c.Attached, c.NoSlot, c.Ambiguous, c.OutOfWindow, c.Unpublished, c.Available)
-	}
-	if doc.Coverage.Verdict["shots"] != VerdictNominal {
-		t.Errorf("verdict des tirs : %q, attendu %q", doc.Coverage.Verdict["shots"], VerdictNominal)
-	}
-	if len(doc.Shots) != wantShotsAttached {
-		t.Errorf("%d tirs publies pour %d rattaches : le filtrage par trace publiee a change",
-			len(doc.Shots), c.Attached)
-	}
-}
 
 // TestBridgeNamesNinetyLivesOfHundredFive : LE PONT, ET SON DENOMINATEUR.
 //

@@ -237,6 +237,11 @@ type VueA struct {
 	// inscrit auprès de la marche : vides sinon.
 	Repliques []MessageDeReplique
 	Annonces  []MessageDAnnonce
+	// Pings sont les messages `PlayerCalloutRequest` (genre 120, [MessagePlayerCallout]) lus, dans l'ordre ;
+	// Evenements les événements de jeu (genre 82) qui portent un ping ([EvenementCourt]), dans l'ordre. Comme
+	// Repliques, ils ne se rangent que sous un lecteur inscrit auprès de la marche.
+	Pings      []MessagePlayerCallout
+	Evenements []EvenementCourt
 }
 
 // MessageDePoussee est un message de poussée d'équipement de la vue A, avec ses deux premières
@@ -440,6 +445,10 @@ const (
 	DegatTag
 )
 
+// DecalageDuModificateurDeDegat : le modificateur de rapport de dégât occupe les quatre bits hauts de [DegatDeJoueur.Drapeaux],
+// au-dessus des trois gardes (la taille du type est gelée).
+const DecalageDuModificateurDeDegat = 4
+
 // DegatDeJoueur est un message `damage_aftermath` (genre 0) de la vue A : un effet de dégât qui touche une
 // unité (`FUN_1407f15a4`). Il nomme l'unité blessée et celle qui a causé le dégât (références d'entité du
 // même domaine que la référence 0 d'un tir), l'effet de dégât par son identifiant de tag, l'index de
@@ -461,6 +470,7 @@ type DegatDeJoueur struct {
 	Joueur int8
 	// Echelle est le premier des trois petits champs de cinq, cinq et six bits qui suivent la direction.
 	Echelle uint8
-	// Drapeaux dit quelles gardes sont ouvertes (`Degat*`).
+	// Drapeaux dit quelles gardes sont ouvertes (`Degat*`) ; ses quatre bits hauts portent le modificateur de rapport de dégât
+	// ([DegatDeJoueur.Modificateur]).
 	Drapeaux uint8
 }

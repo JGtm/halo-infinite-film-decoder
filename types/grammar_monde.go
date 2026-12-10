@@ -266,3 +266,61 @@ type ProjectileDetonationStats struct {
 	// position, respectivement, ont ete lues.
 	WithProjectile, WithPosition int
 }
+
+// PlayerCallout est UN ping lu dans la vue A : soit un message `PlayerCalloutRequest` (genre 120,
+// grammar/vue_a_pings.go), soit un ping lu dans ses événements de jeu (genre 82, `FromEvent`).
+//
+// CE QUE CE TYPE N'ÉTABLIT PAS : lequel de Ref0/Ref1/Ref2 est le pingeur, lequel (s'il y en a un) est la
+// cible marquée ; ce qu'encode R5 ; ce que nomment List1/List2. Tout est publié TEL QUE LU, jamais
+// relabelisé « pingeur » ou « cible ».
+type PlayerCallout struct {
+	// TimestampUS : l'horodatage du paquet porteur, MÊME horloge que BipedPosition.TimestampUS.
+	TimestampUS uint64
+	// R5 est le champ R(5) brut lu en tête de charge, 0-31. Signification non établie.
+	R5 uint8
+	// X, Y, Z : la position du ping déquantifiée, repère monde ; valides seulement si HasPosition.
+	X, Y, Z     float32
+	HasPosition bool
+	// Ref0, Ref1, Ref2 sont les trois références de message, DANS L'ORDRE LU (domaines 8, 8, 7) ;
+	// HasRef0/1/2 dit laquelle la porte du message a ouverte. Rien ne les nomme « pingeur » ou « cible ».
+	Ref0, Ref1, Ref2          LifeKey
+	HasRef0, HasRef1, HasRef2 bool
+	// List1 est la première liste comptée (catégorie 1, sonde) ; List2 la seconde (catégorie 0). Ce
+	// qu'elles nomment n'est pas établi.
+	List1, List2 []CalloutRef
+
+	// Un ping lu dans ses événements de jeu plutôt que dans un message de genre 120 : la ligne du fil nomme
+	// le pingeur et le lieu, et son événement marqueur porte le point visé (X, Y, Z, HasPosition).
+	FromEvent bool
+	// Pinger est l'index de participant du pingeur (le premier emplacement de texte de la ligne du fil).
+	Pinger int
+	// Enemy dit que la ligne du fil est celle d'un ennemi (« <pingeur> Ennemi à <lieu> »).
+	Enemy bool
+	// Kind est le sous-type 4 de la ligne du fil, brut (présent sur les pings d'ennemi) ; HasKind dit qu'il a été lu.
+	Kind    uint64
+	HasKind bool
+	// Location est l'identifiant de chaîne du lieu de la ligne du fil (le nom d'un callout) ; HasLocation dit qu'il a été lu.
+	Location    uint32
+	HasLocation bool
+	// Text est l'identifiant de chaîne du texte de la ligne du fil, brut.
+	Text uint32
+}
+
+// CalloutRef est une entrée d'une liste comptée d'un [PlayerCallout] : l'index brut à largeur variable de la
+// référence et sa queue de génération (2 bits), non déquantifiés, sans base.
+type CalloutRef struct {
+	Index uint64
+	Gen   uint64
+}
+
+// PlayerCalloutStats sont les dénominateurs de la lecture des pings.
+type PlayerCalloutStats struct {
+	// Read : messages de genre 120 lus dans les vues A du film.
+	Read int
+	// WithPosition : parmi eux, ceux dont la position a été lue ; compte aussi les marqueurs des pings d'événement.
+	WithPosition int
+	// WithRef0, WithRef1, WithRef2 : parmi eux, ceux dont la référence de message correspondante a été transmise.
+	WithRef0, WithRef1, WithRef2 int
+	// Events : les pings lus dans leurs événements de jeu (genre 82).
+	Events int
+}

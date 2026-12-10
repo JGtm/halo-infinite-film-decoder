@@ -10,14 +10,8 @@ package replay
 import (
 	"testing"
 
-	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
-
-// at construit un échantillon de position au seul instant qui nous intéresse. Les helpers
-// `posAt` (shots_test.go) et `tracksOf` (lives_test.go) sont RÉUTILISÉS tels quels : une
-// troisième copie divergerait, et la règle du dépôt l'interdit.
-func at(slot uint32, tUS uint64) grammar.BipedPosition { return posAt(slot, tUS, 0, 0, 0) }
 
 // TestFermetureAAttribueLeCorpsQuiProlongeLeTireur : le cas nominal de la fermeture A, ET SA
 // SÉMANTIQUE EXACTE.

@@ -32,7 +32,7 @@ func TestLesGestesSePosentSurLAxeEtSeComptent(t *testing.T) {
 	lus, axe := lectureDeGestes()
 	in := GestureInput{Reads: lus, Stats: types.GestureStats{Frames: 50, Closed: 40, Stopped: 10,
 		Melee: types.GestureCounts{Messages: 4, Copies: 2}, Throw: types.GestureCounts{Messages: 2, Copies: 1}}}
-	got, cov := buildGestures(in, axe)
+	got, cov := buildGestures(in, axe, sansPiste)
 	want := []Gesture{
 		{T: 7, Ms: 280, Place: 2, Kind: GestureKindThrowStart},
 		{T: 7, Ms: 292, Place: 5, Kind: GestureKindMelee},
@@ -94,6 +94,8 @@ func TestLesGestesFontLAllerRetourDesFaits(t *testing.T) {
 			{TimestampUS: 4_517_903_000, Player: 4, Kind: types.GestureMelee},
 			{TimestampUS: 4_517_903_000, Player: 31, Kind: types.GestureThrowStart},
 			{TimestampUS: 4_517_999_000, Player: types.GestureNoPlayer, Kind: types.GestureMelee},
+			{TimestampUS: 4_518_000_000, Player: 7, Kind: types.GestureMelee, Unit: 0, HasUnit: true},
+			{TimestampUS: 4_518_100_000, Player: 7, Kind: types.GestureThrowStart, Unit: 65535, HasUnit: true},
 		}, types.GestureStats{Frames: 9000, Closed: 8990, Stopped: 10,
 			Melee: types.GestureCounts{Messages: 2, Copies: 1}, Throw: types.GestureCounts{Messages: 1, Copies: 4}}},
 	}
@@ -107,6 +109,98 @@ func TestLesGestesFontLAllerRetourDesFaits(t *testing.T) {
 		}
 		if !reflect.DeepEqual(gs, c.gs) || st != c.st {
 			t.Errorf("relu %+v %+v, attendu %+v %+v", gs, st, c.gs, c.st)
+		}
+	}
+}
+
+// sansPiste est l auteur d un document sans piste : aucun geste n est réaffecté.
+func sansPiste(uint16, int) (int, bool) { return 0, false }
+
+// TestLAuteurDUnGesteEstLOccupantDeLaPisteDeSonUnite : l index que le message écrit n est pas toujours le `filmIndex` de
+// l auteur ; l unité de l en-tête désigne la piste, et l auteur est son occupant à la frame du geste. Un geste dont l index
+// du message diffère est réaffecté et compté ; un geste dont l unité n a pas de piste à cette frame, dont la piste est celle
+// d un bot, ou qui n a pas d unité, garde l index du message ; un message sans joueur reste écarté, même avec une piste.
+// MUTATIONS : l index du message toujours gardé, la réaffectation d une piste de bot, une piste cherchée hors de ses
+// frames, le compte des réaffectés posé sur un geste inchangé -> ROUGE.
+func TestLAuteurDUnGesteEstLOccupantDeLaPisteDeSonUnite(t *testing.T) {
+	axe := axeDeFrames{origin: 1_000_000, step: 40_000, frames: 100}
+	at := func(frame int) uint64 { return 1_000_000 + 40_000*uint64(frame) } //nolint:gosec // frame de test
+	tracks := []Track{
+		{Slot: 3 + decalageDesSlotsDUnite, XUID: "111", StartFrame: 0, EndFrame: 50},
+		{Slot: 4 + decalageDesSlotsDUnite, XUID: "222", StartFrame: 0, EndFrame: 50},
+		{Slot: 5 + decalageDesSlotsDUnite, XUID: "", StartFrame: 0, EndFrame: 50}, // un bot
+		{Slot: 6 + decalageDesSlotsDUnite, XUID: "111", StartFrame: 60, EndFrame: 90},
+	}
+	roster := []RosterEntry{{XUID: "111", FilmIndex: 9}, {XUID: "222", FilmIndex: 4}}
+	in := GestureInput{Reads: []types.GestureRead{
+		{TimestampUS: at(10), Player: 5, Kind: types.GestureMelee, Unit: 3, HasUnit: true},                     // index 5, occupant d index 9
+		{TimestampUS: at(11), Player: 4, Kind: types.GestureMelee, Unit: 4, HasUnit: true},                     // d accord
+		{TimestampUS: at(12), Player: 2, Kind: types.GestureMelee, Unit: 5, HasUnit: true},                     // piste de bot : index gardé
+		{TimestampUS: at(13), Player: 2, Kind: types.GestureThrowStart, Unit: 99, HasUnit: true},               // aucune piste : index gardé
+		{TimestampUS: at(14), Player: 2, Kind: types.GestureThrowStart},                                        // pas d unité : index gardé
+		{TimestampUS: at(55), Player: 2, Kind: types.GestureMelee, Unit: 3, HasUnit: true},                     // hors des frames de la piste
+		{TimestampUS: at(70), Player: 1, Kind: types.GestureMelee, Unit: 6, HasUnit: true},                     // seconde vie du même joueur
+		{TimestampUS: at(15), Player: types.GestureNoPlayer, Kind: types.GestureMelee, Unit: 3, HasUnit: true}, // écarté
+	}, Stats: types.GestureStats{Frames: 1}}
+	got, cov := buildGestures(in, axe, auteurDeLUnite(tracks, roster))
+	want := []Gesture{
+		{T: 10, Ms: 400, Place: 9, Kind: GestureKindMelee},
+		{T: 11, Ms: 440, Place: 4, Kind: GestureKindMelee},
+		{T: 12, Ms: 480, Place: 2, Kind: GestureKindMelee},
+		{T: 13, Ms: 520, Place: 2, Kind: GestureKindThrowStart},
+		{T: 14, Ms: 560, Place: 2, Kind: GestureKindThrowStart},
+		{T: 55, Ms: 2200, Place: 2, Kind: GestureKindMelee},
+		{T: 70, Ms: 2800, Place: 9, Kind: GestureKindMelee},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("gestes %+v, attendu %+v", got, want)
+	}
+	if cov.Reassigned != 2 || cov.Published != 7 || cov.WithoutPlayer != 1 {
+		t.Errorf("couverture %+v : attendu 2 réaffectés, 7 publiés, 1 sans joueur", cov)
+	}
+}
+
+// TestAuteurDeLUniteBornesEtExclusions : les bornes de la piste et les entrées du roster qui ne donnent
+// jamais d'auteur. Chaque cas tue une mutation de [auteurDeLUnite] :
+//   - image de grâce : `t > tr.EndFrame+1` devenu `t > tr.EndFrame` -> ROUGE (geste à EndFrame+1) ;
+//   - piste ouverte : `tr.EndFrame != 0 &&` retiré -> ROUGE (une piste sans fin couvre le reste du film) ;
+//   - entrée de roster `Bot` : `!e.Bot` retiré -> ROUGE (on n'attribue pas un geste de bot) ;
+//   - xuid vide : la piste sans xuid ne donne rien, même quand une entrée du roster porte un xuid vide.
+func TestAuteurDeLUniteBornesEtExclusions(t *testing.T) {
+	tracks := []Track{
+		{Slot: 3 + decalageDesSlotsDUnite, XUID: "111", StartFrame: 10, EndFrame: 50},
+		{Slot: 4 + decalageDesSlotsDUnite, XUID: "222", StartFrame: 10, EndFrame: 0}, // piste ouverte
+		{Slot: 5 + decalageDesSlotsDUnite, XUID: "333", StartFrame: 10, EndFrame: 50},
+		{Slot: 6 + decalageDesSlotsDUnite, XUID: "", StartFrame: 10, EndFrame: 50},
+	}
+	roster := []RosterEntry{
+		{XUID: "111", FilmIndex: 1}, {XUID: "222", FilmIndex: 2},
+		{XUID: "333", FilmIndex: 3, Bot: true},
+		{XUID: "", FilmIndex: 4},
+	}
+	auteur := auteurDeLUnite(tracks, roster)
+	cas := []struct {
+		nom   string
+		unite uint16
+		t     int
+		index int
+		ok    bool
+	}{
+		{"première frame de la piste", 3, 10, 1, true},
+		{"avant la piste", 3, 9, 0, false},
+		{"dernière frame de la piste", 3, 50, 1, true},
+		{"image de grâce", 3, 51, 1, true},
+		{"au-delà de l'image de grâce", 3, 52, 0, false},
+		{"piste ouverte, longtemps après son début", 4, 90, 2, true},
+		{"piste ouverte, avant son début", 4, 9, 0, false},
+		{"entrée de roster de bot", 5, 20, 0, false},
+		{"piste au xuid vide", 6, 20, 0, false},
+		{"unité sans piste", 99, 20, 0, false},
+	}
+	for _, c := range cas {
+		index, ok := auteur(c.unite, c.t)
+		if index != c.index || ok != c.ok {
+			t.Errorf("%s : unité %d à la frame %d -> (%d, %v), attendu (%d, %v)", c.nom, c.unite, c.t, index, ok, c.index, c.ok)
 		}
 	}
 }

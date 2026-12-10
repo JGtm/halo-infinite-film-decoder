@@ -13,155 +13,9 @@ package killsource
 //
 // Les rangs `killsource-2026-09-16.2` a `.6` vivent dans `rev_chronique_archive.go`, les rangs
 // `killsource-2026-09-21.2` a `killsource-2026-09-26` dans `rev_chronique_archive_2.go` (rotation
-// du 2026-10-08).
+// du 2026-10-08) ; le rang `killsource-2026-09-27` et son complement du 2026-10-07 y sont aussi, depuis la
+// rotation du 2026-12-09 (le fichier touchait 500 lignes quand l entree `killsource-2026-12-09` s y est ajoutee).
 
-// ENTREE `killsource-2026-09-27` (2026-09-27, lot J5.5 du PLAN_SUITE_AUDIT_DECODEUR_FILM_2026-09-25) :
-// LA REVISION MONTE DERRIERE LA GRAMMAIRE, PAR LA RECETTE DU SENS UNIQUE (ADR 0034 D-6 (2) et (3)).
-//
-// AUCUN OCTET DU PERIMETRE DE `killsource` N EST TOUCHE PAR LE JALON J5 hors `film/types`
-// (renommage `EquipmentLifeKey` -> `LifeKey` du lot J5.1, deja recopie a revision constante). Ce
-// qui monte est la VALEUR de `grammar.Rev` (`grammar-2026-09-24` -> `grammar-2026-09-27` : filtre
-// de generation vivante GB-1, chaines d equipement par vie, slot de capture des records NEW), que
-// la fermeture des imports de cette couche rencontre et hache. La chaine est mecanique : une montee
-// de la couche du dessous remonte jusqu au backlog killsource, sans qu on ait a la plaider.
-//
-// CE QUE CE BACKLOG RAPPORTERAIT POUR LE KILL-FEED : RIEN ATTENDU, et c est argumente, non mesure
-// par ce lot. `killsource` ne lit ni les positions bipedes, ni les huit canaux delta, ni les
-// chaines d equipement que J5 change, et n installe aucun crochet de capture (le slot de capture
-// pose sur un record NEW ne sert qu aux crochets et a l accumulateur, sans installateur en
-// production). La preuve se lit au gate du superviseur (equivalence `killsource` sur `replay-equiv`
-// et corpus gate).
-//
-// LES LIGNES DE `match_kill_events` DEJA EN BASE DEVIENNENT CANDIDATES au redecodage
-// (`conditionBacklog`, `sync/killcollector/postsync.go`) : geste de PRODUCTION, pris par le pilote
-// SUR SIGNAL UTILISATEUR (D6), jamais automatique. La meme vague (J11) rejoue de toute facon les
-// faits d isolement, dont `IsolationDecoderRev` monte au meme lot.
-//
-// COMPLEMENT DU 2026-09-27 (lot J10.1 du meme plan, REVISION CONSTANTE) : la serie n a jamais ete
-// publiee, son golden est regenere a revision constante par la recette. Ce qui change dans le
-// perimetre : la VALEUR de `grammar.Rev` (`grammar-2026-09-27.3`) et cinq tris de cette couche
-// rendus TOTAUX (DT-9) — les kill-events (instant, chunk, paquet, bit : `pickAssistHit` garde le
-// premier porteur), les bots d un meme slot (ordre de decouverte, stable : l epinglage au
-// kill-feed), les paquets de replication (instant, chunk, rang), les dead-states de la marche et les
-// images-cles (ordre du film, stable), et l ordre des candidats de la bijection (le contenu du
-// dead-state departage deux candidats sans position). Le kill-feed ne peut changer que sur des ex
-// aequo que l ancien tri departageait au hasard.
-//
-// PORTE AUSSI J7 (fusion de `feat/suite-audit-decodeur-j7` du 2026-09-27) : `killsource-2026-09-26`
-// n a JAMAIS ETE PUBLIEE SEULE — la serie en base reste `killsource-2026-09-24`, et ce rang
-// `killsource-2026-09-27` est le premier publie qui contient les sept constats FK-1 a FK-7 et la carte
-// obligatoire de l entree precedente, en plus de J5.5 et de J10. Un seul backlog de redecodage (J11)
-// pour les deux entrees. A la fusion, les comptes de replis du lot J8.7 suivent les regles de J7 :
-// le compte `repli_carte_absente_largeurs_par_defaut` disparait avec le repli, et celui de
-// `repli_roster_indice_hors_bijection` juge le nom publie par le predicat unique
-// `estNomDeRemplissage`.
-//
-// COMPLEMENT DU 2026-10-02 (retrait des replis nuls, decision DU-7, REVISION CONSTANTE) : deux replis
-// a compte NUL sur le parc sortent de la couche (passe
-// killsource de la vague J11.4, 1 222 films). `repli_gamertag_par_xuid_brut` : un event du kill-feed
-// dont le xuid n a aucun gamertag dans le bloc n entre plus dans le fil (il y entrait sous un nom
-// `xuid:<N>` fabrique) ; `repli_roster_indice_hors_bijection` : son compte (noms « ? » publies, deja
-// refuses par `pass.nomPubliable` depuis J7) et ses champs de `ReplisDuDecodage` disparaissent. LA
-// SORTIE NE CHANGE SUR AUCUN FILM DU PARC : les deux conditions y comptent zero, donc chaque ligne de
-// `match_kill_events` deja ecrite sous `killsource-2026-09-27` est celle que ce code ecrirait. La
-// revision reste, AUCUN backlog n est ouvert ; golden regenere a revision constante. Seule la FORME du
-// resultat observe change (`Stats.Replis` perd deux champs nuls).
-//
-// COMPLEMENT DU 2026-10-03 (vague 1 de la campagne de grammaire : lots L8, L3a, L4a et corrections
-// de la revue de la vague, REVISION CONSTANTE) : la
-// VALEUR de `grammar.Rev` monte jusqu a `grammar-2026-10-03.2`, donc l empreinte ; aucune source de
-// la couche ne change. Sortie `cmd/killsource json` sur les 19 temoins de
-// `config/replay_corpus.toml`, binaire de `67c379fc1` contre binaire de la vague : AUCUNE mort,
-// aucune valeur, aucune voie ne change. Ne changent que des sorties NON PERSISTEES : le diagnostic
-// d ORACLE `Result.Calibration` (lu par `cmd/killsource` seul) et, sur `111fa685`, deux compteurs de
-// sante publies en expvar par `Health.ExpvarPairs` (`killsource_candidates_total` 226 -> 227,
-// `killsource_unexplained_pair` 24 -> 25). Chaque ligne de `match_kill_events` deja ecrite sous
-// `killsource-2026-09-27` est celle que ce code ecrirait : la revision reste et aucun backlog n est
-// ouvert. Une montee rendrait tout le parc candidat (`conditionBacklog`), et le hook post-sync,
-// installe par defaut (`sync/engine_options.go`), le redecoderait de lui-meme, huit films par cycle,
-// pour reecrire des lignes identiques. Golden regenere a revision constante. Mesures :
-// `campagne_grammaire_2026-10-01/vague1_tsv/`.
-//
-// COMPLEMENT DU 2026-10-04 (vague 2 de la campagne de grammaire apres sa revue adverse : lots LU et
-// LT ; REVISION CONSTANTE) : une source de la couche change (`walk.go` appelle le localisateur
-// unique de `grammar`, lot LU) et la VALEUR de `grammar.Rev` monte a `grammar-2026-10-03.5`, donc
-// l empreinte. Sortie `cmd/killsource json` sur les 19 temoins de `config/replay_corpus.toml` et
-// `1c4c63c2` (carte Refuge), binaire de `6fa631df0` contre binaire de la tete : IDENTIQUE A L OCTET
-// sur les 20 films. Le lot LS, qui faisait monter la revision (voie de 229 morts du balayage a la
-// marche), est retire de la vague : la revision reste et aucun backlog n est ouvert. Golden regenere
-// a revision constante. Mesures : `campagne_grammaire_2026-10-01/vague2_tsv/revue/`.
-//
-// COMPLEMENT DU 2026-10-05 (lot VA de la campagne de grammaire, etape V1 : la vue A lue message par
-// message par une seule lecture ; REVISION CONSTANTE) : aucune source de la couche ne change ; la
-// VALEUR de `grammar.Rev` monte a `grammar-2026-10-06` et celle de `profile.Rev` a
-// `profile-2026-10-06`, donc l empreinte. Sortie `cmd/killsource json` sur les 19 temoins de
-// `config/replay_corpus.toml` et `1c4c63c2` (carte Refuge), binaire de `87cdfa761` contre binaire du
-// lot : IDENTIQUE A L OCTET sur les 20 films. La marche de killsource ne lit pas la vue A
-// (`DecodeFrameRecords` saute l amorce ; debut par `LocaliserBoucleDeRecords`, inchange). Golden
-// regenere a revision constante. Mesures :
-// `campagne_grammaire_2026-10-01/LOT_VA_V1.md`.
-//
-// COMPLEMENT DU 2026-10-06 (lot VA de la campagne de grammaire, etapes V2 et V3 : la fin de la vue A
-// fixe le debut de la vue B, la variante de partie du film decide les genres 85 et 116 ; fusion de
-// `feat/v75` a `fed1efed2` puis `b033d30f0`, corrections de la revue et decisions du pilote du
-// 2026-10-06 ; REVISION CONSTANTE, DECISION D23 DU PILOTE DU 2026-10-06, MESUREE SUR 20 FILMS ET
-// ESTIMEE SUR LE PARC) : une source de la couche change (`walk.go` part de [grammar.DebutDeLaVueB] ;
-// la calibration porte la grammaire de vue A du film sous la carte du match,
-// [grammar.VueADuFilmSousCarte]) et les VALEURS de `grammar.Rev` (`grammar-2026-10-06.4`) et de
-// `profile.Rev` (`profile-2026-10-06.3`) montent, donc l empreinte. Sur la branche du lot seule, les
-// etapes V2 et V3 avaient porte `grammar-2026-10-06.2` a `.4` et `profile-2026-10-07` : rangs jamais
-// fusionnes, reunis a la fusion. La marche part de la fin de la vue A quand elle decide (film de
-// classe EGALE : table native sous la version majeure 0x29 que le jeu joue ; film de classe PREFIXE,
-// table prefixe ou table egale sous une autre majeure : si la marche depuis elle ferme le paquet),
-// sinon du localisateur, inchange.
-//
-// MESURE : `cmd/killsource json` sur les 19 temoins de `config/replay_corpus.toml` et `1c4c63c2`
-// (carte Refuge), binaire de `fed1efed2` contre binaire du lot, puis binaire de `b033d30f0` contre
-// binaire du lot apres les decisions du pilote : aucune mort, aucune valeur, aucune voie ne change ;
-// 19 films identiques a l octet, et sur `c75f33b8` le seul compteur de diagnostic
-// `concordance.enregistrements_lus_par_les_deux_voies` (`Stats.Redundant`, non persiste) passe de 5 a
-// 6. CE QUI N EST PAS MESURE : l entree de la marche change bel et bien (debuts de vue B, compteur
-// ci-dessus), et le parc local compte, sur 1 657 films a section d identification, 1 401 films
-// HI_1_13_0 de classe EGALE et 147 HI_1_12_0 de classe PREFIXE (table egale, majeure 0x28) ; que
-// chaque ligne de `match_kill_events` deja ecrite sous `killsource-2026-09-27` soit celle que ce code
-// ecrirait est MESURE sur 20 films et ESTIME sur le parc. Les lignes en base ne portent que
-// `decoder_rev = killsource.Rev` : une ligne que ce lot changerait ne serait jamais recalculee. La
-// revision reste et aucun backlog n est ouvert : c est la decision D23 du pilote du 2026-10-06, prise
-// en connaissance de ce risque. Golden regenere a revision constante. Mesures :
-// `campagne_grammaire_2026-10-01/LOT_VA_V2.md`, `LOT_VA_V3.md` (§15, §16).
-//
-// COMPLEMENT DU 2026-10-06 (lot « Rejeu : toute entree du roster a l equipe que le film ecrit »,
-// REVISION CONSTANTE) : `botmeta_equipe.go` lit
-// l EQUIPE de chaque bot dans son entree BOT_METADATA (octet `+ 0xCE5` du bloc de 44 octets, par la
-// grammaire de l ecrivain `FUN_14299bda0`) et la publie en `BotEntry.Team`, avec son bilan
-// (`Roster.BotEquipes`) et deux diagnostics (`killsource.equipes_de_bots`, en erreur pour un bot
-// sans equipe ; `killsource.entrees_de_bots`). L AGREGAT QUI EPINGLE LE ROSTER DU KILL-FEED EST LE
-// MEME A L OCTET (memes bots, meme ordre, meme `NBots`) et aucune ligne de kill ne lit l equipe :
-// sur les quatre films de reference et la mini-bobine, seules changent la ligne des bots
-// (`343 Aloysius` et `343 PardonMy` : equipe 1) et la ligne neuve du bilan ; le cumul ne bouge pas.
-// Aucune ligne de `match_kill_events` ne change : la revision reste et AUCUN BACKLOG n est ouvert,
-// le meme choix qu au lot M2.1 (`BotEntry.Declarations`, suite du rang `killsource-2026-09-22.2`).
-// Les faits portent l equipe en section 5 : c est `replay.SchemaDesFaits` qui monte (5 -> 6, apres
-// la vue A), et la re-extraction des faits est un geste de `backfill-replay`. Golden regenere a
-// revision constante.
-//
-// COMPLEMENT DU 2026-10-07 (branche `feat/zones-etat-initial`, REVISION CONSTANTE) : aucune source
-// de la couche ne change ; la VALEUR de `grammar.Rev` monte a `grammar-2026-10-06.6` (voie image-cle
-// de `grammar.ScanManagedProperties`, ti=13), donc l empreinte. Ni la marche ni la calibration de
-// killsource n appellent ce balayage : sortie inchangee par construction. Golden regenere a revision
-// constante.
-//
-// COMPLEMENT DU 2026-10-07 (branche `feat/zones-proprietaire`, REVISION CONSTANTE) : aucune source
-// de la couche ne change ; la VALEUR de `grammar.Rev` monte a `grammar-2026-10-07` (nom `i0` des
-// proprietes ti=13 lu aux images-cles par `grammar.ScanManagedProperties`), donc l empreinte. Ni la
-// marche ni la calibration de killsource n appellent ce balayage : sortie inchangee par
-// construction. Golden regenere a revision constante.
-//
-// COMPLEMENT DU 2026-10-07 (lot 2.7.c1 de la representation intermediaire, REVISION CONSTANTE) :
-// les lectures de killsource hors de sa marche (table des joueurs, fil des kills, motif des xuid,
-// BOT_METADATA, gabarit du dead-state) descendent dans la grammaire a l identique ;
-// `KILLSOURCE_FIXTURES` identique sur les quatre films de reference.
-//
 // ENTREE `killsource-2026-10-07` (2026-10-07, lots 2.7.c2 a 2.7.c4 de la representation
 // intermediaire) : KILLSOURCE EST UN CANAL DE LA MARCHE DES TRAMES.
 //
@@ -497,3 +351,37 @@ package killsource
 // que ce paquet en tire ne changent pas (`types.ControlHold`, `types.ReloadRead` et les champs neufs de `types.EquipmentCreation` entrent dans sa fermeture sans qu une ligne de kill change). Golden regenere a revision constante.
 //
 // A REVISION CONSTANTE (v1.7.0, 2026-11-29) : la VALEUR de `grammar.Rev` monte (`grammar-2026-11-29`) et celle de `profile.Rev` (`profile-2026-11-29`) ; le fil des couples et les kills que ce paquet en tire ne sont pas changes par les lectures de la version (bande des slots de bipedes, marqueurs de zones, definitions d emplacements, build `HI_1_5_1`). Une seule lecture touche la vue A que `assist_fil.go` parcourt : le genre 117 s ouvre sur HI_1_11_0, ce qui ferme 37 trames de 12 films qui s arretaient ; une mort sans kill-event dont la trame etait arretee restait `Known = false` et peut donc gagner son assistant sur ces 12 films. NON MESURE ici (aucun decodage de kill-feed dans cette integration) : DEDUIT ; le pilote le verifie par l etape `kill` de `replay-equiv` ou par `cmd/killsource` avant / apres sur un film HI_1_11_0 a trame arretee (`268337cf`) et monte `killsource.Rev` si une ligne change. Golden regenere a revision constante.
+//
+// ENTREE `killsource-2026-12-09` (2026-12-09, reprise des changements du fil des morts de la copie du decodeur d Installation 08,
+// contributeur llampwall ; branche feat/reprises-hindsight, lot A.1) : quatre lignes de tables embarquees que la couche importe
+// (`damagetag/data/labels.tsv`, `killicon/data/rules.tsv`) changent la sortie d un kill. (1) Un kill a la grenade a pointes (entree 3
+// de la liste des grenades) porte la cle d arme `hinf_spike_grenade`. (2) Les deux tags de degat du Scrap Cannon (`4785ef5e`,
+// `8cf1b446`), jusque-la INCONNU, deviennent ARME / SOUS_RESERVE nommes `Scrap Cannon` et servent la vignette 14. (3) Les trois tags du
+// lance-grenades du Falcon (`246b03de`, `674a7d69`, `a859230a`) servent la vignette 87 par la regle PORTEUR `1a043c29`. (4) Les deux
+// tags de degat de melee d abordage et d ejection du Spartan (`00002805`, `00002b4f`), jusque-la INCONNU, deviennent MELEE / VALIDE :
+// un kill qui portait ces tags etait classe inconnu ou sans arme, il est maintenant publiable. Aucune source Go de la couche ne change.
+// Mesure sur un parc de films : NON FAITE dans ce lot (DEDUIT) ; le pilote verifie par `cmd/killsource` avant / apres sur un film dont
+// un kill porte l un de ces tags. Le redecodage du parc reste un geste de production sur signal de l utilisateur.
+//
+// COMPLEMENT DU 2026-12-09 (lot A.2, reprise des regles de kills de la meme copie ; meme revision, la branche n est pas publiee) : cinq
+// regles Go entrent dans la couche. (1) `index_motif_deplace.go` : un xuid que la replication deplace d un index a un autre (une plage
+// contigue par index) garde son index final au lieu d annuler toutes les lectures du motif du film (`FilmTablePinning.MotifMoved`).
+// (2) `roster_second_indice.go` : un joueur que la table du film assoit et que le motif lit a un autre index, libre, recoit ce second index
+// (`MotifSecondIndex`, compte a part de `MotifDuplicate`). (3) `hybrid_autre.go`, temps 3b : une mort dont l etat de mort, au paquet de la ligne
+// du fil, nomme comme source un autre joueur que le tueur du fil (sans lire d equipe ; sur le parc, un coequipier de la victime) est publiee avec le credit du fil et `Diverges` (`OriginOtherSource`, `Stats.OtherSource`).
+// (4) `match_paquet.go` : une mort auto-infligee au paquet de la ligne du fil passe avec un tag catalogue meme sous 0x10000. (5) `Result.FeedXUIDs` :
+// la carte gamertag du fil vers xuid. Mesure sur 1 470 films de l archive (1 462 decodes dans les deux versions, 8 refuses dans les deux pour
+// carte absente ou film illisible) contre la v1.9.4, oracle = kills par joueur de l API : aucune ligne publiee ne disparait ni ne change de
+// tueur, 94 films gagnent 123 lignes (71 `source-autre-joueur`, 52 `source-victime`), 121 joueurs voient leur ecart a l API baisser, aucun ne
+// s eloigne ; (1) s applique a 2 films et (2) a aucun, sans changement de ligne sur ces films. Le redecodage du parc reste un geste de production.
+//
+// COMPLEMENT DU 2026-12-09 (lot A.6, `killCauses[]` ; meme revision, la branche n est pas publiee) : le document de rejeu publie la
+// cause de chaque kill (`replay.KillCause` : classe de la source, modificateur de rapport de degat), que l APPELANT fournit par
+// `replay.Options.KillCauses` depuis `Result.Kills[].Source` ; aucune source Go de cette couche ne change, et un appelant qui ne fournit
+// rien garde la sortie d avant. Le calque `killCauses` du document porte cette revision (`replay/layers.go`).
+//
+// COMPLEMENT DU 2026-12-09 (restriction des tags faibles ; meme revision, la branche n est pas publiee) : sous 0x10000, la source de la
+// victime au paquet de la ligne du fil (`match_paquet.go`) et le temps 3b (`hybrid_autre.go`) n admettent plus que `0000005f` et les
+// classes ARME et GRENADE du catalogue (`tagAdmisAuPaquet`, un seul point de decision) ; un tag faible DEGAT_GLOBAL ou INCONNU autre
+// que `0000005f` est refuse. Mesure sur 1 462 films : les tags faibles retenus par ces chemins etaient `0000005f` (84 lignes), `0000d627`
+// (13), `0000d57e` (10), `00000027` (2 lignes, 1 film) et `0000b2a5` (1 ligne) ; effet : au plus 3 lignes du parc perdent ce repli.

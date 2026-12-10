@@ -336,4 +336,40 @@ const (
 	NomCoequipiersPartisConstanteNulle Nom = "repli_coequipiers_partis_constante_nulle"
 	// NomCartePremierNomResolu : `killcollector/map_identity.go` (et `hits.go`).
 	NomCartePremierNomResolu Nom = "repli_carte_premier_nom_resolu"
+
+	// LES PARTS ESTIMEES DU BILAN DE PRECISION (`replay/bilan_*.go`, `replay/touches_regles.go`, 2026-12-09) : `Declenche` au site, sur le
+	// compteur de la cuisson ; registre `registre_replay_precision.go`.
+
+	// NomTirsDuRayonParSesRafales : `replay/bilan_tirs.go`, `unTir`.
+	NomTirsDuRayonParSesRafales Nom = "repli_tirs_du_rayon_par_ses_rafales"
+	// NomToursDuVehiculeALaCadence : `replay/bilan_vehicules_estimes.go`, `estimer`.
+	NomToursDuVehiculeALaCadence Nom = "repli_tours_du_vehicule_a_la_cadence"
+	// NomQueueDuVehiculeALaCadence : `replay/bilan_vehicules_estimes.go`, `estimer`.
+	NomQueueDuVehiculeALaCadence Nom = "repli_queue_du_vehicule_a_la_cadence"
+	// NomToursDeLaTourelleAuModeleDuTag : `replay/bilan_vehicules_estimes.go`, `estimer`.
+	NomToursDeLaTourelleAuModeleDuTag Nom = "repli_tours_de_la_tourelle_au_modele_du_tag"
+	// NomQueueDeLaTourelleAuModeleDuTag : `replay/bilan_vehicules_estimes.go`, `estimer`.
+	NomQueueDeLaTourelleAuModeleDuTag Nom = "repli_queue_de_la_tourelle_au_modele_du_tag"
+	// NomToucheParCoefficientAjuste : `replay/touches_regles.go`, `unMessage`.
+	NomToucheParCoefficientAjuste Nom = "repli_touche_par_coefficient_ajuste"
+	// NomTouchesDuCremateurParSesSecondaires : `replay/bilan_creations.go`, `ajouterLesTouchesDuCremateur`.
+	NomTouchesDuCremateurParSesSecondaires Nom = "repli_touches_du_cremateur_par_ses_secondaires"
+	// NomTirsEcritsADefautDesProjectilesCrees : `replay/bilan_creations.go`, `remplacer` et `completerLePlasma`.
+	NomTirsEcritsADefautDesProjectilesCrees Nom = "repli_tirs_ecrits_a_defaut_des_projectiles_crees"
+	// NomTirsDuMarteauParSaBatterie : `replay/bilan_munitions.go`, `corrigerLesArmes`.
+	NomTirsDuMarteauParSaBatterie Nom = "repli_tirs_du_marteau_par_sa_batterie"
+	// NomBilanDuBotApproximatifEnEntier : `replay/bilan_tirs.go`, `fichesDesArmes`.
+	NomBilanDuBotApproximatifEnEntier Nom = "repli_bilan_du_bot_approximatif_en_entier"
+	// NomPositionDuTirTenueParLImmobilite : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `slotTrack.poseeAvecSource`).
+	NomPositionDuTirTenueParLImmobilite Nom = "repli_position_du_tir_tenue_par_l_immobilite"
+	// NomPositionDuTirInterpoleeDansLaVie : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `remplissage.dansUneVie`).
+	NomPositionDuTirInterpoleeDansLaVie Nom = "repli_position_du_tir_interpolee_dans_la_vie"
+	// NomPositionDuTirSurLEchantillonVoisin : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `remplissage.dansUneVie`).
+	NomPositionDuTirSurLEchantillonVoisin Nom = "repli_position_du_tir_sur_l_echantillon_voisin"
+	// NomPositionDuTirALaDerniereConnue : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `remplissage.derniereConnue`).
+	NomPositionDuTirALaDerniereConnue Nom = "repli_position_du_tir_a_la_derniere_connue"
+	// NomTirAmbiguAttribueAuSlotLePlusProche : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `buildShots` et `remplissage.placer`).
+	NomTirAmbiguAttribueAuSlotLePlusProche Nom = "repli_tir_ambigu_attribue_au_slot_le_plus_proche"
+	// NomViseeDuTirALaDerniereLectureDuSlot : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `viseurDesTirs.viser`).
+	NomViseeDuTirALaDerniereLectureDuSlot Nom = "repli_visee_du_tir_a_la_derniere_lecture_du_slot"
 )

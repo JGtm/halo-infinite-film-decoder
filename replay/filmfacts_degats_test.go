@@ -25,8 +25,8 @@ func TestLesDegatsFontLAllerRetourDesFaits(t *testing.T) {
 			DamagesRead: true,
 			DamageStats: grammar.StatsDegats{Trames: 9000, Terminees: 8990, Arretees: 10, Messages: 3, VitalesNonLues: 4},
 			Damages: []grammar.DegatLu{
-				{TS: 4_517_903_000, Tag: 0x563f, Victime: 9, Responsable: 2, Joueur: 4, Echelle: 15, ATag: true, AVictime: true, AResponsable: true},
-				{TS: 4_517_904_000, Tag: 0xffffffff, Victime: 0xffff, Responsable: 0xffff, Joueur: vuea.RefAbsente, Echelle: 31, ATag: true},
+				{TS: 4_517_903_000, Tag: 0x563f, Victime: 9, Responsable: 2, Joueur: 4, Echelle: 15, Categorie: 3, ATag: true, AVictime: true, AResponsable: true},
+				{TS: 4_517_904_000, Tag: 0xffffffff, Victime: 0xffff, Responsable: 0xffff, Joueur: vuea.RefAbsente, Echelle: 31, Categorie: 9, ATag: true},
 				{TS: 0, Joueur: 31, AVictime: true},
 			}}},
 	}

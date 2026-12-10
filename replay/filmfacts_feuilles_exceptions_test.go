@@ -70,6 +70,11 @@ var feuillesNonTransportees = map[string]string{
 	"grammar.KeyframeWalkStats.ElectionsAttestees": "compteur de diagnostic de la marche " +
 		"(grammar/keyframe_world.go:compter, keyframe_world_attestation.go) ; aucun lecteur hors instruments et tests",
 	"grammar.KeyframeWalkStats.ElectionsNonAttestees": "idem ElectionsAttestees",
+	// Tir dont l en-tete depasse le paquet : un film coupe, rare. Le CHAMP `Truncated` n a aucun lecteur dans l assemblage ; l EVENEMENT en a
+	// un : un tir tronque dont l unite a une piste entre dans `buildShots` et sort en ligne `shots[]` sans arme (effet accepte, fige par
+	// `TestUnTirTronqueAvecUniteSurUnePisteSortDansLesTirsSansArme`). Le tir relu des faits garde ce qu il avait : son instant, aucun
+	// tireur (`FilmIndex` -1, `HasShooter` faux), l unite quand elle tenait.
+	"grammar.FireEvent.Truncated": "drapeau de diagnostic ecrit par grammar/fire_events.go:canalDesTirs.Tete ; aucun lecteur du champ (l evenement tronque, lui, est lu par buildShots)",
 	// Records de creation de bipede.
 	"grammar.BipedCreation.Chunk": tracabilite + "grammar/biped_creation.go:scanPayload, " +
 		"grammar/birth_loadouts.go:ScanBirthLoadouts/lire",

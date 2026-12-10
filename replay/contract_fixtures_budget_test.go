@@ -60,7 +60,15 @@ import (
 // MESURE A L INTEGRATION DE LA 1.7.0 (2026-11-29, schema 128) : le jeu de huit regenere apres la fusion des six sous-pistes pese
 // 11 759 705 octets (11,21 Mio ; marge 298 919 sous le plafond de 11,5 Mio) : les compteurs par famille et les champs de la 1.7.0
 // s y ajoutent (+11 736 octets) ; le plafond de 11,5 Mio est tenu.
-const contractFixturesBudget = 11<<20 + 1<<19
+//
+// RELEVE A 12,5 Mio LE 2026-12-09 (schema 151, lot A.6) : le jeu de huit passe de 11 915 759 (schema 130, marge
+// 142 865 sous 11,5 Mio) a 13 087 780 octets mesures (12,48 Mio, +1 172 021 soit +9,8 %). Les apports viennent des calques
+// de la 1.10.0 : tout enregistrement de tir est un tir (de 3 a 114 tirs de plus par film), les degats portent leur
+// categorie, les grenades de distributeur, les vols d'armes au sol, les pings, les poussees d'objets et les causes de
+// kills s'ajoutent, et le bouclier et la sante changent sur plus de 14 000 points du film de reference. Le plafond se
+// releve de 11,5 a 12,5 Mio (valeur mesuree arrondie au demi-mebioctet superieur, marge 19 420 octets) ; rien n'est
+// coupe, ni calque ni build. Decision a confirmer par le pilote.
+const contractFixturesBudget = 12<<20 + 1<<19
 
 // TestContractFixturesTiennentDansLeBudget : le jeu entier tient-il sous le plafond, et
 // combien pese chaque fixture ?

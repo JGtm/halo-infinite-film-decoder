@@ -66,6 +66,8 @@ func buildOwnersFromTracks(ctx context.Context, tracks map[uint32]slotTrack,
 	// replication devient une LACUNE de la meme vie. Le seuil ne survit qu'en repli compte.
 	lives = decouperAuxFaitsEcrits(lives, faitsQuiBornentUneVie{
 		creations:      in.BipedCreations,
+		unites:         nouvellesUnitesDesTirs(in.BipedCreations, in.Fire),
+		contredites:    &rep.CutsContradicted,
 		manches:        manchesEnFilmUS(in.Statborg.Records, off),
 		mortsParJoueur: mortsParJoueur(deaths, off),
 		fb:             in.Fallbacks,

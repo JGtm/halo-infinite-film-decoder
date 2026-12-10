@@ -206,10 +206,10 @@ func buildAbilityImpulses(
 	// AbilityImpulseCoverage.NoResolver).
 	b.resolvable = in.palette != nil && len(b.measured) > 0 && len(in.lives) > 0
 	// LE SEUL FILTRE « pas de piste publiee, pas de calque » de ce canal, et il est ICI parce
-	// que c'est ici qu'on peut le COMPTER (`Unpublished`). Les tirs et les grenades le posent a
-	// l'inverse — une seule passe, mais APRES construction (`keepShotsOfPublishedTracks`) : les
-	// deux places sont admises, les deux ensemble ne le sont pas (la seconde passe ne pourrait
-	// jamais rien retirer — code mort, CLAUDE.md n7 ; constat H2 de la revue de ronde 1).
+	// que c'est ici qu'on peut le COMPTER (`Unpublished`). Les grenades le posent a l'inverse — une
+	// seule passe, mais APRES construction : les deux places sont admises, les deux ensemble ne le
+	// sont pas (la seconde passe ne pourrait jamais rien retirer — code mort ; constat H2 de la revue
+	// de ronde 1). Les tirs ne le posent plus : un tir sans piste publiee est garde (`position.noTrack`).
 	published := publishedSlots(tracks)
 	var out []AbilityImpulse
 	episodes := foldAbilityImpulses(in.reads)

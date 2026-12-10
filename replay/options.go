@@ -172,14 +172,14 @@ type Options struct {
 	EquipmentChangeStats types.EquipmentChangeStats
 	// Translocations : les TÉLÉPORTATIONS du translocateur, datées par l'événement type 117
 	// du film (cf. filmdec/transloc_events.go). Entrée de DONNÉES, comme EquipmentChanges.
-	// Absente = rejeu sans téléportations — jamais des téléportations devinées. Ce sont les
-	// MÊMES événements qui exemptent le filtre de vitesse au décodage (décision D2) : le
-	// scan se fait UNE fois, avant les positions.
+	// Absente = rejeu sans téléportations. Les MÊMES événements exemptent le filtre de vitesse au décodage.
 	Translocations []types.TranslocatorTeleport
-	// Knockbacks / KnockbackStats : les POUSSÉES d'équipement lues dans la vue A (paires 105 -> 104,
-	// cf. grammar/poussees.go) et les dénominateurs de leur lecture. Entrée de DONNÉES.
-	Knockbacks     []types.Knockback
-	KnockbackStats types.KnockbackStats
+	// Knockbacks / KnockbackStats : les POUSSÉES d'équipement de la vue A (paires 105 -> 104, grammar/poussees.go)
+	// et leurs dénominateurs ; ObjectKnockbacks : celles d'objets (105 sans 104). Entrées de DONNÉES.
+	Knockbacks       []types.Knockback
+	KnockbackStats   types.KnockbackStats
+	ObjectKnockbacks []grammar.ObjectKnockback
+	Pings            []types.PlayerCallout // les pings de la vue A, bruts (document_pings.go)
 	// CarriedEquipment / CarriedEquipmentStats : les lectures de l'équipement porté (grammar/equipement_porte.go)
 	// et leurs dénominateurs. Entrée de DONNÉES.
 	CarriedEquipment      []types.CarriedEquipmentRead
@@ -392,7 +392,6 @@ type Options struct {
 	Bomb BombInput
 	// NeutralDeaths : les morts que personne ne revendique, AVEC LEUR TYPE DÉJÀ RÉSOLU
 	// (cf. NeutralDeath). Entrée de DONNÉES comme Deaths et Objectives.
-	//
 	// POURQUOI DÉJÀ RÉSOLUES, et pas décodées ici : la source du dégât fatal se lit dans le
 	// dead-state du film, et ce décodage a UN seul propriétaire dans le dépôt (le paquet
 	// `killsource` du titre). Le redécoder ici en ferait un second décodeur du même fait, et
@@ -400,6 +399,7 @@ type Options struct {
 	// les couples de `killpos.go`. L'appelant décode, résout le pictogramme du titre, fournit.
 	// Absente = rejeu dont les lignes de mort neutres gardent leur repère générique.
 	NeutralDeaths []NeutralDeath
+	KillCauses    []KillCause // la cause de chaque kill, résolue par l'appelant comme NeutralDeaths (document_kill_causes.go) ; absente = document sans `killCauses`
 	// Kills : les frags/assistances RÉSOLUS EN IDENTITÉ pour la jointure avec les épisodes
 	// d'état actif (camo, surbouclier — cf. equipment_episode_kills.go). Entrée de DONNÉES
 	// comme NeutralDeaths, MÊME RAISON : la source de dégât/crédit a un seul propriétaire
