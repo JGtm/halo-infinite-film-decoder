@@ -67,7 +67,7 @@ type DeclaredMode struct {
 // modeDeLaCategorie rend le mode qu'une GameVariantCategory nomme ; faux pour une categorie conteneur
 // (None 0, Forge 2, Fiesta 9, Prototype 27, ...) qui ne nomme pas le script de mode. Les valeurs viennent des
 // clients communautaires de l'API (`GameVariantCategory`).
-func modeDeLaCategorie(categorie int) (string, bool) {
+func modeDeLaCategorie(categorie int) (string, bool) { //nolint:gocyclo // table à plat, un cas par catégorie du jeu, sans état ni chemin : la complexité compte les catégories nommées ; une carte la déplacerait sans la rendre plus lisible et changerait l empreinte de la couche objectives
 	switch categorie {
 	case 6, 10:
 		return ModeSlayer, true

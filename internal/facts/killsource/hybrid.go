@@ -234,7 +234,7 @@ func (p *pass) runSelfSource() {
 		// Un tag sous 0x10000 que le catalogue des degats nomme (tout tag de la table, pas seulement
 		// ceux qu une mesure a justifies) passe au paquet MEME de la ligne du fil (selfSourceAuPaquet,
 		// match_paquet.go) ; la fenetre garde le test de magnitude.
-		if e == nil || !(p.ctx.selfSourceOK(cd.candidate, p.mult) ||
+		if e == nil || !(p.ctx.selfSourceOK(cd.candidate, p.mult) || //nolint:staticcheck // QF1001 : la forme de De Morgan changerait l empreinte de la couche killsource (revision gelee) sans rien changer a la sortie
 			(!parLaFenetre && p.ctx.selfSourceAuPaquet(cd.candidate, p.mult))) {
 			p.unexpSelf++
 			continue

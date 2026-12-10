@@ -25,12 +25,15 @@ type (
 // toutes émises, vides comprises (c'était `json:"en"` / `json:"fr"` sans omitempty) : toutes celles
 // que porte le texte, et le producteur (`replaylabels.TexteVersFilm`) y pose chaque langue de
 // l'application.
+// champVehiculeDeLArme est le nom du membre JSON `vehicle` de `VehicleWeapon` : celui après lequel les langues se rangent à plat.
+const champVehiculeDeLArme = "vehicle"
+
 var (
 	labelFlat           = flatjson.FlatLayout{}
 	weaponLabelFlat     = flatjson.FlatLayout{}
 	calloutZoneFlat     = flatjson.FlatLayout{After: "name"}
 	objectiveObjectFlat = flatjson.FlatLayout{After: "family"}
-	vehicleWeaponFlat   = flatjson.FlatLayout{After: "vehicle"}
+	vehicleWeaponFlat   = flatjson.FlatLayout{After: champVehiculeDeLArme}
 	// VehicleLabel les écrivait en DERNIER avec omitempty : une langue vide n'est pas émise.
 	vehicleLabelFlat = flatjson.FlatLayout{After: flatjson.FlatEnd, OmitEmpty: true}
 )

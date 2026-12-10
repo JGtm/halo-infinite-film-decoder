@@ -101,7 +101,7 @@ const grenadeItemEndAfterUS uint64 = 66_000
 // grenadeRanks nomme le rang de chaque famille de grenade, dans l'ordre de `grenadeLabels` (fragmentation,
 // plasma, dynamo, pointes ; refdata replay_labels.json), l'ordre de tout rang de grenade du document.
 var grenadeRanks = map[string]int{
-	usageFamilyGrenadeFrag: 0, "grenade_plasma": 1, "grenade_dynamo": 2, "grenade_spike": 3,
+	usageFamilyGrenadeFrag: 0, usageFamilyGrenadePlasma: 1, "grenade_dynamo": 2, usageFamilyGrenadeSpike: 3,
 }
 
 // grenadeItemInputs est ce que l'assemblage du calque reçoit.
@@ -137,6 +137,24 @@ func buildGrenadeItems(in grenadeItemInputs) ([]GrenadeItem, GrenadeItemCoverage
 		return nil, cov
 	}
 	lives := grenadeItemLives(in, &cov)
+	lierLesDetonationsAuxGrenades(lives, in, &cov)
+	var out []GrenadeItem
+	for _, g := range lives {
+		if it, ok := publierLaGrenade(g, in, &cov); ok {
+			out = append(out, it)
+		}
+	}
+	slices.SortStableFunc(out, func(a, b GrenadeItem) int {
+		return cmp.Or(cmp.Compare(a.T0, b.T0), cmp.Compare(a.Holder, b.Holder))
+	})
+	cov.Published = len(out)
+	return out, cov
+}
+
+// lierLesDetonationsAuxGrenades pose sur chaque grenade de `lives` la détonation que [grenadeShotBy] lui
+// trouve, dans l'ordre du temps. Une détonation qu'un lancer ou un vol publié possède, ou sans projectile ni
+// position, est ignorée ; une détonation sans grenade se compte dans `cov.Unlinked`.
+func lierLesDetonationsAuxGrenades(lives []*grenadeItemLife, in grenadeItemInputs, cov *GrenadeItemCoverage) {
 	owned := ownedDetonationHandles(in.throws, in.projectiles)
 	detos := slices.Clone(in.detos)
 	slices.SortStableFunc(detos, func(a, b types.ProjectileDetonation) int { return cmp.Compare(a.TimestampUS, b.TimestampUS) })
@@ -151,46 +169,43 @@ func buildGrenadeItems(in grenadeItemInputs) ([]GrenadeItem, GrenadeItemCoverage
 		}
 		cov.Unlinked++
 	}
-	var out []GrenadeItem
-	for _, g := range lives {
-		end := g.endUS
-		if g.deto != nil && !g.endRead {
-			end = g.deto.TimestampUS
-		}
-		if (g.endRead || g.deto != nil) && end < in.origin {
-			cov.BeforeOrigin++
-			continue
-		}
-		it := GrenadeItem{T0: itemFrame(g.createdUS, in.origin, in.step), X: round2(g.x), Y: round2(g.y), Z: round2(g.z),
-			R: -1, Family: g.family, Holder: g.holder}
-		if r, ok := grenadeRanks[g.family]; ok {
-			it.R = r
-		}
-		switch {
-		case g.endRead || g.deto != nil:
-			t1 := itemFrame(end, in.origin, in.step)
-			it.T1 = &t1
-		default:
-			cov.Open++
-		}
-		if g.endRead {
-			cov.EndsRead++
-		}
-		if g.deto != nil {
-			cov.Detonated++
-			if !g.endRead {
-				cov.DetonatedEndUnread++
-			}
-			it.Deto = &GrenadeDetonation{T: itemFrame(g.deto.TimestampUS, in.origin, in.step),
-				X: round2(g.deto.X), Y: round2(g.deto.Y), Z: round2(g.deto.Z)}
-		}
-		out = append(out, it)
+}
+
+// publierLaGrenade rend l'objet publié de la grenade `g` et met à jour `cov` ; faux (et la grenade
+// comptée dans `cov.BeforeOrigin`) quand sa fin est connue et tombe avant l'origine de l'axe.
+func publierLaGrenade(g *grenadeItemLife, in grenadeItemInputs, cov *GrenadeItemCoverage) (GrenadeItem, bool) {
+	end := g.endUS
+	if g.deto != nil && !g.endRead {
+		end = g.deto.TimestampUS
 	}
-	slices.SortStableFunc(out, func(a, b GrenadeItem) int {
-		return cmp.Or(cmp.Compare(a.T0, b.T0), cmp.Compare(a.Holder, b.Holder))
-	})
-	cov.Published = len(out)
-	return out, cov
+	if (g.endRead || g.deto != nil) && end < in.origin {
+		cov.BeforeOrigin++
+		return GrenadeItem{}, false
+	}
+	it := GrenadeItem{T0: itemFrame(g.createdUS, in.origin, in.step), X: round2(g.x), Y: round2(g.y), Z: round2(g.z),
+		R: -1, Family: g.family, Holder: g.holder}
+	if r, ok := grenadeRanks[g.family]; ok {
+		it.R = r
+	}
+	switch {
+	case g.endRead || g.deto != nil:
+		t1 := itemFrame(end, in.origin, in.step)
+		it.T1 = &t1
+	default:
+		cov.Open++
+	}
+	if g.endRead {
+		cov.EndsRead++
+	}
+	if g.deto != nil {
+		cov.Detonated++
+		if !g.endRead {
+			cov.DetonatedEndUnread++
+		}
+		it.Deto = &GrenadeDetonation{T: itemFrame(g.deto.TimestampUS, in.origin, in.step),
+			X: round2(g.deto.X), Y: round2(g.deto.Y), Z: round2(g.deto.Z)}
+	}
+	return it, true
 }
 
 // grenadeItemLives lit les objets grenade attachés à autre chose qu'un joueur, avec leur position à la
@@ -257,14 +272,8 @@ func grenadeShotBy(lives []*grenadeItemLife, d *types.ProjectileDetonation) *gre
 	var best *grenadeItemLife
 	bestSame, bestH := false, math.MaxFloat64
 	for _, g := range lives {
-		if g.deto != nil || g.createdUS > d.TimestampUS {
-			continue
-		}
-		if g.endRead && (g.endUS < d.TimestampUS || g.endUS > d.TimestampUS+grenadeItemEndAfterUS) {
-			continue
-		}
-		h := math.Hypot(float64(d.X-g.x), float64(d.Y-g.y))
-		if h > grenadeItemReachH || math.Abs(float64(d.Z-g.z)) > grenadeItemReachZ {
+		h, ok := distanceDeLaGrenadeCandidate(g, d)
+		if !ok {
 			continue
 		}
 		same := g.endRead && g.endUS == d.TimestampUS
@@ -273,6 +282,23 @@ func grenadeShotBy(lives []*grenadeItemLife, d *types.ProjectileDetonation) *gre
 		}
 	}
 	return best
+}
+
+// distanceDeLaGrenadeCandidate rend la distance horizontale entre la grenade `g` et la détonation `d`, et
+// vrai quand `g` peut avoir été détruite par `d` : sans détonation déjà liée, créée au plus tard à l'instant de `d`,
+// fin lue (si elle l'est) dans la fenêtre [grenadeItemEndAfterUS] qui suit, et à portée horizontale et verticale.
+func distanceDeLaGrenadeCandidate(g *grenadeItemLife, d *types.ProjectileDetonation) (float64, bool) {
+	if g.deto != nil || g.createdUS > d.TimestampUS {
+		return 0, false
+	}
+	if g.endRead && (g.endUS < d.TimestampUS || g.endUS > d.TimestampUS+grenadeItemEndAfterUS) {
+		return 0, false
+	}
+	h := math.Hypot(float64(d.X-g.x), float64(d.Y-g.y))
+	if h > grenadeItemReachH || math.Abs(float64(d.Z-g.z)) > grenadeItemReachZ {
+		return 0, false
+	}
+	return h, true
 }
 
 // itemFrame est un instant sur l'axe de frames du document ([frameOf]) ; un instant avant l'origine est la

@@ -1,5 +1,11 @@
 package fallback
 
+// Le site et la date que partagent les replis de ce registre.
+const (
+	ancreReplisDesTirs = "func declarerLesReplisDesTirs("
+	datePoseDesTirs    = "2026-12-10"
+)
+
 // registre_replay_tirs.go — les replis du TIREUR et de LA VISEE D UN TIR publies au rejeu
 // (`replay/tirs_par_place.go`, `replay/shots_visee.go`).
 //
@@ -61,10 +67,10 @@ var registreReplayTirs = []Repli{
 		Condition: CondFilmMuet,
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{
-			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: ancreReplisDesTirs},
 			{Fichier: pkgReplay + "shots.go", Ancre: "func (s slotTrack) poseeAvecSource("},
 		},
-		DatePose:        "2026-12-10",
+		DatePose:        datePoseDesTirs,
 		CibleRetrait:    "la lecture de la position du tireur a l instant du tir, que le film n ecrit pas pour un joueur immobile",
 		CritereRetrait:  "coverage.shots.position.held mesure a 0 sur le corpus du gate de rejeu : alors aucun tir n est pose sur une position tenue",
 		CompteurBranche: true,
@@ -77,10 +83,10 @@ var registreReplayTirs = []Repli{
 		Condition: CondFilmMuet,
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{
-			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: ancreReplisDesTirs},
 			{Fichier: pkgReplay + "shots_remplissage.go", Ancre: "func entreLesEchantillons("},
 		},
-		DatePose:        "2026-12-10",
+		DatePose:        datePoseDesTirs,
 		CibleRetrait:    "la lecture de la position du tireur a l instant du tir",
 		CritereRetrait:  "coverage.shots.position.interp mesure a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,
@@ -93,10 +99,10 @@ var registreReplayTirs = []Repli{
 		Condition: CondFilmMuet,
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{
-			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: ancreReplisDesTirs},
 			{Fichier: pkgReplay + "shots_remplissage.go", Ancre: "func (r *remplissage) dansUneVie("},
 		},
-		DatePose:        "2026-12-10",
+		DatePose:        datePoseDesTirs,
 		CibleRetrait:    "la lecture de la position du tireur a l instant du tir",
 		CritereRetrait:  "coverage.shots.position.nearest mesure a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,
@@ -108,10 +114,10 @@ var registreReplayTirs = []Repli{
 		Condition: CondFilmMuet,
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{
-			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: ancreReplisDesTirs},
 			{Fichier: pkgReplay + "shots_remplissage.go", Ancre: "func (r *remplissage) derniereConnue("},
 		},
-		DatePose:        "2026-12-10",
+		DatePose:        datePoseDesTirs,
 		CibleRetrait:    "la lecture de la position du tireur a l instant du tir",
 		CritereRetrait:  "coverage.shots.position.last mesure a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,
@@ -125,10 +131,10 @@ var registreReplayTirs = []Repli{
 		Condition: CondNonResolu,
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{
-			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: ancreReplisDesTirs},
 			{Fichier: pkgReplay + "shots.go", Ancre: "func slotLePlusProche("},
 		},
-		DatePose:        "2026-12-10",
+		DatePose:        datePoseDesTirs,
 		CibleRetrait:    "un pont slot -> joueur qui ne laisse jamais deux slots du meme joueur a un meme instant",
 		CritereRetrait:  "coverage.shots.position.ambiguous mesure a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,
@@ -141,10 +147,10 @@ var registreReplayTirs = []Repli{
 		Condition: CondFilmMuet,
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{
-			{Fichier: pkgReplay + "shots_replis.go", Ancre: "func declarerLesReplisDesTirs("},
+			{Fichier: pkgReplay + "shots_replis.go", Ancre: ancreReplisDesTirs},
 			{Fichier: pkgReplay + "shots_visee.go", Ancre: "func (v *viseurDesTirs) derniereConnue("},
 		},
-		DatePose:        "2026-12-10",
+		DatePose:        datePoseDesTirs,
 		CibleRetrait:    "la lecture de la visee du tireur a l instant du tir",
 		CritereRetrait:  "coverage.shots.aim.lastKnown mesure a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,

@@ -171,13 +171,7 @@ func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanS
 		if !r.uniteEstUnCorps(o.ev) && !r.designeUneViePubliee(o.ev) {
 			// Compte, jamais avale : l'enregistrement reste sous sa cause de rejet (`noSlot`, `outOfWindow`).
 			pasUnCorps++
-			if cov != nil && cov.Position != nil {
-				cov.Position.NotABody++
-				if o.ambigu {
-					// Le tir n'est pas publie : il ne compte plus comme ambigu.
-					cov.Position.Ambiguous--
-				}
-			}
+			compterUnTirSansCorps(cov, o)
 			continue
 		}
 		s, ambigu := r.placer(o.ev)
@@ -193,6 +187,25 @@ func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanS
 	}
 	trierTirsParInstant(doc.Shots)
 	declarerLesReplisDesTirs(r.pose.viseur.fb, doc)
+	conclureLaCouvertureDesTirs(ctx, doc, cov, len(restants), pasUnCorps)
+}
+
+// compterUnTirSansCorps retire l'orphelin `o` de la position publiée : il compte comme « pas un corps » et,
+// n'étant pas publié, ne compte plus comme ambigu. Sans effet quand la couverture (ou sa position) manque.
+func compterUnTirSansCorps(cov *LayerCoverage, o orphanShot) {
+	if cov == nil || cov.Position == nil {
+		return
+	}
+	cov.Position.NotABody++
+	if o.ambigu {
+		cov.Position.Ambiguous--
+	}
+}
+
+// conclureLaCouvertureDesTirs recompte les tirs sans piste de `doc.Shots`, pose le verdict de la couche et
+// journalise le remplissage de `restants` orphelins dont `pasUnCorps` n'ont pas été publiés. Sans effet quand
+// `cov` est nil (document sans couverture).
+func conclureLaCouvertureDesTirs(ctx context.Context, doc *ReplayDocument, cov *LayerCoverage, restants, pasUnCorps int) {
 	if cov == nil {
 		return
 	}
@@ -208,8 +221,8 @@ func remplirLesTirs(ctx context.Context, doc *ReplayDocument, restants []orphanS
 	if doc.Coverage.Verdict != nil {
 		doc.Coverage.Verdict["shots"] = verdictOf(*cov)
 	}
-	if len(restants) > 0 {
-		attrs := []any{"remplis", len(restants) - pasUnCorps, "pasUnCorps", pasUnCorps, "disponibles", cov.Available}
+	if restants > 0 {
+		attrs := []any{"remplis", restants - pasUnCorps, "pasUnCorps", pasUnCorps, "disponibles", cov.Available}
 		if p := cov.Position; p != nil {
 			attrs = append(attrs, "interp", p.Interpolated, "nearest", p.Nearest, "last", p.LastKnown,
 				"none", p.None, "ambiguous", p.Ambiguous, "noTrack", p.NoTrack)
@@ -257,6 +270,23 @@ func (r *remplissage) placer(e grammar.FireEvent) (Shot, bool) {
 	if pi >= 0 {
 		slots = r.occ.slotsDe(pi, int64(t)) //nolint:gosec // horloge du film, bien sous 2^63
 	}
+	if s, plusieurs, ok := r.parLesSlotsDuTireur(e, slots); ok {
+		return s, plusieurs
+	}
+	if pi >= 0 {
+		if slot, p, ok := r.derniereConnue(pi, t); ok {
+			return r.tir(e, slot, p, SourceDerniere), false
+		}
+	}
+	return r.tirSansPosition(e, slots), false
+}
+
+// parLesSlotsDuTireur pose le tir `e` sur celui des `slots` du tireur (hors le slot de l'unité du tir) qui a une
+// position dans une vie à l'instant : une position ENTRE deux échantillons bat une position voisine, puis la
+// plus proche dans le temps, puis le plus petit slot (slotsDe les rend triés). Le second retour dit que
+// plusieurs slots pouvaient le porter ; le dernier, qu'aucun n'a de position.
+func (r *remplissage) parLesSlotsDuTireur(e grammar.FireEvent, slots []uint32) (Shot, bool, bool) {
+	t := e.TimestampUS
 	var cands []candidatDeTir
 	for _, slot := range slots {
 		if e.Unit.Present && slot == e.Unit.Slot {
@@ -266,26 +296,25 @@ func (r *remplissage) placer(e grammar.FireEvent) (Shot, bool) {
 			cands = append(cands, candidatDeTir{slot: slot, p: p, source: source, ecart: absDiffU64(p.TimestampUS, t)})
 		}
 	}
-	if len(cands) > 0 {
-		// Une position ENTRE deux échantillons de la vie bat une position voisine ; puis la plus
-		// proche dans le temps ; puis le plus petit slot (slotsDe les rend triés).
-		rang := func(s string) int {
-			if s == SourceVoisine {
-				return 1
-			}
-			return 0
-		}
-		best := slices.MinFunc(cands, func(a, b candidatDeTir) int {
-			return cmp.Or(cmp.Compare(rang(a.source), rang(b.source)), cmp.Compare(a.ecart, b.ecart),
-				cmp.Compare(a.slot, b.slot))
-		})
-		return r.tir(e, best.slot, best.p, best.source), len(cands) > 1
+	if len(cands) == 0 {
+		return Shot{}, false, false
 	}
-	if pi >= 0 {
-		if slot, p, ok := r.derniereConnue(pi, t); ok {
-			return r.tir(e, slot, p, SourceDerniere), false
+	rang := func(s string) int {
+		if s == SourceVoisine {
+			return 1
 		}
+		return 0
 	}
+	best := slices.MinFunc(cands, func(a, b candidatDeTir) int {
+		return cmp.Or(cmp.Compare(rang(a.source), rang(b.source)), cmp.Compare(a.ecart, b.ecart),
+			cmp.Compare(a.slot, b.slot))
+	})
+	return r.tir(e, best.slot, best.p, best.source), len(cands) > 1, true
+}
+
+// tirSansPosition pose le tir `e` sans position (`SourceAucune`), sur le slot de son unité, à défaut sur le
+// premier de `slots`, à défaut sur le slot 0.
+func (r *remplissage) tirSansPosition(e grammar.FireEvent, slots []uint32) Shot {
 	slot := uint32(0)
 	switch {
 	case e.Unit.Present:
@@ -295,7 +324,7 @@ func (r *remplissage) placer(e grammar.FireEvent) (Shot, bool) {
 	}
 	s := r.pose.tir(e, slot, grammar.BipedPosition{})
 	s.X, s.Y, s.Pos = 0, 0, SourceAucune
-	return s, false
+	return s
 }
 
 // tir construit le tir publié sur `slot` à la position `p`, avec sa source.
@@ -413,8 +442,26 @@ func echantillonA(tr slotTrack, tUS uint64) (grammar.BipedPosition, string, bool
 // laquelle de ses vies ; à défaut sa première après. Le joueur d'une vie est celui qui tient son slot
 // à son début.
 func (r *remplissage) derniereConnue(pi int, tUS uint64) (uint32, grammar.BipedPosition, bool) {
-	t := int64(tUS) //nolint:gosec // horloge du film
-	var avant, apres *lifeSpan
+	avant, apres := r.viesVoisinesDuJoueur(pi, int64(tUS)) //nolint:gosec // horloge du film
+	for _, l := range []*lifeSpan{avant, apres} {
+		if l == nil {
+			continue
+		}
+		borne := l.to
+		if l == apres {
+			borne = l.from
+		}
+		if p, _, ok := echantillonA(r.tracks[l.slot], uint64(borne)); ok { //nolint:gosec // horloge du film
+			return l.slot, p, true
+		}
+	}
+	return 0, grammar.BipedPosition{}, false
+}
+
+// viesVoisinesDuJoueur rend, parmi les vies que le joueur `pi` tient, celle qui finit le plus tard au plus
+// tard à `t` (avant) et celle qui commence le plus tôt après `t` (apres) ; nil quand il n'y en a pas. Les slots
+// se parcourent dans l'ordre pour que l'égalité se tranche toujours pareil.
+func (r *remplissage) viesVoisinesDuJoueur(pi int, t int64) (avant, apres *lifeSpan) {
 	slots := make([]uint32, 0, len(r.tracks))
 	for s := range r.tracks {
 		slots = append(slots, s)
@@ -435,17 +482,5 @@ func (r *remplissage) derniereConnue(pi int, tUS uint64) (uint32, grammar.BipedP
 			}
 		}
 	}
-	for _, l := range []*lifeSpan{avant, apres} {
-		if l == nil {
-			continue
-		}
-		borne := l.to
-		if l == apres {
-			borne = l.from
-		}
-		if p, _, ok := echantillonA(r.tracks[l.slot], uint64(borne)); ok { //nolint:gosec // horloge du film
-			return l.slot, p, true
-		}
-	}
-	return 0, grammar.BipedPosition{}, false
+	return avant, apres
 }

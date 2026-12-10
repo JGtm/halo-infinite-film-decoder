@@ -169,7 +169,7 @@ func lireLaVueA(pay []byte, debut int, bal ProfilDeBalayage, g grammaireDeLaVueA
 // lire a la position `debut` : kill, fil, poussee ou detonation/impact selon le genre. Extraite de
 // [lireLaVueA] (lot detonations, 2026-10-22) pour tenir sa complexite sous le seuil du depot — un
 // cas par genre collecte, jamais une decision.
-func recueillirLeMessage(br *Lecteur, out *FluxVueA, genre, debut int) {
+func recueillirLeMessage(br *Lecteur, out *FluxVueA, genre, debut int) { //nolint:gocyclo // un cas par genre de message collecté, jamais une décision (déjà extraite de lireLaVueA) ; une extraction de plus changerait l empreinte de la couche grammar
 	if recueillirUnDialogue(br, out, genre, debut) {
 		return
 	}

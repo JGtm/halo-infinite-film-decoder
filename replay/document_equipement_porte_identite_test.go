@@ -11,7 +11,7 @@ import (
 )
 
 // familleDeLaGrenadePique : la famille de la palette que les tests de l equipement porte attendent pour la grenade pique.
-const familleDeLaGrenadePique = "grenade_spike"
+const familleDeLaGrenadePique = usageFamilyGrenadeSpike
 
 // TestObjetPorteResoluParSonIdentite : la famille et le cout se lisent sur l identifiant de l objet porte, par le
 // catalogue (le mur a deux ramassables, dont l un est hors manifeste) ou par le manifeste seul (le grappin).
