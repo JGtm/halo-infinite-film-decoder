@@ -8,7 +8,8 @@ package replay
 // traine —, la ou l'autre fichier tient la CUISSON et la comparaison. Les deux regles que ce
 // fichier fait respecter viennent de l'arbitrage du pilote du 2026-09-13 :
 //
-//	1. le jeu entier tient sous son plafond, 3 Mio puis 4,75 Mio au pas de 33 ms (voir contractFixturesBudget) ;
+//	1. le jeu entier tient sous son plafond, 3 Mio puis 4,75 Mio au pas de 33 ms, puis releve jusqu'a 12,5 Mio avec la
+//	   pleine cadence et abaisse a 8,5 Mio par la coupe de celle-ci (voir contractFixturesBudget) ;
 //	2. UN SEUL JEU VIVANT — le dossier ne porte que la version courante, la regeneration
 //	   supprime la precedente.
 
@@ -68,7 +69,16 @@ import (
 // kills s'ajoutent, et le bouclier et la sante changent sur plus de 14 000 points du film de reference. Le plafond se
 // releve de 11,5 a 12,5 Mio (valeur mesuree arrondie au demi-mebioctet superieur, marge 19 420 octets) ; rien n'est
 // coupe, ni calque ni build. Decision a confirmer par le pilote.
-const contractFixturesBudget = 12<<20 + 1<<19
+//
+// ABAISSE A 8,5 MIO LE 2026-12-10 (schema 152) : le jeu de huit passe de 13 103 108 octets (12,50 Mio, a 4 092 octets du
+// plafond de 12,5 Mio) a 8 352 860 octets (7,97 Mio, -4 750 248 soit -36 %). La pleine cadence (`tracks[].fullRate`,
+// `projectiles[].fullRate`, `groundWeapons[].flight.fullRate`), que la coupe des points ne touchait pas, subit desormais la
+// meme coupe de 500 ms sur les sept fixtures par build : un echantillon toutes les 500 ms, le premier, le dernier et les
+// lacunes toujours gardes, le pas declare dans le manifeste (`fullRateStrideMS`). La reference `000d5950` reste intacte. La coupe
+// vit dans la cuisson des fixtures (contract_fixtures_pleine_cadence_test.go), jamais dans le producteur : la sortie publiee du
+// decodeur et les goldens d'assemblage ne bougent pas. Le plafond se pose a la valeur mesuree arrondie au demi-mebioctet
+// superieur (8 Mio) plus 0,5 Mio (8,5 Mio, marge 560036 octets). Decision de l'utilisateur du 2026-12-10.
+const contractFixturesBudget = 8<<20 + 1<<19
 
 // TestContractFixturesTiennentDansLeBudget : le jeu entier tient-il sous le plafond, et
 // combien pese chaque fixture ?
