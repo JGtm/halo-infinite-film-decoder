@@ -62,3 +62,45 @@ func TestBuildDamage(t *testing.T) {
 		}
 	}
 }
+
+// TestLeResponsableDUnDegatSurvitASaPiste : le slot du responsable se publie tant qu une vie publiée de ce slot a commencé avant le
+// dégât, même finie (grenade ou projectile en vol après la mort du lanceur) ; un slot qui n a porté aucune vie publiée avant le
+// dégât, ou dont la seule vie commence après, reste sans `by` ; les compteurs séparent les deux cas, sur `damage[]` et sur `offUnitDamage[]`.
+// MUTATIONS : exiger une piste vivante pour `by` -> ROUGE ; ignorer le début de la vie (`StartFrame <= t`) -> ROUGE ; ne pas compter -> ROUGE.
+func TestLeResponsableDUnDegatSurvitASaPiste(t *testing.T) {
+	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
+	roster := rosterDesActions()
+	// Victime : unité 5, vivante tout le film. Lanceur : unité 6, vie de 0 à 3 (fin comprise : image de grâce jusqu à 4). Unité 7 : vie qui commence à 9.
+	pistes := []Track{pisteDeLaTouche(5, xuidB, 0, finDesActions-1), pisteDeLaTouche(6, xuidC, 0, 3), pisteDeLaTouche(7, xuidA, 9, finDesActions-1)}
+	coup := func(frame int, unite uint16, responsable uint16) grammar.DegatLu {
+		d := degatDeTest(instantDeLaFrame(frame), effetArme, 0, unite)
+		d.GenVictime, d.AResponsable, d.Responsable = 0, true, responsable
+		return d
+	}
+	messages := []grammar.DegatLu{
+		coup(3, 5, 6),  // lanceur vivant
+		coup(6, 5, 6),  // lanceur mort depuis 2 images : posthume
+		coup(6, 5, 7),  // unité 7 : vie pas encore commencée
+		coup(6, 5, 99), // slot jamais porté
+		coup(6, 40, 6), // cible hors piste, lanceur mort
+		coup(6, 40, 99),
+	}
+	points := []PointsDeDegat{{Corps: 10}, {Corps: 10}, {Corps: 10}, {Corps: 10}, {Corps: 10}, {Corps: 10}}
+	_, degats, _, horsPiste, cov := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}},
+		nil, roster, pistes, axe)
+	by := []uint32{6 + decalageDesSlotsDUnite, 6 + decalageDesSlotsDUnite, 0, 0}
+	if len(degats) != len(by) {
+		t.Fatalf("%d lignes de dégât, attendu %d", len(degats), len(by))
+	}
+	for i, w := range by {
+		if degats[i].By != w {
+			t.Errorf("ligne %d : by %d, attendu %d", i, degats[i].By, w)
+		}
+	}
+	if len(horsPiste) != 2 || horsPiste[0].By != 6+decalageDesSlotsDUnite || horsPiste[1].By != 0 {
+		t.Errorf("hors piste %+v : attendu by 518 puis absent", horsPiste)
+	}
+	if cov.DamagesByEnded != 1 || cov.DamagesByNoLife != 2 || cov.OffUnitByEnded != 1 || cov.OffUnitByNoLife != 1 {
+		t.Errorf("compteurs %d %d %d %d, attendu 1 2 1 1", cov.DamagesByEnded, cov.DamagesByNoLife, cov.OffUnitByEnded, cov.OffUnitByNoLife)
+	}
+}

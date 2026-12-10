@@ -82,7 +82,8 @@ func (c *canalDesRechargements) Tete(p *lecture.Paquet) {
 			continue
 		}
 		c.vus, c.rangs = append(c.vus, id), append(c.rangs, len(c.out))
-		c.out = append(c.out, types.ReloadRead{TimestampUS: p.TS, Player: m.Joueur})
+		c.out = append(c.out, types.ReloadRead{TimestampUS: p.TS, Player: m.Joueur,
+			Unit: m.Ref[0], HasUnit: m.Drapeaux&lecture.RechargementRef0 != 0})
 		st.Messages++
 	}
 }

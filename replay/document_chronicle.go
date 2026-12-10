@@ -5170,3 +5170,22 @@ package replay
 // CE QUI MONTE. `SchemaVersion` 130 -> 151, et avec lui `publication-151`. `SchemaDesFaits` 35 -> 36 (une seule montee pour la piste ; un fichier de faits 35 est refuse). `grammar.Rev` `grammar-2026-12-08` -> `grammar-2026-12-09` (la lecture change : categorie de degat, tir tronque, pings, poussees d objets, cible de grappin, table d index sans fil des morts). `killsource.Rev` `killsource-2026-11-10` -> `killsource-2026-12-09` (les tables et les regles de kills ci-dessus, et le calque `killCauses`). `objectives.Rev` reste `objectives-2026-11-29` (le mode declare s ajoute, aucune sortie ne le lit ; empreinte refigee a revision constante), `source.Rev` reste `source-2026-09-16.2` (empreinte refigee, les types qu elle lit ont change, ses octets lus non), `profile.Rev` reste `profile-2026-11-29` (le genre 30 reste ferme : mesure, aucun code). `UsageSummaryRev` `us8` -> `us9` (tractions de grappin, lancers de grenade et occupations de socle changent ; la cle de reprise du resume est `(UsageSummaryRev, SchemaVersion)`).
 //
 // LE PARC. Un artefact 130 ou plus ancien : verdict `a redecoder` (les faits et la revision de grammaire sont plus anciens). Un document que la copie du contributeur a range sous un numero de 131 a 150 : verdict `republier` ou `a redecoder` selon la revision de ses couches, et il se regenere dans tous les cas. La regeneration du parc est la decision de l utilisateur, une seule fois a la publication de la version.
+
+// v152 (2026-12-10, version v1.10.1, deux attributions corrigees : le responsable d un degat posthume et l auteur d un rechargement).
+//
+// LE RESPONSABLE D UN DEGAT SURVIT A SA PISTE. `damage[].by` et `offUnitDamage[].by` ne se posaient que si une piste tenait l unite responsable a la frame du degat : un degat
+// posthume (grenade ou projectile en vol apres la mort du lanceur) perdait son responsable, alors que le message le nomme. `by` est le slot de l unite que le message nomme, vie finie
+// comprise : il se pose quand une vie publiee de ce slot a commence au plus tard a la frame du degat. Un slot qui n a porte aucune vie publiee avant le degat (ou dont la seule vie
+// commence apres) reste sans `by`. Champs ajoutes a `coverage.hits`, absents a zero : `damagesByEnded` et `damagesByNoLife` (lignes de `damage[]`), `offUnitByEnded` et
+// `offUnitByNoLife` (lignes de `offUnitDamage[]`) comptent, parmi les lignes publiees, les responsables gardes par une vie finie et ceux dont le slot n a jamais porte de vie. Une
+// ligne qui change est une ligne dont `by` etait absent et ne l est plus ; aucune autre valeur d une ligne ne bouge.
+//
+// L AUTEUR D UN RECHARGEMENT EST L OCCUPANT DE LA PISTE DE SON UNITE. `reloads[].place` publiait l index de joueur que le message ecrit, qui suit sur certains films une numerotation
+// propre (arrivants, sieges vacants). Il publie maintenant, comme `gestures[].place`, l index de roster de l occupant de la piste que designe la premiere reference de l en-tete du
+// message a l instant du rechargement (meme fonction, `placeParUnite`) ; sans unite lisible, sans piste humaine ou sur une piste de bot, l index du message est garde. Champ ajoute a
+// `coverage.reloads`, absent a zero : `reassigned`, les rechargements publies dont l unite a corrige l index. Mesure de l integrateur sur deux films : 201 rechargements sur 1 087 et 57 sur
+// 815 changent de joueur ; un tir du joueur precede le rechargement 171 fois avec l unite contre 14 avec l index du message. Les faits des rechargements portent l unite
+// (`types.ReloadRead.Unit`, `HasUnit` ; le compte de copies s ecrit `copies*2 + presence de l unite`, l unite suit).
+//
+// CE QUI MONTE. `SchemaVersion` 151 -> 152, et avec lui `publication-152`. `SchemaDesFaits` 36 -> 37 (les rechargements portent leur unite : un fichier de faits 36 est refuse). `grammar.Rev`
+// `grammar-2026-12-09` -> `grammar-2026-12-10` (le canal des rechargements rend l unite). `killsource.Rev` et `objectives.Rev` gardent leur valeur.

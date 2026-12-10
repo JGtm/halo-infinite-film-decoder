@@ -327,12 +327,11 @@ of the 20-film equivalence set that carry any. The decoder
 keeps one reload per (frame, author, references) and counts the others as copies; two messages of one frame that differ only by their
 booleans are one reload, since nothing in the film says which copy to trust. The same message in two neighbouring frames (one tick
 apart) is kept: nothing marks it as a repeat. The replay document publishes `reloads[]` (`t` frame of the packet that writes the
-message, `place` the author's player index as the message writes it, the same index space as the shooter index of a shot and as
-`roster[].filmIndex`; 9,025 of the 9,026 places published on the 20 films of the equivalence set are the `filmIndex` of a roster entry), with
+message, `place` the author's `roster[].filmIndex` (schema 152): the player whose human track carries the unit of reference 0 of the header at that frame, as for the gestures below; without a readable unit, without a human track or on a bot's track, the player index the message writes is kept, and `coverage.reloads.reassigned` counts the reloads whose author the unit changed; measured on two films, 201 of 1,087 and 57 of 815 reloads change player, and a shot of the player precedes the reload 171 times with the unit against 14 with the message's index), with
 `coverage.reloads`: `frames`, `closedFrames` and `stoppedFrames` (the delta frames of the film, and what the
 reading of their event list did: read to its terminator, or stopped at an unread message, which loses the messages behind it, so that on
 a film with stopped frames the count is a floor), `read`, `copies`, `withoutPlayer` (no player index in the message), `beforeOrigin` and
-`afterEnd` (outside the frame axis), `published`; `read` = `copies` + `withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. On
+`afterEnd` (outside the frame axis), `published`, `reassigned` (absent at zero); `read` = `copies` + `withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. On
 builds whose view A stops early (the 1.4.1 and 1.8 builds and the film versions 31 and 33 of the 20-film set) no message is read and
 `reloads` is empty: the coverage says why. Each line also carries `ms` (the instant of the packet in milliseconds since frame 0) and `copies` (how many copies of the message the game
 wrote in the same frame and the decoder removed; absent when the message is written once). The decoder publishes the count, not what a copy
@@ -423,7 +422,7 @@ A message that removes no points is a row whose `shield` and `body` are zero: th
 of a message with points in the same frame, for a victim already dead. They are neither damage nor hits: no total of `shotStats[]` and no
 `coverage.hits` damage count sees them (they have their own counters `damagesZero`, `damagesZeroOffUnit`, `damagesZeroOutOfAxis`), and a
 reader that counts damage from `damage[]` skips the rows whose two values are zero. `slot` is the slot of the victim's track (a bot has no
-`victim` xuid but has a `slot`); `by` is the slot of the responsible unit's track when the message names a unit with a track at that frame. The points come from the amounts table of libfilmshell
+`victim` xuid but has a `slot`); `by` is the slot of the unit the message names as responsible, its life possibly over (schema 152): it is published when a published life of that slot began at or before the frame of the damage, so a posthumous damage (a grenade or a projectile in flight after its thrower died) keeps its responsible; it is absent when the message names none or when the slot carried no published life before the damage. `coverage.hits` counts the two cases: `damagesByEnded` (the responsible has no track at that frame) and `damagesByNoLife` (the slot never carried a life), and `offUnitByEnded` / `offUnitByNoLife` for `offUnitDamage[]`; absent at zero. The points come from the amounts table of libfilmshell
 (`damageeffects`, MIT, credited in `NOTICE.md`) applied to the unit's real life, which the film writes in the biped's two vitality components
 (`object-body-vitality`, health from -1 to 1; `object-shield-vitality`, shield from 0 to 4, 1 being full): the messages of one unit at one instant are
 computed together from the life read just before that instant; a direct hit of a fixed-amount effect at full scale (15) removes its amount from the
@@ -436,7 +435,7 @@ ratio is 1.01 and 1.02 and about three players in four are within 10 % (chronicl
 
 **Damage on a target that is neither a player nor a bot.** `offUnitDamage[]` has one row per damage message whose unit hit has no player or bot track at that
 instant, every effect included (a grenade, a melee strike, a collision), without deduplication: the rule that counts them belongs to the reader, per target type. A row:
-`t` (frame), `attacker` (the player, absent for the world, a bot or an author the roster does not resolve), `by` (the slot of the responsible unit's track, as `damage[].by`),
+`t` (frame), `attacker` (the player, absent for the world, a bot or an author the roster does not resolve), `by` (the slot of the responsible unit, its life possibly over, as `damage[].by`),
 `effect`, `w` (the weapon, for a weapon effect only, by the rule of the hits above), `target`, `slot` and `gen` (the unit hit: its slot is the unit index + 512, its generation the
 message's), `vehicle`, `part`, and for an object its nature (`objectKind`, `objectTag`, `objectName`). `target` is `vehicle` when a published life of `vehicles[]` holds the unit at that frame (same slot and generation, between its `t0` and
 `t1max`; a life fused into another by the relay merge resolves to the life that absorbed it): `vehicle` then holds that life (`slot`, `gen`) and `part` its mounted part (`turret`)

@@ -15,9 +15,11 @@ package replay
 // (`damagesZero` et suivants). Tout lecteur qui COMPTE des dégâts à partir de `damage[]` ignore donc les lignes dont les deux valeurs sont nulles.
 //
 // `slot` ET `by` DESIGNENT LES PISTES. `slot` est le slot de la piste de la victime (celle de l'unité blessée), `by` celui de la piste de
-// l'unité responsable quand elle en a une à cette frame : ils tiennent là où `victim` et `attacker` manquent (un bot n'a pas de xuid), et
-// désignent la piste exacte quand un même joueur en a plusieurs. `by` est absent quand le message ne nomme pas de responsable ou que son
-// unité n'a pas de piste ; il vaut `slot` sur un dégât qu'une unité s'inflige. Ce sont des lectures des références du message, pas des déductions.
+// l'unité responsable : ils tiennent là où `victim` et `attacker` manquent (un bot n'a pas de xuid), et désignent la piste exacte quand un même
+// joueur en a plusieurs. `by` est le slot d'une unité, dont la vie peut être finie : un dégât posthume (grenade ou projectile en vol après la
+// mort du lanceur) garde son responsable, du moment que ce slot a porté une vie publiée commencée avant le dégât (`coverage.hits.damagesByEnded`
+// les compte). `by` est absent quand le message ne nomme pas de responsable ou que son slot n'a porté aucune vie publiée avant le dégât
+// (`damagesByNoLife`) ; il vaut `slot` sur un dégât qu'une unité s'inflige. Ce sont des lectures des références du message, pas des déductions.
 //
 // LES TOTAUX COUVRENT TOUT LE FILM, LES LIGNES SEULEMENT L'AXE. Un message dont l'instant tombe avant la frame 0 ou après la dernière
 // compte dans `damageDealt` et `damageTaken` sans avoir de ligne dans `damage[]` : la somme des lignes d'un joueur peut donc être
@@ -121,7 +123,7 @@ func poserLesDegats(msgs []messageEtPoints, r resolveurDeTouches, armes armesDes
 		if !nul {
 			compterLeDegat(m.p, attaquant, victime, bilan, cov)
 		}
-		ligne, ok := ligneDeDegat(m, attaquant, victime, r, armes)
+		ligne, issue, ok := ligneDeDegat(m, attaquant, victime, r, armes)
 		if !ok {
 			if nul {
 				cov.DamagesZeroOutOfAxis++
@@ -130,6 +132,12 @@ func poserLesDegats(msgs []messageEtPoints, r resolveurDeTouches, armes armesDes
 		}
 		out = append(out, ligne)
 		compterLaLigne(ligne, nul, cov)
+		switch issue {
+		case responsableFini:
+			cov.DamagesByEnded++
+		case responsableSansVie:
+			cov.DamagesByNoLife++
+		}
 	}
 	slices.SortStableFunc(out, func(a, b Damage) int {
 		return cmp.Or(cmp.Compare(a.T, b.T), cmp.Compare(a.Attacker, b.Attacker), cmp.Compare(a.Victim, b.Victim), cmp.Compare(a.Effect, b.Effect))
@@ -176,22 +184,19 @@ func compterLeDegat(p PointsDeDegat, attaquant, victime string, bilan bilanDesTi
 }
 
 // ligneDeDegat pose le message `m` sur l'axe de frames, ou faux quand son instant n'y tient pas. L'unité blessée a une piste (l'appelant l'a
-// vérifié) : `slot` est son slot ; `by` celui de l'unité responsable quand le message en nomme une qui a une piste à cette frame.
-func ligneDeDegat(m messageEtPoints, attaquant, victime string, r resolveurDeTouches, armes armesDesTirs) (Damage, bool) {
+// vérifié) : `slot` est son slot ; `by` celui de l'unité responsable ([resolveurDeTouches.responsableDuDegat]), avec ce que les pistes en disent.
+func ligneDeDegat(m messageEtPoints, attaquant, victime string, r resolveurDeTouches, armes armesDesTirs) (Damage, issueDuResponsable, bool) {
 	t, refus := frameDeLAction(m.d.TS, r.axe)
 	if refus != refusAucun {
-		return Damage{}, false
+		return Damage{}, responsableAucun, false
 	}
 	l := Damage{T: t, Attacker: attaquant, Victim: victime, Effect: formaterLEffet(m.d.Tag),
 		Shield: dixiemes(m.p.Bouclier), Body: dixiemes(m.p.Corps), Measured: m.p.Mesure,
 		Slot: uint32(m.d.Victime) + decalageDesSlotsDUnite, Category: nomDeLaCategorieDuDegat(m.d)}
-	if m.d.AResponsable {
-		if _, piste := r.victime(m.d.Responsable, t); piste {
-			l.By = uint32(m.d.Responsable) + decalageDesSlotsDUnite
-		}
-	}
+	var issue issueDuResponsable
+	l.By, issue = r.responsableDuDegat(m.d, t)
 	if m.d.Joueur >= 0 {
 		l.Weapon = armes.derniereArme(attaquant, int(m.d.Joueur), m.d.TS)
 	}
-	return l, true
+	return l, issue, true
 }

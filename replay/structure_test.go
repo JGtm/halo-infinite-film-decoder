@@ -1600,8 +1600,8 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	//   `padCandidatePicks[]`, les zones d'objectif (`typeId`, `upZ`, `downZ`), `mapWeaponPads.equipmentPads[]`, le bilan par arme revu et les
 	//   lignes de kills reprises. `grammar.Rev` -> `grammar-2026-12-09`, `killsource.Rev` -> `killsource-2026-12-09`, `SchemaDesFaits` 35 -> 36,
 	//   `UsageSummaryRev` -> `us9`. Détail : `document_chronicle.go`.
-	if SchemaVersion != 151 {
-		t.Fatalf("SchemaVersion = %d, attendu 151 : incrémenter exige une raison écrite ci-dessus "+
+	if SchemaVersion != 152 {
+		t.Fatalf("SchemaVersion = %d, attendu 152 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)
 	}
 }

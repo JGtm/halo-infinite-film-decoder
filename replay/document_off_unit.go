@@ -38,8 +38,8 @@ const (
 type OffUnitDamage struct {
 	// T est l'index de frame, sur le même axe que Point.T.
 	T int `json:"t"`
-	// Attacker est l'auteur en décimal (absent : le décor, un bot ou un auteur que le roster ne résout pas), By le slot de la piste de
-	// l'unité responsable quand elle en a une à cette frame (comme `damage[].by`).
+	// Attacker est l'auteur en décimal (absent : le décor, un bot ou un auteur que le roster ne résout pas), By le slot de l'unité
+	// responsable, vie finie comprise (comme `damage[].by`).
 	Attacker string `json:"attacker,omitempty"`
 	By       uint32 `json:"by,omitempty"`
 	// Effect est l'identifiant de l'effet de dégât ; Weapon l'arme de la touche, posée seulement sur un effet d'arme, par la même règle
@@ -93,10 +93,16 @@ func poserLesDegatsHorsPiste(msgs []messageEtPoints, r resolveurDeTouches, armes
 			cov.OffUnitObject++
 			poserLaNature(&l, d, r.objets, cov)
 		}
-		ligne, ok := ligneHorsPiste(l, m, r, armes)
+		ligne, issue, ok := ligneHorsPiste(l, m, r, armes)
 		if !ok {
 			cov.OffUnitOutOfAxis++
 			continue
+		}
+		switch issue {
+		case responsableFini:
+			cov.OffUnitByEnded++
+		case responsableSansVie:
+			cov.OffUnitByNoLife++
 		}
 		cov.OffUnitPublished++
 		out = append(out, ligne)
@@ -109,24 +115,21 @@ func poserLesDegatsHorsPiste(msgs []messageEtPoints, r resolveurDeTouches, armes
 
 // ligneHorsPiste complète la ligne `l` du message `m` : sa frame sur l'axe (faux hors de l'axe), son auteur, son responsable et, sur un
 // effet d'arme, l'arme de la touche.
-func ligneHorsPiste(l OffUnitDamage, m messageEtPoints, r resolveurDeTouches, armes armesDesTirs) (OffUnitDamage, bool) {
+func ligneHorsPiste(l OffUnitDamage, m messageEtPoints, r resolveurDeTouches, armes armesDesTirs) (OffUnitDamage, issueDuResponsable, bool) {
 	d := m.d
 	t, refus := frameDeLAction(d.TS, r.axe)
 	if refus != refusAucun {
-		return l, false
+		return l, responsableAucun, false
 	}
 	l.T = t
 	l.Attacker = auteurDuDegat(d, r, t)
-	if d.AResponsable {
-		if _, piste := r.victime(d.Responsable, t); piste {
-			l.By = uint32(d.Responsable) + decalageDesSlotsDUnite
-		}
-	}
+	var issue issueDuResponsable
+	l.By, issue = r.responsableDuDegat(d, t)
 	if d.Joueur >= 0 && damageeffects.EstUneTouche(d.Tag) {
 		dernier, aTir := armes.dernierTir(l.Attacker, int(d.Joueur), d.TS)
 		if id, src := armeDeLaTouche(d.Tag, dernier, aTir); src != armeAucune {
 			l.Weapon = formatWeaponID(id)
 		}
 	}
-	return l, true
+	return l, issue, true
 }

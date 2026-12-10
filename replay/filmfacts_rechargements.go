@@ -4,7 +4,8 @@ import "github.com/JGtm/halo-infinite-film-decoder/types"
 
 // filmfacts_rechargements.go — LES RECHARGEMENTS D ARME DANS LE COMPLEMENT DE LA SECTION 1 : les comptes du
 // canal, puis chaque rechargement (horodatage en delta, index de joueur de l auteur, -1 quand le message n en
-// porte pas, nombre de copies retirees). Une liste vide se relit nil.
+// porte pas, nombre de copies retirees et, au bit de poids faible du compte, la presence de l unite de l en-tete qui
+// suit). Une liste vide se relit nil.
 
 func encodeRechargements(w *gwriter, rs []types.ReloadRead, st types.ReloadStats) {
 	for _, v := range []int{st.Frames, st.Closed, st.Stopped, st.Messages, st.Copies} {
@@ -16,7 +17,14 @@ func encodeRechargements(w *gwriter, rs []types.ReloadRead, st types.ReloadStats
 		w.u(m.TimestampUS - dernier)
 		dernier = m.TimestampUS
 		w.i(int64(m.Player))
-		w.u(uint64(m.Copies)) //nolint:gosec // compte positif
+		copies := uint64(m.Copies) << 1 //nolint:gosec // compte positif
+		if m.HasUnit {
+			copies |= 1
+		}
+		w.u(copies)
+		if m.HasUnit {
+			w.u(uint64(m.Unit))
+		}
 	}
 }
 
@@ -30,8 +38,13 @@ func decodeRechargements(r *greader) ([]types.ReloadRead, types.ReloadStats) {
 	var dernier uint64
 	for k := 0; k < n && r.err == nil; k++ {
 		dernier += r.u()
-		out = append(out, types.ReloadRead{TimestampUS: dernier, Player: int8(r.i()), //nolint:gosec // indice R(5) ou -1
-			Copies: int(r.u())}) //nolint:gosec // compte ecrit positif
+		m := types.ReloadRead{TimestampUS: dernier, Player: int8(r.i())} //nolint:gosec // indice R(5) ou -1
+		copies := r.u()
+		m.Copies = int(copies >> 1) //nolint:gosec // compte ecrit positif
+		if copies&1 != 0 {
+			m.Unit, m.HasUnit = uint16(r.u()), true //nolint:gosec // ecrit par encodeRechargements : une unite sur 16 bits
+		}
+		out = append(out, m)
 	}
 	return out, st
 }
