@@ -7,10 +7,19 @@
 # des matchs. La colonne `statut` dit si la valeur vient de la physique du jeu (`physique`) ou d'un ajustement de la mesure
 # (`ajuste`) : un compte qui en depend est approximatif et le bilan le dit.
 #
+# REGLE PAR MESSAGE (2026-12-10). Le Disrupteur, le Fusil electrique et le Ravageur se comptent par UNE regle, sans coefficient ajuste, selon
+# l'arme creditee a la touche ([armeDeLaTouche] du paquet replay), quel que soit l'effet : chaque message de degat sur un bipede est une touche
+# (aucune deduplication : le tir du Fusil electrique ecrit souvent deux messages identiques par touche, et l'API compte les deux) ; sur un
+# vehicule, une touche par (auteur, horodatage exact, unite touchee), zones comprises ; sur un autre objet ou sur soi, aucune ; valeur 1 dans
+# tous les modes, jamais approximative. Le degat continu (groupe `degat_continu`) ne compte jamais. Mesuree sur 1 463 films contre l'API :
+# jeu egal avec les regles par arme (95,4 % en matchs classiques, 77,3 % en Fiesta, contre 95,3 % et 76,3 %). Les valeurs viennent des
+# donnees du jeu lues par un contributeur externe (credit : README, puce llampwall).
+#
 # colonnes : section<TAB>cle<TAB>valeur<TAB>ajuste<TAB>portee<TAB>statut<TAB>note
 #   section `arme`       : cle = tag `weap` (8 chiffres hexadecimaux), valeur = role de l arme dans le compte des tirs
 #   section `paire`      : cle = tag `weap`, valeur = 2 : l arme ecrit ses coups directs par paires exactes de messages (meme effet, meme victime, meme instant) ; les deux messages sont deux touches, la paire n est pas un doublon ; le rapport des doublons ne s en sert plus (forme de la v1.9.1, messages sur touches)
 #   section `projectile` : cle = tag `proj` (8 chiffres hexadecimaux), valeur = `role:nature` du projectile cree
+#   section `arme_touche` : cle = tag `weap`, valeur vide : l arme se compte par la regle par message ci-dessus ; le tag de chaque variante que le credit peut rendre y figure aussi (le catalogue fusionne le Fusil electrique classe vers le Fusil electrique, mais le credit rend l identifiant du dernier tir tel que le film l ecrit)
 # date=2026-12-06 ; roles des tourelles poses le 2026-12-09 (mesure sur les rejeux du parc et les numeros de tir ecrits, 1 463 matchs)
 arme	a0955e9e	rayon			physique	Rayon de Sentinelle : aucun tir ecrit, le chargeur baisse d'une cartouche par coup
 arme	4ff3937e	epee			physique	Epee a energie : aucun tir
@@ -45,6 +54,10 @@ projectile	95c04ef6	cremateur:secondaire			physique	Cremateur, secondaire lache 
 projectile	8e6cdd9c	dechiqueteur:projectile			physique	Dechiqueteur, projectile cree
 projectile	3ca42f5d	dechiqueteur:projectile			physique	Dechiqueteur, projectile cree
 projectile	8940e23c	plasma:projectile			physique	Pistolet a plasma, projectile d'un tir isole
+arme_touche	84bd29ed				physique	Disrupteur
+arme_touche	9387a8b9				physique	Fusil electrique
+arme_touche	1a22fee6				physique	Fusil electrique classe, variante du Fusil electrique
+arme_touche	c30d87c7				physique	Ravageur
 #
 # TOUCHES. section `groupe` : cle = nom, valeur = coefficient physique (tous les modes), ajuste = coefficient des modes a armes
 # aleatoires (Fiesta ; la mesure ne porte que sur elle), statut `ajuste` quand les deux different. section `effet` : cle = tag `jpt!`,
@@ -52,40 +65,26 @@ projectile	8940e23c	plasma:projectile			physique	Pistolet a plasma, projectile d
 # section `regle` : constantes nommees de la mesure.
 groupe	plombs	1	1		physique	Plombs de fusil a pompe : une touche par victime et par instant
 groupe	rayon_fiesta	1	1.08		ajuste	Rayon de Sentinelle (effet de zone)
-groupe	fusil_electrique	1	1.25		ajuste	Fusil electrique
 groupe	needler_aiguilles	1	1		physique	Needler, aiguilles : une touche par message sur un joueur, tous modes, aucune sur un objet ou un vehicule (mesure du 2026-12-08 contre l API)
 groupe	needler_explosion	0	0		physique	Needler, explosion des aiguilles : aucune touche (mesure du 2026-12-08 contre l API)
-groupe	disrupteur_direct	1	1.4		ajuste	Disrupteur, coup direct
-groupe	disrupteur_zone	1	0.7		ajuste	Disrupteur, zone
 groupe	cremateur_zone	1	1		physique	Cremateur, zone
 groupe	impact_direct_roquette_hydra	0	0		physique	Impact direct de roquette ou d'Hydra : la zone le compte
-groupe	flaque_ravageur	0	0.4		ajuste	Flaque du Ravageur
 groupe	marteau	1	0.8		ajuste	Marteau antigravite sur un bipede
 groupe	degat_continu	0	0		physique	Degat continu du Disrupteur : jamais une touche
 effet	2f9b7b5f	plombs			physique	Plombs
 effet	038ad14c	plombs			physique	Plombs
 effet	15dcdfe3	plombs			physique	Plombs
 effet	17d6bd23	rayon_fiesta			physique	Rayon, effet de zone
-effet	0ff7b934	fusil_electrique			physique	Fusil electrique
-effet	7ff0849c	fusil_electrique			physique	Fusil electrique
-effet	ffebe84e	fusil_electrique			physique	Fusil electrique
-effet	d1e01803	fusil_electrique			physique	Fusil electrique
 effet	0000d580	needler_aiguilles			physique	Needler
 effet	ec919da5	needler_aiguilles			physique	Needler
 effet	0000d57f	needler_explosion			physique	Needler, explosion
 effet	4a555df8	needler_explosion			physique	Needler, explosion
 effet	60c0da7c	needler_explosion			physique	Needler, explosion
-effet	7fe3cedc	disrupteur_direct			physique	Disrupteur direct
-effet	5f4f28f1	disrupteur_direct			physique	Disrupteur direct
-effet	eea85c26	disrupteur_zone			physique	Disrupteur zone
 effet	0e7eac6d	cremateur_zone			physique	Cremateur zone
 effet	e1f38ea2	cremateur_zone			physique	Cremateur zone
 effet	0c64b43f	impact_direct_roquette_hydra			physique	Impact direct
 effet	003ce739	impact_direct_roquette_hydra			physique	Impact direct
 effet	6a761168	impact_direct_roquette_hydra			physique	Impact direct
-effet	1ed34604	flaque_ravageur			physique	Flaque
-effet	3584ae71	flaque_ravageur			physique	Flaque
-effet	1fc1a4e6	flaque_ravageur			physique	Flaque
 effet	7e6a7461	degat_continu			physique	Degat continu du Disrupteur
 cible	arme_a_main_directe>objet	0.7			ajuste	Coup direct d'une arme tenue sur un objet dont la creation n'est pas lue
 cible	objet:equipment	1			ajuste	Mesure sur 762 matchs, valeur gardee (intervalle large) : coup direct sur un equipement pose

@@ -15,6 +15,8 @@ package replay
 //     blessee) ; l'Epee non.
 //   - LE NEEDLER : une touche par message d'aiguille sur un bipede, tous modes, chaque message compte ; aucune sur un objet ou un vehicule ;
 //     l'explosion des aiguilles ne compte pas (groupes `needler_aiguilles` et `needler_explosion` de la table).
+//   - LA REGLE PAR MESSAGE : le Disrupteur, le Fusil electrique et le Ravageur (arme creditee, table `arme_touche`) : chaque message sur un bipede est
+//     une touche, une par (auteur, horodatage, unite) sur un vehicule, aucune sur un objet, sans coefficient (touches_par_message.go).
 //   - COEFFICIENTS AJUSTES des modes a armes aleatoires ([Options.RandomStarts]) : chaque groupe de la table a sa valeur. Une valeur qui
 //     differe de la physique rend la touche approximative.
 //   - CIBLES OBJET OU VEHICULE : un coup direct hors zone, sans plombs, compte le coefficient de sa categorie de cible (table `cible`), tous
@@ -108,13 +110,15 @@ type compteurDeTouches struct {
 	bilanA armesDuBilan
 	fin    uint64
 	vus    map[cleDeCompte]bool
+	// vehicules : les touches deja comptees sur un vehicule par la regle par message ([cleDeVehicule]).
+	vehicules map[cleDeVehicule]bool
 	// marteau est l'identifiant de l'arme du Marteau : la touche d'un effet du Marteau lui est rangee, quelle que soit la derniere arme tenue.
 	marteau uint64
 }
 
 // compterLesTouches ajoute au bilan par arme les touches des messages `msgs` selon les regles de l'en-tete.
 func compterLesTouches(msgs []messageEtPoints, r resolveurDeTouches, in HitInput, armes armesDesTirs, bilan bilanDesTirs, bilanA armesDuBilan) {
-	c := &compteurDeTouches{r: r, in: in, armes: armes, bilan: bilan, bilanA: bilanA, fin: r.axe.finDuMatchUS(), vus: map[cleDeCompte]bool{}}
+	c := &compteurDeTouches{r: r, in: in, armes: armes, bilan: bilan, bilanA: bilanA, fin: r.axe.finDuMatchUS(), vus: map[cleDeCompte]bool{}, vehicules: map[cleDeVehicule]bool{}}
 	if tags := precisionrules.ArmesDuRole(precisionrules.RoleMarteau); len(tags) > 0 {
 		c.marteau = weaponcanon.IDCatalogue(tags[0])
 	}
@@ -178,6 +182,9 @@ func (c *compteurDeTouches) armeDeLaTouche(d grammar.DegatLu, tireur string, mar
 // valeurDeLaTouche rend ce que le message vaut au bilan, si cette valeur est approximative, et si le message compte.
 func (c *compteurDeTouches) valeurDeLaTouche(d grammar.DegatLu, t int, tireur string, res issueDuDestinataire, groupe precisionrules.Groupe,
 	enGroupe, marteau bool) (valeur float64, approx, compte bool) {
+	if c.parMessage(d, tireur) {
+		return c.valeurParMessage(d, t, tireur, res)
+	}
 	eff, _ := damageeffects.Lookup(d.Tag)
 	zone := eff.Rayon > 0
 	plombs := enGroupe && groupe.Nom == groupePlombs
