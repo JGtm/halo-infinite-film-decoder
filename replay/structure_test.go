@@ -1605,8 +1605,10 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	//   `by` des dégâts gardé après la piste, `reloads[].place` par l'unité ; grammar-2026-12-10, faits 37. Détail : `document_chronicle.go`.
 	// - 153 (2026-12-10, v1.11.0 : une règle par message pour les touches du Disrupteur, du Fusil électrique et du Ravageur) : seules les valeurs
 	//   de `shotStats[]` changent (touches de ces armes, verdict `sufficient`) ; aucune forme ne change. Détail : `document_chronicle.go`.
-	if SchemaVersion != 153 {
-		t.Fatalf("SchemaVersion = %d, attendu 153 : incrémenter exige une raison écrite ci-dessus "+
+	// - 154 (2026-12-10, v1.11.1 : une grenade tirée d'un distributeur se lie à sa détonation sur un film de matchmaking) : seuls `grenadeItems[].deto` et `t1`
+	//   des grenades tirées changent ; aucune forme ne change. Détail : `document_chronicle.go`.
+	if SchemaVersion != 154 {
+		t.Fatalf("SchemaVersion = %d, attendu 154 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)
 	}
 }

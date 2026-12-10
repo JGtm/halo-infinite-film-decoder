@@ -5213,3 +5213,15 @@ package replay
 // CE QUI MONTE. `SchemaVersion` 152 -> 153, et avec lui `publication-153` : le bilan se calcule dans `replay`, hors de l empreinte de `grammar`, et `shotStats[]` est attribue a `grammar.Rev` ; sans montee du schema, un document cuit par la v1.10.1 garderait ses anciennes touches. `SchemaDesFaits` reste 37, `grammar.Rev` reste `grammar-2026-12-10`, `killsource.Rev` et `objectives.Rev` gardent leur valeur : la lecture ne change pas. La cle de reprise du resume d usage `(UsageSummaryRev, SchemaVersion)` suit le numero.
 //
 // LE PARC. Un document 152 est a republier (ses faits et ses revisions de couche sont a jour, seul le bilan des touches change) ; la regeneration reste la decision de l utilisateur, une seule fois a la publication de la version.
+
+// v154 (2026-12-10, version v1.11.1, une grenade tiree d un distributeur se lie a sa detonation sur un film de matchmaking). Seuls `grenadeItems[].deto` et `grenadeItems[].t1` des grenades de distributeur tirees changent, avec les compteurs `coverage.grenadeItems` qui les suivent (`detonated`, `detonatedEndUnread`, `unlinked`) ; aucun champ neuf, aucune forme qui change.
+//
+// (1) LA LIAISON. `grenadeItems[].deto` se pose quand la suppression de la grenade est lue jusqu a 250 ms apres la detonation (66 ms avant : [grenadeItemEndAfterUS]). Un film de matchmaking lit cette suppression 117 a 168 ms plus tard, une partie personnalisee dans le meme paquet ; la grenade intacte de la paire n est supprimee qu au plus tot 368 ms apres sa soeur, donc la borne tient entre 168 et 368 ms.
+//
+// (2) LA FIN. Une grenade tiree finit a sa detonation : `t1` est la trame de `deto`, que la suppression soit lue ou non.
+//
+// MESURE (outil hors depot, parc de 927 films) : 67 grenades liees avant, 182 apres, delai median 98 ms, maximum 249 ms. Correctif et mesure repris de la copie du decodeur du contributeur llampwall (projet Hindsight, commit aad49ba3), reecrits ici ; credit : README.
+//
+// CE QUI MONTE. `SchemaVersion` 153 -> 154, et avec lui `publication-154` : la liaison se fait dans `replay`, hors de l empreinte de `grammar`. `SchemaDesFaits` reste 37, `grammar.Rev`, `killsource.Rev` et `objectives.Rev` gardent leur valeur : la lecture ne change pas.
+//
+// LE PARC. Un document 153 est a republier (seules les grenades de distributeur tirees changent) ; la regeneration reste la decision de l utilisateur, une seule fois a la publication de la version.
