@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 15104 frames · intervalle 33 ms · duree 498432 ms
-schema 153 · titre halo_infinite
+schema 154 · titre halo_infinite
 version majeure du film : 41
 origine de la frame 0 sur l horloge du fil : 3604 ms
 coup d envoi lu par l horloge de manche : 25907 ms · source roundClock · depart lu true · marge depuis la frame 0 : 22303 ms
@@ -736,7 +736,7 @@ première : t=917 2742063072864889 -> 2543372234349153 7fe3cedc w=0x84BD29ED42C9
 dégât, première : t=917 2742063072864889 -> 2543372234349153 7fe3cedc bouclier 7.0 corps 0.0 · dernière : t=15089 2742063072864889 -> 2742063072864889 acd1cff4 bouclier 63.9 corps 0.0
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 153 · 620c9c332101
+schemaVersion : 154 · 1d0ebea552eb
 matchId : "000d5950" · e2c1150dce29
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 15104 · 0d762d8bde4d
@@ -1743,5 +1743,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · a2fe2969e39b
+layers : n=63 · 36d37f0f6f79
 
