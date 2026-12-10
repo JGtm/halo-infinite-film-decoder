@@ -177,7 +177,7 @@ func buildGrenades(tracks map[uint32]slotTrack, throws []grammar.GrenadeThrow,
 // fenêtre, on retient celle qui est à portée de sa main, et aucune si elle n'y est pas. Sans
 // pont, la source reste utilisable — c'était sa raison d'être — mais une fenêtre qui porte
 // PLUSIEURS naissances n'est plus tranchée au hasard : elle n'est pas publiée.
-func locateThrow(g grammar.GrenadeThrow, births []projectileBirth, byHandle map[types.LifeKey]projectileBirth,
+func locateThrow(g grammar.GrenadeThrow, births []projectileBirth, byHandle map[types.LifeKey][]projectileBirth,
 	tracks map[uint32]slotTrack, occ occupantsDesSlots) (Grenade, int, bool) {
 	slot, author := authorBiped(g, tracks, occ)
 	if b, ok := birthForThrow(births, g.TimestampUS, author); ok {
@@ -196,14 +196,16 @@ func locateThrow(g grammar.GrenadeThrow, births []projectileBirth, byHandle map[
 
 // locateThrowByHandle situe un lancer par le HANDLE de son projectile : le message de lancer écrit la
 // vie (slot, génération) de l'objet créé, et c'est la clé de la piste de projectile. La position est
-// la naissance de cette piste, sans fenêtre de temps ni lanceur. Un lancer sans handle, ou dont le
-// handle ne désigne aucune piste décodée, reste non placé.
-func locateThrowByHandle(g grammar.GrenadeThrow, byHandle map[types.LifeKey]projectileBirth,
+// la naissance de la piste de cette clé qui naît à l'instant du lancer ou après : la clé se réutilise
+// dans un match, et le handle écrit au lancer désigne l'objet que CE lancer crée, jamais un objet né
+// avant lui. Sans fenêtre de temps ni lanceur. Un lancer sans handle, ou dont la clé n'a aucune piste née
+// à partir du lancer, reste non placé.
+func locateThrowByHandle(g grammar.GrenadeThrow, byHandle map[types.LifeKey][]projectileBirth,
 	slot uint32) (Grenade, int, bool) {
 	if !g.HasLife {
 		return Grenade{}, -1, false
 	}
-	b, ok := byHandle[g.Life]
+	b, ok := premiereNaissanceDepuis(byHandle[g.Life], g.TimestampUS)
 	if !ok {
 		return Grenade{}, -1, false
 	}
@@ -328,21 +330,34 @@ func projectileBirths(proj []types.ProjectileTrack) []projectileBirth {
 	return out
 }
 
-// projectileBirthsByHandle indexe la naissance de chaque piste de projectile par sa clé (slot,
-// génération), la même que le handle d'un lancer. Si deux pistes portaient la même clé, la première
-// de la tranche garde la place : le résultat ne dépend d'aucune itération de map.
-func projectileBirthsByHandle(proj []types.ProjectileTrack) map[types.LifeKey]projectileBirth {
-	out := make(map[types.LifeKey]projectileBirth, len(proj))
+// projectileBirthsByHandle indexe les naissances des pistes de projectile par leur clé (slot, génération), la
+// même que le handle d'un lancer, chaque clé triée par instant puis par rang de piste : une clé se réutilise
+// dans un match et porte plusieurs pistes.
+func projectileBirthsByHandle(proj []types.ProjectileTrack) map[types.LifeKey][]projectileBirth {
+	out := make(map[types.LifeKey][]projectileBirth, len(proj))
 	for raw, p := range proj {
 		if len(p.Pts) == 0 {
 			continue
 		}
 		k := types.LifeKey{Slot: p.Slot, Gen: p.Gen}
-		if _, dup := out[k]; !dup {
-			out[k] = projectileBirth{s: p.Pts[0], raw: raw}
-		}
+		out[k] = append(out[k], projectileBirth{s: p.Pts[0], raw: raw})
+	}
+	for _, bs := range out {
+		slices.SortStableFunc(bs, func(a, b projectileBirth) int {
+			return cmp.Or(cmp.Compare(a.s.TimestampUS, b.s.TimestampUS), cmp.Compare(a.raw, b.raw))
+		})
 	}
 	return out
+}
+
+// premiereNaissanceDepuis rend la première naissance (la tranche est triée par instant) à l'instant depuisUS ou après.
+func premiereNaissanceDepuis(births []projectileBirth, depuisUS uint64) (projectileBirth, bool) {
+	for _, b := range births {
+		if b.s.TimestampUS >= depuisUS {
+			return b, true
+		}
+	}
+	return projectileBirth{}, false
 }
 
 // keepGrenadesOfPublishedTracks écarte les lancers rattachés à un biped SANS trajectoire

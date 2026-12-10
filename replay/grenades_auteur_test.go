@@ -220,3 +220,30 @@ func TestLancerSansLanceurNiNaissanceResteNonPlace(t *testing.T) {
 		t.Fatalf("lancer %+v couverture %+v : sans lanceur ni naissance, il reste non placé et compté", gren, cov)
 	}
 }
+
+func TestUneCleReutiliseDesigneLaPisteNeeApresLeLancer(t *testing.T) {
+	// La clé (slot, génération) se réutilise dans un match : deux pistes la portent, l'une née bien avant le
+	// lancer, l'autre juste après. Le handle du lancer désigne l'objet que ce lancer crée, donc la seconde.
+	throws := []grammar.GrenadeThrow{{
+		TimestampUS: 9_000_000, FilmIndex: 3, TypeID: grammar.GrenadeFragmentation,
+		HasLife: true, Life: types.LifeKey{Slot: 12, Gen: 1},
+	}}
+	proj := []types.ProjectileTrack{
+		grenNaissance(12, 3_000_000, 40.4, 0.2), // même clé, née avant
+		grenNaissance(12, 9_000_050, -19.7, 0.1),
+	}
+	gren, cov := buildGrenades(indexBySlot(nil), throws, 1_000_000, 100_000, occupantsPlats(nil),
+		volsDeGrenades{Tracks: proj, PubByRaw: map[int]int{0: 0, 1: 1}})
+	if len(gren) != 1 || gren[0].Src != GrenadeSrcProjectileHandle || gren[0].X != -19.7 {
+		t.Fatalf("lancer %+v : attendu posé sur la piste née après lui (-19.7)", gren)
+	}
+	if gren[0].Proj == nil || *gren[0].Proj != 1 {
+		t.Errorf("le lien proj doit désigner la seconde piste, obtenu %v", gren[0].Proj)
+	}
+	// Seule une piste née avant le lancer : il n'est pas placé par le handle.
+	gren, cov = buildGrenades(indexBySlot(nil), throws, 1_000_000, 100_000, occupantsPlats(nil),
+		volsDeGrenades{Tracks: proj[:1]})
+	if len(gren) != 0 || cov.NoSlot != 1 || cov.ByHandle != 0 {
+		t.Errorf("lancer %+v couverture %+v : une piste née avant le lancer ne le place pas", gren, cov)
+	}
+}
