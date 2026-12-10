@@ -191,3 +191,49 @@ func TestLeCalageDecaleLesMorts(t *testing.T) {
 		t.Errorf("EndFrame = %d, attendu 50 (5 000 + 1 000 ms sur l'horloge du film)", tracks[0].EndFrame)
 	}
 }
+
+// Une fin prolongee par un tir ne passe JAMAIS le debut de la piste suivante du meme slot : ce debut est le
+// premier point publie de cette piste, pas l'ouverture que le registre lui donne. Ici la seconde vie ouvre a la
+// frame 100 mais son corps se replique des la frame 90 ; le tir du corps de la premiere vie tombe frame 95.
+//
+// MUTATION JOUEE : ne pas borner la fin par le debut de la piste suivante -> EndFrame 95, ce test rouge.
+func TestUneFinProlongeeParUnTirNeDepassePasLaPisteSuivante(t *testing.T) {
+	vies := []lifeSpan{
+		{slot: 100, from: 1_000_000, to: 4_000_000, cause: CauseVieMort},
+		{slot: 100, from: 11_000_000, to: 12_000_000, cause: CauseVieFinFilm},
+	}
+	h := replayClock{origin: finOrigineUS, step: finPasUS, frames: finFrames}
+	tirs := []FireEventRef{tirDeUnite(10_500_000, 100, 1)}
+	fb := fallback.NouveauCompteur()
+	tracks, cov := decimateTracks(positionsDeuxVies(), decoupeDesTraces{
+		origin: finOrigineUS, step: finPasUS, minPoints: 1, vies: vies, fb: fb,
+		fin: nouvelleClotureParMort(nil, nil, vies, nil, h).avecLesTirs(creationsDeTest(true), tirs),
+	})
+	if len(tracks) != 2 {
+		t.Fatalf("%d piste(s), attendu 2", len(tracks))
+	}
+	if tracks[1].StartFrame != 90 {
+		t.Fatalf("la seconde piste debute a %d, attendu 90", tracks[1].StartFrame)
+	}
+	if tracks[0].EndFrame >= tracks[1].StartFrame {
+		t.Errorf("la premiere piste finit a %d, la suivante debute a %d : elles se recouvrent",
+			tracks[0].EndFrame, tracks[1].StartFrame)
+	}
+	if cov.EndsBounded != 1 || cov.Overlaps != 0 {
+		t.Errorf("fins ramenees %d, recouvrements %d : attendu 1 et 0", cov.EndsBounded, cov.Overlaps)
+	}
+}
+
+// Deux pistes dont le dernier point de la premiere n est pas avant le debut de la seconde se recouvrent pour de
+// bon : la fin ne passe pas sous son dernier point, et le recouvrement se compte.
+func TestUnRecouvrementIrreparableSeCompte(t *testing.T) {
+	tracks := []Track{
+		{Slot: 1, StartFrame: 0, EndFrame: 50, Points: []Point{{T: 0}, {T: 40}}},
+		{Slot: 1, StartFrame: 40, EndFrame: 60, Points: []Point{{T: 40}}},
+		{Slot: 2, StartFrame: 10, EndFrame: 20, Points: []Point{{T: 10}}},
+	}
+	bornees, recouvrements := bornerLesFins(tracks)
+	if bornees != 1 || recouvrements != 1 || tracks[0].EndFrame != 40 {
+		t.Errorf("bornees %d, recouvrements %d, fin %d : attendu 1, 1, 40", bornees, recouvrements, tracks[0].EndFrame)
+	}
+}

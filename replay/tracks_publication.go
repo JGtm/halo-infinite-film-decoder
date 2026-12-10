@@ -149,7 +149,7 @@ func decimateTracks(sorted []grammar.BipedPosition, in decoupeDesTraces) ([]Trac
 		a.lacuneMS = 0
 		a.pts = append(a.pts, pt)
 	}
-	return in.publierLesVies(order, accs, bornes, &cov), cov
+	return in.publierEtBorner(order, accs, bornes, cov)
 }
 
 // accDeSlot est l'état de `decimateTracks` pour un slot : ses vies closes, la vie en cours, et ce
@@ -380,14 +380,14 @@ type TrackCoverage struct {
 	// Gaps est le nombre de LACUNES des traces publiées, et GapMS leur durée totale en
 	// millisecondes (lot 1.9.13). Une lacune est un silence de réplication de plus de
 	// `lifeGapUS` (5 s) À L'INTÉRIEUR d'une vie — le film ne ferme pas la vie là, il se tait.
-	//
-	// LES DEUX, parce qu'ils ne disent pas la même chose : vingt lacunes de 6 s sont une
-	// réplication hachée, une lacune de trois minutes est un joueur que le film cesse de suivre.
-	// Avant ce lot ces silences DÉCOUPAIENT la vie et ne se comptaient nulle part : une vie
-	// coupée en quatre était indistinguable de quatre vies (mesure : 208 des 212 coupures des
-	// 8 builds n'étaient justifiées par RIEN — cf. lives_decoupe.go).
+	// LES DEUX, parce qu'ils ne disent pas la même chose : vingt lacunes de 6 s sont une réplication hachée,
+	// une lacune de trois minutes est un joueur que le film cesse de suivre.
 	Gaps  int `json:"gaps"`
 	GapMS int `json:"gapMs"`
+	// EndsBounded : les fins de vie ramenées avant le premier point de la piste suivante du même slot ; Overlaps : les paires de
+	// pistes d un slot qui se recouvrent encore apres cela (invariant : 0).
+	EndsBounded int `json:"endsBounded,omitempty"`
+	Overlaps    int `json:"overlaps,omitempty"`
 	// CE QUE LA PORTE DES POSITIONS A ECARTE AVANT TOUTE PUBLICATION (schema 69, lot M1 des retours
 	// du rejeu), en positions BRUTES du film — cf. positions_porte.go.
 	//

@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
 schema 151
-empreinte-stockee 28c6f14e4ae50073
-empreinte-servie 28c6f14e4ae50073
-empreinte-cuite 7322bd9c2e6fbbd0
+empreinte-stockee 833cdbecad32f277
+empreinte-servie 833cdbecad32f277
+empreinte-cuite 42650eb16efda446
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -1841,6 +1841,7 @@ TrackCoverage
   AvantCreation json:"avantCreation" int
   BodiesWithoutPosition json:"bodiesWithoutPosition" int
   EndCauses json:"endCauses,omitempty" *EndCauseCoverage
+  EndsBounded json:"endsBounded,omitempty" int
   FullRateAimSamples json:"fullRateAimSamples" int
   FullRateSamples json:"fullRateSamples" int
   GapMS json:"gapMs" int
@@ -1849,6 +1850,7 @@ TrackCoverage
   LifeEnds json:"lifeEnds,omitempty" *LifeEndCoverage
   MinPoints json:"minPoints" int
   NoWorld json:"noWorld" int
+  Overlaps json:"overlaps,omitempty" int
   Published json:"published" int
   PublishedPoints json:"publishedPoints" int
   RefusedMinPoints json:"refusedMinPoints" int
