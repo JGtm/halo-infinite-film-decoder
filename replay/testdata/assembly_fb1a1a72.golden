@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 22932 frames · intervalle 33 ms · duree 756756 ms
-schema 153 · titre halo_infinite
+schema 154 · titre halo_infinite
 version majeure du film : 41
 origine de la frame 0 sur l horloge du fil : 51707 ms
 coup d envoi lu par l horloge de manche : 51691 ms · source roundClock · depart lu true · marge depuis la frame 0 : -16 ms
@@ -713,7 +713,7 @@ première : t=233 2808996413735222 -> 2705335195804900 0000b238 w=0x48C19D2D42C9
 dégât, première : t=233 2808996413735222 -> 2705335195804900 0000b238 bouclier 11.8 corps 0.0 · dernière : t=22547 2758522581629202 -> 2705335195804900 bb1a095b bouclier 0.0 corps 6.4
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 153 · 620c9c332101
+schemaVersion : 154 · 1d0ebea552eb
 matchId : "fb1a1a72" · b07f3e9d6cb9
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 22932 · 650539c68db5
@@ -755,7 +755,7 @@ objectKnockbacks : n=0 · 74234e98afe7
 pings : n=0 · 74234e98afe7
 carriedEquipment : n=70 · 6c3b413ecdc4
 riftPoses : n=0 · 74234e98afe7
-grenadeItems : n=113 · 241b79a235b3
+grenadeItems : n=113 · b7ca7d5d65b3
 abilityImpulses : n=0 · 74234e98afe7
 abilityCharges : n=0 · 74234e98afe7
 groundWeapons : n=322 · 9065a8396bf8
@@ -807,7 +807,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : eb2a2438bf01
+coverage : 334eb1bab858
 coverage.shots : beed3fa5de9d
 coverage.shots.available : 3807 · fe0bae021682
 coverage.shots.attached : 3798 · d8de98b4e1b9
@@ -1404,16 +1404,16 @@ coverage.pings.withRef0 : 0 · 5feceb66ffc8
 coverage.pings.withRef1 : 0 · 5feceb66ffc8
 coverage.pings.withRef2 : 0 · 5feceb66ffc8
 coverage.pings.fromEvents : 0 · 5feceb66ffc8
-coverage.grenadeItems : f5f211467963
+coverage.grenadeItems : 437a2d515f52
 coverage.grenadeItems.read : 113 · 6c658ee83fb7
 coverage.grenadeItems.unpositioned : 0 · 5feceb66ffc8
 coverage.grenadeItems.beforeOrigin : 0 · 5feceb66ffc8
 coverage.grenadeItems.published : 113 · 6c658ee83fb7
 coverage.grenadeItems.endsRead : 113 · 6c658ee83fb7
-coverage.grenadeItems.detonated : 1 · 6b86b273ff34
+coverage.grenadeItems.detonated : 2 · d4735e3a265e
 coverage.grenadeItems.detonatedEndUnread : 0 · 5feceb66ffc8
 coverage.grenadeItems.open : 0 · 5feceb66ffc8
-coverage.grenadeItems.unlinked : 172 · 68519a9eca55
+coverage.grenadeItems.unlinked : 171 · 284de502c984
 coverage.carriedEquipment : 9f4d7fedc31f
 coverage.carriedEquipment.created : 758 · f15223dcc0da
 coverage.carriedEquipment.attached : 380 · 2af4dd48399a
@@ -1720,5 +1720,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · a2fe2969e39b
+layers : n=63 · 36d37f0f6f79
 
