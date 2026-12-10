@@ -24,7 +24,6 @@ const (
 	effetMelee            = 0x000027cc
 	effetRoquette         = 0x0c64b43f
 	effetZoneCrem         = 0x0e7eac6d
-	effetFlaque           = 0x1ed34604
 )
 
 // touchesPour compte les touches du message `degats` d'un joueur A (index 0) sur un film de 100 frames : la victime D (unite 5) est un
@@ -109,7 +108,7 @@ func TestCoefficientsAjustesDesModesAArmesAleatoires(t *testing.T) {
 		tag          uint32
 		fiesta, base float64
 	}{
-		{"Rayon", effetRayonZone, 1.08, 1}, {"flaque du Ravageur", effetFlaque, 0.4, 0}, {"Marteau", effetMarteau, 0.8, 1},
+		{"Rayon", effetRayonZone, 1.08, 1}, {"Marteau", effetMarteau, 0.8, 1},
 	}
 	for _, c := range cas {
 		t.Run(c.nom, func(t *testing.T) {

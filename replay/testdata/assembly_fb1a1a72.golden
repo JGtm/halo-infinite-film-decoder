@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 22932 frames · intervalle 33 ms · duree 756756 ms
-schema 152 · titre halo_infinite
+schema 153 · titre halo_infinite
 version majeure du film : 41
 origine de la frame 0 sur l horloge du fil : 51707 ms
 coup d envoi lu par l horloge de manche : 51691 ms · source roundClock · depart lu true · marge depuis la frame 0 : -16 ms
@@ -702,7 +702,7 @@ première : t=353 xuid=2758522581629202 killPersonalScore 100 cible="27591500293
 2712 message(s) · 1804 d'arme · 1800 touche(s) · 1774 posée(s) · 0 sans auteur · 26 sans victime · 0 avant la frame 0 · 0 après la fin · 8 joueur(s) dont 8 suffisant(s) (couverture >= 0.9, doublons < 1.2)
 1892 ligne(s) de dégât dont 73 mesurée(s) · 42 message(s) sans piste · 2 touche(s) et 11 dégât(s) sur soi · 0 trame(s) arrêtée(s) et 0 de vitalités non lues sur 48771
   2547408409520575 : 415 tir(s) dont 404 écrit(s) · 235 message(s) · 233 touche(s) · couverture 0.97 · doublons 1.01 · infligé 5509.6 · subi 4592.8 · suffisant true
-  2568263014615267 : 506 tir(s) dont 500 écrit(s) · 202 message(s) · 193 touche(s) · couverture 0.99 · doublons 1.05 · infligé 5552.0 · subi 5554.3 · suffisant true
+  2568263014615267 : 506 tir(s) dont 500 écrit(s) · 202 message(s) · 201 touche(s) · couverture 0.99 · doublons 1.00 · infligé 5552.0 · subi 5554.3 · suffisant true
   2603225103667623 : 329 tir(s) dont 328 écrit(s) · 151 message(s) · 151 touche(s) · couverture 1.00 · doublons 1.00 · infligé 5669.5 · subi 4604.0 · suffisant true
   2677589764811504 : 625 tir(s) dont 602 écrit(s) · 245 message(s) · 245 touche(s) · couverture 0.96 · doublons 1.00 · infligé 4562.4 · subi 5076.9 · suffisant true
   2705335195804900 : 488 tir(s) dont 470 écrit(s) · 230 message(s) · 229 touche(s) · couverture 0.96 · doublons 1.00 · infligé 6928.7 · subi 5435.3 · suffisant true
@@ -713,7 +713,7 @@ première : t=233 2808996413735222 -> 2705335195804900 0000b238 w=0x48C19D2D42C9
 dégât, première : t=233 2808996413735222 -> 2705335195804900 0000b238 bouclier 11.8 corps 0.0 · dernière : t=22547 2758522581629202 -> 2705335195804900 bb1a095b bouclier 0.0 corps 6.4
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 152 · 043066daf210
+schemaVersion : 153 · 620c9c332101
 matchId : "fb1a1a72" · b07f3e9d6cb9
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 22932 · 650539c68db5
@@ -780,7 +780,7 @@ scoreActions : n=234 · 2bb97ea3d05e
 hits : n=1774 · 805ded6b5a8b
 damage : n=2610 · 1c13bafc7c69
 offUnitDamage : n=98 · e99531300194
-shotStats : n=8 · c4a005d2bf60
+shotStats : n=8 · 4c4ebb130c6a
 reloads : n=0 · 74234e98afe7
 chatter : n=418 · a3d8ebcc3411
 announcements : n=362 · 0c7b8fbfcfa6
@@ -1720,5 +1720,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · fff05dfba5a5
+layers : n=63 · a2fe2969e39b
 

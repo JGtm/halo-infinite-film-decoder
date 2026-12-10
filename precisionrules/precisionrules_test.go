@@ -96,9 +96,6 @@ func TestLesGroupesDeTouches(t *testing.T) {
 	if v, approx := GroupeNomme("needler_aiguilles").Coefficient(true); v != 1 || approx {
 		t.Errorf("aiguilles du Needler en Fiesta : %v (approximatif %v), attendu 1 et faux : une touche par aiguille", v, approx)
 	}
-	if v, approx := GroupeNomme("flaque_ravageur").Coefficient(false); v != 0 || approx {
-		t.Errorf("flaque du Ravageur hors Fiesta : %v, attendu 0 (physique)", v)
-	}
 	if _, ok := GroupeDeLEffet(0x0000563f); ok {
 		t.Error("un effet d'arme de vehicule n'est d'aucun groupe")
 	}
@@ -134,5 +131,24 @@ func TestLesRolesDesTourelles(t *testing.T) {
 		if got, ok := RoleDeLArme(tag); !ok || got != role {
 			t.Errorf("arme %08x : %q (connue %v), attendu %q", tag, got, ok, role)
 		}
+	}
+}
+
+// TestLesArmesParMessage : le Disrupteur, le Fusil electrique (variante classee comprise) et le Ravageur se comptent par la regle par message ;
+// les autres armes non.
+func TestLesArmesParMessage(t *testing.T) {
+	for tag, want := range map[uint32]bool{0x84bd29ed: true, 0x9387a8b9: true, 0x1a22fee6: true, 0xc30d87c7: true, 0x48c19d2d: false, 0x2ac9c2ff: false} {
+		if got := ArmeParMessage(tag); got != want {
+			t.Errorf("arme %08x : %v, attendu %v", tag, got, want)
+		}
+	}
+	if _, ok := GroupeDeLEffet(0x7ff0849c); ok {
+		t.Error("les effets du Fusil electrique n'ont plus de groupe : la regle suit l'arme creditee")
+	}
+	if _, ok := GroupeDeLEffet(0x7e6a7461); !ok {
+		t.Error("le degat continu garde son groupe")
+	}
+	if _, err := charger("arme_touche\t84bd29ed\tx\t\t\tphysique\tn\n"); err == nil {
+		t.Error("une valeur sur une ligne arme_touche est refusee")
 	}
 }

@@ -7,6 +7,8 @@
 // constante du code. `data/regles.tsv` porte l'en-tete de provenance de ces mesures. Le paquet ne decide rien : il nomme le role
 // d'une arme ou d'un projectile et donne un coefficient ; l'assemblage du document les applique.
 //
+// UNE ARME PAR MESSAGE. La section `arme_touche` nomme les armes dont chaque message de degat est une touche, sans groupe ni coefficient.
+//
 // PHYSIQUE OU AJUSTE. Une regle `physique` decrit ce que le jeu fait (un tir par projectile sorti du canon, une touche par message
 // de degat). Une valeur `ajuste` vient d'un ajustement de la mesure : un compte qui en depend est approximatif, et le bilan du
 // document le dit.
@@ -101,6 +103,7 @@ type table struct {
 	groupes     map[string]Groupe
 	effets      map[uint32]string
 	paires      map[uint32]bool
+	parMessage  map[uint32]bool
 	cibles      map[string]float64
 	regles      map[string]string
 	prov        Provenance
@@ -166,7 +169,7 @@ const colonnes = 7
 // fichier embarque : elle arrete le programme au chargement plutot que de servir une table tronquee.
 func charger(texte string) (table, error) {
 	t := table{armes: map[uint32]Role{}, projectiles: map[uint32]Projectile{}, groupes: map[string]Groupe{}, effets: map[uint32]string{},
-		paires: map[uint32]bool{}, cibles: map[string]float64{}, regles: map[string]string{}}
+		paires: map[uint32]bool{}, parMessage: map[uint32]bool{}, cibles: map[string]float64{}, regles: map[string]string{}}
 	for n, l := range strings.Split(texte, "\n") {
 		l = strings.TrimRight(l, "\r")
 		if strings.TrimSpace(l) == "" {
@@ -211,6 +214,8 @@ func (t *table) ligne(l string) error {
 		return t.ligneDeProjectile(f, uint32(tag))
 	case "effet":
 		return t.ligneDEffet(f, uint32(tag))
+	case "arme_touche":
+		return t.ligneDArmeTouche(f, uint32(tag))
 	case "paire":
 		return t.ligneDePaire(f, uint32(tag))
 	}
@@ -401,3 +406,20 @@ func Tag(cle string) uint32 {
 	}
 	return uint32(v)
 }
+
+// ligneDArmeTouche lit une ligne `arme_touche` : l'arme de tag `tag` se compte par la regle par message ([ArmeParMessage]).
+func (t *table) ligneDArmeTouche(f []string, tag uint32) error {
+	if f[2] != "" {
+		return fmt.Errorf("arme_touche %s : valeur %q, vide attendu", f[1], f[2])
+	}
+	if t.parMessage[tag] {
+		return fmt.Errorf("arme_touche %s en double", f[1])
+	}
+	t.parMessage[tag] = true
+	return nil
+}
+
+// ArmeParMessage dit que les touches creditees a l'arme de tag `weap` donne (les 32 bits hauts de son identifiant, variantes comprises) se
+// comptent par la regle par message : chaque message de degat sur un bipede est une touche, une par (auteur, horodatage, unite) sur un
+// vehicule, aucune sur un autre objet, sans coefficient.
+func ArmeParMessage(tag uint32) bool { return regles.parMessage[tag] }
