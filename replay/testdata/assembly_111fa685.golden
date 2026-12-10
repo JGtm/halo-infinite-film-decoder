@@ -56,11 +56,11 @@ vies : 213/213 portent une equipe du film
 repartition des vies par designateur : 0 x111 · 1 x102
 
 ## TIRS — rattaches sur DISPONIBLES, et la ventilation de tout ce qui est ecarte
-3540 rattache(s) / 3540 disponible(s) = 100.0 %
-rejets : slot introuvable=0 · slot ambigu=0 · hors fenetre=0 · sans trace publiee=0
+3538 rattache(s) / 3540 disponible(s) = 99.9 %
+rejets : slot introuvable=2 · slot ambigu=0 · hors fenetre=0 · sans trace publiee=0
 somme de controle : rattaches + rejets = disponibles -> 3540 = 3540 (equilibre : true)
 verdict : nominal
-3540 tir(s) publie(s) · 3538 avec un cap de visee lisible · 3540 avec une arme nommee
+3538 tir(s) publie(s) · 3538 avec un cap de visee lisible · 3538 avec une arme nommee
 
 ## GRENADES — le lancer porte son auteur ; ce qui se mesure est OU il est pose
 159 rattache(s) / 159 disponible(s) = 100.0 %
@@ -1033,8 +1033,10 @@ repli_effet_d_ecran_par_la_fin_de_la_grenade     11
 repli_fin_de_vie_sans_tableau_api                12
 repli_identite_premier_occupant_du_siege         84
 repli_impulsion_fusionnee_dans_le_geste          23
-repli_lancer_place_au_plus_proche_du_lanceur     4
 repli_origine_au_sol_lachee_par_fenetre          532
+repli_position_du_tir_interpolee_dans_la_vie     45
+repli_position_du_tir_sur_l_echantillon_voisin   15
+repli_position_du_tir_tenue_par_l_immobilite     20
 repli_position_hors_emprise_ecartee              1
 repli_queue_de_la_tourelle_au_modele_du_tag      1
 repli_tirs_du_marteau_par_sa_batterie            3
@@ -1216,7 +1218,7 @@ geometry : n=0 · 74234e98afe7
 geometryBounds : absent
 structure : n=0 · 74234e98afe7
 structureBounds : absent
-shots : n=3540 · 812277424013
+shots : n=3538 · ce5c49752291
 bursts : n=110 · fd254c14cdab
 loadouts : n=690 · 54ac9552af66
 inventory : n=573 · c981567c1763
@@ -1251,8 +1253,8 @@ weaponPads : n=0 · 74234e98afe7
 padPickups : n=0 · 74234e98afe7
 padCandidates : n=0 · 4f53cda18c2b
 padCandidatePicks : n=0 · 74234e98afe7
-grenades : n=159 · f01a5bd21bfc
-projectiles : n=729 · eeaa12fb87a4
+grenades : n=159 · 05570adb60f7
+projectiles : n=729 · e06c32e16f4e
 weaponLabels : n=48 · d140177bf583
 killEffects : n=31 · 610d4bb81323
 neutralDeaths : n=0 · 74234e98afe7
@@ -1290,35 +1292,38 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : 1c2dda6183ce
-coverage.shots : 282abc9cd0ad
+coverage : daf1f30b114f
+coverage.shots : b3f0717490aa
 coverage.shots.available : 3540 · 1df8153c919b
-coverage.shots.attached : 3540 · 1df8153c919b
-coverage.shots.noSlot : 0 · 5feceb66ffc8
+coverage.shots.attached : 3538 · 112b89e61925
+coverage.shots.noSlot : 2 · d4735e3a265e
 coverage.shots.ambiguous : 0 · 5feceb66ffc8
 coverage.shots.outOfWindow : 0 · 5feceb66ffc8
 coverage.shots.unpublished : 0 · 5feceb66ffc8
 coverage.shots.refusedByRoster : 0 · 5feceb66ffc8
 coverage.shots.byUnit : 3430 · 6c3183209155
 coverage.shots.unitOtherIndex : 0 · 5feceb66ffc8
-coverage.shots.aim : 4d5d5443070b
-coverage.shots.aim.track : 3536 · 1e320cf32818
+coverage.shots.byHandle : 0 · 5feceb66ffc8
+coverage.shots.aim : 8f21475bac2f
+coverage.shots.aim.track : 3538 · 112b89e61925
 coverage.shots.aim.sameTick : 3405 · f8eebb16fad8
 coverage.shots.aim.sansPosition : 205 · f8809aff4d69
 coverage.shots.aim.record : 0 · 5feceb66ffc8
-coverage.shots.aim.lastKnown : 2 · d4735e3a265e
-coverage.shots.aim.none : 2 · d4735e3a265e
-coverage.shots.position : 497ad375b8a5
+coverage.shots.aim.lastKnown : 0 · 5feceb66ffc8
+coverage.shots.aim.none : 0 · 5feceb66ffc8
+coverage.shots.position : 7fa4c00db1a5
 coverage.shots.position.sample : 3410 · 956fb62ae9cc
 coverage.shots.position.held : 20 · f5ca38f748a1
 coverage.shots.position.vehicle : 48 · 98010bd9270f
 coverage.shots.position.interp : 45 · 811786ad1ae7
 coverage.shots.position.nearest : 15 · e629fa6598d7
 coverage.shots.position.last : 0 · 5feceb66ffc8
-coverage.shots.position.none : 2 · d4735e3a265e
-coverage.shots.position.ambiguous : 1 · 6b86b273ff34
-coverage.shots.position.noTrack : 2 · d4735e3a265e
-coverage.grenades : 2b282c85faaf
+coverage.shots.position.none : 0 · 5feceb66ffc8
+coverage.shots.position.ambiguous : 0 · 5feceb66ffc8
+coverage.shots.position.noTrack : 0 · 5feceb66ffc8
+coverage.shots.position.noUnit : 2 · d4735e3a265e
+coverage.shots.position.notABody : 0 · 5feceb66ffc8
+coverage.grenades : 75f0ab4adeef
 coverage.grenades.available : 159 · ff2ccb6ba423
 coverage.grenades.attached : 159 · ff2ccb6ba423
 coverage.grenades.noSlot : 0 · 5feceb66ffc8
@@ -1328,6 +1333,7 @@ coverage.grenades.unpublished : 0 · 5feceb66ffc8
 coverage.grenades.refusedByRoster : 0 · 5feceb66ffc8
 coverage.grenades.byUnit : 0 · 5feceb66ffc8
 coverage.grenades.unitOtherIndex : 0 · 5feceb66ffc8
+coverage.grenades.byHandle : 4 · 4b227777d4dd
 coverage.grenades.aim : absent
 coverage.grenades.position : absent
 coverage.tracks : fc1eb060fbb7
@@ -1338,6 +1344,8 @@ coverage.tracks.refusedPoints : 0 · 5feceb66ffc8
 coverage.tracks.minPoints : 1 · 6b86b273ff34
 coverage.tracks.gaps : 33 · c6f3ac57944a
 coverage.tracks.gapMs : 673346 · 447b206cd167
+coverage.tracks.endsBounded : 0 · 5feceb66ffc8
+coverage.tracks.overlaps : 0 · 5feceb66ffc8
 coverage.tracks.avantCreation : 0 · 5feceb66ffc8
 coverage.tracks.viesAvantPremiereCreation : 0 · 5feceb66ffc8
 coverage.tracks.horsEmprise : 0 · 5feceb66ffc8
@@ -1430,11 +1438,11 @@ coverage.controlPlaces.shotsUnheld : 0 · 5feceb66ffc8
 coverage.controlPlaces.burstsByPlace : 179 · 3068430da9e4
 coverage.controlPlaces.burstsBySeat : 0 · 5feceb66ffc8
 coverage.controlPlaces.burstsUnheld : 0 · 5feceb66ffc8
-coverage.projectiles : 75a7a28c5ebd
+coverage.projectiles : 95986378c16d
 coverage.projectiles.tracks : 730 · 61182f398518
 coverage.projectiles.published : 729 · 509694b0a010
 coverage.projectiles.truncated : 1 · 6b86b273ff34
-coverage.projectiles.shotLinked : 391 · a934c244755c
+coverage.projectiles.shotLinked : 392 · 6ea2fdb3399f
 coverage.projectiles.shotAmbiguous : 21 · 6f4b6612125f
 coverage.projectiles.fullRateSamples : 21423 · 734ca20585a3
 coverage.projectiles.attach : cf09ffabe5f2
@@ -1468,6 +1476,7 @@ coverage.objectives.unpublished : 0 · 5feceb66ffc8
 coverage.objectives.refusedByRoster : 0 · 5feceb66ffc8
 coverage.objectives.byUnit : 0 · 5feceb66ffc8
 coverage.objectives.unitOtherIndex : 0 · 5feceb66ffc8
+coverage.objectives.byHandle : 0 · 5feceb66ffc8
 coverage.objectives.aim : absent
 coverage.objectives.position : absent
 coverage.equipment : 7527e20c57d0
@@ -1955,7 +1964,7 @@ coverage.groundWeaponItems.endPickup : 79 · 98a3ab7c340e
 coverage.groundWeaponItems.endSeen : 337 · 8ede6b263433
 coverage.groundWeaponItems.endOpen : 20 · f5ca38f748a1
 coverage.groundWeaponItems.ammoRead : 388 · ab5e292db649
-coverage.vehicles : 72393df7cfdc
+coverage.vehicles : 9b6f0777b5cf
 coverage.vehicles.scanned : true · b5bea41b6c62
 coverage.vehicles.lives : 27 · 670671cd9740
 coverage.vehicles.published : 18 · 4ec9599fc203
@@ -1996,7 +2005,7 @@ coverage.vehicles.ambiguous : 1 · 6b86b273ff34
 coverage.vehicles.shots : 48 · 98010bd9270f
 coverage.vehicles.shotsAmbiguous : 0 · 5feceb66ffc8
 coverage.vehicles.shotsUnplaced : 0 · 5feceb66ffc8
-coverage.vehicles.shotsNoRide : 62 · 81b8a03f97e8
+coverage.vehicles.shotsNoRide : 60 · 39fa9ec190ee
 coverage.vehicles.shotsByUnit : 42 · 73475cb40a56
 coverage.vehicles.shotsByUnitNoRide : 0 · 5feceb66ffc8
 coverage.vehicles.shotsVehicleWeapon : 48 · 98010bd9270f
@@ -2152,11 +2161,12 @@ coverage.bridge.unnamedLivesContested : 0 · 5feceb66ffc8
 coverage.bridge.deathOffsetMatched : 187 · 38b2d03f3256
 coverage.bridge.deathOffsetRunnerUp : 28 · 59e19706d51d
 coverage.bridge.deathOffsetMs : c8be09815acf
+coverage.bridge.livesCutContradicted : 0 · 5feceb66ffc8
 coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=13 · fe2a6881a81e
+coverage.fallbacks : n=15 · 9db109e5c6db
 coverage.decoder : 828c584a4c57
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
