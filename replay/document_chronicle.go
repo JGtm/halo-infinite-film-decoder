@@ -5171,7 +5171,7 @@ package replay
 //
 // LE PARC. Un artefact 130 ou plus ancien : verdict `a redecoder` (les faits et la revision de grammaire sont plus anciens). Un document que la copie du contributeur a range sous un numero de 131 a 150 : verdict `republier` ou `a redecoder` selon la revision de ses couches, et il se regenere dans tous les cas. La regeneration du parc est la decision de l utilisateur, une seule fois a la publication de la version.
 
-// v152 (2026-12-10, version v1.10.1, deux attributions corrigees : le responsable d un degat posthume et l auteur d un rechargement).
+// v152 (2026-12-10, version v1.10.1, deux attributions corrigees et une commande lue : le responsable d un degat posthume, l auteur d un rechargement, la commande d accroupi a 30 Hz).
 //
 // LE RESPONSABLE D UN DEGAT SURVIT A SA PISTE. `damage[].by` et `offUnitDamage[].by` ne se posaient que si une piste tenait l unite responsable a la frame du degat : un degat
 // posthume (grenade ou projectile en vol apres la mort du lanceur) perdait son responsable, alors que le message le nomme. `by` est le slot de l unite que le message nomme, vie finie
@@ -5187,5 +5187,15 @@ package replay
 // 815 changent de joueur ; un tir du joueur precede le rechargement 171 fois avec l unite contre 14 avec l index du message. Les faits des rechargements portent l unite
 // (`types.ReloadRead.Unit`, `HasUnit` ; le compte de copies s ecrit `copies*2 + presence de l unite`, l unite suit).
 //
+// LA COMMANDE D ACCROUPI SE PUBLIE AUSSI A 30 HZ. `stances[]` porte des intervalles `crouchCommand` (avec `ms0` et `ms1`) sur les films dont les entrees de controle viennent un tick sur deux, qui n en avaient aucun : la porte de cadence de l accroupi passe de la pleine cadence (pas de 25 000 µs au plus) a un pas mesurable de 50 000 µs au plus. Celle du saut ne bouge pas (`jumpCommand`, `gestures[]` : pleine cadence). `coverage.stances.control.crouchCommand` : `gated` tombe a zero sur ces films, `published` et `intervals` suivent ; l identite `holds = published + noTrack + noPlayer + inVehicle + afterHole + gated` est inchangee. Aucun champ neuf, aucune forme qui change.
+//
+// POURQUOI L ACCROUPI ET PAS LE SAUT. A 30 Hz une entree sur deux manque. Un appui de saut dure un tick dans 74 a 87 % des cas (348 sur 472 sur `8b030705`, 787 sur 906 sur `60ae07c4`, a 60 Hz) : la moitie des sauts n est pas vue, et la mesure le confirme sur quatre films a 30 Hz de `HI_1_9_0` a `HI_1_11_0` (de 47 a 57 % des sauts derives de la vitesse ont un appui lu a leur depart, contre 93 % a 60 Hz sur `8b030705`) ; `jumpDerived` reste le canal du saut sur ces films. Une tenue d accroupi dure plus d un tick dans 96 % des cas (121 tenues d un tick sur 2 822, quinze films a 60 Hz de `HI_1_8_0` et `HI_1_13_0`) et deux tenues ne se separent d un seul tick que 3 fois sur 1 992 paires : la lecture a 30 Hz perd environ une tenue sur cinquante, ne fusionne presque rien, et date chaque borne a une entree pres (33 ms).
+//
+// LA PREUVE. Sur sept films a 30 Hz (`HI_1_9_0` : `b1b62f38`, `11de8353` ; `HI_1_10_0` : `cdb0ffcf`, `9ae1d4ae`, `16c3cdbd` ; `HI_1_11_0` : `64e32547`, `7aa132d1`), 93 a 100 % des tenues lues se publient, et la vitesse au sol mediane d une vie dans une tenue est de 1,1 a 1,5 unite par seconde contre 2,4 a 2,6 hors tenue, comme sur les films a 60 Hz de `HI_1_13_0` (1,3 a 1,6 contre 2,3). La reference est la physique lue dans le film, pas un etat que le jeu ecrit.
+//
+// CE QUI NE CHANGE PAS, DITES ENSEMBLE. La glissade et l accroupi restent le meme bouton : l intervalle couvre les deux. Aucun composant du film ne les separe : `i29` et `i62` ne sont annonces par aucun record de bipede de `HI_1_9_0` a `HI_1_13_0` (une annonce de `i29` sur 276 107 records de `b1b62f38`, aucune sur 133 277 de `8b030705`), et, sur trois films de `HI_1_13_0`, aucun autre composant du bipede n est annonce plus de trois fois plus souvent pendant une tenue d accroupi que hors tenue, a part ceux de la capacite (`i57`, `i59`), du camouflage (`i28`) et de la vitalite (`i4`), sans rapport avec la posture. Une glissade ne se publie donc pas.
+//
 // CE QUI MONTE. `SchemaVersion` 151 -> 152, et avec lui `publication-152`. `SchemaDesFaits` 36 -> 37 (les rechargements portent leur unite : un fichier de faits 36 est refuse). `grammar.Rev`
-// `grammar-2026-12-09` -> `grammar-2026-12-10` (le canal des rechargements rend l unite). `killsource.Rev` et `objectives.Rev` gardent leur valeur.
+// `grammar-2026-12-09` -> `grammar-2026-12-10` (le canal des rechargements rend l unite ; la porte de cadence de l accroupi est dans `replay`, hors de cette empreinte). `killsource.Rev` et `objectives.Rev` gardent leur valeur. La cle de reprise du resume d usage `(UsageSummaryRev, SchemaVersion)` suit le numero.
+//
+// LE PARC. Un document 151 est a redecoder (faits 37 et revision de grammaire plus recents) ; la regeneration reste la decision de l utilisateur, une seule fois a la publication de la version.

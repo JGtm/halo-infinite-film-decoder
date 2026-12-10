@@ -67,8 +67,7 @@ type Stance struct {
 // de version de film 37 et plus : ces versions ne les annoncent pas dans les deltas du bipede. Leurs intervalles
 // manquent parce que le film ne les ecrit pas, et zero accroupissement publie ne dit pas que personne ne s est
 // accroupi. Ce que ces composants ne disent plus, la vue de controle le dit autrement : le bouton d accroupi
-// tenu (`crouchCommand`), sur les films dont les commandes sont enregistrees a pleine cadence
-// (`control.fullCadence`).
+// tenu (`crouchCommand`), sur les films dont les entrees de controle sont enregistrees a 60 Hz ou a 30 Hz.
 type StanceCoverage struct {
 	// Scanned dit que le balayage a eu lieu. Faux = il a refuse, et tout le reste est sans
 	// valeur.

@@ -1600,6 +1600,9 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	//   `padCandidatePicks[]`, les zones d'objectif (`typeId`, `upZ`, `downZ`), `mapWeaponPads.equipmentPads[]`, le bilan par arme revu et les
 	//   lignes de kills reprises. `grammar.Rev` -> `grammar-2026-12-09`, `killsource.Rev` -> `killsource-2026-12-09`, `SchemaDesFaits` 35 -> 36,
 	//   `UsageSummaryRev` -> `us9`. Détail : `document_chronicle.go`.
+	// - 152 (2026-12-10, v1.10.1 : accroupi a 30 Hz, responsable d'un dégât posthume, auteur d'un rechargement) : `stances[]` publie `crouchCommand` sur les films dont les entrées de contrôle viennent un tick
+	//   sur deux (builds HI_1_9_0 à HI_1_11_0 mesurées) : la porte de cadence de l'accroupi passe de 25 000 à 50 000 µs ; celle du saut ne bouge pas.
+	//   `by` des dégâts gardé après la piste, `reloads[].place` par l'unité ; grammar-2026-12-10, faits 37. Détail : `document_chronicle.go`.
 	if SchemaVersion != 152 {
 		t.Fatalf("SchemaVersion = %d, attendu 152 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,10 +16,12 @@ import (
 
 // pleineCadence et sousLaCadence sont les compteurs de pas de deux films : 60 Hz et 30 Hz.
 var (
-	pleineCadence  = types.ControlHoldStats{StepUS: 16_600, StepGaps: 50_000, Gaps: 60_000}
-	sousLaCadence  = types.ControlHoldStats{StepUS: 33_400, StepGaps: 50_000, Gaps: 60_000}
-	sansPasMesure  = types.ControlHoldStats{StepUS: 16_600, StepGaps: types.EcartsDuPasMin - 1}
-	troisGenresLus = []string{types.MovementMoveCommand, types.MovementCrouchCommand, types.MovementJumpCommand}
+	pleineCadence = types.ControlHoldStats{StepUS: 16_600, StepGaps: 50_000, Gaps: 60_000}
+	sousLaCadence = types.ControlHoldStats{StepUS: 33_400, StepGaps: 50_000, Gaps: 60_000}
+	sansPasMesure = types.ControlHoldStats{StepUS: 16_600, StepGaps: types.EcartsDuPasMin - 1}
+	// pasDeQuatreTicks : un pas mesurable, mais de 66 ms (15 Hz) : un accroupi y serait date a 66 ms pres.
+	pasDeQuatreTicks = types.ControlHoldStats{StepUS: 66_700, StepGaps: 50_000, Gaps: 60_000}
+	troisGenresLus   = []string{types.MovementMoveCommand, types.MovementCrouchCommand, types.MovementJumpCommand}
 )
 
 // holdDuGenre rend une commande tenue de la place 3 (occupee par les vies 513 et 514 de entreeDesCommandes), posee
@@ -37,35 +40,52 @@ func troisCommandes() []types.ControlHold {
 	return hs
 }
 
-// TestLesGenresNeufsNeSePublientQueAPleineCadence : a pleine cadence, l accroupi et le saut se publient avec leurs
-// millisecondes ; sous la cadence, ou sans pas mesurable, ils ne se publient pas et se comptent (`gated`), et le
-// deplacement n est pas touche. MUTATIONS : la porte retiree, la porte appliquee au deplacement, une commande
-// ecartee sans compte -> ROUGE.
-func TestLesGenresNeufsNeSePublientQueAPleineCadence(t *testing.T) {
+// TestLesGenresNeufsSeSuiventLaCadence : a pleine cadence, l accroupi et le saut se publient avec leurs millisecondes ;
+// a 30 Hz l accroupi se publie encore (une tenue dure plus de deux ticks : un seul tick sur cinquante lui echappe) mais le
+// saut non (un appui d un tick n est vu qu une fois sur deux) et se compte (`gated`) ; sans pas mesurable, ou avec un pas
+// de plus de trois ticks, ni l un ni l autre. Le deplacement n est jamais touche. MUTATIONS : la porte de l accroupi
+// remise a la pleine cadence, la porte du saut retiree, la porte appliquee au deplacement, une commande ecartee sans
+// compte -> ROUGE.
+func TestLesGenresNeufsSeSuiventLaCadence(t *testing.T) {
 	cas := []struct {
-		nom     string
-		stats   types.ControlHoldStats
-		publies int
-	}{{"60 Hz", pleineCadence, 3}, {"30 Hz", sousLaCadence, 1}, {"pas non mesurable", sansPasMesure, 1}}
+		nom           string
+		stats         types.ControlHoldStats
+		publies       []string
+		pleineCadence bool
+		gatedAccroupi int
+		gatedSaut     int
+	}{
+		{"60 Hz", pleineCadence, []string{types.MovementMoveCommand, types.MovementCrouchCommand, types.MovementJumpCommand}, true, 0, 0},
+		{"30 Hz", sousLaCadence, []string{types.MovementMoveCommand, types.MovementCrouchCommand}, false, 0, 1},
+		{"pas non mesurable", sansPasMesure, []string{types.MovementMoveCommand}, false, 1, 1},
+		{"pas de quatre ticks", pasDeQuatreTicks, []string{types.MovementMoveCommand}, false, 1, 1},
+	}
 	for _, c := range cas {
 		in := entreeDesCommandes(troisCommandes()...)
 		in.stats = c.stats
 		got, cov := buildControlStances(in)
-		if len(got) != c.publies {
-			t.Errorf("%s : %d intervalle(s) %+v, attendu %d", c.nom, len(got), got, c.publies)
+		var kinds []string
+		for _, s := range got {
+			kinds = append(kinds, s.Kind)
 		}
-		ouvert := c.publies == 3
-		if cov.FullCadence != ouvert || cov.StepUS != c.stats.StepUS {
+		if !reflect.DeepEqual(kinds, c.publies) && !(len(kinds) == len(c.publies) && sameKinds(kinds, c.publies)) {
+			t.Errorf("%s : genres publies %v, attendu %v", c.nom, kinds, c.publies)
+		}
+		if cov.FullCadence != c.pleineCadence || cov.StepUS != c.stats.StepUS {
 			t.Errorf("%s : couverture %+v", c.nom, cov)
 		}
-		gated := 0
-		if !ouvert {
-			gated = 1
-		}
-		if cov.CrouchCommand.Gated != gated || cov.JumpCommand.Gated != gated || cov.Published != 1 {
-			t.Errorf("%s : couverture %+v, attendu %d commande(s) ecartee(s) par genre et le deplacement publie", c.nom, cov, gated)
+		if cov.CrouchCommand.Gated != c.gatedAccroupi || cov.JumpCommand.Gated != c.gatedSaut || cov.Published != 1 {
+			t.Errorf("%s : couverture %+v, attendu accroupi ecarte %d, saut ecarte %d, deplacement publie", c.nom, cov, c.gatedAccroupi, c.gatedSaut)
 		}
 	}
+}
+
+// sameKinds dit que deux listes de genres portent les memes genres, dans un ordre quelconque.
+func sameKinds(a, b []string) bool {
+	x, y := slices.Clone(a), slices.Clone(b)
+	slices.Sort(x)
+	slices.Sort(y)
+	return slices.Equal(x, y)
 }
 
 // TestUnSautSeDateALaMilliseconde : un saut d un tick tient dans une frame de 100 ms ; `ms0` et `ms1` le datent sans
