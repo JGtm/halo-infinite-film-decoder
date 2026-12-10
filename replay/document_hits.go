@@ -207,6 +207,13 @@ type HitCoverage struct {
 	DamagesZero          int `json:"damagesZero"`
 	DamagesZeroOffUnit   int `json:"damagesZeroOffUnit"`
 	DamagesZeroOutOfAxis int `json:"damagesZeroOutOfAxis"`
+	// Le responsable d un dégât (`damage[].by`, `offUnitDamage[].by`) se publie quand son slot a porté une vie publiée commencée avant le dégât, même finie.
+	// DamagesByEnded : lignes de `damage[]` au responsable sans piste à cette frame (dégât posthume) dont `by` est posé quand même ; DamagesByNoLife : celles
+	// dont le slot nommé n a porté aucune vie publiée avant le dégât (`by` absent). OffUnitByEnded et OffUnitByNoLife : les mêmes comptes sur `offUnitDamage[]`.
+	DamagesByEnded  int `json:"damagesByEnded,omitempty"`
+	DamagesByNoLife int `json:"damagesByNoLife,omitempty"`
+	OffUnitByEnded  int `json:"offUnitByEnded,omitempty"`
+	OffUnitByNoLife int `json:"offUnitByNoLife,omitempty"`
 	// SelfHits est le nombre de touches d une arme sur son propre tireur (une arme a zone), SelfDamages celui des lignes de degat qu un joueur se fait a
 	// lui-meme : ni les unes ni les autres ne sont des touches ni du degat inflige, elles se comptent a part.
 	SelfHits    int `json:"selfHits"`

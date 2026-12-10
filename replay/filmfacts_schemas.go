@@ -147,4 +147,4 @@ package replay
 // SCHEMA 36 (2026-12-09, reprises de la copie d un contributeur, branche non publiee) : chaque message `damage_aftermath` de la section 1
 // porte sa CATEGORIE, le modificateur de rapport de degat (`grammar.DegatLu.Categorie`, un octet apres l echelle). `grammar.Rev` monte
 // (`grammar-2026-12-09`) ; un fichier du schema 35 se relirait decale, le refus se lit sur ce numero. Le complement de la section 1 porte aussi, avant le verdict, les poussees d objets (`grammar.ObjectKnockback`, `filmfacts_poussees.go`) l objet que chaque lecture de grappin vise (`filmfacts_cibles_grappin.go`) et les pings (`filmfacts_pings.go`) : meme numero, branche non publiee.
-const SchemaDesFaits = 36
+const SchemaDesFaits = 37

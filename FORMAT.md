@@ -327,12 +327,11 @@ of the 20-film equivalence set that carry any. The decoder
 keeps one reload per (frame, author, references) and counts the others as copies; two messages of one frame that differ only by their
 booleans are one reload, since nothing in the film says which copy to trust. The same message in two neighbouring frames (one tick
 apart) is kept: nothing marks it as a repeat. The replay document publishes `reloads[]` (`t` frame of the packet that writes the
-message, `place` the author's player index as the message writes it, the same index space as the shooter index of a shot and as
-`roster[].filmIndex`; 9,025 of the 9,026 places published on the 20 films of the equivalence set are the `filmIndex` of a roster entry), with
+message, `place` the author's `roster[].filmIndex` (schema 152): the player whose human track carries the unit of reference 0 of the header at that frame, as for the gestures below; without a readable unit, without a human track or on a bot's track, the player index the message writes is kept, and `coverage.reloads.reassigned` counts the reloads whose author the unit changed; measured on two films, 201 of 1,087 and 57 of 815 reloads change player, and a shot of the player precedes the reload 171 times with the unit against 14 with the message's index), with
 `coverage.reloads`: `frames`, `closedFrames` and `stoppedFrames` (the delta frames of the film, and what the
 reading of their event list did: read to its terminator, or stopped at an unread message, which loses the messages behind it, so that on
 a film with stopped frames the count is a floor), `read`, `copies`, `withoutPlayer` (no player index in the message), `beforeOrigin` and
-`afterEnd` (outside the frame axis), `published`; `read` = `copies` + `withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. On
+`afterEnd` (outside the frame axis), `published`, `reassigned` (absent at zero); `read` = `copies` + `withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. On
 builds whose view A stops early (the 1.4.1 and 1.8 builds and the film versions 31 and 33 of the 20-film set) no message is read and
 `reloads` is empty: the coverage says why. Each line also carries `ms` (the instant of the packet in milliseconds since frame 0) and `copies` (how many copies of the message the game
 wrote in the same frame and the decoder removed; absent when the message is written once). The decoder publishes the count, not what a copy
@@ -423,7 +422,7 @@ A message that removes no points is a row whose `shield` and `body` are zero: th
 of a message with points in the same frame, for a victim already dead. They are neither damage nor hits: no total of `shotStats[]` and no
 `coverage.hits` damage count sees them (they have their own counters `damagesZero`, `damagesZeroOffUnit`, `damagesZeroOutOfAxis`), and a
 reader that counts damage from `damage[]` skips the rows whose two values are zero. `slot` is the slot of the victim's track (a bot has no
-`victim` xuid but has a `slot`); `by` is the slot of the responsible unit's track when the message names a unit with a track at that frame. The points come from the amounts table of libfilmshell
+`victim` xuid but has a `slot`); `by` is the slot of the unit the message names as responsible, its life possibly over (schema 152): it is published when a published life of that slot began at or before the frame of the damage, so a posthumous damage (a grenade or a projectile in flight after its thrower died) keeps its responsible; it is absent when the message names none or when the slot carried no published life before the damage. `coverage.hits` counts the two cases: `damagesByEnded` (the responsible has no track at that frame) and `damagesByNoLife` (the slot never carried a life), and `offUnitByEnded` / `offUnitByNoLife` for `offUnitDamage[]`; absent at zero. The points come from the amounts table of libfilmshell
 (`damageeffects`, MIT, credited in `NOTICE.md`) applied to the unit's real life, which the film writes in the biped's two vitality components
 (`object-body-vitality`, health from -1 to 1; `object-shield-vitality`, shield from 0 to 4, 1 being full): the messages of one unit at one instant are
 computed together from the life read just before that instant; a direct hit of a fixed-amount effect at full scale (15) removes its amount from the
@@ -436,7 +435,7 @@ ratio is 1.01 and 1.02 and about three players in four are within 10 % (chronicl
 
 **Damage on a target that is neither a player nor a bot.** `offUnitDamage[]` has one row per damage message whose unit hit has no player or bot track at that
 instant, every effect included (a grenade, a melee strike, a collision), without deduplication: the rule that counts them belongs to the reader, per target type. A row:
-`t` (frame), `attacker` (the player, absent for the world, a bot or an author the roster does not resolve), `by` (the slot of the responsible unit's track, as `damage[].by`),
+`t` (frame), `attacker` (the player, absent for the world, a bot or an author the roster does not resolve), `by` (the slot of the responsible unit, its life possibly over, as `damage[].by`),
 `effect`, `w` (the weapon, for a weapon effect only, by the rule of the hits above), `target`, `slot` and `gen` (the unit hit: its slot is the unit index + 512, its generation the
 message's), `vehicle`, `part`, and for an object its nature (`objectKind`, `objectTag`, `objectName`). `target` is `vehicle` when a published life of `vehicles[]` holds the unit at that frame (same slot and generation, between its `t0` and
 `t1max`; a life fused into another by the relay merge resolves to the life that absorbed it): `vehicle` then holds that life (`slot`, `gen`) and `part` its mounted part (`turret`)
@@ -633,17 +632,20 @@ The jump button is a button pressed, not a jump performed: the derived jump (`ju
 *Cadence gate.* A film records the control entries at every 60 Hz tick or at every other one; neither the build nor the film version tells which (two films of the same build and format
 have both). The decoder measures the step of the entries: the most frequent gap between two entries read of the same seat, with no unread packet between them. `coverage.stances.control.stepUs`
 is that step (16,640 to 16,679 us at 60 Hz, 33,364 to 33,380 us at 30 Hz on the 22 films of the reference corpus) and `fullCadence` says it is measurable (at least 1,000 gaps carry it) and
-no larger than 25,000 us. `crouchCommand` and `jumpCommand` are published only on a film with `fullCadence`: a press of one tick is seen once in two at 30 Hz. On the 15 films at 60 Hz,
+no larger than 25,000 us. `jumpCommand` is published only on a film with `fullCadence`: a press of one tick is seen once in two at 30 Hz. `crouchCommand` is published on a film whose step is
+measurable and at most 50,000 us (schema 152), so at 60 Hz and at 30 Hz: a held crouch lasts more than one tick in 96 % of the cases (121 holds of one tick out of 2,822, on 15 films at 60 Hz), so the
+reading at 30 Hz loses about one hold in fifty and dates its bounds to one step (33 ms). On the 15 films at 60 Hz,
 the ground departures (vertical speed from at most 0.6 to 2.5 to 3.5, with a continuous run of entries over 100 ms) are found within 100 ms of a published `jumpCommand` in 97.8 % of cases
 (5,302 of 5,422; the raw bit: 98.0 %), against 53.6 % at 30 Hz; the crouch bit is set at a speed that fits a crouch or a slide in 95.3 % of the stable instants and clear at a normal standing speed in 99.8 %
-(the reference is the physics read in the film, not a state the game writes).
+(the reference is the physics read in the film, not a state the game writes). The crouch at 30 Hz was checked the same way on the builds `HI_1_9_0`, `HI_1_10_0` and `HI_1_11_0` (seven films): the median
+ground speed of a life inside its published `crouchCommand` is 1.1 to 1.5 world units per second against 2.4 to 2.6 outside, as on the films at 60 Hz of `HI_1_13_0` (1.3 to 1.6 against 2.3).
 
 Beyond the gate, a command is not published during a vehicle ride of the occupant (`inVehicle`), and a jump whose start follows a hole is not published (`afterHole`: its start is unknown).
 `coverage.stances.control` counts the movement command with `holds` read (`withHole`, `innerHoles`), the `entries` read, those `published` (`intervals` published), and those that no published life covers
 (`noTrack`) or that no life of the seat's occupant covers (`noPlayer`); `holds` = `published` + `noTrack` + `noPlayer`. `crouchCommand` and `jumpCommand` count each kind
-the same way, with `inVehicle`, `afterHole` and `gated` (film under the cadence); `holds` = `published` + `noTrack` + `noPlayer` + `inVehicle` + `afterHole` + `gated`.
+the same way, with `inVehicle`, `afterHole` and `gated` (film under the cadence gate of the kind); `holds` = `published` + `noTrack` + `noPlayer` + `inVehicle` + `afterHole` + `gated`.
 
-The crouch (`i29`) and slide (`i62`) states are published only where the film announces them: films of version 37 and later do not announce those two components in the biped's deltas, so `stances[]` carries no `crouch` or `slide` interval for them, and zero published does not say that nobody crouched or slid; `crouchCommand` says what the player asked, on the films at full cadence.
+The crouch (`i29`) and slide (`i62`) states are published only where the film announces them: films of version 37 and later do not announce those two components in the biped's deltas, so `stances[]` carries no `crouch` or `slide` interval for them, and zero published does not say that nobody crouched or slid; `crouchCommand` says what the player asked, on the films recorded at 60 Hz or 30 Hz.
 
 **Limits of the held commands.** At 30 Hz a one-tick press is seen about once in two: on the same metric (a derived jump found within 100 ms of a published jump command),
 91.9 % on 120 films at 60 Hz, 50.9 % on two films at 30 Hz (`HI_1_11_0`, `HI_1_13_0`). The gate is a limit of the recording, not of the decoder.

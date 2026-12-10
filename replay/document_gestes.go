@@ -130,14 +130,9 @@ func buildGestures(in GestureInput, axe axeDeFrames, auteur auteurParUnite) ([]G
 		t, refus := frameDeLAction(g.TimestampUS, axe)
 		switch refus {
 		case refusAucun:
-			place := int(g.Player)
-			if g.HasUnit {
-				if p, ok := auteur(g.Unit, t); ok {
-					if p != place {
-						cov.Reassigned++
-					}
-					place = p
-				}
+			place, change := placeParUnite(int(g.Player), g.Unit, g.HasUnit, t, auteur)
+			if change {
+				cov.Reassigned++
 			}
 			out = append(out, Gesture{T: t, Ms: axe.millisecondes(g.TimestampUS), Place: place, Kind: nom})
 		case refusAvantOrigine, refusSansOrigine:
@@ -169,6 +164,20 @@ func (a *assemblage) poserLesGestes() {
 // auteurParUnite rend l index de roster de l humain qui fait un geste depuis l unité `unite` à la frame `t`, et vrai quand
 // une piste humaine tient cette unité à cette frame et que le roster la nomme.
 type auteurParUnite func(unite uint16, t int) (int, bool)
+
+// placeParUnite rend la place de l auteur d un message de la vue A à la frame `t` : l index de roster de l occupant de la piste que
+// désigne l unité de l en-tête, quand le message en porte une et qu une piste humaine la tient, sinon l index que le message écrit
+// (`place`). Le second résultat dit que l unité a corrigé l index du message. Même règle pour les gestes et les rechargements.
+func placeParUnite(place int, unite uint16, aUnite bool, t int, auteur auteurParUnite) (int, bool) {
+	if !aUnite {
+		return place, false
+	}
+	p, ok := auteur(unite, t)
+	if !ok {
+		return place, false
+	}
+	return p, p != place
+}
 
 // auteurDeLUnite résout l auteur d un geste comme la victime d une touche : la piste dont le slot est l unité plus
 // [decalageDesSlotsDUnite] et qui couvre la frame (une image de grâce après sa fin) donne le xuid, et le roster donne son

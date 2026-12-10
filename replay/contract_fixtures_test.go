@@ -39,6 +39,13 @@ package replay
 // fixture par fixture : un consommateur qui voudrait compter des points doit savoir qu'il en
 // manque quatre sur cinq, et ne pas le deduire d'une constante ecrite ailleurs.
 //
+// LA MEME COUPE POUR LA PLEINE CADENCE (decision de l'utilisateur, 2026-12-10). Depuis novembre le document
+// publie aussi `tracks[].fullRate`, `projectiles[].fullRate` et `groundWeapons[].flight.fullRate`, que la
+// coupe des points ne touchait pas et qui pesaient l'essentiel du jeu. Les sept fixtures par build n'y
+// gardent qu'un echantillon toutes les 500 ms (premier, dernier et lacunes toujours gardes) ; `000d5950`
+// reste intacte. Le pas voyage dans le manifeste (`fullRateStrideMS`). La coupe vit dans la cuisson des
+// fixtures (contract_fixtures_pleine_cadence_test.go), jamais dans le producteur du document.
+//
 // UN SEUL JEU VIVANT (meme arbitrage). Le nom du fichier porte la version de schema : sans
 // regle, chaque montee deposerait un jeu complet DE PLUS dans l'arbre. La regeneration ecrit
 // donc le jeu de la version COURANTE et SUPPRIME celui de la precedente ; le manifeste ne liste
@@ -104,17 +111,21 @@ type contractFixture struct {
 	build string
 	// stride : un point de piste sur combien (cf. en-tete). 1 = document intact.
 	stride int
+	// fullRateStrideMS : l'ecart de temps garde entre deux echantillons des series a pleine cadence
+	// (cf. contract_fixtures_pleine_cadence_test.go). 0 = series intactes.
+	fullRateStrideMS int
 	// assemble : la cuisson, identique a celle du golden d'assemblage du meme build.
 	assemble func(t *testing.T) ReplayDocument
 }
 
-// cuire rend le document PUBLIE : l'assemblage du build, puis la coupe des points de piste.
+// cuire rend le document PUBLIE : l'assemblage du build, puis la coupe des points de piste et celle des
+// series a pleine cadence.
 //
 // UN SEUL CHEMIN POUR LES DEUX USAGES (comparaison et regeneration) : si la comparaison cuisait
 // autrement que la regeneration, le golden ne comparerait pas ce qu'il a ecrit.
 func (f contractFixture) cuire(t *testing.T) ReplayDocument {
 	t.Helper()
-	return amincirPistes(f.assemble(t), f.stride)
+	return amincirPleineCadence(amincirPistes(f.assemble(t), f.stride), f.fullRateStrideMS)
 }
 
 // amincirPistes garde un point sur `stride` par piste, PLUS LE DERNIER.
@@ -171,14 +182,15 @@ func contractFixtures() []contractFixture {
 	for _, b := range builds {
 		// `000d5950` INTACT, les autres a un point toutes les 500 ms (cf. en-tete) : la reference
 		// historique du chantier ne se coupe pas, le budget se tient sur les sept autres.
-		stride := contractFixturesStride()
+		stride, pleineCadenceMS := contractFixturesStride(), contractFixturesStrideMS
 		if b.Short8 == goldenFilm {
-			stride = 1
+			stride, pleineCadenceMS = 1, 0
 		}
 		out = append(out, contractFixture{
-			film:   b.Short8,
-			build:  b.Build,
-			stride: stride,
+			film:             b.Short8,
+			build:            b.Build,
+			stride:           stride,
+			fullRateStrideMS: pleineCadenceMS,
 			assemble: func(t *testing.T) ReplayDocument {
 				t.Helper()
 				g, entry := chargerGoldenBuild(t, b)
@@ -213,6 +225,11 @@ type contractManifestEntry struct {
 	// non deduit : un consommateur qui compterait des points doit apprendre du document
 	// lui-meme qu'il en manque quatre sur cinq.
 	PointsStride int `json:"pointsStride"`
+	// FullRateStrideMS : l'ecart de temps minimal, en ms, que ce document garde entre deux echantillons de
+	// ses series a pleine cadence (`tracks[].fullRate`, `projectiles[].fullRate`, `groundWeapons[].flight.fullRate`) ;
+	// le premier, le dernier et les lacunes sont toujours gardes. 0 = series intactes. DECLARE pour la meme
+	// raison que PointsStride : un lecteur qui compterait des echantillons doit le savoir du document.
+	FullRateStrideMS int `json:"fullRateStrideMS"`
 }
 
 // contractManifest : la forme du manifeste, cote Go comme cote web.
@@ -321,8 +338,8 @@ func TestContractFixturesMatchCommitted(t *testing.T) {
 		})
 		attendus = append(attendus, contractManifestEntry{
 			File: f.file(), Film: f.film, Build: f.build, SchemaVersion: SchemaVersion,
-			PointsStride: f.stride,
-			Bytes:        contractFixtureTaille(t, filepath.Join(dir, f.file())),
+			PointsStride: f.stride, FullRateStrideMS: f.fullRateStrideMS,
+			Bytes: contractFixtureTaille(t, filepath.Join(dir, f.file())),
 		})
 	}
 	verifierManifesteContrat(t, dir, attendus)
@@ -418,8 +435,8 @@ func TestContractFixturesRegenerate(t *testing.T) {
 			path, len(blob), compresse)
 		entrees = append(entrees, contractManifestEntry{
 			File: f.file(), Film: f.film, Build: f.build, SchemaVersion: SchemaVersion,
-			PointsStride: f.stride,
-			Bytes:        compresse,
+			PointsStride: f.stride, FullRateStrideMS: f.fullRateStrideMS,
+			Bytes: compresse,
 		})
 		ecrits = append(ecrits, f.file())
 	}

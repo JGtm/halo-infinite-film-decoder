@@ -61,8 +61,9 @@ func TestLeCanalDesRechargementsRetireLesCopiesDeLaTrame(t *testing.T) {
 	trame(200, lecture.VueArretee, msg(3, 17, 3))
 	trame(300, lecture.VueTerminee, msg(lecture.RefAbsente, 5, 2), msg(lecture.RefAbsente, 5, 2))
 
-	attendus := []types.ReloadRead{{TimestampUS: 100, Player: 3, Copies: 2}, {TimestampUS: 100, Player: 4}, {TimestampUS: 100, Player: 3},
-		{TimestampUS: 200, Player: 3}, {TimestampUS: 300, Player: types.ReloadNoPlayer, Copies: 1}}
+	attendus := []types.ReloadRead{{TimestampUS: 100, Player: 3, Copies: 2, Unit: 17, HasUnit: true},
+		{TimestampUS: 100, Player: 4, Unit: 17, HasUnit: true}, {TimestampUS: 100, Player: 3, Unit: 18, HasUnit: true},
+		{TimestampUS: 200, Player: 3, Unit: 17, HasUnit: true}, {TimestampUS: 300, Player: types.ReloadNoPlayer, Copies: 1, Unit: 5, HasUnit: true}}
 	if got := c.out; len(got) != len(attendus) {
 		t.Fatalf("%d rechargements, attendu %d : %+v", len(got), len(attendus), got)
 	} else {

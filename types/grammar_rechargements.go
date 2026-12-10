@@ -21,6 +21,11 @@ type ReloadRead struct {
 	// références) et que le canal a retirées : zéro quand le message est écrit une seule fois. Leur somme est
 	// [ReloadStats.Copies].
 	Copies int
+	// Unit est l unité (première référence de l en-tête du message) qui recharge : la même référence que l unité d un
+	// message de dégât ou d un geste, qui se rattache à une piste par son slot. Vaut zéro, et HasUnit est faux, quand l en-tête
+	// ne porte pas de première référence.
+	Unit    uint16
+	HasUnit bool
 }
 
 // ReloadStats dit ce que le canal a vu. Sans ces denominateurs, « N rechargements » ne se juge pas : une

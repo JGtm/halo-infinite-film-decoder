@@ -70,8 +70,8 @@ type ControlHoldStats struct {
 	StepUS         int64
 }
 
-// Les deux constantes de la PORTE DE CADENCE : la condition pour que les commandes d accroupi et de saut se
-// publient. Elles se lisent sur le pas des entrees ([ControlHoldStats.StepUS]), mesure sur les 22 films du corpus
+// Les deux constantes de la PORTE DE CADENCE : la condition pour que la commande de saut et les gestes se publient
+// (la commande d accroupi accepte un pas de deux ticks). Elles se lisent sur le pas des entrees ([ControlHoldStats.StepUS]), mesure sur les 22 films du corpus
 // de reference (builds 1.4.1 a 1.13.0) : 15 films a 60 Hz, 4 films a 30 Hz, 3 films sans entree lue.
 const (
 	// PasDeCommande60HzMaxUS est le pas le plus grand, en microsecondes, d un film enregistre a pleine cadence
@@ -89,8 +89,8 @@ const (
 )
 
 // PleineCadence dit que les commandes de ce film sont enregistrees a pleine cadence : le pas est mesurable
-// ([EcartsDuPasMin]) et ne depasse pas [PasDeCommande60HzMaxUS]. Un film sous la cadence ne publie ni accroupi ni
-// saut : un appui d un seul tick n y est vu qu une fois sur deux.
+// ([EcartsDuPasMin]) et ne depasse pas [PasDeCommande60HzMaxUS]. Un film sous la cadence ne publie pas le saut :
+// un appui d un seul tick n y est vu qu une fois sur deux.
 func (s ControlHoldStats) PleineCadence() bool {
 	return s.StepGaps >= EcartsDuPasMin && s.StepUS > 0 && s.StepUS <= PasDeCommande60HzMaxUS
 }

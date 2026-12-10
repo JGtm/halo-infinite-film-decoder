@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
-schema 151
-empreinte-stockee 833cdbecad32f277
-empreinte-servie 833cdbecad32f277
-empreinte-cuite 42650eb16efda446
+schema 152
+empreinte-stockee c28711cf23b9ff2a
+empreinte-servie c28711cf23b9ff2a
+empreinte-cuite 862ade0f769b6368
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -946,6 +946,8 @@ HitCoverage
   BeforeOrigin json:"beforeOrigin" int
   BotVictims json:"botVictims" int
   Damages json:"damages" int
+  DamagesByEnded json:"damagesByEnded,omitempty" int
+  DamagesByNoLife json:"damagesByNoLife,omitempty" int
   DamagesMeasured json:"damagesMeasured" int
   DamagesOffUnit json:"damagesOffUnit" int
   DamagesZero json:"damagesZero" int
@@ -962,6 +964,8 @@ HitCoverage
   NoVictim json:"noVictim" int
   ObjectCreations json:"objectCreations" int
   ObjectCreationsDesynced json:"objectCreationsDesynced" int
+  OffUnitByEnded json:"offUnitByEnded,omitempty" int
+  OffUnitByNoLife json:"offUnitByNoLife,omitempty" int
   OffUnitObject json:"offUnitObject" int
   OffUnitObjectKinded json:"offUnitObjectKinded" int
   OffUnitObjectNamed json:"offUnitObjectNamed" int
@@ -1441,6 +1445,7 @@ ReloadCoverage
   Frames json:"frames" int
   Published json:"published" int
   Read json:"read" int
+  Reassigned json:"reassigned,omitempty" int
   StoppedFrames json:"stoppedFrames" int
   WithoutPlayer json:"withoutPlayer" int
 ReplayDocument

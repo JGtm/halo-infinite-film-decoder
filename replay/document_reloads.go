@@ -6,7 +6,7 @@ package replay
 // la vue A) : l index de joueur de l auteur et l unite qui recharge, sans l arme. Le canal de la grammaire
 // rend un rechargement par (trame, auteur, unite) : les copies que le jeu ecrit dans la meme trame sont
 // retirees et comptees (`coverage.reloads.copies`). Ce calque pose chaque rechargement sur l axe de frames,
-// avec l index de joueur du film tel que le message l ecrit : le meme espace que l index de tireur d un tir.
+// sous l auteur que la piste de l unite de l en-tete designe, a defaut sous l index de joueur que le message ecrit.
 //
 // L INSTANT ET LES COPIES. Chaque ligne porte aussi l instant de la trame a la milliseconde (`ms`) et le nombre de
 // copies du message que le jeu a ecrites dans la meme trame (`copies`, absent quand il n y en a pas) : le calque
@@ -28,8 +28,10 @@ import (
 type Reload struct {
 	// T est l index de frame de la trame qui ecrit le message, sur le meme axe que Point.T.
 	T int `json:"t"`
-	// Place est l index de joueur de l auteur tel que le message l ecrit : le meme espace que l index de
-	// tireur d un tir et que `roster[].filmIndex`.
+	// Place est l index de roster (`roster[].filmIndex`) de l auteur : l occupant de la piste que designe l unite de l en-tete du
+	// message a l instant du rechargement (la meme regle que `gestures[].place`) ; sans unite lisible ou sans piste humaine, l index de
+	// joueur que le message ecrit, qui n est pas toujours le `filmIndex`. `coverage.reloads.reassigned` compte les rechargements dont
+	// l unite a corrige l index du message.
 	Place int `json:"place"`
 	// Ms est l instant de la trame a la milliseconde, depuis l origine de l axe de frames (la frame 0) : la
 	// meme convention que `gestures[].ms`.
@@ -62,10 +64,13 @@ type ReloadCoverage struct {
 	AfterEnd     int `json:"afterEnd"`
 	// Published : les rechargements publies.
 	Published int `json:"published"`
+	// Reassigned : parmi `published`, les rechargements dont l auteur est l occupant de la piste que designe l unite de l en-tete et
+	// dont l index de roster differe de l index que le message ecrit. Absent a zero.
+	Reassigned int `json:"reassigned,omitempty"`
 }
 
 // buildReloads pose les rechargements lus sur l axe de frames.
-func buildReloads(in []types.ReloadRead, st types.ReloadStats, axe axeDeFrames) ([]Reload, ReloadCoverage) {
+func buildReloads(in []types.ReloadRead, st types.ReloadStats, axe axeDeFrames, auteur auteurParUnite) ([]Reload, ReloadCoverage) {
 	cov := ReloadCoverage{Frames: st.Frames, ClosedFrames: st.Closed, StoppedFrames: st.Stopped,
 		Read: st.Messages + st.Copies, Copies: st.Copies}
 	var out []Reload
@@ -77,7 +82,11 @@ func buildReloads(in []types.ReloadRead, st types.ReloadStats, axe axeDeFrames) 
 		t, refus := frameDeLAction(m.TimestampUS, axe)
 		switch refus {
 		case refusAucun:
-			out = append(out, Reload{T: t, Place: int(m.Player), Ms: axe.millisecondes(m.TimestampUS), Copies: m.Copies})
+			place, change := placeParUnite(int(m.Player), m.Unit, m.HasUnit, t, auteur)
+			if change {
+				cov.Reassigned++
+			}
+			out = append(out, Reload{T: t, Place: place, Ms: axe.millisecondes(m.TimestampUS), Copies: m.Copies})
 		case refusAvantOrigine, refusSansOrigine:
 			cov.BeforeOrigin++
 		case refusApresFin:
@@ -94,10 +103,10 @@ func (a *assemblage) poserLesRechargements() {
 	if a.opt.ReloadStats.Frames == 0 {
 		return
 	}
-	reloads, cov := buildReloads(a.opt.Reloads, a.opt.ReloadStats, axeDeFrames{a.origin, a.step, a.doc.FrameCount})
+	reloads, cov := buildReloads(a.opt.Reloads, a.opt.ReloadStats, axeDeFrames{a.origin, a.step, a.doc.FrameCount}, auteurDeLUnite(a.doc.Tracks, a.doc.Roster))
 	a.doc.Reloads = reloads
 	a.doc.Coverage.Reloads = &cov
 	slog.InfoContext(a.ctx, "replay: reloads", "lus", cov.Read, "copies", cov.Copies, "sansJoueur", cov.WithoutPlayer,
-		"avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "publies", cov.Published,
+		"avantOrigine", cov.BeforeOrigin, "apresFin", cov.AfterEnd, "publies", cov.Published, "reaffectes", cov.Reassigned,
 		"tramesArretees", cov.StoppedFrames, "trames", cov.Frames)
 }
