@@ -230,7 +230,7 @@ func TestUneCleReutiliseDesigneLaPisteNeeApresLeLancer(t *testing.T) {
 	}}
 	proj := []types.ProjectileTrack{
 		grenNaissance(12, 3_000_000, 40.4, 0.2), // même clé, née avant
-		grenNaissance(12, 9_000_050, -19.7, 0.1),
+		grenNaissance(12, 9_300_000, -19.7, 0.1), // hors de la fenêtre de temps : seul le handle la désigne
 	}
 	gren, cov := buildGrenades(indexBySlot(nil), throws, 1_000_000, 100_000, occupantsPlats(nil),
 		volsDeGrenades{Tracks: proj, PubByRaw: map[int]int{0: 0, 1: 1}})
