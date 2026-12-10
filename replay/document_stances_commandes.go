@@ -19,9 +19,12 @@ package replay
 // LES GENRES NEUFS ONT DES CONDITIONS DE PLUS ([regleDeGenre]), parce qu ils disent ce que le JOUEUR demande et
 // que la lecture n en vaut que sous trois conditions :
 //
-//	la porte de cadence   le film enregistre les commandes a pleine cadence ([types.ControlHoldStats.PleineCadence]) :
-//	                      un appui d un tick n est vu qu une fois sur deux a la moitie de la cadence. Sous la
-//	                      cadence, ni accroupi ni saut ne se publient, et chaque commande lue se compte (`gated`) ;
+//	la porte de cadence   le pas des entrees de controle du film est mesurable et ne depasse pas le pas maximal du genre
+//	                      ([regleDeGenre.pasMaxUS]). Le saut exige la pleine cadence ([types.ControlHoldStats.PleineCadence]) :
+//	                      un appui d un tick n est vu qu une fois sur deux a 30 Hz, et la lecture manquerait la moitie des
+//	                      sauts. L accroupi accepte un pas de deux ticks (30 Hz) : une tenue dure presque toujours plus d un
+//	                      tick, donc la lecture n en perd qu une infime part et date ses bornes a un pas pres (mesure :
+//	                      FORMAT.md). Sous la porte du genre, la commande lue ne se publie pas et se compte (`gated`) ;
 //	le vehicule           rien ne se pose pendant un episode de vehicule de l occupant (`vehicles[].rides`) : le
 //	                      bouton n y commande pas le meme geste (`inVehicle`) ;
 //	le debut du saut      l instant d un saut est son debut : une commande dont le debut suit un trou de lecture
@@ -58,7 +61,8 @@ type StanceControlCoverage struct {
 	NoPlayer int `json:"noPlayer"`
 	// StepUS : le pas des entrees de controle du film, en microsecondes (l ecart le plus frequent entre deux
 	// entrees lues d une meme place, sans trou entre elles ; zero quand aucun ecart n est mesure). FullCadence :
-	// ce pas est mesurable et ne depasse pas `types.PasDeCommande60HzMaxUS` — la porte de l accroupi et du saut.
+	// ce pas est mesurable et ne depasse pas `types.PasDeCommande60HzMaxUS` : la porte du saut et des gestes (l accroupi
+	// se publie jusqu a un pas de deux ticks).
 	StepUS      int64 `json:"stepUs"`
 	FullCadence bool  `json:"fullCadence"`
 	// CrouchCommand et JumpCommand : le sort des commandes d accroupi et de saut lues.
@@ -69,7 +73,7 @@ type StanceControlCoverage struct {
 // ControlKindCoverage dit ce que la lecture a rendu d un genre de commande et ce que la publication en a fait.
 //
 // L IDENTITE : holds = published + noTrack + noPlayer + inVehicle + afterHole + gated. Chaque commande lue a UN
-// sort, dans cet ordre : `gated` (film sous la cadence), `afterHole` (saut : debut apres un trou), puis, vie par
+// sort, dans cet ordre : `gated` (film sous la porte de cadence du genre), `afterHole` (saut : debut apres un trou), puis, vie par
 // vie, `published` (au moins un intervalle), `inVehicle` (les passages de l occupant que la lecture couvre sont
 // tous en vehicule), `noPlayer` (aucune des vies qui la recouvrent n est celle de l occupant, ou rien n y est
 // lu), `noTrack` (aucune vie publiee ne la recouvre).
@@ -92,8 +96,9 @@ type ControlKindCoverage struct {
 
 // regleDeGenre dit ce que la publication exige d un genre de commande en plus de la lecture.
 type regleDeGenre struct {
-	// porte : le film doit etre a pleine cadence.
-	porte bool
+	// pasMaxUS : le pas des entrees de controle du film doit etre mesurable et ne pas depasser cette valeur, en
+	// microsecondes ; zero, aucune porte de cadence.
+	pasMaxUS int64
 	// sansVehicule : rien ne se pose pendant un episode de vehicule de l occupant.
 	sansVehicule bool
 	// debutConnu : une commande dont le debut suit un trou n est pas publiee.
@@ -102,13 +107,23 @@ type regleDeGenre struct {
 	avecMs bool
 }
 
+// pasMaxDeLAccroupiUS est le pas des entrees de controle au-dela duquel la commande d accroupi ne se publie pas : trois
+// ticks a 60 Hz. Les films mesures ont un pas de 16 640 a 16 679 µs (60 Hz) ou de 33 364 a 33 380 µs (30 Hz) ; la limite
+// laisse passer le second et refuse un film plus clairseme, dont les bornes ne se dateraient plus qu a plus de 50 ms.
+const pasMaxDeLAccroupiUS = 50_000
+
+// ouvreLaPorte dit que le pas des entrees du film est mesurable ([types.EcartsDuPasMin]) et ne depasse pas `maxUS`.
+func ouvreLaPorte(stats types.ControlHoldStats, maxUS int64) bool {
+	return stats.StepGaps >= types.EcartsDuPasMin && stats.StepUS > 0 && stats.StepUS <= maxUS
+}
+
 // regleDe rend la regle de publication d un genre : le deplacement n en a aucune.
 func regleDe(kind string) regleDeGenre {
 	switch kind {
 	case types.MovementCrouchCommand:
-		return regleDeGenre{porte: true, sansVehicule: true, avecMs: true}
+		return regleDeGenre{pasMaxUS: pasMaxDeLAccroupiUS, sansVehicule: true, avecMs: true}
 	case types.MovementJumpCommand:
-		return regleDeGenre{porte: true, sansVehicule: true, debutConnu: true, avecMs: true}
+		return regleDeGenre{pasMaxUS: types.PasDeCommande60HzMaxUS, sansVehicule: true, debutConnu: true, avecMs: true}
 	default:
 		return regleDeGenre{}
 	}
@@ -162,7 +177,7 @@ func (in controlStanceInputs) poserLaCommande(h types.ControlHold, rides map[uin
 	out *[]Stance) {
 	regle := regleDe(h.Kind)
 	switch {
-	case regle.porte && !in.stats.PleineCadence():
+	case regle.pasMaxUS > 0 && !ouvreLaPorte(in.stats, regle.pasMaxUS):
 		c.Gated++
 		return
 	case regle.debutConnu && h.StartBound == types.ContinuousFireBoundHole:

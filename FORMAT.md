@@ -633,17 +633,20 @@ The jump button is a button pressed, not a jump performed: the derived jump (`ju
 *Cadence gate.* A film records the control entries at every 60 Hz tick or at every other one; neither the build nor the film version tells which (two films of the same build and format
 have both). The decoder measures the step of the entries: the most frequent gap between two entries read of the same seat, with no unread packet between them. `coverage.stances.control.stepUs`
 is that step (16,640 to 16,679 us at 60 Hz, 33,364 to 33,380 us at 30 Hz on the 22 films of the reference corpus) and `fullCadence` says it is measurable (at least 1,000 gaps carry it) and
-no larger than 25,000 us. `crouchCommand` and `jumpCommand` are published only on a film with `fullCadence`: a press of one tick is seen once in two at 30 Hz. On the 15 films at 60 Hz,
+no larger than 25,000 us. `jumpCommand` is published only on a film with `fullCadence`: a press of one tick is seen once in two at 30 Hz. `crouchCommand` is published on a film whose step is
+measurable and at most 50,000 us (schema 152), so at 60 Hz and at 30 Hz: a held crouch lasts more than one tick in 96 % of the cases (121 holds of one tick out of 2,822, on 15 films at 60 Hz), so the
+reading at 30 Hz loses about one hold in fifty and dates its bounds to one step (33 ms). On the 15 films at 60 Hz,
 the ground departures (vertical speed from at most 0.6 to 2.5 to 3.5, with a continuous run of entries over 100 ms) are found within 100 ms of a published `jumpCommand` in 97.8 % of cases
 (5,302 of 5,422; the raw bit: 98.0 %), against 53.6 % at 30 Hz; the crouch bit is set at a speed that fits a crouch or a slide in 95.3 % of the stable instants and clear at a normal standing speed in 99.8 %
-(the reference is the physics read in the film, not a state the game writes).
+(the reference is the physics read in the film, not a state the game writes). The crouch at 30 Hz was checked the same way on the builds `HI_1_9_0`, `HI_1_10_0` and `HI_1_11_0` (seven films): the median
+ground speed of a life inside its published `crouchCommand` is 1.1 to 1.5 world units per second against 2.4 to 2.6 outside, as on the films at 60 Hz of `HI_1_13_0` (1.3 to 1.6 against 2.3).
 
 Beyond the gate, a command is not published during a vehicle ride of the occupant (`inVehicle`), and a jump whose start follows a hole is not published (`afterHole`: its start is unknown).
 `coverage.stances.control` counts the movement command with `holds` read (`withHole`, `innerHoles`), the `entries` read, those `published` (`intervals` published), and those that no published life covers
 (`noTrack`) or that no life of the seat's occupant covers (`noPlayer`); `holds` = `published` + `noTrack` + `noPlayer`. `crouchCommand` and `jumpCommand` count each kind
-the same way, with `inVehicle`, `afterHole` and `gated` (film under the cadence); `holds` = `published` + `noTrack` + `noPlayer` + `inVehicle` + `afterHole` + `gated`.
+the same way, with `inVehicle`, `afterHole` and `gated` (film under the cadence gate of the kind); `holds` = `published` + `noTrack` + `noPlayer` + `inVehicle` + `afterHole` + `gated`.
 
-The crouch (`i29`) and slide (`i62`) states are published only where the film announces them: films of version 37 and later do not announce those two components in the biped's deltas, so `stances[]` carries no `crouch` or `slide` interval for them, and zero published does not say that nobody crouched or slid; `crouchCommand` says what the player asked, on the films at full cadence.
+The crouch (`i29`) and slide (`i62`) states are published only where the film announces them: films of version 37 and later do not announce those two components in the biped's deltas, so `stances[]` carries no `crouch` or `slide` interval for them, and zero published does not say that nobody crouched or slid; `crouchCommand` says what the player asked, on the films recorded at 60 Hz or 30 Hz.
 
 **Limits of the held commands.** At 30 Hz a one-tick press is seen about once in two: on the same metric (a derived jump found within 100 ms of a published jump command),
 91.9 % on 120 films at 60 Hz, 50.9 % on two films at 30 Hz (`HI_1_11_0`, `HI_1_13_0`). The gate is a limit of the recording, not of the decoder.
