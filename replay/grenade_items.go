@@ -14,7 +14,8 @@ package replay
 //
 // UNE GRENADE TIRÉE DÉTONE COMME UN PROJECTILE. Quand des tirs détruisent la grenade d'un distributeur, le
 // film écrit un message `projectile_detonate` (vue A, genre 5) à la grenade, qui nomme un projectile qu'aucun
-// lancer n'a créé et qu'aucune piste ne réplique, dans le MÊME paquet que la suppression de l'objet grenade.
+// lancer n'a créé et qu'aucune piste ne réplique, dans le MÊME paquet que la suppression de l'objet grenade sur une partie personnalisée, quelques paquets
+// plus tôt que sa suppression sur un film de matchmaking ([grenadeItemEndAfterUS]).
 // Mesuré sur deux films de Live Fire (grenades à plasma du distributeur en (11,37 ; 23,22) : chacune est
 // supprimée dans le paquet d'une détonation de projectile, trois images après les tirs du joueur ; la paire
 // précédente, ramassée, est supprimée sans détonation).
@@ -95,8 +96,15 @@ const (
 )
 
 // grenadeItemEndAfterUS borne le délai après lequel une suppression lue nomme encore la grenade qu'une
-// détonation a détruite : mesuré à 0 (même paquet) ; deux frames de marge.
-const grenadeItemEndAfterUS uint64 = 66_000
+// détonation a détruite. Mesuré : 0 ms (même paquet) sur les parties personnalisées (deux films de Live
+// Fire) ; 117, 133 et 168 ms sur un film de matchmaking de Recharge, dont les trois grenades tirées d'un
+// distributeur sont supprimées 4 à 5 frames après leur détonation (celle de 133 ms est la mort par
+// détonation à distance). La grenade intacte de la paire n'est supprimée qu'au plus tôt 368 ms après la
+// détonation de sa sœur : la borne tient entre 168 et 368 ms. L'ancienne borne de 66 ms, mesurée sur des
+// parties personnalisées seules, laissait toutes les grenades tirées d'un film de matchmaking sans
+// détonation. Mesure et correctif repris de la copie du contributeur llampwall (projet Hindsight, voir
+// `NOTICE.md`), réécrits ici.
+const grenadeItemEndAfterUS uint64 = 250_000
 
 // grenadeRanks nomme le rang de chaque famille de grenade, dans l'ordre de `grenadeLabels` (fragmentation,
 // plasma, dynamo, pointes ; refdata replay_labels.json), l'ordre de tout rang de grenade du document.
@@ -174,8 +182,10 @@ func lierLesDetonationsAuxGrenades(lives []*grenadeItemLife, in grenadeItemInput
 // publierLaGrenade rend l'objet publié de la grenade `g` et met à jour `cov` ; faux (et la grenade
 // comptée dans `cov.BeforeOrigin`) quand sa fin est connue et tombe avant l'origine de l'axe.
 func publierLaGrenade(g *grenadeItemLife, in grenadeItemInputs, cov *GrenadeItemCoverage) (GrenadeItem, bool) {
+	// Une grenade tirée finit à sa détonation, l'instant où elle est détruite (la frame de Deto égale T1) : sa
+	// suppression peut n'être lue que quelques paquets plus tard ([grenadeItemEndAfterUS]).
 	end := g.endUS
-	if g.deto != nil && !g.endRead {
+	if g.deto != nil {
 		end = g.deto.TimestampUS
 	}
 	if (g.endRead || g.deto != nil) && end < in.origin {
