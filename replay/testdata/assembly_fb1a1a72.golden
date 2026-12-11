@@ -75,7 +75,7 @@ couverture : 239 image-cle · 330 delta · 1 ecartee(s) sans piste · canal muni
 70 lecture(s) · 70 par i48 (rang complet, paquets delta) · 0 par image-cle (fenetre 16..23)
 rangs observes : 2:16 6:42 8:12
 lectures NOMMEES 70/70 — un rang hors table garde son numero, et la table est propre a la palette du film
-capacites nommees : 2=en:"Drop Wall"/fr:"mur de protection"/fam:"wall", 6=en:"Repulsor"/fr:"repulseur"/fam:"repulsor", 8=en:"Active Camouflage"/fr:"camouflage actif"/fam:"powerup_camo"
+capacites nommees : 2=en:"Drop Wall"/fr:"Mur de protection"/fam:"wall", 6=en:"Repulsor"/fr:"Répulseur"/fam:"repulsor", 8=en:"Active Camouflage"/fr:"Camouflage actif"/fam:"powerup_camo"
 couverture : 70 lecture(s) -> 0 ecartee(s) bruit de balayage · 0 ecartee(s) sans trajectoire publiee -> 70 publiee(s)
 
 ## EQUIPEMENT ACTIF — episodes dates par vie, DEUX familles mesurees et rien d autre
@@ -741,7 +741,7 @@ grenadeLabels : n=4 · 4e0f62d5c394
 abilities : n=70 · 4a1f5b8a9a9a
 grenadeReads : n=569 · 6c8a2f28315e
 ammoReads : n=4442 · 4495eda951dc
-abilityLabels : n=3 · bc2183b35f56
+abilityLabels : n=3 · f729080b2f73
 equipmentEpisodes : n=25 · 7c4a489ab962
 stances : n=2888 · d179cff381a3
 grappleLines : n=0 · 74234e98afe7

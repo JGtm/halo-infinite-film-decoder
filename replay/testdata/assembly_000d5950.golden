@@ -75,7 +75,7 @@ couverture : 154 image-cle · 129 delta · 0 ecartee(s) sans piste · canal muni
 253 lecture(s) · 117 par i48 (rang complet, paquets delta) · 136 par image-cle (fenetre 16..23)
 rangs observes : 19:53 20:76 21:81 22:43
 lectures NOMMEES 253/253 — un rang hors table garde son numero, et la table est propre a la palette du film
-capacites nommees : 19=en:"Drop Wall"/fr:"mur de protection"/fam:"wall", 20=en:"Grappleshot"/fr:"grappin"/fam:"grapple", 21=en:"Thruster"/fr:"propulseur"/fam:"thruster", 22=en:"Threat Sensor"/fr:"detecteur de menaces"/fam:"sensor"
+capacites nommees : 19=en:"Drop Wall"/fr:"Mur de protection"/fam:"wall", 20=en:"Grappleshot"/fr:"Grappin"/fam:"grapple", 21=en:"Thruster"/fr:"Propulseur"/fam:"thruster", 22=en:"Threat Sensor"/fr:"Détecteur de menaces"/fam:"sensor"
 couverture : 253 lecture(s) -> 0 ecartee(s) bruit de balayage · 0 ecartee(s) sans trajectoire publiee -> 253 publiee(s)
 
 ## EQUIPEMENT ACTIF — episodes dates par vie, DEUX familles mesurees et rien d autre
@@ -764,7 +764,7 @@ grenadeLabels : n=4 · 4e0f62d5c394
 abilities : n=253 · d296bcaa242c
 grenadeReads : n=283 · a85699565b04
 ammoReads : n=1755 · 722db52fbf2e
-abilityLabels : n=4 · 93c2f467d47c
+abilityLabels : n=4 · 8a717e6f21a2
 equipmentEpisodes : n=36 · 4c298928338f
 stances : n=2491 · 094348d1e74d
 grappleLines : n=25 · ee52c2a96aee

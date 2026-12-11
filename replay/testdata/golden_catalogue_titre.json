@@ -219,47 +219,47 @@
       "Ranks": {
         "1": {
           "en": "Threat Sensor",
-          "fr": "detecteur de menaces"
+          "fr": "Détecteur de menaces"
         },
         "10": {
           "en": "Shroud Screen",
-          "fr": "ecran occultant"
+          "fr": "Écran occultant"
         },
         "11": {
           "en": "Quantum Translocator",
-          "fr": "translocateur quantique"
+          "fr": "Translocateur quantique"
         },
         "12": {
           "en": "Threat Seeker",
-          "fr": "traqueur de menaces"
+          "fr": "Traqueur de menaces"
         },
         "2": {
           "en": "Drop Wall",
-          "fr": "mur de protection"
+          "fr": "Mur de protection"
         },
         "23": {
           "en": "Repair Field",
-          "fr": "champ de reparation"
+          "fr": "Champ de réparation"
         },
         "4": {
           "en": "Grappleshot",
-          "fr": "grappin"
+          "fr": "Grappin"
         },
         "5": {
           "en": "Thruster",
-          "fr": "propulseur"
+          "fr": "Propulseur"
         },
         "6": {
           "en": "Repulsor",
-          "fr": "repulseur"
+          "fr": "Répulseur"
         },
         "8": {
           "en": "Active Camouflage",
-          "fr": "camouflage actif"
+          "fr": "Camouflage actif"
         },
         "9": {
           "en": "Overshield",
-          "fr": "surbouclier"
+          "fr": "Surbouclier"
         }
       },
       "Families": {
@@ -287,19 +287,19 @@
       "Ranks": {
         "19": {
           "en": "Drop Wall",
-          "fr": "mur de protection"
+          "fr": "Mur de protection"
         },
         "20": {
           "en": "Grappleshot",
-          "fr": "grappin"
+          "fr": "Grappin"
         },
         "21": {
           "en": "Thruster",
-          "fr": "propulseur"
+          "fr": "Propulseur"
         },
         "22": {
           "en": "Threat Sensor",
-          "fr": "detecteur de menaces"
+          "fr": "Détecteur de menaces"
         }
       },
       "Families": {
