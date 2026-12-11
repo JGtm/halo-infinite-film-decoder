@@ -95,7 +95,7 @@ couverture : 322 image-cle · 202 delta · 0 ecartee(s) sans piste · canal muni
 58 lecture(s) · 58 par i48 (rang complet, paquets delta) · 0 par image-cle (fenetre 16..23)
 rangs observes : 2:12 4:19 6:17 8:3 9:3 10:4
 lectures NOMMEES 58/58 — un rang hors table garde son numero, et la table est propre a la palette du film
-capacites nommees : 10=en:"Shroud Screen"/fr:"ecran occultant"/fam:"shroud_screen", 2=en:"Drop Wall"/fr:"mur de protection"/fam:"wall", 4=en:"Grappleshot"/fr:"grappin"/fam:"grapple", 6=en:"Repulsor"/fr:"repulseur"/fam:"repulsor", 8=en:"Active Camouflage"/fr:"camouflage actif"/fam:"powerup_camo", 9=en:"Overshield"/fr:"surbouclier"/fam:"powerup_overshield"
+capacites nommees : 10=en:"Shroud Screen"/fr:"Écran occultant"/fam:"shroud_screen", 2=en:"Drop Wall"/fr:"Mur de protection"/fam:"wall", 4=en:"Grappleshot"/fr:"Grappin"/fam:"grapple", 6=en:"Repulsor"/fr:"Répulseur"/fam:"repulsor", 8=en:"Active Camouflage"/fr:"Camouflage actif"/fam:"powerup_camo", 9=en:"Overshield"/fr:"Surbouclier"/fam:"powerup_overshield"
 couverture : 58 lecture(s) -> 0 ecartee(s) bruit de balayage · 0 ecartee(s) sans trajectoire publiee -> 58 publiee(s)
 
 ## EQUIPEMENT ACTIF — episodes dates par vie, DEUX familles mesurees et rien d autre
@@ -791,7 +791,7 @@ grenadeLabels : n=4 · 4e0f62d5c394
 abilities : n=58 · 8f329b3ea094
 grenadeReads : n=524 · 954b4e84d713
 ammoReads : n=420 · bc832329383b
-abilityLabels : n=6 · 47a221150fad
+abilityLabels : n=6 · 6c620d0d4efe
 equipmentEpisodes : n=10 · 856c812a3a9b
 stances : n=1544 · 90b139e1abc9
 grappleLines : n=16 · 2ad5ab617673

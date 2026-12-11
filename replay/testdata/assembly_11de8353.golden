@@ -95,7 +95,7 @@ couverture : 510 image-cle · 204 delta · 0 ecartee(s) sans piste · canal muni
 277 lecture(s) · 206 par i48 (rang complet, paquets delta) · 71 par image-cle (fenetre 16..23)
 rangs observes : 1:29 2:31 4:33 5:32 6:25 10:29 23:98
 lectures NOMMEES 277/277 — un rang hors table garde son numero, et la table est propre a la palette du film
-capacites nommees : 1=en:"Threat Sensor"/fr:"detecteur de menaces"/fam:"sensor", 10=en:"Shroud Screen"/fr:"ecran occultant"/fam:"shroud_screen", 2=en:"Drop Wall"/fr:"mur de protection"/fam:"wall", 23=en:"Repair Field"/fr:"champ de reparation"/fam:"repair_field", 4=en:"Grappleshot"/fr:"grappin"/fam:"grapple", 5=en:"Thruster"/fr:"propulseur"/fam:"thruster", 6=en:"Repulsor"/fr:"repulseur"/fam:"repulsor"
+capacites nommees : 1=en:"Threat Sensor"/fr:"Détecteur de menaces"/fam:"sensor", 10=en:"Shroud Screen"/fr:"Écran occultant"/fam:"shroud_screen", 2=en:"Drop Wall"/fr:"Mur de protection"/fam:"wall", 23=en:"Repair Field"/fr:"Champ de réparation"/fam:"repair_field", 4=en:"Grappleshot"/fr:"Grappin"/fam:"grapple", 5=en:"Thruster"/fr:"Propulseur"/fam:"thruster", 6=en:"Repulsor"/fr:"Répulseur"/fam:"repulsor"
 couverture : 277 lecture(s) -> 0 ecartee(s) bruit de balayage · 0 ecartee(s) sans trajectoire publiee -> 277 publiee(s)
 
 ## EQUIPEMENT ACTIF — episodes dates par vie, DEUX familles mesurees et rien d autre
@@ -1029,7 +1029,7 @@ grenadeLabels : n=4 · 4e0f62d5c394
 abilities : n=277 · 3422e558be52
 grenadeReads : n=714 · f489e18215aa
 ammoReads : n=610 · effbda6a2dfd
-abilityLabels : n=7 · 6d9cbaadb2e7
+abilityLabels : n=7 · ff9afb814bcc
 equipmentEpisodes : n=0 · 74234e98afe7
 stances : n=4918 · c8e3ea5adeea
 grappleLines : n=31 · 7eec4eb6f9b6

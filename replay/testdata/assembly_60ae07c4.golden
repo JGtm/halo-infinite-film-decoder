@@ -75,7 +75,7 @@ couverture : 252 image-cle · 443 delta · 2 ecartee(s) sans piste · canal muni
 29 lecture(s) · 29 par i48 (rang complet, paquets delta) · 0 par image-cle (fenetre 16..23)
 rangs observes : 6:15 8:7 11:7
 lectures NOMMEES 29/29 — un rang hors table garde son numero, et la table est propre a la palette du film
-capacites nommees : 11=en:"Quantum Translocator"/fr:"translocateur quantique"/fam:"translocator_beacon", 6=en:"Repulsor"/fr:"repulseur"/fam:"repulsor", 8=en:"Active Camouflage"/fr:"camouflage actif"/fam:"powerup_camo"
+capacites nommees : 11=en:"Quantum Translocator"/fr:"Translocateur quantique"/fam:"translocator_beacon", 6=en:"Repulsor"/fr:"Répulseur"/fam:"repulsor", 8=en:"Active Camouflage"/fr:"Camouflage actif"/fam:"powerup_camo"
 couverture : 29 lecture(s) -> 0 ecartee(s) bruit de balayage · 0 ecartee(s) sans trajectoire publiee -> 29 publiee(s)
 
 ## EQUIPEMENT ACTIF — episodes dates par vie, DEUX familles mesurees et rien d autre
@@ -502,7 +502,7 @@ grenadeLabels : n=4 · 4e0f62d5c394
 abilities : n=29 · 607773b87229
 grenadeReads : n=695 · e62bd71c4694
 ammoReads : n=2290 · 6c16214a786d
-abilityLabels : n=3 · 595d2d9adfa1
+abilityLabels : n=3 · 1e82ed0861e8
 equipmentEpisodes : n=12 · bb06ea9e215e
 stances : n=4619 · 55ee2d6bac4d
 grappleLines : n=0 · 74234e98afe7

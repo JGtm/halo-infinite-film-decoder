@@ -82,7 +82,7 @@ couverture : 107 image-cle · 95 delta · 0 ecartee(s) sans piste · canal munit
 19 lecture(s) · 19 par i48 (rang complet, paquets delta) · 0 par image-cle (fenetre 16..23)
 rangs observes : 4:3 5:5 6:6 8:3 10:2
 lectures NOMMEES 19/19 — un rang hors table garde son numero, et la table est propre a la palette du film
-capacites nommees : 10=en:"Shroud Screen"/fr:"ecran occultant"/fam:"shroud_screen", 4=en:"Grappleshot"/fr:"grappin"/fam:"grapple", 5=en:"Thruster"/fr:"propulseur"/fam:"thruster", 6=en:"Repulsor"/fr:"repulseur"/fam:"repulsor", 8=en:"Active Camouflage"/fr:"camouflage actif"/fam:"powerup_camo"
+capacites nommees : 10=en:"Shroud Screen"/fr:"Écran occultant"/fam:"shroud_screen", 4=en:"Grappleshot"/fr:"Grappin"/fam:"grapple", 5=en:"Thruster"/fr:"Propulseur"/fam:"thruster", 6=en:"Repulsor"/fr:"Répulseur"/fam:"repulsor", 8=en:"Active Camouflage"/fr:"Camouflage actif"/fam:"powerup_camo"
 couverture : 19 lecture(s) -> 0 ecartee(s) bruit de balayage · 0 ecartee(s) sans trajectoire publiee -> 19 publiee(s)
 
 ## EQUIPEMENT ACTIF — episodes dates par vie, DEUX familles mesurees et rien d autre
@@ -489,7 +489,7 @@ grenadeLabels : n=4 · 4e0f62d5c394
 abilities : n=19 · 64b9b8c111f9
 grenadeReads : n=202 · c3ba24599a01
 ammoReads : n=146 · 178c1e03e6e7
-abilityLabels : n=5 · 07d4dd75f69d
+abilityLabels : n=5 · 0c1f21522d92
 equipmentEpisodes : n=3 · b1133dca3cca
 stances : n=1732 · 08d31ad00311
 grappleLines : n=6 · a80e57aac3b1

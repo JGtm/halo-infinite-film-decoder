@@ -175,15 +175,12 @@ type LabelCatalog struct {
 	// bilingue, leur NATURE, et si un asset est servi pour elles. Posée par la COUCHE TITRE
 	// après NewLabelCatalog, comme les icônes et les teintes.
 	//
-	// TABLE PARTIELLE PAR NATURE, et c'est une décision : le nom d'un véhicule est un NOM PROPRE
-	// du jeu (Warthog, Banshee), la clé de la table des sprites EST ce nom, et rien ne s'en
-	// traduit (cf. `VehicleLabel`). N'y entre QUE ce qui n'est PAS un véhicule — aujourd'hui la
-	// seule tourelle automatique bannie, un ÉLÉMENT DE CARTE dont le nom est une DESCRIPTION,
-	// donc se traduit, et dont la nature doit traverser jusqu'au client pour qu'il la dessine
-	// autrement qu'un véhicule.
+	// Le titre y nomme ses véhicules (le nom du jeu, traduit quand le jeu le traduit) et y déclare
+	// la nature de ce qui n'est pas un véhicule ordinaire (un élément de carte, une tourelle fixe),
+	// pour que le client le dessine autrement qu'un véhicule. Une famille absente garde sa clé.
 	//
-	// VIDE = le titre ne qualifie aucune famille : le document ne publie ni libellé ni nature de
-	// famille, et le client garde exactement le rendu d'avant. Dégradation, jamais erreur.
+	// VIDE = le titre ne déclare aucune famille : le document ne publie ni libellé ni nature de
+	// famille, et le client affiche les clés. Dégradation, jamais erreur.
 	VehicleFamilies map[string]VehicleFamilyInfo
 }
 

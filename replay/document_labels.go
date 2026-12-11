@@ -104,8 +104,8 @@ type WeaponLabel struct {
 	Tinted bool   `json:"tinted,omitempty"`
 }
 
-// VehicleFamilyInfo est ce que le TITRE dit d une famille de chassis qui n est PAS un vehicule
-// (lot 1.9.9, 2026-09-16). Lue du manifeste du titre, jamais ecrite en Go : les libelles
+// VehicleFamilyInfo est ce que le TITRE dit d une famille de chassis : son nom, et sa nature quand
+// ce n est pas un vehicule ordinaire. Lue du manifeste du titre, jamais ecrite en Go : les libelles
 // viennent de `config/titles/{slug}/mappings/replay_labels.toml`, section `[[vehicle_families]]`.
 type VehicleFamilyInfo struct {
 	// Label : le libelle affichable de la famille, par langue.
@@ -122,12 +122,10 @@ type VehicleFamilyInfo struct {
 // VehicleLabel est ce qu il faut pour DESSINER une famille de chassis : sa vignette, le fait
 // qu elle se teigne, et — depuis le lot 1.9.9 — ce qu elle EST quand ce n est pas un vehicule.
 //
-// SON `Text` EST PRESQUE TOUJOURS VIDE, ET C EST LA REGLE. Le nom d un vehicule est un NOM
-// PROPRE du jeu (Warthog, Banshee, Mongoose) : il ne se traduit pas, et la CLE de la table EST
-// deja ce nom. Les deux champs ne se remplissent que pour les familles que le TITRE qualifie dans
-// son manifeste, c est-a-dire celles dont le nom est une DESCRIPTION et non un nom propre — la
-// tourelle automatique bannie et la tourelle fixe (lot M6.2). Aucun libelle n est ecrit en Go (regle 1 du
-// depot) : ils viennent de `replay_labels.toml`.
+// SON `Text` EST LE NOM QUE LE TITRE DONNE A LA FAMILLE, dans chaque langue : le nom du jeu pour
+// un vehicule (Warthog, ou un nom traduit quand le jeu en a un), une description pour ce qui n est
+// pas un vehicule (une tourelle). Vide quand le titre ne declare pas la famille : le client affiche
+// alors la cle de famille. Aucun libelle n est ecrit en Go : ils viennent du manifeste du titre.
 //
 // IL N EST PAS ECRIT DANS L ARTEFACT : il est rempli A LA REQUETE par le service
 // (`replay_vehicle_labels.go`), comme `WeaponLabel.Key` et `mapObjectives`. Meme raison, et elle
@@ -152,7 +150,7 @@ type VehicleLabel struct {
 	// VEHICULE : aucun occupant ne lui est attribue cote serveur (cf. `vehicleFamillesNonPilotables`),
 	// et le calque lui reserve un pictogramme dedie plutot que le marqueur neutre.
 	Kind string `json:"kind,omitempty"`
-	// Text : le libelle de la famille par langue, vide pour un nom propre du jeu (cf. l en-tete) ;
+	// Text : le libelle de la famille par langue, vide quand le titre ne la declare pas (cf. l en-tete) ;
 	// au fil, un membre par langue renseignee, a plat (`flatjson.MarshalFlat`).
 	Text Text `json:"i18n_text,omitempty"`
 }
