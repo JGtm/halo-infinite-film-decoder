@@ -334,7 +334,7 @@ type EvenementDeFil struct {
 // Le message ne porte ni le nom de la réponse ni ses points : son rang ([EvenementDeJeu.Rang]) n'a de sens
 // qu'avec le groupe de scripts du film, qui fixe l'arbre des événements du mode.
 //
-// Vingt octets (la zone et l'os tiennent dans le remplissage) : sa taille est gelée par `tailles_test.go`.
+// Vingt octets (les champs de deux octets se suivent pour ne pas ouvrir de remplissage) : sa taille est gelée par `tailles_test.go`.
 type EvenementDeJeu struct {
 	// Debut est le premier bit du message : le bit de continuation qui l'annonce.
 	Debut uint32
@@ -457,7 +457,7 @@ const DecalageDuModificateurDeDegat = 4
 // joueur de l'auteur et le premier des trois petits champs qui suivent la direction (l'échelle, 15 sur un
 // coup direct plein).
 //
-// Vingt octets (la zone et l'os tiennent dans le remplissage) : sa taille est gelée par `tailles_test.go`.
+// Vingt octets (les champs de deux octets se suivent pour ne pas ouvrir de remplissage) : sa taille est gelée par `tailles_test.go`.
 type DegatDeJoueur struct {
 	// Debut est le premier bit du message : le bit de continuation qui l'annonce.
 	Debut uint32
@@ -465,7 +465,10 @@ type DegatDeJoueur struct {
 	Tag uint32
 	// Victime et Responsable sont les index d'unité des deux références, valables quand leur drapeau est
 	// posé ; leurs générations suivent.
-	Victime, Responsable       uint16
+	Victime, Responsable uint16
+	// Os est l'index d'os (le noeud du squelette du modèle de rendu du Spartan) que touche le dégât, valable quand [DegatOs] est
+	// posé (la porte de `FUN_1407f1e4c` est à zéro, R(10) suit).
+	Os                         uint16
 	GenVictime, GenResponsable uint8
 	// Joueur est l'index de joueur de l'auteur (`FUN_1407f2058`, cinq bits) ; [RefAbsente] quand le message
 	// n'en porte pas (une chute, la carte).
@@ -475,9 +478,6 @@ type DegatDeJoueur struct {
 	// Zone est la zone du corps touchée (le R(4) de `FUN_1407f1f24`) : 1 bassin, 2 torse, 3 tête, 5 bras gauche, 9 bras droit, 7 jambe
 	// gauche, 11 jambe droite ; 0 et toute autre valeur ne nomment aucune zone.
 	Zone uint8
-	// Os est l'index d'os (le noeud du squelette du modèle de rendu du Spartan) que touche le dégât, valable quand [DegatOs] est
-	// posé (la porte de `FUN_1407f1e4c` est à zéro, R(10) suit).
-	Os uint16
 	// Drapeaux dit quelles gardes sont ouvertes (`Degat*`) ; ses quatre bits hauts portent le modificateur de rapport de dégât
 	// ([DegatDeJoueur.Modificateur]).
 	Drapeaux uint8
