@@ -63,6 +63,11 @@ type ObjectiveObjectPoint struct {
 	T int     `json:"t"`
 	X float32 `json:"x"`
 	Y float32 `json:"y"`
+	// Z est la hauteur repliquee de l'origine de l'objet a cette frame (meme repere monde que X et Y) : un crane
+	// lance ou tombe se dessine dans l'air au lieu de glisser sur le sol. OPTIONNEL : omis quand il est nul, donc
+	// sur un document d'un schema anterieur a 155, qui n'en porte pas ; un client lit « z absent » comme « hauteur
+	// inconnue » (la hauteur exactement nulle se confond alors avec elle, et il garde son dessin sur le sol).
+	Z float32 `json:"z,omitempty"`
 }
 
 // ObjectiveObjectsCoverage porte les dénominateurs du calque. Sans eux, « 16 vies » se lirait

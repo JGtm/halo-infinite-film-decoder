@@ -193,6 +193,12 @@ type FlagSpan struct {
 	// n'est dans la zone. L'escalier TIENT la derniere valeur jusqu'au point suivant, comme celui
 	// des zones. Preuve, appariement et pieges : flag_return_gauge.go.
 	ReturnProgress []GaugePoint `json:"returnProgress,omitempty"`
+	// Path est la CHUTE d'un span `dropped` : les echantillons de l'objet lui-meme (un point par frame, hauteur
+	// comprise) depuis le lacher jusqu'a son repos ou sa reprise, tels que la vie libre qui explique le lacher
+	// les repliquait (`flagFreeAtDrop`) ; le dernier est le point de repos (X, Y). Cle ABSENTE quand aucune vie
+	// libre n'explique le lacher : le drapeau gît alors a son repos des le lacher. Aucune orientation : la piste
+	// libre ne porte que la position.
+	Path []ObjectiveObjectPoint `json:"path,omitempty"`
 }
 
 // FlagCarriesCoverage porte les denominateurs du calque. Sans eux, « 12 portages » se lirait

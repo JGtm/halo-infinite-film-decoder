@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 24596 frames · intervalle 33 ms · duree 811668 ms
-schema 154 · titre halo_infinite
+schema 156 · titre halo_infinite
 version majeure du film : 37
 origine de la frame 0 sur l horloge du fil : 11847 ms
 coup d envoi lu par l horloge de manche : 33165 ms · source roundClock · depart lu false · marge depuis la frame 0 : 21318 ms
@@ -474,7 +474,7 @@ groupe "oddballevents.lua" (absent : false) · trames 49696 (lues 43640, arrêt�
   2792409163379854 : 161 tir(s) dont 145 écrit(s) · 0 message(s) · 0 touche(s) · couverture 0.90 · doublons 0.00 · infligé 0.0 · subi 0.0 · suffisant false
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 154 · 1d0ebea552eb
+schemaVersion : 156 · 0fecf9247f3d
 matchId : "60ae07c4" · e03bbe00e907
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 24596 · 7ea57188f48e
@@ -568,7 +568,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : 0238f1a2564f
+coverage : f164ad5844db
 coverage.shots : a70138a4d4dc
 coverage.shots.available : 1635 · 735e4a8aa769
 coverage.shots.attached : 1635 · 735e4a8aa769
@@ -1431,10 +1431,10 @@ coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
 coverage.fallbacks : n=7 · 5c5615c60b52
-coverage.decoder : 551f91e37f1e
+coverage.decoder : 0d6bd8e0fd4a
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
-coverage.decoder.grammarRev : "grammar-2026-12-10" · 60d3ffdffe98
+coverage.decoder.grammarRev : "grammar-2026-12-12" · 9162c41f7b75
 coverage.decoder.killsourceRev : "killsource-2026-12-09" · 23a2fc9cc892
 coverage.decoder.objectivesRev : "objectives-2026-11-29" · bee954eabf3b
 coverage.decoder.build : "" · 12ae32cb1ec0
@@ -1481,5 +1481,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · 36d37f0f6f79
+layers : n=63 · b92cf22398cd
 

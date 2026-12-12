@@ -202,11 +202,14 @@ type flagRoundSlot struct{ round, slot int }
 
 // flagCarryRaw est un portage borne, avant mise en spans.
 type flagCarryRaw struct {
-	xuid     string
-	t0, t1   int64 // horloge du MATCH, ms
-	steal    bool
-	x0, y0   float32
-	x1, y1   float32
+	xuid   string
+	t0, t1 int64 // horloge du MATCH, ms
+	steal  bool
+	x0, y0 float32
+	x1, y1 float32
+	// fall est la vie libre qui explique le lacher (`reposeLeLacher`) : les echantillons de l'objet, du lacher a son
+	// repos ou sa reprise. Vide quand aucune vie libre ne l'explique.
+	fall     []flagFreeSample
 	captured bool
 	// closed dit qu un FAIT a ferme le portage. Faux : rien ne l a ferme, il court jusqu a la
 	// fin du rejeu et aucune transition de fin n est emise.

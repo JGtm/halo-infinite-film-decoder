@@ -80,10 +80,11 @@ type flagFreeLife struct {
 	Pts []flagFreeSample
 }
 
-// flagFreeSample est une position datee d'un objet libre.
+// flagFreeSample est une position datee d'un objet libre. Z est la hauteur repliquee de l'origine de
+// l'objet : elle dessine la chute d'un drapeau lache et l'arc d'un crane lance.
 type flagFreeSample struct {
-	TUS  uint64
-	X, Y float32
+	TUS     uint64
+	X, Y, Z float32
 }
 
 // First rend la position de CREATION de la vie.
@@ -155,7 +156,7 @@ func flagFreeLives(scan WorldObjectScan, flags map[uint32]Label) []flagFreeLife 
 func flagFreeLifeOf(id uint32, k types.LifeKey, c types.EquipmentCreation,
 	tracks []types.ProjectileTrack, lifeEnd uint64) flagFreeLife {
 	l := flagFreeLife{ID: id, Key: k, T0US: c.TimestampUS, T1US: c.TimestampUS,
-		Pts: []flagFreeSample{{TUS: c.TimestampUS, X: c.X, Y: c.Y}}}
+		Pts: []flagFreeSample{{TUS: c.TimestampUS, X: c.X, Y: c.Y, Z: c.Z}}}
 	tr, moved := gwPickupLifeTrack(tracks, c.TimestampUS, lifeEnd)
 	if !moved {
 		return l
@@ -164,7 +165,7 @@ func flagFreeLifeOf(id uint32, k types.LifeKey, c types.EquipmentCreation,
 		if p.TimestampUS <= l.Pts[len(l.Pts)-1].TUS {
 			continue // le premier point replique coincide avec la creation : un seul point
 		}
-		l.Pts = append(l.Pts, flagFreeSample{TUS: p.TimestampUS, X: p.X, Y: p.Y})
+		l.Pts = append(l.Pts, flagFreeSample{TUS: p.TimestampUS, X: p.X, Y: p.Y, Z: p.Z})
 	}
 	l.T1US = l.Pts[len(l.Pts)-1].TUS
 	return l
@@ -218,8 +219,10 @@ func flagFreeSampleLess(a, b flagFreeSample) bool {
 		return a.TUS < b.TUS
 	case a.X != b.X:
 		return a.X < b.X
+	case a.Y != b.Y:
+		return a.Y < b.Y
 	}
-	return a.Y < b.Y
+	return a.Z < b.Z
 }
 
 // flagFreeDropWindowMS — l'ecart maximal, en millisecondes, entre la fin d'un portage et la

@@ -64,6 +64,9 @@ type Damage struct {
 	// Category est le modificateur de rapport de dégât du message sous son nom moteur (`Headshot`, `HeadshotMultiplier`, `WeakSpot`...),
 	// l'enum que le dead-state de la victime porte aussi pour un kill ; absent quand il vaut `None`, est hors de l'enum ou n'a pas été lu.
 	Category string `json:"category,omitempty"`
+	// Zone est la zone du corps que le message atteint et Bone le nom de l'os, comme [Hit.Zone] et [Hit.Bone] ; absents de la même façon.
+	Zone string `json:"zone,omitempty"`
+	Bone string `json:"bone,omitempty"`
 }
 
 // messageEtPoints est un message de dégât avec ce qu'il retire.
@@ -192,7 +195,8 @@ func ligneDeDegat(m messageEtPoints, attaquant, victime string, r resolveurDeTou
 	}
 	l := Damage{T: t, Attacker: attaquant, Victim: victime, Effect: formaterLEffet(m.d.Tag),
 		Shield: dixiemes(m.p.Bouclier), Body: dixiemes(m.p.Corps), Measured: m.p.Mesure,
-		Slot: uint32(m.d.Victime) + decalageDesSlotsDUnite, Category: nomDeLaCategorieDuDegat(m.d)}
+		Slot: uint32(m.d.Victime) + decalageDesSlotsDUnite, Category: nomDeLaCategorieDuDegat(m.d),
+		Zone: nomDeLaZoneDuDegat(m.d), Bone: nomDeLOsDuDegat(m.d)}
 	var issue issueDuResponsable
 	l.By, issue = r.responsableDuDegat(m.d, t)
 	if m.d.Joueur >= 0 {

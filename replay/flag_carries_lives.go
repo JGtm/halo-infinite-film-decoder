@@ -80,6 +80,8 @@ type flagTransition struct {
 	state string
 	xuid  *string
 	x, y  float32
+	// path est la chute d'un lacher, en frames (`FlagSpan.Path`).
+	path []ObjectiveObjectPoint
 }
 
 // assembleFlagLives rend la vie de chaque drapeau : des spans contigus, tries, sans recouvrement.
@@ -241,8 +243,10 @@ func applyFlagLifeEvent(ev flagLifeEvent, raws []flagCarryRaw, scan FlagCarrySca
 			frame: st.ctx.frameOfMatchMS(r.t0), state: state, xuid: &xuid, x: r.x0, y: r.y0,
 		})
 	case flagLifeClose:
-		next := flagTransition{frame: st.ctx.frameOfMatchMS(r.t1) + 1, state: FlagStateDropped, x: r.x1, y: r.y1}
+		next := flagTransition{frame: st.ctx.frameOfMatchMS(r.t1) + 1, state: FlagStateDropped, x: r.x1, y: r.y1,
+			path: flagFallPath(r.fall, st.ctx)}
 		if r.endsHome() {
+			next.path = nil
 			if f >= len(scan.Spawns) {
 				// Socle inconnu : on n invente pas sa position. La transition SANS ETAT
 				// borne le portage sans rien affirmer de la suite.
@@ -393,7 +397,26 @@ func spansOfTransitions(ts []flagTransition, frames int) []FlagSpan {
 			out[n-1].T1 = t1
 			continue
 		}
-		out = append(out, FlagSpan{State: t.state, T0: t0, T1: t1, XUID: t.xuid, X: t.x, Y: t.y})
+		out = append(out, FlagSpan{State: t.state, T0: t0, T1: t1, XUID: t.xuid, X: t.x, Y: t.y, Path: t.path})
+	}
+	return out
+}
+
+// flagFallPath met en frames les echantillons de la vie libre d'un lacher : UN POINT PAR FRAME (le plus recent de
+// la frame vaut, comme `objectiveObjectLifeOf`), un point hors de l'axe ne se dessine pas. Nil sans echantillon.
+func flagFallPath(fall []flagFreeSample, ctx flagCarryCtx) []ObjectiveObjectPoint {
+	var out []ObjectiveObjectPoint
+	for _, p := range fall {
+		t := ctx.frameOfMatchMS(ctx.matchMSOfUS(p.TUS))
+		if t < 0 || t >= ctx.frames {
+			continue
+		}
+		pt := ObjectiveObjectPoint{T: t, X: p.X, Y: p.Y, Z: p.Z}
+		if n := len(out); n > 0 && out[n-1].T >= t {
+			out[n-1] = pt
+			continue
+		}
+		out = append(out, pt)
 	}
 	return out
 }

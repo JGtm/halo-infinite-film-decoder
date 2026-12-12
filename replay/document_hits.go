@@ -71,26 +71,6 @@ const fenetreDeLArmeUS = 2_000_000
 // decalageDesSlotsDUnite est l'écart entre l'index d'unité d'un message de dégât et le slot de sa piste.
 const decalageDesSlotsDUnite = 512
 
-// Hit est UNE touche estimée : quand, qui tire, qui est touché, par quel effet et avec quelle arme.
-type Hit struct {
-	// T est l'index de frame, sur le même axe que Point.T.
-	T int `json:"t"`
-	// Shooter et Victim sont les joueurs, en décimal — même forme que Track.XUID.
-	Shooter string `json:"shooter"`
-	Victim  string `json:"victim"`
-	// VictimSlot est le slot de la piste de la victime quand c'est un bot (Victim est alors vide) : une touche sur un bot est publiee.
-	VictimSlot uint32 `json:"victimSlot,omitempty"`
-	// Effect est l'identifiant de l'effet de dégât (le tag `jpt!`), en hexadécimal sur huit chiffres.
-	Effect string `json:"effect"`
-	// Weapon est l identifiant global de l arme de la touche, même forme que Shot.Weapon (clé de metadata.weapon_labels.weapon_id) :
-	// celle que le nom de l effet désigne, à défaut celle de son propriétaire, à défaut celle du dernier tir de l auteur dans les deux
-	// secondes qui précèdent (document_hits_arme.go). Absent quand aucune des trois n existe. `coverage.hits` compte les touches par source.
-	Weapon string `json:"w,omitempty"`
-	// Category est le modificateur de rapport de dégât du message de la touche sous son nom moteur, comme [Damage.Category] ; absent
-	// quand il vaut `None`, est hors de l'enum ou n'a pas été lu.
-	Category string `json:"category,omitempty"`
-}
-
 // ShotStat est le bilan de tirs d'un joueur sur tout le film, et le verdict de suffisance de ses données.
 type ShotStat struct {
 	XUID string `json:"xuid"`
@@ -383,7 +363,7 @@ func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, trac
 	msgs := messagesParInstant(in)
 	compterLesTouches(msgs, r, in, armes, bilan, armesBilan)
 	vues := map[cleDeTouche]bool{}
-	categories := categoriesDesTouches(msgs)
+	marques := marquesDesTouches(msgs)
 	var hits []Hit
 	for _, m := range msgs {
 		d := m.d
@@ -410,7 +390,7 @@ func buildHits(in HitInput, fire []grammar.FireEvent, roster []RosterEntry, trac
 		vues[cle] = true
 		cov.Hits++
 		if h, ok := poserUneTouche(d, tireur, res, r, armes, &cov); ok {
-			h.Category = categories[cle]
+			h.Category, h.Zone, h.Bone = marques[cle].categorie, marques[cle].zone, marques[cle].os
 			hits = append(hits, h)
 		}
 	}

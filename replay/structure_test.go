@@ -1607,8 +1607,14 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	//   de `shotStats[]` changent (touches de ces armes, verdict `sufficient`) ; aucune forme ne change. Détail : `document_chronicle.go`.
 	// - 154 (2026-12-10, v1.11.1 : une grenade tirée d'un distributeur se lie à sa détonation sur un film de matchmaking) : seuls `grenadeItems[].deto` et `t1`
 	//   des grenades tirées changent ; aucune forme ne change. Détail : `document_chronicle.go`.
-	if SchemaVersion != 154 {
-		t.Fatalf("SchemaVersion = %d, attendu 154 : incrémenter exige une raison écrite ci-dessus "+
+	// - 155 (2026-12-12, v1.12.0 : la chute du drapeau lâché, la hauteur du crâne libre, un portage du crâne borné par la prise et le lâcher de l'arme-balle) :
+	//   `flagCarries[].spans[].path` (optionnel, omis quand vide) et `objectiveObjects[].pts[].z` sont neufs ; `skullCarries[].t0` et `t1` changent de valeur.
+	//   Détail : `document_chronicle.go`.
+	// - 156 (2026-12-12, v1.12.0 : la zone du corps et l'os de chaque touche, les touches par zone de chaque arme, le multiplicateur de tête mesuré) :
+	//   `damage[].zone`, `damage[].bone`, `hits[].zone`, `hits[].bone`, `shotStats[].weapons[].zones` et `zoneUnknown` sont neufs (optionnels) ; les points
+	//   d'un message `HeadshotMultiplier` sur un effet à montant fixe changent de valeur. Détail : `document_chronicle.go`.
+	if SchemaVersion != 156 {
+		t.Fatalf("SchemaVersion = %d, attendu 156 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)
 	}
 }

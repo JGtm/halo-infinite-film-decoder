@@ -142,7 +142,7 @@ func TestLeBilanDeTirsDitSiLesDonneesSuffisent(t *testing.T) {
 	}
 	_, _, stats, _, cov := buildHits(HitInput{Read: true, Messages: degats, Stats: grammar.StatsDegats{Trames: 1000, Terminees: 1000}}, fire, roster, pistes, axe)
 	arme := func(tirs int, touches float64) []WeaponStat {
-		return []WeaponStat{{Weapon: "0x48C19D2D42C9679F", Shots: tirs, Hits: touches}}
+		return []WeaponStat{{Weapon: "0x48C19D2D42C9679F", Shots: tirs, Hits: touches, ZoneUnknown: touches}} // aucun message ne porte de zone : toutes les touches sont sans zone
 	}
 	want := []ShotStat{
 		{XUID: xuidA, Shots: 9, ShotEvents: 4, Messages: 1, Hits: 1, Coverage: 4.0 / 9.0, Duplicates: 1, Weapons: arme(9, 1), ecritsOrdinaires: 4, tirsOrdinaires: 9},

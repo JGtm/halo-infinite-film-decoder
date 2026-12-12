@@ -154,7 +154,7 @@ func (c creationsDuFilm) ajouterLesTouchesDuCremateur(armes armesDuBilan) {
 			continue
 		}
 		a := armes.arme(cle, weaponcanon.IDCatalogue(tags[0]))
-		a.hits += coeff * float64(j.cremateurSecondaires)
+		a.compterTouche(coeff*float64(j.cremateurSecondaires), "")
 		a.hitsApprox += coeff * float64(j.cremateurSecondaires)
 		c.replis.Declenche(fallback.NomTouchesDuCremateurParSesSecondaires)
 	}

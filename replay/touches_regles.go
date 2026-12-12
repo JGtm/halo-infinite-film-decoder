@@ -162,7 +162,7 @@ func (c *compteurDeTouches) unMessage(d grammar.DegatLu) {
 	id := c.armeDeLaTouche(d, tireur, marteau)
 	c.bilan.fiche(cle, bot, c.r, int(d.Joueur))
 	a := c.bilanA.arme(cle, id)
-	a.hits += valeur
+	a.compterTouche(valeur, nomDeLaZoneDuDegat(d))
 	if approx {
 		a.hitsApprox += valeur
 		c.in.replis.Declenche(fallback.NomToucheParCoefficientAjuste)
