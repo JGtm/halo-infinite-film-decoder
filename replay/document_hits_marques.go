@@ -23,7 +23,7 @@ type Hit struct {
 	// quand il vaut `None`, est hors de l'enum ou n'a pas été lu.
 	Category string `json:"category,omitempty"`
 	// Zone est la zone du corps que la touche atteint (`head`, `chest`, `pelvis`, `leftArm`, `rightArm`, `leftLeg`, `rightLeg`), lue sur le
-	// premier message non nul de son groupe comme Category ; Bone est le nom de l'os du même message. Absents quand le film écrit la zone 0
+	// message qui donne Category quand sa zone est nommée, sinon sur le premier message du groupe dont la zone l'est ; Bone est le nom de l'os du même message. Absents quand le film écrit la zone 0
 	// ou une autre valeur, et pour Bone quand le message n'a pas d'os ou que son index n'est pas dans la table (bonename).
 	Zone string `json:"zone,omitempty"`
 	Bone string `json:"bone,omitempty"`
@@ -33,9 +33,10 @@ type Hit struct {
 type marqueDeTouche struct{ categorie, zone, os string }
 
 // marquesDesTouches rend les marques de chaque touche : plusieurs messages de degat du meme auteur sur la meme victime au meme
-// instant forment UNE touche ([cleDeTouche]). Sa categorie est la PREMIERE non nulle du groupe, dans l'ordre du film ; sa zone est
-// celle du premier message du groupe dont la zone est nommee, et son os celui de CE message. Elles ne dependent donc pas de l'ordre
-// des messages quand l'un d'eux n'en porte pas ; chaque ligne `damage[]` garde les siennes. Un groupe sans marque n'a pas d'entree.
+// instant forment UNE touche ([cleDeTouche]). Sa categorie est la PREMIERE non nulle du groupe, dans l'ordre du film. Sa zone et son os
+// sont ceux du message qui donne la categorie quand sa zone est nommee (la categorie et la zone se lisent alors sur le meme message) ;
+// sinon ceux du premier message du groupe dont la zone est nommee. Elles ne dependent donc pas de l'ordre des messages quand l'un d'eux
+// n'en porte pas ; chaque ligne `damage[]` garde les siennes. Un groupe sans marque n'a pas d'entree.
 func marquesDesTouches(msgs []messageEtPoints) map[cleDeTouche]marqueDeTouche {
 	out := map[cleDeTouche]marqueDeTouche{}
 	for _, m := range msgs {
@@ -45,14 +46,15 @@ func marquesDesTouches(msgs []messageEtPoints) map[cleDeTouche]marqueDeTouche {
 		}
 		cle := cleDeTouche{int(d.Joueur), d.Victime, d.TS}
 		marque := out[cle]
+		zone := nomDeLaZoneDuDegat(d)
 		if marque.categorie == "" {
-			marque.categorie = nomDeLaCategorieDuDegat(d)
-		}
-		if marque.zone == "" {
-			marque.zone = nomDeLaZoneDuDegat(d)
-			if marque.zone != "" {
-				marque.os = nomDeLOsDuDegat(d)
+			if marque.categorie = nomDeLaCategorieDuDegat(d); marque.categorie != "" && zone != "" {
+				marque.zone, marque.os = zone, nomDeLOsDuDegat(d) // la zone du message de la categorie l'emporte
+				zone = ""
 			}
+		}
+		if marque.zone == "" && zone != "" {
+			marque.zone, marque.os = zone, nomDeLOsDuDegat(d)
 		}
 		if marque != (marqueDeTouche{}) {
 			out[cle] = marque

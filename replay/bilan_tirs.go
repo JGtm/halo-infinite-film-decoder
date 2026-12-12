@@ -83,7 +83,7 @@ type WeaponStat struct {
 	HitsApprox  float64 `json:"hitsApprox,omitempty"`
 	// Zones range les touches de l'arme par zone du corps (`head`, `chest`, `pelvis`, `leftArm`, `rightArm`, `leftLeg`, `rightLeg`) : chaque
 	// touche comptee dans Hits ajoute son poids a la zone de son message, selon les memes regles, poids et arrondi. ZoneUnknown est la part
-	// des touches sans zone (zone 0 ou inconnue du film, touche d'un projectile cree, cible bot). La somme de Zones et de ZoneUnknown vaut
+	// des touches sans zone (zone 0 ou inconnue du film, touche d'un projectile cree). Un bot garde la zone que le film ecrit, qu'il soit cible ou tireur. La somme de Zones et de ZoneUnknown vaut
 	// Hits, au centieme pres de chaque terme. Zones est absent quand il est vide, ZoneUnknown quand il est nul.
 	Zones       map[string]float64 `json:"zones,omitempty"`
 	ZoneUnknown float64            `json:"zoneUnknown,omitempty"`

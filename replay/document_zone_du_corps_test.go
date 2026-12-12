@@ -173,3 +173,90 @@ func TestUnMessageDeMultiplicateurDeTeteSeMesure(t *testing.T) {
 		t.Errorf("le multiplicateur de tete se calcule au lieu de se mesurer : %+v", got[1])
 	}
 }
+
+// TestLaTouchePrendLaZoneDuMessageDeSaCategorie : quand le message qui donne sa categorie a une zone nommee, la touche prend la zone et l'os de CE
+// message, meme si un message plus ancien du groupe a une autre zone ; sans zone nommee sur ce message, la touche garde la premiere zone nommee
+// du groupe.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : la premiere zone nommee seule (regle d'avant : torse au lieu de tete) ; la zone du dernier message ; l'os
+// du premier message avec la zone du message de la categorie.
+func TestLaTouchePrendLaZoneDuMessageDeSaCategorie(t *testing.T) {
+	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
+	roster := rosterDesActions()
+	pistes := []Track{pisteDeLaTouche(5, xuidB, 0, finDesActions-1)}
+	type msg struct {
+		zone      uint8
+		os        *uint16
+		categorie uint8
+	}
+	tete := uint8(killsource.CategoryHeadshot)
+	cas := []struct {
+		nom        string
+		messages   []msg
+		zone, bone string
+	}{
+		{"la zone du message de la categorie l'emporte", []msg{{2, unOs(26), 0}, {3, unOs(61), tete}}, "head", "b_helmet"},
+		{"la zone d'un message apres la categorie ne la remplace pas", []msg{{3, unOs(61), tete}, {2, unOs(26), 0}}, "head", "b_helmet"},
+		{"categorie sans zone nommee : la premiere zone nommee", []msg{{2, unOs(26), 0}, {0, nil, tete}, {3, unOs(61), 0}}, "chest", "b_torso"},
+		{"pas de categorie : la premiere zone nommee", []msg{{2, unOs(26), 0}, {3, unOs(61), 0}}, "chest", "b_torso"},
+	}
+	for _, c := range cas {
+		var messages []grammar.DegatLu
+		var points []PointsDeDegat
+		for _, m := range c.messages {
+			d := avecZone(degatDeTest(instantDeLaFrame(3), effetArme, 0, 5), m.zone, m.os)
+			d.Categorie = m.categorie
+			messages = append(messages, d)
+			points = append(points, PointsDeDegat{Bouclier: 100})
+		}
+		hits, _, _, _, _ := buildHits(HitInput{Read: true, Messages: messages, Points: points, Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}},
+			nil, roster, pistes, axe)
+		if len(hits) != 1 || hits[0].Zone != c.zone || hits[0].Bone != c.bone {
+			t.Errorf("%s : touches %+v, attendu zone %q os %q", c.nom, hits, c.zone, c.bone)
+		}
+	}
+}
+
+// TestUnBotGardeLaZoneQueLeFilmEcrit : le film ecrit des zones sur les corps de Spartan des bots ; un bot cible (sa piste n'a pas de xuid) ou un bot
+// tireur garde la zone de ses touches, publiee sur la touche et rangee dans `zones` de son bilan, jamais dans `zoneUnknown`.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : forcer `zoneUnknown` pour un bot ; ne pas poser la zone sur la touche d'un bot cible.
+func TestUnBotGardeLaZoneQueLeFilmEcrit(t *testing.T) {
+	axe := axeDeFrames{origin: origineDesActions, step: pasDesActions, frames: finDesActions}
+	entree := func(zone uint8, tireur int8, piste Track, roster []RosterEntry) ([]Hit, []ShotStat) {
+		d := avecZone(degatDeTest(instantDeLaFrame(3), effetArme, tireur, 5), zone, nil)
+		hits, _, stats, _, _ := buildHits(HitInput{Read: true, Messages: []grammar.DegatLu{d}, Points: []PointsDeDegat{{Bouclier: 100}},
+			Stats: grammar.StatsDegats{Trames: 100, Terminees: 100}}, nil, roster, []Track{piste}, axe)
+		return hits, stats
+	}
+	// Un bot cible : la piste de l'unite 5 n'a pas de xuid.
+	hits, stats := entree(3, 0, pisteDeLaTouche(5, "", 0, finDesActions-1), rosterDesActions())
+	if len(hits) != 1 || hits[0].Victim != "" || hits[0].VictimSlot == 0 || hits[0].Zone != "head" {
+		t.Errorf("bot cible : touches %+v, attendu une touche sur le bot avec la zone head", hits)
+	}
+	for _, s := range stats {
+		for _, w := range s.Weapons {
+			if w.ZoneUnknown != 0 || w.Zones["head"] != 1 {
+				t.Errorf("bot cible : bilan %+v, attendu head 1 et aucune zone inconnue", w)
+			}
+		}
+	}
+	// Un bot tireur : l'index 3 du roster est un bot.
+	roster := append(rosterDesActions(), RosterEntry{FilmIndex: 3, Bot: true, Bid: "bid(7.0)", Presence: presenceDesActions(0, finDesActions-1)})
+	hits, stats = entree(2, 3, pisteDeLaTouche(5, xuidB, 0, finDesActions-1), roster)
+	var trouve bool
+	for _, s := range stats {
+		if !s.Bot {
+			continue
+		}
+		for _, w := range s.Weapons {
+			trouve = true
+			if w.ZoneUnknown != 0 || w.Zones["chest"] != 1 {
+				t.Errorf("bot tireur : bilan %+v, attendu chest 1 et aucune zone inconnue", w)
+			}
+		}
+	}
+	if !trouve {
+		t.Errorf("bot tireur : aucune fiche de bot avec une arme ; touches %+v, bilan %+v", hits, stats)
+	}
+}
