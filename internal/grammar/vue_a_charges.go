@@ -139,10 +139,13 @@ func chargeDegatsApres(br *Lecteur) bool {
 	if dernier { // le quinzieme (bit 28) garde un R(32)
 		br.Skip(32)
 	}
-	br.Skip(1 + 3)        // R(1) bit 19 de [+0x44], R(3) de [+0x5c]
-	br.Skip(5 + 5)        // FUN_1424cd17c, FUN_1424cd150 : FUN_1406d84b4 a cinq bits
-	br.Skip(1 + 4)        // R(1) d echelle, FUN_1407f1f24 R(4)
-	consumeGate0R(br, 10) // FUN_1407f1e4c
+	br.Skip(1 + 3)                          // R(1) bit 19 de [+0x44], R(3) de [+0x5c]
+	br.Skip(5 + 5)                          // FUN_1424cd17c, FUN_1424cd150 : FUN_1406d84b4 a cinq bits
+	br.Skip(1)                              // R(1) d echelle
+	br.degatLu.Zone = uint8(br.ReadBits(4)) //nolint:gosec // FUN_1407f1f24 R(4) : la zone du corps touchee
+	if !br.ReadBit() {                      // FUN_1407f1e4c : porte a zero, l index d os suit
+		br.degatLu.Os, br.degatLu.Drapeaux = uint16(br.ReadBits(10)), br.degatLu.Drapeaux|lecture.DegatOs //nolint:gosec // R(10)
+	}
 	f58 := br.ReadBits(4) // [+0x58]
 	consumeGateR(br, 32)  // R(1) puis FUN_141015740 R(32)
 	if f58 == degatsF58AvecOctet {

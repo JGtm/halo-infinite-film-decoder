@@ -29,8 +29,12 @@ type DegatLu struct {
 	Echelle uint8
 	// Categorie est le modificateur de rapport de degat du message, dans l enum a dix valeurs du dead-state (`killsource.Category`) : de 1
 	// (`Headshot`) a 9, ou 0 quand il vaut `None`, est hors de l enum ou n a pas ete lu.
-	Categorie                    uint8
-	ATag, AVictime, AResponsable bool
+	Categorie uint8
+	// Zone est la zone du corps touchee (1 bassin, 2 torse, 3 tete, 5 bras gauche, 9 bras droit, 7 jambe gauche, 11 jambe droite ; 0 ou
+	// une autre valeur : aucune zone). Os est l index d os du modele du Spartan, valable quand AOs.
+	Zone                              uint8
+	Os                                uint16
+	ATag, AOs, AVictime, AResponsable bool
 }
 
 // StatsDegats dit ce que le canal a vu : les trames delta, celles dont la vue A est lue jusqu a son terminateur et celles qu un message non lu
@@ -83,7 +87,7 @@ func (c *canalDesDegats) Tete(p *lecture.Paquet) {
 	}
 	for _, d := range p.VueA.Degats {
 		c.lus = append(c.lus, DegatLu{TS: p.TS, Tag: d.Tag, Victime: d.Victime, GenVictime: d.GenVictime, Responsable: d.Responsable,
-			Joueur: d.Joueur, Echelle: d.Echelle, Categorie: modificateurDuDegat(d), ATag: d.Drapeaux&lecture.DegatTag != 0,
+			Joueur: d.Joueur, Echelle: d.Echelle, Categorie: modificateurDuDegat(d), Zone: d.Zone, Os: d.Os, AOs: d.Drapeaux&lecture.DegatOs != 0, ATag: d.Drapeaux&lecture.DegatTag != 0,
 			AVictime: d.Drapeaux&lecture.DegatVictime != 0, AResponsable: d.Drapeaux&lecture.DegatResponsable != 0})
 		c.stats.Messages++
 	}

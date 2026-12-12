@@ -334,7 +334,7 @@ type EvenementDeFil struct {
 // Le message ne porte ni le nom de la réponse ni ses points : son rang ([EvenementDeJeu.Rang]) n'a de sens
 // qu'avec le groupe de scripts du film, qui fixe l'arbre des événements du mode.
 //
-// Vingt octets : sa taille est gelée par `tailles_test.go`.
+// Vingt octets (la zone et l'os tiennent dans le remplissage) : sa taille est gelée par `tailles_test.go`.
 type EvenementDeJeu struct {
 	// Debut est le premier bit du message : le bit de continuation qui l'annonce.
 	Debut uint32
@@ -443,6 +443,8 @@ const (
 	DegatResponsable
 	// DegatTag : l'effet de dégât est nommé.
 	DegatTag
+	// DegatOs : la porte de l'index d'os est ouverte ([DegatDeJoueur.Os] est lu).
+	DegatOs
 )
 
 // DecalageDuModificateurDeDegat : le modificateur de rapport de dégât occupe les quatre bits hauts de [DegatDeJoueur.Drapeaux],
@@ -455,7 +457,7 @@ const DecalageDuModificateurDeDegat = 4
 // joueur de l'auteur et le premier des trois petits champs qui suivent la direction (l'échelle, 15 sur un
 // coup direct plein).
 //
-// Vingt octets : sa taille est gelée par `tailles_test.go`.
+// Vingt octets (la zone et l'os tiennent dans le remplissage) : sa taille est gelée par `tailles_test.go`.
 type DegatDeJoueur struct {
 	// Debut est le premier bit du message : le bit de continuation qui l'annonce.
 	Debut uint32
@@ -470,6 +472,12 @@ type DegatDeJoueur struct {
 	Joueur int8
 	// Echelle est le premier des trois petits champs de cinq, cinq et six bits qui suivent la direction.
 	Echelle uint8
+	// Zone est la zone du corps touchée (le R(4) de `FUN_1407f1f24`) : 1 bassin, 2 torse, 3 tête, 5 bras gauche, 9 bras droit, 7 jambe
+	// gauche, 11 jambe droite ; 0 et toute autre valeur ne nomment aucune zone.
+	Zone uint8
+	// Os est l'index d'os (le noeud du squelette du modèle de rendu du Spartan) que touche le dégât, valable quand [DegatOs] est
+	// posé (la porte de `FUN_1407f1e4c` est à zéro, R(10) suit).
+	Os uint16
 	// Drapeaux dit quelles gardes sont ouvertes (`Degat*`) ; ses quatre bits hauts portent le modificateur de rapport de dégât
 	// ([DegatDeJoueur.Modificateur]).
 	Drapeaux uint8

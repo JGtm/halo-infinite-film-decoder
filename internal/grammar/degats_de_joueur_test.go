@@ -18,6 +18,12 @@ func (w *bitWriter) ecrireDegatDeJoueur(tag *uint64, joueur *uint64, echelle uin
 // ecrireDegatAvecModificateur est [ecrireDegatDeJoueur] avec le modificateur de rapport de degat (les quatre bits de
 // `FUN_1406d310c(10)`) a la valeur `modificateur`.
 func (w *bitWriter) ecrireDegatAvecModificateur(tag *uint64, joueur *uint64, echelle, modificateur uint64) {
+	w.ecrireDegatComplet(tag, joueur, echelle, modificateur, 0, nil)
+}
+
+// ecrireDegatComplet est [ecrireDegatAvecModificateur] avec la zone du corps (le R(4) de `FUN_1407f1f24`) et l'index d'os
+// (la porte a zero de `FUN_1407f1e4c` puis R(10), ou la porte a un quand `os` est nil).
+func (w *bitWriter) ecrireDegatComplet(tag *uint64, joueur *uint64, echelle, modificateur, zone uint64, os *uint64) {
 	w.ecrireEnTeteDeMessage(GenreDegatsApres)
 	if tag == nil {
 		w.bit(0)
@@ -39,8 +45,14 @@ func (w *bitWriter) ecrireDegatAvecModificateur(tag *uint64, joueur *uint64, ech
 	w.bits(0, 15)  // les quinze drapeaux
 	w.bits(0, 1+3) // R(1), R(3)
 	w.bits(0, 5+5)
-	w.bits(0, 1+4)
-	w.bit(1)                // consumeGate0R(10) : porte à un, rien
+	w.bit(0)
+	w.bits(zone, 4)
+	if os == nil {
+		w.bit(1) // consumeGate0R(10) : porte à un, rien
+	} else {
+		w.bit(0)
+		w.bits(*os, 10)
+	}
 	w.bits(0, 4)            // [+0x58]
 	w.bit(0)                // consumeGateR(32)
 	w.bits(modificateur, 4) // bitLen(10)
@@ -148,5 +160,42 @@ func TestLeCanalDesDegatsLesRendAvecLHorodatageDeLaTrame(t *testing.T) {
 	}
 	if k.stats != (StatsDegats{Trames: 2, Terminees: 1, Arretees: 1, Messages: 2}) {
 		t.Errorf("comptes %+v, attendu 2 trames (une terminee, une arretee) et 2 messages", k.stats)
+	}
+}
+
+// TestLaZoneEtLOsDuDegatSeGardent : le R(4) de `FUN_1407f1f24` est la zone du corps touchee et le R(10) de la porte de
+// `FUN_1407f1e4c` l'index d'os du modele ; la porte a un ne porte pas d'os. Dans tous les cas les bits consommes sont les
+// memes : le terminateur qui suit se lit, et le canal rend zone et os.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : ne pas garder la zone ; lire l'os avec la polarite inverse de la porte ; lire la
+// zone ou l'os sur une autre largeur (le terminateur se decalerait).
+func TestLaZoneEtLOsDuDegatSeGardent(t *testing.T) {
+	for _, c := range []struct {
+		zone    uint64
+		os      *uint64
+		attendu lecture.DegatDeJoueur
+	}{
+		{0, nil, lecture.DegatDeJoueur{}},
+		{3, valeur(61), lecture.DegatDeJoueur{Zone: 3, Os: 61, Drapeaux: lecture.DegatOs}},
+		{15, valeur(1023), lecture.DegatDeJoueur{Zone: 15, Os: 1023, Drapeaux: lecture.DegatOs}},
+		{11, nil, lecture.DegatDeJoueur{Zone: 11}},
+		{0, valeur(0), lecture.DegatDeJoueur{Os: 0, Drapeaux: lecture.DegatOs}},
+	} {
+		var w bitWriter
+		w.bit(1)
+		w.ecrireDegatComplet(valeur(7), valeur(3), 15, 4, c.zone, c.os)
+		w.bit(0) // terminateur
+		w.bits(0, 16)
+		a := lireSous(w.buf, grammaireRecente())
+		if !a.Porte || len(a.Degats) != 1 {
+			t.Fatalf("zone %d : vue A %+v", c.zone, a)
+		}
+		d := a.Degats[0]
+		if d.Zone != c.attendu.Zone || d.Os != c.attendu.Os || d.Drapeaux&lecture.DegatOs != c.attendu.Drapeaux {
+			t.Errorf("zone %d os %v : garde zone %d os %d drapeaux %#x", c.zone, c.os, d.Zone, d.Os, d.Drapeaux)
+		}
+		if modificateurDuDegat(d) != 4 || d.Tag != 7 || d.Joueur != 3 || d.Echelle != 15 {
+			t.Errorf("zone %d : les autres champs ont bouge : %+v", c.zone, d)
+		}
 	}
 }
