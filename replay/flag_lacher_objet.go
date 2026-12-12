@@ -56,6 +56,8 @@ func (r flagCarryRaw) finSansRetour() bool { return r.closed && !r.endsHome() }
 
 // reposeLeLacher pose le lacher au dernier point de la vie libre ; rend 1 quand la position change.
 func reposeLeLacher(r *flagCarryRaw, l flagFreeLife) int {
+	// La chute se garde meme quand le point de repos ne change pas : elle dit comment l'objet y est arrive.
+	r.fall = l.Pts
 	x, y := l.Last()
 	if x == r.x1 && y == r.y1 {
 		return 0
