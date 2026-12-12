@@ -1610,8 +1610,11 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	// - 155 (2026-12-12, v1.12.0 : la chute du drapeau lâché, la hauteur du crâne libre, un portage du crâne borné par la prise et le lâcher de l'arme-balle) :
 	//   `flagCarries[].spans[].path` (optionnel, omis quand vide) et `objectiveObjects[].pts[].z` sont neufs ; `skullCarries[].t0` et `t1` changent de valeur.
 	//   Détail : `document_chronicle.go`.
-	if SchemaVersion != 155 {
-		t.Fatalf("SchemaVersion = %d, attendu 155 : incrémenter exige une raison écrite ci-dessus "+
+	// - 156 (2026-12-12, v1.12.0 : la zone du corps et l'os de chaque touche, les touches par zone de chaque arme, le multiplicateur de tête mesuré) :
+	//   `damage[].zone`, `damage[].bone`, `hits[].zone`, `hits[].bone`, `shotStats[].weapons[].zones` et `zoneUnknown` sont neufs (optionnels) ; les points
+	//   d'un message `HeadshotMultiplier` sur un effet à montant fixe changent de valeur. Détail : `document_chronicle.go`.
+	if SchemaVersion != 156 {
+		t.Fatalf("SchemaVersion = %d, attendu 156 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)
 	}
 }

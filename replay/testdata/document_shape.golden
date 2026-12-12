@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
-schema 155
-empreinte-stockee bbb92af4cd3de389
-empreinte-servie bbb92af4cd3de389
-empreinte-cuite e47bc6284ad78613
+schema 156
+empreinte-stockee 970424801bc86629
+empreinte-servie 970424801bc86629
+empreinte-cuite e49581da094ddfd4
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -466,6 +466,7 @@ Coverage
 Damage
   Attacker json:"attacker,omitempty" string
   Body json:"body" float64
+  Bone json:"bone,omitempty" string
   By json:"by,omitempty" uint32
   Category json:"category,omitempty" string
   Effect json:"effect" string
@@ -475,6 +476,7 @@ Damage
   T json:"t" int
   Victim json:"victim,omitempty" string
   Weapon json:"w,omitempty" string
+  Zone json:"zone,omitempty" string
 DeadState
   EnumA json:"" int32
   EnumB json:"" int32
@@ -935,6 +937,7 @@ GroundWeaponItemsCoverage
   Published json:"published" int
   TakesTotal json:"takesTotal" int
 Hit
+  Bone json:"bone,omitempty" string
   Category json:"category,omitempty" string
   Effect json:"effect" string
   Shooter json:"shooter" string
@@ -942,6 +945,7 @@ Hit
   Victim json:"victim" string
   VictimSlot json:"victimSlot,omitempty" uint32
   Weapon json:"w,omitempty" string
+  Zone json:"zone,omitempty" string
 HitCoverage
   AfterEnd json:"afterEnd" int
   BeforeOrigin json:"beforeOrigin" int
@@ -2135,6 +2139,8 @@ WeaponStat
   Shots json:"shots" int
   ShotsApprox json:"shotsApprox,omitempty" int
   Weapon json:"w,omitempty" string
+  ZoneUnknown json:"zoneUnknown,omitempty" float64
+  Zones json:"zones,omitempty" map[string]float64
 WeaponTiersInfo
   RandomStarts json:"randomStarts" bool
 ZoneGaugeRamp

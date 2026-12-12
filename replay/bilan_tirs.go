@@ -81,6 +81,12 @@ type WeaponStat struct {
 	// bot, objet ou vehicule, ou d'un projectile cree compte par un coefficient. Zero : le compte de l'arme n'en depend pas.
 	ShotsApprox int     `json:"shotsApprox,omitempty"`
 	HitsApprox  float64 `json:"hitsApprox,omitempty"`
+	// Zones range les touches de l'arme par zone du corps (`head`, `chest`, `pelvis`, `leftArm`, `rightArm`, `leftLeg`, `rightLeg`) : chaque
+	// touche comptee dans Hits ajoute son poids a la zone de son message, selon les memes regles, poids et arrondi. ZoneUnknown est la part
+	// des touches sans zone (zone 0 ou inconnue du film, touche d'un projectile cree, cible bot). La somme de Zones et de ZoneUnknown vaut
+	// Hits, au centieme pres de chaque terme. Zones est absent quand il est vide, ZoneUnknown quand il est nul.
+	Zones       map[string]float64 `json:"zones,omitempty"`
+	ZoneUnknown float64            `json:"zoneUnknown,omitempty"`
 }
 
 // armeDuBilan est le bilan en cours d'une arme (par tag) d'un joueur.
@@ -88,6 +94,9 @@ type armeDuBilan struct {
 	id                 uint64
 	shots, shotsApprox int
 	hits, hitsApprox   float64
+	// zones et sansZone partagent `hits` par zone du corps : leur somme vaut `hits`.
+	zones    map[string]float64
+	sansZone float64
 	// ecrits est le nombre de tirs ecrits de l'arme, instants leurs instants (microsecondes du film).
 	ecrits   int
 	instants []uint64
@@ -122,6 +131,19 @@ func (a *armeDuBilan) multiplier(k int) {
 	for i := range a.dates {
 		a.dates[i].n *= k
 	}
+}
+
+// compterTouche ajoute `valeur` aux touches de l'arme, dans la zone du corps `zone` (vide : sans zone).
+func (a *armeDuBilan) compterTouche(valeur float64, zone string) {
+	a.hits += valeur
+	if zone == "" {
+		a.sansZone += valeur
+		return
+	}
+	if a.zones == nil {
+		a.zones = map[string]float64{}
+	}
+	a.zones[zone] += valeur
 }
 
 // tirsJusqua rend les tirs du joueur comptes jusqu'a l'instant `us` compris, sans les armes que `sauf` ecarte.
@@ -411,7 +433,14 @@ func fichesDesArmes(m armesDuJoueur, bot bool, replis *fallback.Compteur) []Weap
 		if a.shots == 0 && a.hits == 0 {
 			continue
 		}
-		w := WeaponStat{Shots: a.shots, Hits: arrondiAuCentieme(a.hits), ShotsApprox: a.shotsApprox, HitsApprox: arrondiAuCentieme(a.hitsApprox)}
+		w := WeaponStat{Shots: a.shots, Hits: arrondiAuCentieme(a.hits), ShotsApprox: a.shotsApprox, HitsApprox: arrondiAuCentieme(a.hitsApprox),
+			ZoneUnknown: arrondiAuCentieme(a.sansZone)}
+		for zone, v := range a.zones {
+			if w.Zones == nil {
+				w.Zones = map[string]float64{}
+			}
+			w.Zones[zone] = arrondiAuCentieme(v)
+		}
 		if a.id != 0 {
 			w.Weapon = formatWeaponID(a.id)
 		}

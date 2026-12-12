@@ -14,7 +14,8 @@ package replay
 //  1. chaque coup est classé. CALCULE : un effet à montant fixe, d'échelle pleine ; il retire ce que dit la table,
 //     depuis ce qui reste après les coups calculés qui le précèdent dans le film. NUL : un effet que la table connaît
 //     sans lui donner de points ; il ne retire rien. MESURE : tout autre coup (zone, plage de montants, échelle
-//     réduite, effet inconnu) ; la table ne dit pas son montant ;
+//     réduite, effet inconnu, multiplicateur de tête : le message de catégorie `HeadshotMultiplier`) ; la table ne dit pas son montant
+//     (le multiplicateur de tête change ce que l'effet retire, le montant du corps de la table serait faux) ;
 //  2. la perte observée que les coups calculés n'expliquent pas est partagée à parts égales entre les coups mesurés,
 //     sans qu'un coup retire plus que ce qui reste à l'unité.
 //
@@ -25,6 +26,7 @@ import (
 	"math"
 
 	"github.com/JGtm/halo-infinite-film-decoder/damageeffects"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/killsource"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 )
 
@@ -112,7 +114,7 @@ func (u *uniteEnPoints) classer(d grammar.DegatLu) (genreDeCoup, [2]float64) {
 		return coupMesure, [2]float64{}
 	case !e.APoints:
 		return coupNul, [2]float64{}
-	case !e.MontantFixe() || d.Echelle != echelleDUnCoupPlein:
+	case !e.MontantFixe() || d.Echelle != echelleDUnCoupPlein || killsource.Category(d.Categorie) == killsource.CategoryHeadshotMultiplier:
 		return coupMesure, [2]float64{}
 	}
 	surBouclier, surCorps := e.Repartir(e.Bas, u.bouclier, u.corps)
