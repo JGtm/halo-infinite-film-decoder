@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 10500 frames · intervalle 33 ms · duree 346500 ms
-schema 154 · titre halo_infinite
+schema 156 · titre halo_infinite
 version majeure du film : 40
 origine de la frame 0 sur l horloge du fil : 12904 ms
 coup d envoi lu par l horloge de manche : 35220 ms · source roundClock · depart lu true · marge depuis la frame 0 : 22316 ms
@@ -461,7 +461,7 @@ première : t=1044 2547408409520575 -> 2713751699127665 0000b238 w=0x48C19D2D42C
 dégât, première : t=1044 2547408409520575 -> 2713751699127665 0000b238 bouclier 11.8 corps 0.0 · dernière : t=10267 2590497315793132 -> 2547408409520575 bb1a095b bouclier 23.1 corps 0.0
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 154 · 1d0ebea552eb
+schemaVersion : 156 · 0fecf9247f3d
 matchId : "bcb6d393" · 40f9d6c8d70e
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 10500 · 751965f4d8a6
@@ -525,10 +525,10 @@ killCauses : n=0 · 74234e98afe7
 medals : n=21 · 346567d2bd19
 medalLabels : n=0 · 74234e98afe7
 scoreActions : n=80 · 901aa70a9e5e
-hits : n=621 · caa15c7c7007
-damage : n=842 · d3e0fbf389f4
+hits : n=621 · 4df2d3d7e335
+damage : n=842 · f0c12d7f01d7
 offUnitDamage : n=26 · 14b9224fc2ef
-shotStats : n=11 · f60dda1e21fc
+shotStats : n=11 · 498b82b5d9bf
 reloads : n=0 · 74234e98afe7
 chatter : n=165 · 9dabaef8e4fb
 announcements : n=141 · a86d5c23f863
@@ -555,7 +555,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : f1b3556c4339
+coverage : 1ae40d0b8bcc
 coverage.shots : 2fc95b545ca7
 coverage.shots.available : 1209 · fd68fcf88c30
 coverage.shots.attached : 1209 · fd68fcf88c30
@@ -1418,10 +1418,10 @@ coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
 coverage.fallbacks : n=16 · 5e118e47c7c3
-coverage.decoder : 551f91e37f1e
+coverage.decoder : 0d6bd8e0fd4a
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
 coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
-coverage.decoder.grammarRev : "grammar-2026-12-10" · 60d3ffdffe98
+coverage.decoder.grammarRev : "grammar-2026-12-12" · 9162c41f7b75
 coverage.decoder.killsourceRev : "killsource-2026-12-09" · 23a2fc9cc892
 coverage.decoder.objectivesRev : "objectives-2026-11-29" · bee954eabf3b
 coverage.decoder.build : "" · 12ae32cb1ec0
@@ -1468,5 +1468,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · 36d37f0f6f79
+layers : n=63 · b92cf22398cd
 
