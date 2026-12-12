@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
-schema 154
-empreinte-stockee c28711cf23b9ff2a
-empreinte-servie c28711cf23b9ff2a
-empreinte-cuite 862ade0f769b6368
+schema 155
+empreinte-stockee bbb92af4cd3de389
+empreinte-servie bbb92af4cd3de389
+empreinte-cuite e47bc6284ad78613
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -743,6 +743,7 @@ FlagReturnZone
   ResetSeconds json:"resetSeconds,omitempty" float32
   SoloSeconds json:"soloSeconds" float32
 FlagSpan
+  Path json:"path,omitempty" []ObjectiveObjectPoint
   ReturnProgress json:"returnProgress,omitempty" []GaugePoint
   State json:"state" string
   T0 json:"t0" int
@@ -1210,6 +1211,7 @@ ObjectiveObjectPoint
   T json:"t" int
   X json:"x" float32
   Y json:"y" float32
+  Z json:"z,omitempty" float32
 ObjectiveObjectsCoverage
   Declared json:"declared" int
   Lives json:"lives" int

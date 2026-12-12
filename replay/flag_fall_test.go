@@ -148,3 +148,23 @@ func TestLaVieLibreGardeLaHauteurDeCreationEtDePiste(t *testing.T) {
 		t.Errorf("echantillons %+v, attendu les hauteurs 6 puis 2", l.Pts)
 	}
 }
+
+// TestLaHauteurEstOmiseQuandElleEstNulle : un champ neuf est OPTIONNEL. Un artefact d'un schema
+// anterieur, relu puis reecrit, ne doit pas gagner une hauteur zero qu'il n'a jamais portee ; le
+// client lit « z absent » comme « hauteur inconnue » et garde son ancien dessin.
+func TestLaHauteurEstOmiseQuandElleEstNulle(t *testing.T) {
+	sans, err := json.Marshal(ObjectiveObjectPoint{T: 3, X: 1, Y: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(sans), `"z"`) {
+		t.Errorf("un point sans hauteur ne doit pas ecrire `z` : %s", sans)
+	}
+	avec, err := json.Marshal(ObjectiveObjectPoint{T: 3, X: 1, Y: 2, Z: 4.5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(avec), `"z":4.5`) {
+		t.Errorf("un point avec hauteur doit l'ecrire : %s", avec)
+	}
+}
