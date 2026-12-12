@@ -154,6 +154,13 @@ type SkullCarryScan struct {
 	// Consultations : l enregistreur des replis a la consultation du document (lot J8.7-bis), que
 	// les series du crane lues ici recoivent. Nil : rien n est note.
 	Consultations *objectives.ReplisALaConsultation
+	// Takes sont les prises de l'arme-balle (famille [skullHeldFamily] du canal des armes tenues), en ms de
+	// l'horloge du match, par xuid du porteur, triees : une prise date le debut du portage, que le premier tic
+	// ne fait que borner ([skullTakeBefore]). Nil : chaque portage garde l'estimation par les tics.
+	Takes map[string][]int
+	// Drops sont les lachers de l'arme-balle, meme forme : un lacher date la fin du portage, que le dernier
+	// tic ne fait que borner ([skullDropAfter]). Nil : chaque portage garde l'estimation par les tics.
+	Drops map[string][]int
 }
 
 // L'AXE DE TEMPS est le `matchClock` partagé (match_clock.go) : la conversion match -> frames
@@ -193,11 +200,20 @@ func buildSkullCarries(scan SkullCarryScan, ctx matchClock, presence carrierPres
 	// La demi-fenetre se mesure UNE FOIS par film (cf. l'en-tete de [skullTickWidthFrames]).
 	demi := skullHalfTickFrames(scan.Records, ctx, scan.Consultations)
 	out := make([]SkullCarry, 0, len(raws))
-	for _, r := range raws {
+	// Le portage suivant de chaque porteur borne par le haut la recherche de son lacher ; la fin du portage
+	// precedent borne par le bas celle de sa prise (les trains sont dans l'ordre des instants).
+	nextStart := skullNextStarts(raws)
+	prevEnd := map[string]int{}
+	for i, r := range raws {
 		if r.xuid == "" {
 			cov.NoBridge++
 			continue
 		}
+		after, seen := prevEnd[r.xuid]
+		if !seen {
+			after = -1 << 31
+		}
+		prevEnd[r.xuid] = r.t1MS
 		f0 := ctx.frameOfMatchMS(int64(r.t0MS))
 		if f0 < 0 || f0 >= ctx.frames {
 			cov.OutOfWindow++
@@ -208,10 +224,19 @@ func buildSkullCarries(scan SkullCarryScan, ctx matchClock, presence carrierPres
 		// train qui commence avant l'axe reste hors fenetre : ce n'est pas la demi-fenetre qui
 		// doit l'y ramener) et AVANT le gate de presence (une seconde d'amorce hors de toute
 		// vie du porteur ne doit pas etre publiee).
-		if f0 -= demi; f0 < 0 {
+		//
+		// LA PRISE ET LE LACHER DATES PAR LE FILM PRIMENT sur cette estimation ([skullTakeBefore],
+		// [skullDropAfter]) ; elle reste la ou le film n'en date aucun dans la fenetre du train.
+		if take, ok := skullTakeBefore(scan.Takes[r.xuid], r.t0MS, after); ok {
+			f0 = max(ctx.frameOfMatchMS(int64(take)), 0)
+		} else if f0 -= demi; f0 < 0 {
 			f0 = 0
 		}
-		f1 = clampFrame(f1+demi, ctx.frames)
+		if drop, ok := skullDropAfter(scan.Drops[r.xuid], r.t0MS, r.t1MS, nextStart[i]); ok {
+			f1 = clampFrame(max(ctx.frameOfMatchMS(int64(drop)), f0), ctx.frames)
+		} else {
+			f1 = clampFrame(f1+demi, ctx.frames)
+		}
 		// Gate de PRESENCE : le porteur doit etre sur la carte pendant le portage.
 		var ok bool
 		if f0, f1, ok = presence.gate(r.xuid, f0, f1); !ok {
@@ -314,6 +339,8 @@ func attachSkullCarries(ctx context.Context, doc *ReplayDocument, opt Options, r
 		Records:       in.Records,
 		Identity:      skullIdentityOf(in, opt),
 		Consultations: opt.consultations(),
+		Takes:         skullTakesOf(opt.WeaponChanges, occupantParMatchMS(reg), reg.DeathOffsetMS()),
+		Drops:         skullDropsOf(opt.WeaponChanges, occupantParMatchMS(reg), reg.DeathOffsetMS()),
 	}
 	carries, cov := buildSkullCarries(scan, matchClock{
 		origin: clock.origin, step: clock.step, frames: clock.frames,
