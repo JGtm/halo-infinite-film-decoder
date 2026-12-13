@@ -53,25 +53,41 @@ func skullTakeBefore(takes []int, firstTickMS, afterMS int) (int, bool) {
 // skullDropAfter rend le lacher qui ferme un portage dont le train de tics va de firstTickMS a
 // lastTickMS et dont le porteur reprend le crane a nextStartMS (skullNoNext sans reprise) : le
 // PREMIER lacher de l'arme-balle par le meme porteur dans la fenetre
-// [max(firstTickMS, lastTickMS - trou), nextStartMS).
+// [max(firstTickMS, lastTickMS - trou), nextStartMS) que le porteur ne reprend pas avant le
+// dernier tic.
 //
 // La fenetre n'emprunte le lacher d'aucune autre periode : un lacher d'avant le debut du train
 // ferme une periode anterieure ; un lacher a plus d'un trou de fermeture avant le dernier tic ne
 // peut pas etre la fin de ce train, puisque le porteur a marque des tics jusqu'au trou qui le
 // suit, donc tenait encore le crane ; un lacher au prochain debut ou apres ouvre le portage
 // suivant, qui le reclame.
-func skullDropAfter(drops []int, firstTickMS, lastTickMS, nextStartMS int) (int, bool) {
+//
+// Un lacher suivi d'une PRISE du meme porteur avant le dernier tic ([takes], triees) ne ferme pas
+// le portage : le porteur a repris le crane et marque encore. Seul le lacher qu'aucune reprise ne
+// suit jusqu'au dernier tic est la fin. Une reprise posterieure au dernier tic ouvre un autre
+// portage et ne disculpe pas le lacher. Sans prise datee, le premier lacher de la fenetre reste
+// retenu : le canal ne dit alors pas qu'il y a eu reprise.
+func skullDropAfter(drops, takes []int, firstTickMS, lastTickMS, nextStartMS int) (int, bool) {
 	lo := max(firstTickMS, lastTickMS-skullTickGapMS)
 	best, ok := 0, false
 	for _, d := range drops {
-		if d < lo || d >= nextStartMS {
+		if d < lo || d >= nextStartMS || (ok && d >= best) || skullRetakenBefore(takes, d, lastTickMS) {
 			continue
 		}
-		if !ok || d < best {
-			best, ok = d, true
-		}
+		best, ok = d, true
 	}
 	return best, ok
+}
+
+// skullRetakenBefore dit si le porteur reprend le crane apres le lacher dropMS et au plus tard au
+// dernier tic de son train : une prise dans ]dropMS, lastTickMS].
+func skullRetakenBefore(takes []int, dropMS, lastTickMS int) bool {
+	for _, t := range takes {
+		if t > dropMS && t <= lastTickMS {
+			return true
+		}
+	}
+	return false
 }
 
 // skullNextStarts rend, pour chaque train (dans l'ordre de `raws`, celui des instants), le debut

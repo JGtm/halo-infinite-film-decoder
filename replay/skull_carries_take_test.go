@@ -76,27 +76,27 @@ func TestSkullDropAfterSurLeFilmMesure(t *testing.T) {
 		{457385, 457600, 461213, 457842},
 	}
 	for _, c := range cases {
-		got, ok := skullDropAfter(drops, c.start, c.lastTick, c.nextStart)
+		got, ok := skullDropAfter(drops, nil, c.start, c.lastTick, c.nextStart)
 		if !ok || got != c.want {
 			t.Errorf("lacher apres le train %d..%d (suivant %d) = %d, %v ; attendu %d", c.start, c.lastTick, c.nextStart, got, ok, c.want)
 		}
 	}
-	if got, ok := skullDropAfter([]int{452000, 448305}, 447023, 447838, 456956); !ok || got != 448305 {
+	if got, ok := skullDropAfter([]int{452000, 448305}, nil, 447023, 447838, 456956); !ok || got != 448305 {
 		t.Errorf("le lacher le plus precoce n'est pas retenu : %d, %v", got, ok)
 	}
-	if got, ok := skullDropAfter([]int{448305}, 448306, 447838, 456956); ok {
+	if got, ok := skullDropAfter([]int{448305}, nil, 448306, 447838, 456956); ok {
 		t.Errorf("lacher d'avant le debut du portage retenu : %d", got)
 	}
-	if got, ok := skullDropAfter([]int{447838 - skullTickGapMS - 1}, 440000, 447838, 456956); ok {
+	if got, ok := skullDropAfter([]int{447838 - skullTickGapMS - 1}, nil, 440000, 447838, 456956); ok {
 		t.Errorf("lacher au-dela du trou de fermeture retenu : %d", got)
 	}
-	if got, ok := skullDropAfter([]int{447838 - skullTickGapMS}, 440000, 447838, 456956); !ok || got != 447838-skullTickGapMS {
+	if got, ok := skullDropAfter([]int{447838 - skullTickGapMS}, nil, 440000, 447838, 456956); !ok || got != 447838-skullTickGapMS {
 		t.Errorf("lacher au bord du trou refuse : %d, %v", got, ok)
 	}
-	if got, ok := skullDropAfter([]int{456956}, 447023, 447838, 456956); ok {
+	if got, ok := skullDropAfter([]int{456956}, nil, 447023, 447838, 456956); ok {
 		t.Errorf("lacher du portage suivant retenu : %d", got)
 	}
-	if got, ok := skullDropAfter(nil, 447023, 447838, 456956); ok {
+	if got, ok := skullDropAfter(nil, nil, 447023, 447838, 456956); ok {
 		t.Errorf("aucun lacher enregistre, mais une fin trouvee : %d", got)
 	}
 }
