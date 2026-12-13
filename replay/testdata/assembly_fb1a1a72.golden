@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 22932 frames · intervalle 33 ms · duree 756756 ms
-schema 156 · titre halo_infinite
+schema 157 · titre halo_infinite
 version majeure du film : 41
 origine de la frame 0 sur l horloge du fil : 51707 ms
 coup d envoi lu par l horloge de manche : 51691 ms · source roundClock · depart lu true · marge depuis la frame 0 : -16 ms
@@ -50,7 +50,7 @@ verdict : nominal
 rejets : slot introuvable=0 · slot ambigu=0 · hors fenetre=0 · sans trace publiee=0
 somme de controle : rattaches + rejets = disponibles -> 165 = 165 (equilibre : true)
 verdict : nominal
-par source : projectile=165 (aucun pont) · biped=0 (le pont a servi)
+par source : projectile=164 (aucun pont) · biped=1 (le pont a servi)
 par type : Frag=134 · Plasma=11 · Spike=20
 
 ## PROJECTILES — le dernier point est la DERNIERE POSITION REPLIQUEE, jamais un impact
@@ -713,7 +713,7 @@ première : t=233 2808996413735222 -> 2705335195804900 0000b238 w=0x48C19D2D42C9
 dégât, première : t=233 2808996413735222 -> 2705335195804900 0000b238 bouclier 11.8 corps 0.0 · dernière : t=22547 2758522581629202 -> 2705335195804900 bb1a095b bouclier 0.0 corps 6.4
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 156 · 0fecf9247f3d
+schemaVersion : 157 · c75de23d89df
 matchId : "fb1a1a72" · b07f3e9d6cb9
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 22932 · 650539c68db5
@@ -768,7 +768,7 @@ weaponPads : n=15 · e14172028333
 padPickups : n=101 · 76bcbf2c0f20
 padCandidates : n=4 · 5d937c04dd14
 padCandidatePicks : n=0 · 74234e98afe7
-grenades : n=165 · ad2f296017f2
+grenades : n=165 · de94505a124f
 projectiles : n=544 · e1f859bcce76
 weaponLabels : n=18 · 93b9d44f2ee9
 killEffects : n=31 · 610d4bb81323
@@ -1720,5 +1720,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · b92cf22398cd
+layers : n=63 · 44874b1ab17f
 

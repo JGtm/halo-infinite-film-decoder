@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 15588 frames · intervalle 33 ms · duree 514404 ms
-schema 156 · titre halo_infinite
+schema 157 · titre halo_infinite
 version majeure du film : 38
 origine de la frame 0 sur l horloge du fil : 86805 ms
 coup d envoi lu par l horloge de manche : 108084 ms · source roundClock · depart lu true · marge depuis la frame 0 : 21279 ms
@@ -66,12 +66,12 @@ verdict : nominal
 3128 tir(s) publie(s) · 3128 avec un cap de visee lisible · 3128 avec une arme nommee
 
 ## GRENADES — le lancer porte son auteur ; ce qui se mesure est OU il est pose
-145 rattache(s) / 145 disponible(s) = 100.0 %
-rejets : slot introuvable=0 · slot ambigu=0 · hors fenetre=0 · sans trace publiee=0
+144 rattache(s) / 145 disponible(s) = 99.3 %
+rejets : slot introuvable=1 · slot ambigu=0 · hors fenetre=0 · sans trace publiee=0
 somme de controle : rattaches + rejets = disponibles -> 145 = 145 (equilibre : true)
 verdict : nominal
-par source : projectile=138 (aucun pont) · biped=1 (le pont a servi)
-par type : Dynamo=52 · Frag=19 · Plasma=39 · Spike=35
+par source : projectile=137 (aucun pont) · biped=1 (le pont a servi)
+par type : Dynamo=52 · Frag=19 · Plasma=39 · Spike=34
 
 ## PROJECTILES — le dernier point est la DERNIERE POSITION REPLIQUEE, jamais un impact
 495 trajectoire(s) · 14989 point(s) de grille
@@ -1001,7 +1001,7 @@ première : t=986 2649451507849234 -> 2678316781767380 d468178e w=0x71AB0A2C42C9
 dégât, première : t=986 2649451507849234 -> 2678316781767380 d468178e bouclier 140.0 corps 90.0 · dernière : t=15358 2746409228518711 -> 2706469099639436 e9941862 bouclier 0.0 corps 65.9
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 156 · 0fecf9247f3d
+schemaVersion : 157 · c75de23d89df
 matchId : "11de8353" · 4393e4076616
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 15588 · 5b8278409708
@@ -1056,7 +1056,7 @@ weaponPads : n=0 · 74234e98afe7
 padPickups : n=0 · 74234e98afe7
 padCandidates : n=0 · 4f53cda18c2b
 padCandidatePicks : n=0 · 74234e98afe7
-grenades : n=145 · 99d5a5fa025c
+grenades : n=144 · 22345aad1044
 projectiles : n=495 · ceb45a19230e
 weaponLabels : n=45 · ca4be5c0bb2e
 killEffects : n=31 · 610d4bb81323
@@ -1095,7 +1095,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : ba9842286193
+coverage : 71e2e8f33759
 coverage.shots : bd3dbbfff735
 coverage.shots.available : 3128 · 82af498652ef
 coverage.shots.attached : 3128 · 82af498652ef
@@ -1126,10 +1126,10 @@ coverage.shots.position.ambiguous : 0 · 5feceb66ffc8
 coverage.shots.position.noTrack : 0 · 5feceb66ffc8
 coverage.shots.position.noUnit : 0 · 5feceb66ffc8
 coverage.shots.position.notABody : 0 · 5feceb66ffc8
-coverage.grenades : a1f2bcfe0ec7
+coverage.grenades : b0385e923ed3
 coverage.grenades.available : 145 · be47addbcb8f
-coverage.grenades.attached : 145 · be47addbcb8f
-coverage.grenades.noSlot : 0 · 5feceb66ffc8
+coverage.grenades.attached : 144 · 5ec1a0c99d42
+coverage.grenades.noSlot : 1 · 6b86b273ff34
 coverage.grenades.ambiguous : 0 · 5feceb66ffc8
 coverage.grenades.outOfWindow : 0 · 5feceb66ffc8
 coverage.grenades.unpublished : 0 · 5feceb66ffc8
@@ -2024,5 +2024,5 @@ identity.coverage.filmTable.accord : 23 · 535fa30d7e25
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 1 · 6b86b273ff34
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · b92cf22398cd
+layers : n=63 · 44874b1ab17f
 
