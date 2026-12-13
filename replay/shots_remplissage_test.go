@@ -299,3 +299,33 @@ func TestUniteSansVieDeCorpsNEstPasUnTir(t *testing.T) {
 		t.Fatalf("tirs %+v, position %+v : attendu le seul tir de la génération 2, deux notABody", doc.Shots, *doc.Coverage.Shots.Position)
 	}
 }
+
+// TestTirDeTourelleSurDeuxViesPublieesDuJoueurEstCompteAmbigu : l'unité du tir est une pièce de tourelle sans
+// corps, et deux vies PUBLIÉES du même joueur (675 et 723) couvrent la frame du tir. Le slot le plus proche dans
+// le temps (675) le porte, et le choix se compte : `position.ambiguous` et le repli nommé valent 1.
+func TestTirDeTourelleSurDeuxViesPublieesDuJoueurEstCompteAmbigu(t *testing.T) {
+	pos := []grammar.BipedPosition{
+		quantifie(posAt(675, 1_000_000, 10, 0, 0)), quantifie(posAt(675, 1_500_000, 11, 0, 0)), quantifie(posAt(675, 1_900_000, 12, 0, 0)),
+		quantifie(posAt(723, 2_900_000, 50, 0, 0)), quantifie(posAt(723, 3_200_000, 51, 0, 0)),
+	}
+	vies := []lifeSpan{
+		{slot: 675, from: 1_000_000, to: 1_900_000, cause: CauseVieFinFilm},
+		{slot: 723, from: 2_900_000, to: 3_200_000, cause: CauseVieFinFilm},
+	}
+	fenetres := []Track{
+		{Slot: 675, StartFrame: 0, EndFrame: frameDeTest(2_500_000)},
+		{Slot: 723, StartFrame: frameDeTest(1_950_000), EndFrame: frameDeTest(3_200_000)},
+	}
+	fb := fallback.NouveauCompteur()
+	e := surUnite(fireAt(2_300_000, 0, 0), 800)
+	doc := tirsDuPipelineCompte(t, fb, pos, []grammar.FireEvent{e}, occupantsPlats(map[uint32]int{675: 0, 723: 0}), vies, fenetres, nil)
+	if len(doc.Shots) != 1 || doc.Shots[0].Slot != 675 {
+		t.Fatalf("tirs %+v : attendu un tir sur le slot 675, le plus proche dans le temps", doc.Shots)
+	}
+	if n := doc.Coverage.Shots.Position.Ambiguous; n != 1 {
+		t.Errorf("position.ambiguous = %d, attendu 1 : deux vies publiées couvraient le tir", n)
+	}
+	if n := fb.Compte(fallback.NomTirAmbiguAttribueAuSlotLePlusProche); n != 1 {
+		t.Errorf("repli compté %d fois, attendu 1", n)
+	}
+}

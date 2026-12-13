@@ -232,7 +232,7 @@ func buildSkullCarries(scan SkullCarryScan, ctx matchClock, presence carrierPres
 		} else if f0 -= demi; f0 < 0 {
 			f0 = 0
 		}
-		if drop, ok := skullDropAfter(scan.Drops[r.xuid], r.t0MS, r.t1MS, nextStart[i]); ok {
+		if drop, ok := skullDropAfter(scan.Drops[r.xuid], scan.Takes[r.xuid], r.t0MS, r.t1MS, nextStart[i]); ok {
 			f1 = clampFrame(max(ctx.frameOfMatchMS(int64(drop)), f0), ctx.frames)
 		} else {
 			f1 = clampFrame(f1+demi, ctx.frames)

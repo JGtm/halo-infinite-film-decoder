@@ -140,7 +140,7 @@ func PortagesAuSync(ctx context.Context, e EntreePorteursAuSync) (map[uint64][]I
 // Le bilan compte ses vies restées sans identité (`ViesSansIdentite`) : la même règle qu'à la
 // cuisson, une vie est un humain ou un bot.
 func (e EntreePorteursAuSync) DocumentInterne(ctx context.Context) (ReplayDocument, BilanPortages) {
-	b := BilanPortages{Gardes: GardesDeLaVariante(e.Variante)}
+	b := BilanPortages{Gardes: e.gardes()}
 	if b.Gardes.Aucune() {
 		return ReplayDocument{}, b
 	}
@@ -162,6 +162,19 @@ func (e EntreePorteursAuSync) DocumentInterne(ctx context.Context) (ReplayDocume
 		b.ViesSansIdentite = doc.Coverage.Bridge.UnnamedLives
 	}
 	return doc, b
+}
+
+// gardes rend les familles a lire : celles du nom de la variante ([GardesDeLaVariante]), puis, pour un nom qu'aucune ne
+// reconnait, le drapeau quand le film declare son script ([GardesDuFilm]). Sans film (test), le nom seul decide ; avec un film
+// et un nom hors famille, la seule lecture payee est celle du chunk 0.
+func (e EntreePorteursAuSync) gardes() GardesDesPorteurs {
+	if e.Film == nil {
+		return GardesDeLaVariante(e.Variante)
+	}
+	if g := GardesDeLaVariante(e.Variante); !g.Aucune() {
+		return g
+	}
+	return GardesDuFilm(e.Variante, ScriptsDuFilm(e.Film))
 }
 
 // optionsDuRegistre pose les entrées qui refont le registre de la cuisson : les lectures du

@@ -208,3 +208,27 @@ func TestPortagesAuSync_ReplisDuStatborgEtDuPontVerses(t *testing.T) {
 		}
 	}
 }
+
+// TestGardesDuFilm_LeScriptDeDrapeauDuFilmOuvreLeDrapeau — un mode personnalise dont le nom ne dit pas « drapeau » (une
+// partie « CASTLE WARS ») est un film de drapeau quand son chunk 0 declare un script d'evenements de drapeau ; un nom
+// reconnu garde sa famille, et sans script lu le nom seul decide.
+func TestGardesDuFilm_LeScriptDeDrapeauOuvreLeDrapeau(t *testing.T) {
+	drapeau := []string{"arenaflagevents.lua", "sandbox.lua"}
+	for _, c := range []struct {
+		nom      string
+		variante string
+		scripts  []string
+		attendu  GardesDesPorteurs
+	}{
+		{"nom libre, script de drapeau", "CASTLE WARS", drapeau, GardesDesPorteurs{Drapeau: true}},
+		{"nom libre, script de btb", "CASTLE WARS", []string{"btbflagevents.lua"}, GardesDesPorteurs{Drapeau: true}},
+		{"nom libre, aucun script de drapeau", "CASTLE WARS", []string{"slayer.lua", "flageventstubs.lua"}, GardesDesPorteurs{}},
+		{"nom libre, scripts illisibles", "CASTLE WARS", nil, GardesDesPorteurs{}},
+		{"nom de crane garde sa famille", "Oddball:Arena", drapeau, GardesDesPorteurs{Crane: true}},
+		{"nom de drapeau sans script", "CTF:Arena", nil, GardesDesPorteurs{Drapeau: true}},
+	} {
+		if got := GardesDuFilm(c.variante, c.scripts); got != c.attendu {
+			t.Errorf("%s : GardesDuFilm(%q, %v) = %+v, attendu %+v", c.nom, c.variante, c.scripts, got, c.attendu)
+		}
+	}
+}

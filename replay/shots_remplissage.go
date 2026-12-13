@@ -260,8 +260,8 @@ func (r *remplissage) placer(e grammar.FireEvent) (Shot, bool) {
 			return r.tir(e, e.Unit.Slot, p, source), false
 		}
 	}
-	if slot, p, source, ok := r.parLaVieDuJoueur(e); ok {
-		return r.tir(e, slot, p, source), false
+	if c, plusieurs, ok := r.parLaVieDuJoueur(e); ok {
+		return r.tir(e, c.slot, c.p, c.source), plusieurs
 	}
 	// L'index du tireur tel que la porte à pied le lit ([slotFor]) : -1 quand l'enregistrement n'en a
 	// pas, ou quand l'index n'est pas la place dans ce film (sansIndexDeTireur).

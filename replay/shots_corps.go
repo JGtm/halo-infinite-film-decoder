@@ -126,16 +126,16 @@ func (r *remplissage) corpsDeLaCreation(e grammar.FireEvent) (grammar.BipedPosit
 
 // parLaVieDuJoueur place le tir sur le corps que désigne l'index du tireur et dont la vie PUBLIÉE couvre la
 // frame du tir. Le candidat dont l'échantillon est le plus proche dans le temps l'emporte, puis le plus
-// petit slot. Rend le slot et la position.
-func (r *remplissage) parLaVieDuJoueur(e grammar.FireEvent) (uint32, grammar.BipedPosition, string, bool) {
+// petit slot. Rend ce candidat ; `plusieurs` dit que deux slots du joueur pouvaient porter le tir (le choix est
+// un départage, que l'appelant compte).
+func (r *remplissage) parLaVieDuJoueur(e grammar.FireEvent) (best candidatDeTir, plusieurs, trouve bool) {
 	pi := max(e.FilmIndex, -1)
 	if pi < 0 || len(r.fenetres) == 0 {
-		return 0, grammar.BipedPosition{}, "", false
+		return candidatDeTir{}, false, false
 	}
 	t := e.TimestampUS
 	frame, _ := r.pose.instant(t)
-	var best candidatDeTir
-	trouve := false
+	candidats := 0
 	for _, slot := range r.occ.slotsDe(pi, int64(t)) { //nolint:gosec // horloge du film
 		if !r.vieePubliee(slot, frame) {
 			continue
@@ -145,11 +145,12 @@ func (r *remplissage) parLaVieDuJoueur(e grammar.FireEvent) (uint32, grammar.Bip
 			continue
 		}
 		c := candidatDeTir{slot: slot, p: p, source: source, ecart: absDiffU64(p.TimestampUS, t)}
+		candidats++
 		if !trouve || c.ecart < best.ecart || (c.ecart == best.ecart && c.slot < best.slot) {
 			best, trouve = c, true
 		}
 	}
-	return best.slot, best.p, best.source, trouve
+	return best, candidats > 1, trouve
 }
 
 // vieePubliee dit qu'une piste publiée du slot couvre la frame (fin à zéro : vie ouverte).
@@ -180,6 +181,6 @@ func (r *remplissage) echantillonDeLaVie(slot uint32, tUS uint64) (grammar.Biped
 
 // designeUneViePubliee dit que l'index du tireur désigne un corps dont la vie publiée couvre le tir.
 func (r *remplissage) designeUneViePubliee(e grammar.FireEvent) bool {
-	_, _, _, ok := r.parLaVieDuJoueur(e)
+	_, _, ok := r.parLaVieDuJoueur(e)
 	return ok
 }

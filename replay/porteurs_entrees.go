@@ -73,6 +73,20 @@ func GardesDeLaVariante(variante string) GardesDesPorteurs {
 	}
 }
 
+// GardesDuFilm rend les gardes de calque d'une variante, completees par ce que le film lui-meme declare : un film dont le
+// chunk 0 declare un script d'evenements de drapeau est un film de drapeau, quel que soit le nom de sa variante. La cuisson
+// du rejeu juge ainsi (`EntreeDuDrapeauAvecScripts` : le verdict de mode lit les scripts) ; un mode personnalise dont le nom ne
+// porte ni `ctf` ni `flag` (une partie « Castle Wars ») donnait sinon un document qui nomme ses porteurs et un sync qui n'en
+// lit aucun. Le script ne s'ajoute QU'a un nom que [GardesDeLaVariante] ne reconnait pas : un nom reconnu garde sa famille.
+// `scripts` vide (chunk 0 illisible) ne dit rien du film : les gardes sont celles du nom.
+func GardesDuFilm(variante string, scripts []string) GardesDesPorteurs {
+	g := GardesDeLaVariante(variante)
+	if g.Aucune() {
+		g.Drapeau = objectives.FlagFilmSignals{}.WithScripts(scripts).FlagScript
+	}
+	return g
+}
+
 // GardesDuMode rend les gardes de calque d une variante d apres le mode que le match DECLARE ([objectives.DeclareMode] :
 // sa GameVariantCategory, ou les options de la variante de son film), et non d apres le mot-cle de son nom
 // ([GardesDeLaVariante]). C est un AJOUT : le sync et la cuisson de ce module gardent [GardesDeLaVariante], et le mode
