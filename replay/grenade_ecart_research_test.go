@@ -173,12 +173,14 @@ func grenEcartCas2(doc ReplayDocument, l *grenEcartLectures) []grenEcartCas {
 	owner := reg.Occupants()
 	tracks := indexBySlot(sorted)
 	births := projectileBirths(l.proj)
+	idx := indexDesNaissances{births: births, byHandle: projectileBirthsByHandle(l.proj)}
+	jusqua := prochainLancerDeLaCle(l.throws)
 	var out []grenEcartCas
-	for _, g := range l.throws {
+	for i, g := range l.throws {
 		if _, known := g.Rank(); !known {
 			continue
 		}
-		gr, _, ok := locateThrow(g, births, projectileBirthsByHandle(l.proj), tracks, owner)
+		gr, _, ok := locateThrow(g, jusqua[i], idx, tracks, owner)
 		if !ok {
 			continue
 		}
