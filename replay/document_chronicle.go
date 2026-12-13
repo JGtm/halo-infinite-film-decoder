@@ -5249,3 +5249,15 @@ package replay
 // (4) LE MULTIPLICATEUR DE TETE SE MESURE. Un message de categorie `HeadshotMultiplier` sur un effet a montant fixe se CALCULAIT sur le montant du corps de la table (`damageeffects`), alors que le multiplicateur change ce que l effet retire : les touches a la tete du Fusil electrique sur un bouclier qui tient etaient publiees 23 points au lieu de 57 a 60, celles du Fusil a impulsion 7,5 sur la sante au lieu de 22,4. Il est desormais classe MESURE (`coupMesure` de `degats_en_points.go`) : ses points viennent de la vie lue autour du coup, `damage[].measured` vaut vrai. Les valeurs de `damage[].shield`, `body` et de `damageDealt` et `damageTaken` de `shotStats[]` changent pour ces messages ; comme la perte inexpliquee d une scene se partage a parts egales entre ses coups mesures, un message d une autre categorie sur la meme victime au meme instant peut aussi changer de montant.
 //
 // CE QUI MONTE. `SchemaVersion` 155 -> 156, et avec lui `publication-156`. `SchemaDesFaits` 37 -> 38 et `grammar.Rev` `grammar-2026-12-10` -> `grammar-2026-12-12` : la lecture du film change (la zone et l os, que le message sautait, se gardent ; aucune largeur lue ne change). `killsource.Rev` et `objectives.Rev` gardent leur valeur, empreintes refigees. Un document 155 est a republier ; la regeneration reste la decision de l utilisateur, une seule fois a la publication de la version.
+
+// v157 (2026-12-13, version v1.12.1, quatre corrections sans champ neuf). Aucun champ ni aucune forme ne change ; des valeurs publiees changent.
+//
+// (1) LE CRANE. Un portage finit au lacher de l arme-balle que le meme porteur ne reprend pas avant le dernier tic de score : un lacher suivi d une prise avant ce tic (lacher, reprise en moins de 3 s, nouvelle perte) ne ferme plus le portage. `skullCarries[].t1` change quand le porteur a repris le crane. Sans prise datee, le premier lacher de la fenetre reste retenu. Mesure : 7 films Oddball, 191 portages, 1 change (+3 s).
+//
+// (2) LES LANCERS. Un lancer qui ecrit son handle n est jamais pose sur la naissance d un projectile d une autre cle (fenetre de 200 ms ou corps du lanceur), et la recherche par le handle s arrete au lancer suivant de la meme cle. `grenades[]` (x, y, proj) change pour ces lancers. Mesure : 54 films, 6 lancers sur 6 028 ; la recherche bornee ne change rien sur ces films.
+//
+// (3) LES TIRS DE TOURELLE. Un tir d une unite qui n est pas un corps, que deux vies publiees du meme joueur couvrent, va toujours au slot le plus proche, mais se compte ambigu (`coverage.shots.position.ambiguous` et le repli nomme existant). Aucun cas sur les 54 films.
+//
+// (4) LE DRAPEAU. `GardesDuFilm` ouvre la garde du drapeau quand le script du film le declare (`replay/porteurs_*`).
+//
+// CE QUI MONTE. `SchemaVersion` 156 -> 157, et avec lui `publication-157`. `SchemaDesFaits`, `grammar.Rev`, `killsource.Rev` et `objectives.Rev` gardent leur valeur. Precedent suivi : v1.11.1 (v154, valeurs qui changent sans champ neuf : patch et montee du schema). Un document 156 est a republier ; la regeneration reste la decision de l utilisateur, une seule fois a la publication de la version.
