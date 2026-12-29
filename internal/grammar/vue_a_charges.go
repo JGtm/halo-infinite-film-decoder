@@ -27,9 +27,9 @@ import "github.com/JGtm/halo-infinite-film-decoder/internal/grammar/lecture"
 const largeurDirection = 19
 
 // chargeDuGenre rend le lecteur de la charge d un genre ; nil : charge non portee. La version d un
-// genre (`FUN_141102ed0`) y est la version native : la vue A ne se lit que sur un film qui la
-// declare ([classeDesGenres]). Les trois genres de disposition mesuree ([chargeMesuree]) ne sont portes
-// que sur un film dont le build les etablit ([grammaireDeLaVueA.chargesMesurees]) ; les genres 13, 27, 93 et 117 de meme
+// genre (`FUN_141102ed0`) y est la version native : la vue A s arrete sur un genre que le film declare a une
+// autre ([grammaireDeLaVueA.genreDuJeu]), le tir a sa version 2 excepte ([chargeTirArme]). Les trois genres de
+// disposition mesuree ([chargeMesuree]) ne sont portes que sur un film dont le build les etablit ([grammaireDeLaVueA.chargesMesurees]) ; les genres 13, 27, 93 et 117 de meme
 // ([grammaireDeLaVueA.interruptionDuMoteur] et ses trois voisins).
 func chargeDuGenre(genre int, g grammaireDeLaVueA) func(*Lecteur) bool { //nolint:gocyclo // un case par genre de message porte (aiguillage)
 	switch genre {

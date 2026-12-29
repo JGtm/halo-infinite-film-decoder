@@ -9,7 +9,7 @@ type MessageDeTir struct {
 	// génération (2 bits).
 	Unite uint16
 	Gen   uint8
-	// Numero est le numéro de tir du joueur, modulo 256.
+	// Numero est le numéro de tir du joueur, modulo 256 ; zéro quand l'écrivain du film ne l'écrit pas.
 	Numero uint8
 	// Tireur est l'indice de joueur (cinq bits), ou [RefAbsente] quand la garde du champ est fermée.
 	Tireur int8

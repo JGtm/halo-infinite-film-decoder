@@ -22,12 +22,19 @@ const (
 	largeurInterruptionCourt = 2
 )
 
+// clesDAction est le nombre de cles d action du jeu : le R(7) du cas large en designe une, de 0 a 99.
+const clesDAction = 100
+
 // chargeInterruptionDuMoteur porte `motor_system_interruption` (genre 13, lecteur `0x142ef8f44`, qui
 // appelle `0x142ef47c8`) : R(1) « large » ; si 1 : R(7), sinon R(2) ; puis un R(1). Les films ne montrent que
 // le cas large (R(7) et R(1) bornes par la mesure) ; le cas court est celui du temoin, jamais vu sur film.
+// Une cle d action hors de la table du jeu ([clesDAction]) dit une lecture decalee : la charge rend faux et la
+// lecture s arrete sur ce message. Ce controle vient de llampwall (voir `NOTICE.md`).
 func chargeInterruptionDuMoteur(br *Lecteur) bool {
 	if br.ReadBit() {
-		br.Skip(largeurInterruptionLarge)
+		if br.ReadBits(largeurInterruptionLarge) >= clesDAction {
+			return false
+		}
 	} else {
 		br.Skip(largeurInterruptionCourt)
 	}

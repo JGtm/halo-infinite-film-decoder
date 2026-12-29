@@ -2,11 +2,11 @@ package profile
 
 // ecriture.go — CE QUE L ECRIVAIN D UN BUILD ECRIT ET QUE LE FLUX NE DIT PAS, LA OU C EST PROUVE.
 //
-// Sept dispositions de la grammaire ne se lisent ni dans l executable lu (HI_1_13_0) ni dans le flux :
+// Dix dispositions de la grammaire ne se lisent ni dans l executable lu (HI_1_13_0) ni dans le flux :
 // elles se mesurent sur des films, et la mesure dit sur quels builds elles valent. Une disposition mesuree
 // sur un build ne vaut pas pour un autre : un ecrivain plus ancien a ecrit autre chose, et la lire sous la
 // grammaire d un autre build lit des bits a un mauvais alignement sans que rien ne le signale. Chaque champ de
-// [EcritureDuBuild] est donc vrai sur les builds ou une ligne de [tableProfilEcriture] l etablit, et faux
+// [EcritureDuBuild] est donc pose sur les builds ou une ligne de [tableProfilEcriture] l etablit, et a sa valeur zero
 // partout ailleurs : un build absent de la table, un build vide (film sans section d identification), un
 // build futur. La lecture s arrete alors la ou elle ne sait plus, ou garde la lecture qui ferme les paquets.
 
@@ -32,6 +32,33 @@ type EcritureDuBuild struct {
 	BasculeDeControleLue            bool
 	ActivationDeCapaciteLue         bool
 	TeleportationDuTranslocateurLue bool
+	// TirSansNumero : la tete du message de tir de la vue A (genre 36) n ecrit pas les huit bits du numero de tir du joueur
+	// (`grammar/fire_events.go`). Faux : ils se lisent.
+	TirSansNumero bool
+	// TirSansGenreDeCoup : le message de tir de la vue A (genre 36) n ecrit pas les trois bits du genre de coup de
+	// chaque composante presente (`grammar/vue_a_charges_tir.go`). Le champ est entre dans le message sans que la version du
+	// genre change : la table des versions du film ne le dit pas. Faux : les trois bits se lisent.
+	TirSansGenreDeCoup bool
+	// Numerotation : la correspondance entre les genres de message de la vue A que ce build numerote et ceux du jeu.
+	Numerotation NumerotationDesGenres
+}
+
+// NumerotationDesGenres est la correspondance entre le numero d un genre de message chez l ecrivain d un build et
+// le genre du jeu lu (HI_1_13_0) qu il designe. Des genres ont ete ajoutes au milieu de la table apres les plus
+// anciens builds : a partir de Reprise, le genre du jeu est le numero du film plus Ecart. Les numeros de Fixes a
+// Reprise - 1 sont de part et d autre du point d insertion, que rien ne place : ils ne designent aucun genre etabli.
+// La valeur zero est la numerotation du jeu.
+type NumerotationDesGenres struct{ Fixes, Reprise, Ecart uint8 }
+
+// GenreDuJeu rend le genre du jeu que le numero `genre` d un film designe ; faux quand rien ne l etablit.
+func (n NumerotationDesGenres) GenreDuJeu(genre int) (int, bool) {
+	switch {
+	case genre < int(n.Fixes) || n == (NumerotationDesGenres{}):
+		return genre, true
+	case genre < int(n.Reprise):
+		return genre, false
+	}
+	return genre + int(n.Ecart), true
 }
 
 // Les champs de la table du profil que ce fichier pose, et la date de leur mesure.
@@ -43,18 +70,31 @@ const (
 	champBascule            = "VueA.BasculeDeControle"
 	champCapacite           = "VueA.ActivationDeCapacite"
 	champTeleportation      = "VueA.TeleportationDuTranslocateur"
+	champTirSansNumero      = "VueA.TirSansNumero"
+	champTirSansGenre       = "VueA.TirSansGenreDeCoup"
+	champNumerotation       = "VueA.NumerotationDesGenres"
 	dateEcritureMesuree     = "2026-11-12"
 	dateInterruptionMesuree = "2026-11-24"
 	dateTeleportation1110   = "2026-11-29"
+	dateFilmsAnciens        = "2026-12-29"
 	valeurEcritureVraie     = "vrai"
 )
 
 // EcritureDuBuildPour rend ce que l ecrivain du build `build` ecrit, ou la valeur zero pour un build que la
-// mesure n etablit pas. Les trois premiers champs valent sur les memes builds, les quatre charges courtes build par build ; les preuves sont dans
-// [tableProfilEcriture], une ligne par build et par champ.
+// mesure n etablit pas. Les trois premiers champs valent sur les memes builds, les charges courtes et les formes du message de tir
+// build par build ; les preuves sont dans [tableProfilEcriture], une ligne par build et par champ.
 func EcritureDuBuildPour(build string) EcritureDuBuild {
 	base := EcritureDuBuild{ChargesDeVueAMesurees: true, CreationParPorte: true, ProprieteGereeComplete: true}
 	switch build {
+	case buildHI141:
+		return EcritureDuBuild{TirSansNumero: true, TirSansGenreDeCoup: true, Numerotation: NumerotationDesGenres{Fixes: 49, Reprise: 58, Ecart: 2}}
+	case buildHI151:
+		return EcritureDuBuild{TirSansNumero: true, TirSansGenreDeCoup: true, Numerotation: NumerotationDesGenres{Fixes: 49, Reprise: 59, Ecart: 1}}
+	case buildHI180, buildHI190:
+		return EcritureDuBuild{TirSansGenreDeCoup: true}
+	case buildHI1100:
+		return EcritureDuBuild{TirSansGenreDeCoup: true, InterruptionDuMoteurLue: true, ActivationDeCapaciteLue: true,
+			TeleportationDuTranslocateurLue: true}
 	case buildHI1110:
 		base.InterruptionDuMoteurLue, base.BasculeDeControleLue = true, true
 		base.ActivationDeCapaciteLue, base.TeleportationDuTranslocateurLue = true, true
@@ -90,14 +130,15 @@ func tableProfilEcriture() []LigneProfil {
 		{
 			Cle: cleBuildHI1110, Champ: champChargesDeVueA, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
 			Preuve: "56 paquets a charge mesuree fermes au bit 56 sur 56 (38 films) ; fin de vue A egale au debut " +
-				"de vue B du decodeur tiers sur 5 paquets sur 5 d un film. Le build HI_1_10_0 (562 paquets sur 760) " +
-				"et HI_1_9_0 (9 sur 18) n y sont pas : la fin de vue A lue y contredit le debut de vue B donne par " +
-				"la signature du slot 123 dans 47 cas testables sur 47, et aucune largeur constante ne le retrouve",
+				"de vue B du decodeur tiers sur 5 paquets sur 5 d un film. HI_1_10_0, HI_1_9_0 et " +
+				"HI_1_8_0 n y sont pas : leur premiere mesure lisait un genre de coup que ces builds n ecrivent pas " +
+				"([EcritureDuBuild.TirSansGenreDeCoup]) ; relues sans lui, les charges des genres 12, 14 et 106 y sont " +
+				"toutes dans une trame fermee (89 sur 89, 14 sur 14, 29 sur 29), et l ouverture reste a decider",
 			Date: dateEcritureMesuree,
 		},
 		{
 			Cle: cleBuildHI1110, Champ: champInterruption, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
-			Preuve: "20 messages de genre 13 lus sur 47 films de ce build (carte du catalogue), les 20 dans une trame fermee au bit. Ouvert la ou la fermeture au bit est prouvee : sur HI_1_10_0 (280 messages) et HI_1_9_0 (26) la lecture arrete la vue A au message suivant dans 23 % des cas, contre 2,5 % en general, et sur HI_1_12_0 (aucun message) et HI_1_13_0 (un seul, non lu) rien ne l etablit",
+			Preuve: "20 messages de genre 13 lus sur 47 films de ce build (carte du catalogue), les 20 dans une trame fermee au bit. Ouvert la ou la fermeture au bit est prouvee : sur HI_1_12_0 (aucun message), HI_1_13_0 (un seul, non lu), HI_1_9_0 et HI_1_8_0 (aucun message) rien ne l etablit",
 			Date:   dateInterruptionMesuree,
 		},
 		{
@@ -177,6 +218,66 @@ func tableProfilEcriture() []LigneProfil {
 			Preuve: "33 paquets fermes de plus sur 38 films, aucune perte. Sur HI_1_10_0 la meme lecture ferme 62 paquets " +
 				"de plus et en perd 22 : elle n y est pas prouvee",
 			Date: dateEcritureMesuree,
+		},
+		{
+			Cle: cleBuildHI1100, Champ: champTirSansGenre, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "32 films dont la carte est au catalogue : sans les trois bits du genre de coup, 99,80 % des listes de la vue A se lisent jusqu au bout contre 95,38 % avec eux, 99,52 % des paquets se ferment contre 96,23 %, aucun paquet ferme n est perdu, 192 621 degats contre 129 506. Contre-epreuve : lus sans ces bits, 46 films HI_1_11_0 a HI_1_13_0 perdent 4 a 6 % de leurs listes et 2 a 23 % de leurs paquets fermes",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI190, Champ: champTirSansGenre, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "trois films dont la carte est au catalogue : 99,96 % des listes lues jusqu au bout contre 95,50 %, 99,97 % des paquets fermes contre 98,68 %, aucun paquet ferme perdu",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI180, Champ: champTirSansGenre, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "13 films : 99,86 % des listes lues jusqu au bout contre 96,55 % avec les trois bits, 98,99 % des paquets fermes contre 97,06 % ; dans deux films, le message qui suit un tir est d un genre courant dans 100 % des listes que les deux lectures separent, contre 67 et 70 %",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI151, Champ: champTirSansGenre, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "un film, sans carte au catalogue : 4 469 degats lus contre 3 655 avec les trois bits, le message qui suit un tir est d un genre courant dans 100 % des cas contre 98 %. Le build est anterieur a HI_1_8_0, ou l absence est prouvee par la fermeture",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI141, Champ: champTirSansGenre, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "un film : 95,28 % des listes lues jusqu au bout contre 94,05 % avec les trois bits, 2 405 degats contre 2 004, le message qui suit un tir est d un genre courant dans 100 % des cas contre 95 %. Le build est anterieur a HI_1_8_0, ou l absence est prouvee par la fermeture",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI151, Champ: champTirSansNumero, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "un film : l identifiant d arme commence huit bits plus tot que chez le jeu dans 3 942 messages de tir sur 4 057. Sans le numero, le message qui suit un tir est d un genre courant dans 100 % des cas contre 73 %, 90,59 % des listes se lisent jusqu au bout contre 81,29 %, et la fin de la vue A depasse le debut de vue B localise 4 fois contre 387",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI141, Champ: champTirSansNumero, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "un film : l identifiant d arme commence huit bits plus tot que chez le jeu dans 1 821 messages de tir sur 1 900. Sans le numero, le message qui suit un tir est d un genre courant dans 100 % des cas contre 78 %, 95,28 % des listes se lisent jusqu au bout contre 89,12 %, et la fin de la vue A depasse le debut de vue B localise 17 fois contre 225",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI151, Champ: champNumerotation, Valeur: "genres 0 a 48 inchanges, 59 et plus : +1, 49 a 58 non etablis", Source: ProvenanceMesuree,
+			Preuve: "119 genres : les versions distinctives du film se retrouvent toutes, dans l ordre, un genre plus haut chez le jeu a partir du 59. Un film : 24 714 messages lus sous la correspondance contre 16 432 sans elle, 132 morts contre 1, fin de vue A au-dela du debut de vue B localise 4 fois contre 316",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI141, Champ: champNumerotation, Valeur: "genres 0 a 48 inchanges, 58 et plus : +2, 49 a 57 non etablis", Source: ProvenanceMesuree,
+			Preuve: "116 genres : les versions distinctives du film se retrouvent toutes, dans l ordre, deux genres plus haut chez le jeu a partir du 58. Un film : 19 483 messages lus sous la correspondance contre 10 345 sans elle, 13 morts contre 1",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI1100, Champ: champInterruption, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "dix messages de genre 13 sur deux des 32 films dont la carte est au catalogue, les dix dans une trame fermee",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI1100, Champ: champCapacite, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "dix messages de genre 93 (charge inhibee) sur cinq films, les dix dans une trame fermee. HI_1_8_0 (un message) : abstention, moins de cinq",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI1100, Champ: champTeleportation, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "31 messages de genre 117 sur neuf films, les 31 dans une trame fermee. HI_1_8_0 : 34 sur 35, abstention ; HI_1_9_0 : aucun message",
+			Date:   dateFilmsAnciens,
 		},
 	}
 }
