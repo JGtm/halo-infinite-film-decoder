@@ -378,4 +378,6 @@ const (
 	NomTirAmbiguAttribueAuSlotLePlusProche Nom = "repli_tir_ambigu_attribue_au_slot_le_plus_proche"
 	// NomViseeDuTirALaDerniereLectureDuSlot : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `viseurDesTirs.viser`).
 	NomViseeDuTirALaDerniereLectureDuSlot Nom = "repli_visee_du_tir_a_la_derniere_lecture_du_slot"
+	// NomTirDuProjectileParLeDepart : `replay/projectiles_depart.go`, `departagerParLeDepart`.
+	NomTirDuProjectileParLeDepart Nom = "repli_tir_du_projectile_par_le_depart"
 )

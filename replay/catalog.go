@@ -78,6 +78,11 @@ type LabelCatalog struct {
 	// Weapons n'en garde que la PROJECTION nommée : une famille dont le weapon_key n'a
 	// pas de nom n'y entre pas, alors qu'elle a bel et bien une clé — et un son.
 	Keys map[uint32]string
+	// LaunchSpeeds est la table weapon_key -> vitesse de lancement du projectile de chaque canon (premier,
+	// second), en unités monde par seconde, 0 quand elle est inconnue. Posée par la COUCHE TITRE après
+	// NewLabelCatalog. Elle ne sert qu'à départager les tirs rivaux d'un même projectile
+	// (projectiles_depart.go). Vide = aucun départage : deux rivaux restent sans lien.
+	LaunchSpeeds map[string][2]float32
 	// Tints est la table weapon_key -> NATURE DE LA DECHARGE (kinetic, plasma_cool,
 	// plasma_hot, forerunner, electric, needle, blast). Posée par la COUCHE TITRE après
 	// NewLabelCatalog, comme Icons — un sixième paramètre ferait sauter le seuil du

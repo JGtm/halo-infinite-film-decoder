@@ -11,6 +11,8 @@ package replay
 // projectile d'une autre arme ; l'absence de lien ne coûte qu'une explosion non dessinée, et
 // elle est comptée ([ProjectileCoverage.ShotAmbiguous]).
 
+import "github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
+
 const (
 	// projShotWindowMS est l'écart maximal, en millisecondes, entre la naissance du projectile et
 	// l'instant du tir, jugé sur les instants EXACTS des deux enregistrements : la décision ne
@@ -24,11 +26,17 @@ const (
 // lierLesProjectilesAuxTirs pose les liens sur le document en construction et en publie le
 // compte dans la couverture des projectiles (absente, donc rien à compter, sans piste).
 func (a *assemblage) lierLesProjectilesAuxTirs() {
-	linked, ambiguous := linkShotsToProjectiles(a.doc.Projectiles, a.doc.Shots, a.doc.Grenades, a.interval)
+	bilan := lierLesTirs(a.doc.Projectiles, a.doc.Shots, a.doc.Grenades, a.interval, &a.opt.Labels)
+	a.opt.Fallbacks.DeclencheN(fallback.NomTirDuProjectileParLeDepart, bilan.departages)
 	if a.projCov != nil {
-		a.projCov.ShotLinked, a.projCov.ShotAmbiguous = linked, ambiguous
+		a.projCov.ShotLinked, a.projCov.ShotAmbiguous = bilan.lies, bilan.ambigus
+		a.projCov.ShotResolved, a.projCov.ShotAllRejected = bilan.departages, bilan.tousEcartes
 	}
 }
+
+// bilanDesLiens compte les liens tir -> projectile d'un document : `lies` inclut les `departages` (liens
+// posés par le départ entre rivaux), `ambigus` les projectiles restés sans lien, dont les `tousEcartes`.
+type bilanDesLiens struct{ lies, ambigus, departages, tousEcartes int }
 
 // tirCandidat résume un tir candidat : son index publié et sa distance au départ du projectile.
 type tirCandidat struct {
@@ -36,9 +44,14 @@ type tirCandidat struct {
 	dist  float64
 }
 
-// linkShotsToProjectiles pose `Projectile.Shot` sur les projectiles NON-GRENADE dont un tir
-// publié rend la naissance. Il rend le nombre de liens posés et le nombre de projectiles
-// laissés sans lien parce qu'AMBIGUS.
+// linkShotsToProjectiles pose les liens SANS catalogue de vitesses : rien ne départage deux rivaux. Il rend
+// le nombre de liens posés et le nombre de projectiles laissés sans lien parce qu'AMBIGUS.
+func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade, intervalMS int) (linked, ambiguous int) {
+	b := lierLesTirs(projs, shots, grenades, intervalMS, &LabelCatalog{})
+	return b.lies, b.ambigus
+}
+
+// lierLesTirs pose `Projectile.Shot` sur les projectiles NON-GRENADE dont un tir publié rend la naissance.
 //
 // Les candidats d'un projectile sont les tirs dont l'instant est à `projShotWindowMS` de sa
 // naissance — comparés en MICROSECONDES : la fenêtre valait 99 ms ou 200 ms de portée réelle selon que les deux
@@ -46,15 +59,16 @@ type tirCandidat struct {
 // ranger les tirs par frame pour ne parcourir que ceux qui peuvent tomber dans la fenêtre — et dont le point est à
 // `projShotMaxDistM` de son premier point. Le lien est publié quand tous les candidats sont de la
 // MÊME arme et du MÊME tireur (un seul tir, ou une salve) : le plus proche l'emporte, à égalité le plus petit index — l'ordre de `shots` est
-// déterministe, donc le lien aussi. Deux armes ou deux tireurs candidats : ambigu, aucun lien.
+// déterministe, donc le lien aussi. Deux armes ou deux tireurs candidats : le départ du projectile en écarte
+// ([departagerParLeDepart]) ; s'il n'en reste pas un seul, ambigu, aucun lien.
 // Un projectile sans candidat n'est ni lié ni ambigu (balle, trace, tir non publié).
 //
 // Les projectiles que référence un lancer de grenade ([Grenade.Proj]) sont exclus : leur lien
 // est celui du lancer.
-func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade,
-	intervalMS int) (linked, ambiguous int) {
+func lierLesTirs(projs []Projectile, shots []Shot, grenades []Grenade,
+	intervalMS int, labels *LabelCatalog) (b bilanDesLiens) {
 	if len(projs) == 0 || len(shots) == 0 {
-		return 0, 0
+		return b
 	}
 	// `window` ne sert qu'a ranger les tirs par frame : un tir et une naissance a au plus `projShotWindowMS` l'un de
 	// l'autre sont separes d'au plus cette duree arrondie au-dessus, plus une frame (l'arrondi des deux instants a
@@ -83,13 +97,21 @@ func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade
 		}
 		best, ok := pickShot(cands, shots)
 		if !ok {
-			ambiguous++
-			continue
+			var tous bool
+			best, ok, tous = departagerParLeDepart(projs[i], cands, shots, labels)
+			if tous {
+				b.tousEcartes++
+			}
+			if !ok {
+				b.ambigus++
+				continue
+			}
+			b.departages++
 		}
 		projs[i].Shot = &best
-		linked++
+		b.lies++
 	}
-	return linked, ambiguous
+	return b
 }
 
 // candidateShots rend les tirs candidats de `p`, par frame croissante puis index croissant.

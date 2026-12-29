@@ -38,6 +38,9 @@ type Projectile struct {
 	// t0US est l'instant EXACT du premier point (microsecondes du film), dont T0 est la frame. Il ne se publie
 	// pas : le lien tir -> projectile compare deux instants a une duree, jamais deux frames.
 	t0US uint64
+	// depart est le départ mesuré sur les échantillons bruts ; non publié. Il départage les tirs rivaux
+	// (projectiles_depart.go).
+	depart departProjectile
 	// P est la suite des points [dt, x, y] où dt est le décalage en frames depuis T0.
 	// Format compact : une trajectoire porte des dizaines de points sur une seconde, et
 	// répéter l'index absolu à chaque point doublerait le poids du document pour rien.
@@ -161,7 +164,7 @@ func buildProjectiles(tracks []types.ProjectileTrack, origin, step uint64,
 		if len(vol.pts) < 2 { // une trajectoire d'un seul point de grille ne se dessine pas
 			continue
 		}
-		proj := Projectile{T0: vol.t0, P: vol.pts, t0US: tr.Pts[0].TimestampUS,
+		proj := Projectile{T0: vol.t0, P: vol.pts, t0US: tr.Pts[0].TimestampUS, depart: departDuVol(tr.Pts),
 			// `Rest` CERTIFIE une fin de vol : un vol coupé n'a pas la sienne, et le dire
 			// serait affirmer qu'on a vu le projectile s'immobiliser là.
 			Rest: !vol.coupe && tr.Pts[len(tr.Pts)-1].AtRest}
