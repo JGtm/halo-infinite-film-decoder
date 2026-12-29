@@ -267,7 +267,7 @@ func ferme105Taux(pk []env114Paquet, pos int) float64 {
 
 // ferme114Attribution — L'ATTRIBUTION PAR REFERENCE, une fois l'index localise. Si la
 // reference 0 designe l'unite qui agit, les paquets de la plage etiquetee doivent se repartir
-// par joueur, et l'un des index doit porter les douze transitions de Nilton (sa vie couvre
+// par joueur, et l'un des index doit porter les douze transitions de Joueur90028 (sa vie couvre
 // toute la plage, aucun respawn ne la coupe). Les index sont publies avec leur couverture ;
 // aucun seuil n'est necessaire ici, c'est la table qui parle.
 func ferme114Attribution(t *testing.T, pk []env114Paquet, posIdx, w int) {

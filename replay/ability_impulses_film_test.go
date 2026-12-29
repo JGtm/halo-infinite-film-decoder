@@ -16,7 +16,7 @@ package replay
 // créneaux 1 et 3) lui demandait de regarder LA SALVE « 1:52, 1:55, 2:03, 2:05, 2:15 — les
 // cinq valent le coup d'oeil d'affilée » ; il en a confirmé cinq. Le contrôle porte donc sur
 // l'intervalle de la salve, où il vaut précision ET rappel. HORS de cet intervalle, la chaîne
-// rend d'autres impulsions de JGtm sur ce film (la mesure du lot précédent en compte 14 pour
+// rend d'autres impulsions du joueur témoin sur ce film (la mesure du lot précédent en compte 14 pour
 // lui, tous rangs lus confondus) : elles ne sont ni confirmées ni infirmées par ce relevé —
 // le test les JOURNALISE, il ne les compte ni pour ni contre.
 //
@@ -66,7 +66,7 @@ const (
 var p3WitnessSeconds = []int64{112, 115, 123, 125, 135}
 
 // TestP3ImpulsionsJGtm rejoue la chaîne de production sur le film témoin et compare les
-// impulsions attribuées au propulseur pour JGtm au relevé Theater.
+// impulsions attribuées au propulseur pour le joueur témoin au relevé Theater.
 func TestP3ImpulsionsJGtm(t *testing.T) {
 	dir := os.Getenv(p3FilmEnv)
 	if dir == "" {
@@ -93,7 +93,7 @@ func TestP3ImpulsionsJGtm(t *testing.T) {
 	offsetMS := p3FilmClockOffsetMS(t, doc)
 	got := p3ImpulsesOf(t, doc, p3WitnessGamertag, offsetMS)
 	for _, ms := range got {
-		t.Logf("  impulsion JGtm a %s (%d ms depuis le debut du film)", p3MMSS(ms), ms)
+		t.Logf("  impulsion du joueur témoin a %s (%d ms depuis le debut du film)", p3MMSS(ms), ms)
 	}
 	if film != p3WitnessFilm {
 		t.Logf("film different du temoin %s : chiffres NON controles", p3WitnessFilm)

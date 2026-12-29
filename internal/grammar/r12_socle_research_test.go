@@ -311,19 +311,19 @@ type r12Ancre struct {
 // r12AncresUsage : les CINQ usages de repulseur releves au Theater sur `215e7022`, en temps
 // de FILM (convention etablie au par. 0.1 du rapport R12, confirmee par `TestR12AncreKill`).
 var r12AncresUsage = []r12Ancre{
-	{"U1 Elmo910 (kill)", 5*60000 + 25000},
+	{"U1 Joueur90026 (kill)", 5*60000 + 25000},
 	{"U2 Bot ziker", 8*60000 + 14000},
 	{"U3 Bot ziker", 8*60000 + 20000},
-	{"U4 Elmo910", 9*60000 + 54000},
-	{"U5 Elmo910", 10*60000 + 5000},
+	{"U4 Joueur90026", 9*60000 + 54000},
+	{"U5 Joueur90026", 10*60000 + 5000},
 }
 
 // r12AncresPrise : les QUATRE ramassages releves.
 var r12AncresPrise = []r12Ancre{
-	{"P1 JGtm", 3*60000 + 48000},
-	{"P2 Elmo910", 4*60000 + 55000},
+	{"P1 temoin", 3*60000 + 48000},
+	{"P2 Joueur90026", 4*60000 + 55000},
 	{"P3 Bot ziker", 8*60000 + 14000},
-	{"P4 Elmo910", 9*60000 + 50000},
+	{"P4 Joueur90026", 9*60000 + 50000},
 }
 
 // TestR12Ancrage publie le journal complet d'i48 (le rang porte, tous slots) et juge la

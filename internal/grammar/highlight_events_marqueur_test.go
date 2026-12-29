@@ -27,7 +27,7 @@ func TestParseHighlightEvents_UnMarqueurUnEvenement(t *testing.T) {
 	buf.Write(make([]byte, 600)) // ~4 800 bits entre le faux et le vrai
 	motifXUID(&buf, vrai)
 	buf.Write(make([]byte, 30))
-	buf.Write(buildEventBytes("Partycz", typeHintKill, 40500, false, 0))
+	buf.Write(buildEventBytes("Joueur7", typeHintKill, 40500, false, 0))
 	buf.Write(endMarker)
 	buf.Write(make([]byte, 10))
 

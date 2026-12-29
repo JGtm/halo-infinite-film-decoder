@@ -60,12 +60,12 @@ func TestViseeZoomBoutEnBout(t *testing.T) {
 	etat, _ := buildScopedLookup(evts, lives, nil, zoomHoldUS)
 	off, _, _ := bestDeathOffset(lives, ScanFilmDeaths2(t, dir))
 
-	// La track de Nilton est celle du slot 513 (index 1 + base 512), etabli par le pont.
-	const slotNilton = 513
+	// La track de Joueur90028 est celle du slot 513 (index 1 + base 512), etabli par le pont.
+	const slotObserve = 513
 	var scopedS []float64
 	echantillons := 0
 	for _, p := range pos {
-		if p.Slot != slotNilton {
+		if p.Slot != slotObserve {
 			continue
 		}
 		echantillons++
@@ -76,10 +76,10 @@ func TestViseeZoomBoutEnBout(t *testing.T) {
 	}
 	if len(scopedS) == 0 {
 		t.Fatalf("COUVERTURE — aucun echantillon « a la lunette » sur la track du slot %d :"+
-			" le cablage ne pose jamais le champ", slotNilton)
+			" le cablage ne pose jamais le champ", slotObserve)
 	}
 	t.Logf("COUVERTURE — %d echantillons sur la track du slot %d, dont %d a la lunette (%.1f %%)",
-		echantillons, slotNilton, len(scopedS), 100*float64(len(scopedS))/float64(echantillons))
+		echantillons, slotObserve, len(scopedS), 100*float64(len(scopedS))/float64(echantillons))
 
 	rappel := zoomRappel(scopedS, chronoEpisodes, 0)
 	t.Logf("RAPPEL — %d/%d episodes releves portent un echantillon a la lunette",

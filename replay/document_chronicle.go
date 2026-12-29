@@ -509,7 +509,7 @@ package replay
 // exactement le saut ; le relachement inconditionnel est REFUTE (+800 fausses acceptations
 // sur 10 films, R2 §5). `gap` publie le saut RESIDUEL apres recuperation : un `from` sous
 // gap n'est plus une identite fiable, et le document le dit au lieu de le laisser croire.
-// Cas fondateur (Dynasty 1b2d9e08) : la prise du translocateur de JGtm etait invisible et
+// Cas fondateur (Dynasty 1b2d9e08) : la prise du translocateur du joueur témoin etait invisible et
 // son `spent` portait `from=4` (le grappin) — l'emission recuperee (c6, rang 11) le
 // corrige, et les stats comptent les recuperees A PART (`coverage.equipmentChanges.
 // recovered` ; les temoins missedEstimate/counterJumps/livesFirstOffSpec decrivent la
@@ -2560,11 +2560,11 @@ package replay
 // 82,6 -> 92,3 % (par l unite ; l ancien rattachement y rendait les tirs au joueur 2, lu dans quatre
 // bits d un champ constant) ; `b1ad85eb` 992 -> 1 061 (les remplacants). Tir continu, documents
 // publies (gates G1 et G2 par famille, frags de vehicule du kill-feed) : `81c02726` une rafale dans
-// les 2 s de chacun des 6 frags de G MONEY (0 au temoin -60 s, 0 hors monture) ; LAAG `1cd3848a` 3/3 ;
+// les 2 s de chacun des 6 frags de Joueur90027 (0 au temoin -60 s, 0 hors monture) ; LAAG `1cd3848a` 3/3 ;
 // canons de la Banshee `7b0d89c4` 13/14 et `8a485699` (index 7 : 4,2 s de rafale contre 37 tirs
 // numerotes et dix touches) ; Chopper, LMG du Wasp et Rayon de Sentinelle publies sur `8a485699`,
 // `1cd3848a` et `7b0d89c4` ; aucun document non BTB du parc ne porte de Falcon. Les coups publies
-// restent sous les sauts du numero de tir. OUVERT : la 3e monture de G MONEY (`81c02726`, 2984-3021
+// restent sous les sauts du numero de tir. OUVERT : la 3e monture de Joueur90027 (`81c02726`, 2984-3021
 // et 3104-3119) n est pas publiee — ses rafales sont lues, comptees `noTrack` (2) : l embarquement
 // suit la naissance d un dispositif (`ti=43`, 2941) dont le record NEW desynchronise sur un composant
 // non porte (`i21`), et chaque paquet suivant se clot sur son rejet.

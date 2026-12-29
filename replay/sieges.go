@@ -22,13 +22,13 @@ package replay
 //
 // Les PLACES sont les sieges de la table du DEBUT du film (`chunk_00`, lot 1.5) — WNBA Fan A5,
 // assis au siege 5 de `b1ad85eb` et parti avant le coup d'envoi, y laisse une place que les bots
-// puis Claudors tiennent. L'equipe d'une place est celle de ses occupants.
+// puis Joueur90015 tiennent. L'equipe d'une place est celle de ses occupants.
 //
 //	LECTURE `lu`       une entree dont l'index EST un siege de la table l'occupe : les occupants
 //	                   du depart, et l'arrivant qui REPREND l'index d'un partant ;
 //	LECTURE `tirs`     l'index de tireur d'un tir est la PLACE, et le remplacant en herite (rapport,
 //	                   3 remplacements sur 3 ; sonde P4 : les 84 tirs de la place 5 tombent tous dans
-//	                   les vies de Claudors, index 10) : un arrivant dont les tirs non couverts
+//	                   les vies de Joueur90015, index 10) : un arrivant dont les tirs non couverts
 //	                   designent A L'UNANIMITE une place, libre pendant sa presence, la lit — un
 //	                   bot date auquel il succede ne la tient pas (Q23, cf. plus bas) ;
 //	REPLI `apparie`    CHAINAGE PAR EQUIPE, a presences disjointes : la place du bot auquel

@@ -22,7 +22,7 @@ package replay
 //
 // LE PONT SLOT -> JOUEUR N'EST PLUS NECESSAIRE, et c'est un gain de methode a lui seul. Le lot F
 // avait du rattacher a la main des fragments de vie anonymes pour savoir quels records etaient
-// ceux de Nilton410 — un pont a trois volets, publie fragment par fragment, et qui laissait un
+// ceux de Joueur90028 — un pont a trois volets, publie fragment par fragment, et qui laissait un
 // slot non rattache. Ici les etiquettes sont indexees par SLOT, exactement comme les records :
 // la question « qui est ce joueur » ne se pose plus.
 

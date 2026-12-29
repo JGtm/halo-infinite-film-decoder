@@ -8,7 +8,7 @@ import (
 )
 
 // Les lectures ci-dessous sont celles du film 0d9a9af9 (repulseur de WolfzyLIVE, slot 513) et de
-// 1b2d9e08 (translocateur de JGtm, slot 535), au contexte de la cuisson (2026-10-14), origines du
+// 1b2d9e08 (translocateur du joueur témoin, slot 535), au contexte de la cuisson (2026-10-14), origines du
 // film 14 436 et 9 062 ms ; le pas est de 100 ms.
 const (
 	origine0d9a = uint64(14_436_000)
@@ -121,7 +121,7 @@ func failleCreee(ms, neMs float64, objet, porteur, slot uint32, x, y, z float32)
 	return l
 }
 
-// TestPoseDeFailleDatee : 1b2d9e08, JGtm (535) — l energie du translocateur porte tombe a 0 a 164,11 s
+// TestPoseDeFailleDatee : 1b2d9e08, le joueur témoin (535) — l energie du translocateur porte tombe a 0 a 164,11 s
 // (frame 1550 : le controle de trajectoire est 164,06 s), 1,635 s apres l activation ; la faille est
 // l objet que ce paquet cree (1822, nomme par la pile au paquet suivant), a sa position i0.
 func TestPoseDeFailleDatee(t *testing.T) {

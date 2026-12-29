@@ -22,10 +22,10 @@ import (
 )
 
 // TestParseHighlightEvents_JGtmFullMatch_HighlightChunk : parse le chunk
-// HIGHLIGHT_EVENTS (ChunkType=3, le dernier) du fixture JGtm. Doit retourner
+// HIGHLIGHT_EVENTS (ChunkType=3, le dernier) du fixture du joueur témoin. Doit retourner
 // >= 5 events sans erreur ni panic.
 //
-// Le fixture JGtm est un match Arena de ~9 min avec 8 participants → on attend
+// Le fixture du joueur témoin est un match Arena de ~9 min avec 8 participants → on attend
 // au moins une dizaine d'events significatifs (kills, deaths, medals).
 func TestParseHighlightEvents_JGtmFullMatch_HighlightChunk(t *testing.T) {
 	if !jgtmDisponible(t) {
@@ -35,7 +35,7 @@ func TestParseHighlightEvents_JGtmFullMatch_HighlightChunk(t *testing.T) {
 
 	highlightIdx := fx.HighlightChunkIndex()
 	if highlightIdx < 0 {
-		t.Fatal("fixture JGtm ne contient pas de chunk HIGHLIGHT_EVENTS (ChunkType=3)")
+		t.Fatal("fixture du joueur témoin ne contient pas de chunk HIGHLIGHT_EVENTS (ChunkType=3)")
 	}
 
 	chunk := fx.LoadChunk(t, highlightIdx)
@@ -104,7 +104,7 @@ func TestParseHighlightEvents_JGtmFullMatch_AllChunks_NoPanic(t *testing.T) {
 		t.Errorf("parse echec sur certains chunks: %d/%d", parsedChunks, len(fx.Manifest.CustomData.Chunks))
 	}
 
-	t.Logf("JGtm full match : %d chunks parses, %d events total extraits", parsedChunks, totalEvents)
+	t.Logf("match entier du joueur témoin : %d chunks parses, %d events total extraits", parsedChunks, totalEvents)
 }
 
 // TestParseHighlightEvents_JGtmFullMatch_ReplicationChunks_NoEventsExpected
@@ -125,7 +125,7 @@ func TestParseHighlightEvents_JGtmFullMatch_ReplicationChunks_Tolerated(t *testi
 
 	replIndices := fx.ReplicationChunkIndices()
 	if len(replIndices) < 5 {
-		t.Skipf("fixture JGtm ne contient que %d replication chunks, attendu >=5", len(replIndices))
+		t.Skipf("fixture du joueur témoin ne contient que %d replication chunks, attendu >=5", len(replIndices))
 	}
 
 	// Tester les 5 premiers chunks replication — suffisant pour garantir
@@ -187,7 +187,7 @@ func TestParseHighlightEvents_JGtmFullMatch_TimestampsAreBounded(t *testing.T) {
 	}
 }
 
-// jgtmMatch : le fixture E2E JGtm, reduit au manifeste du film et au dossier de ses chunks.
+// jgtmMatch : le fixture E2E du joueur témoin, reduit au manifeste du film et au dossier de ses chunks.
 type jgtmMatch struct {
 	Manifest struct {
 		CustomData struct {
@@ -233,11 +233,11 @@ func chargerJGtm(t *testing.T) jgtmMatch {
 	dir := dossierJGtm(t)
 	brut, err := os.ReadFile(filepath.Join(dir, "manifest_raw.json")) //nolint:gosec // chemin du fixture du depot
 	if err != nil {
-		t.Fatalf("manifeste du fixture JGtm : %v", err)
+		t.Fatalf("manifeste du fixture du joueur témoin : %v", err)
 	}
 	var fx jgtmMatch
 	if err := json.Unmarshal(brut, &fx.Manifest); err != nil {
-		t.Fatalf("manifeste du fixture JGtm non decodable : %v", err)
+		t.Fatalf("manifeste du fixture du joueur témoin non decodable : %v", err)
 	}
 	fx.chunksDir = filepath.Join(dir, "chunks")
 	return fx
@@ -248,7 +248,7 @@ func (m jgtmMatch) LoadChunk(t *testing.T, idx int) []byte {
 	t.Helper()
 	data, err := os.ReadFile(filepath.Join(m.chunksDir, fmt.Sprintf("filmChunk%d", idx))) //nolint:gosec // chemin du fixture du depot
 	if err != nil {
-		t.Fatalf("chunk %d du fixture JGtm : %v", idx, err)
+		t.Fatalf("chunk %d du fixture du joueur témoin : %v", idx, err)
 	}
 	return data
 }

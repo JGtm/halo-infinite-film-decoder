@@ -8,12 +8,12 @@ package replay
 // CE QUI A ECHOUE, ET POURQUOI CE FICHIER EXISTE. Le balayage de
 // visee_signature114_research_test.go rend ZERO tranche candidate dans l'enveloppe : aucune
 // tranche de 3 a 16 bits, a aucune position de 7 a 104, ne rassemble 8 des 12 transitions de
-// Nilton sous une valeur unique. Deux branches s'ouvrent, et la methode du depot interdit d'en
+// Joueur90028 sous une valeur unique. Deux branches s'ouvrent, et la methode du depot interdit d'en
 // choisir une sans mesure (erreur E, « resoudre une contradiction par une echappatoire ») :
 //
 //	B1. l'identite du bipede n'est PAS dans l'enveloppe de tete (elle vit plus loin, a offset
 //	    variable, ou n'est pas rejouee du tout dans cet evenement) ;
-//	B2. les paquets apparies aux transitions en phase 6 n'appartiennent PAS tous a Nilton — le
+//	B2. les paquets apparies aux transitions en phase 6 n'appartiennent PAS tous a Joueur90028 — le
 //	    « plus proche voisin » a pu ramasser le zoom d'un autre joueur, et la chronologie n'est
 //	    alors couverte par aucune signature unique parce qu'elle ne le PEUT pas.
 //

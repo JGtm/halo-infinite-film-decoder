@@ -3,16 +3,16 @@ package replay
 // occupants_temoin_test.go — LE TEMOIN AU GABARIT DE `b1ad85eb` (lot M2.3, 2026-09-23).
 //
 // Les faits sont ceux que la sonde P4 a MESURES sur ce film (note `SONDE_P4_equipes_places.md`),
-// recopies en frames du document (100 ms) : huit sieges dont un jamais joue (WNBA Fan A5, siege
+// recopies en frames du document (100 ms) : huit sieges dont un jamais joue (Joueur90021, siege
 // 5), trois bots d'index 8 de designateurs 0, 0, 1 (343 Hundy, 343 PardonMy, 343 Brew Dog) dates
-// par BOT_METADATA, deux arrivants humains d'index 9 et 10 (Hanover Cat, Claudors), et les 84 tirs
-// de Claudors sous l'index de tireur 5. CE N'EST PAS UNE VALEUR DE PRODUCTION : aucune ligne de
+// par BOT_METADATA, deux arrivants humains d'index 9 et 10 (Joueur90019, Joueur90015), et les 84 tirs
+// de Joueur90015 sous l'index de tireur 5. CE N'EST PAS UNE VALEUR DE PRODUCTION : aucune ligne de
 // code ne connait ce match ; le temoin est la forme d'un film a remplacements.
 //
 // CE QUI DOIT EN SORTIR (regle des places de l'utilisateur, 2026-09-23) :
 //
-//	place 5 (Eagle) : Hundy -> Hanover Cat -> PardonMy -> Claudors, a presences disjointes ;
-//	place 1 (Cobra) : FairyNectar -> Brew Dog ;
+//	place 5 (Eagle) : Hundy -> Joueur90019 -> PardonMy -> Joueur90015, a presences disjointes ;
+//	place 1 (Cobra) : Joueur90020 -> Brew Dog ;
 //	a CHAQUE frame, au plus 4 occupants affiches par equipe ;
 //	aux trois instants signales (0:00, 2:14, 6:24) : exactement 4 contre 4, les bons noms.
 //
@@ -77,9 +77,9 @@ func temoinB1ad85eb() ([]RosterEntry, []Track, entreesDesOccupants, entreesDesPl
 	humains := []struct {
 		nom string
 		idx int
-	}{{"MONEY x BUTTER", 0}, {"FairyNectar5788", 1}, {"Joueur90002", 2}, {"Namikidori", 3},
-		{"Joueur90001", 4}, {"WNBA Fan A5", 5}, {"DRghie", 6}, {"Jf01", 7}, {"Hanover Cat", 9},
-		{"Claudors", 10}}
+	}{{"Joueur90017", 0}, {"Joueur90020", 1}, {"Joueur90002", 2}, {"Joueur90018", 3},
+		{"Joueur90001", 4}, {"Joueur90021", 5}, {"Joueur90016", 6}, {"Joueur90000", 7}, {"Joueur90019", 9},
+		{"Joueur90015", 10}}
 	var roster []RosterEntry
 	for k, h := range humains {
 		roster = append(roster, RosterEntry{XUID: string(rune('a' + k)), FilmIndex: h.idx, Name: h.nom})
@@ -103,10 +103,10 @@ func temoinB1ad85eb() ([]RosterEntry, []Track, entreesDesOccupants, entreesDesPl
 		vie("", "343 PardonMy [bot]", 774, 829), vie("", "343 Brew Dog [bot]", 3236, temoinFrames-1),
 	}
 	var tirs []FireEventRef
-	for f := 1284; f <= 3100; f += 200 { // les tirs de Claudors, sous la PLACE 5
+	for f := 1284; f <= 3100; f += 200 { // les tirs de Joueur90015, sous la PLACE 5
 		tirs = append(tirs, FireEventRef{FilmIndex: 5, TimestampUS: uint64(f) * 100_000})
 	}
-	tirs = append(tirs, FireEventRef{FilmIndex: 0, TimestampUS: 50_000_000}) // MONEY, sa place
+	tirs = append(tirs, FireEventRef{FilmIndex: 0, TimestampUS: 50_000_000}) // Joueur90017, sa place
 	table := grammar.FilmPlayerTable{}
 	for i := range 8 {
 		table.Seats = append(table.Seats, grammar.FilmPlayerSeat{FilmIndex: i, XUID: uint64(100 + i)})
@@ -168,11 +168,11 @@ func TestTemoinB1ad85ebPlacesEtPresences(t *testing.T) {
 	pub.poserEquipesParEntree(roster, occ)
 	cov := poserLesSieges(context.Background(), roster, occ, placeIn)
 
-	eagle := []string{"343 Hundy [bot]", "Hanover Cat", "343 PardonMy [bot]", "Claudors"}
+	eagle := []string{"343 Hundy [bot]", "Joueur90019", "343 PardonMy [bot]", "Joueur90015"}
 	if got := occupantsDeLaPlace(roster, 5); !egaux(got, eagle) {
 		t.Errorf("place 5 : %v, attendu %v", got, eagle)
 	}
-	cobra := []string{"FairyNectar5788", "343 Brew Dog [bot]"}
+	cobra := []string{"Joueur90020", "343 Brew Dog [bot]"}
 	if got := occupantsDeLaPlace(roster, 1); !egaux(got, cobra) {
 		t.Errorf("place 1 : %v, attendu %v", got, cobra)
 	}
@@ -185,9 +185,9 @@ func TestTemoinB1ad85ebPlacesEtPresences(t *testing.T) {
 		}
 	}
 	instants := map[int]map[int][]string{
-		227:  {0: {"343 Hundy [bot]", "DRghie", "MONEY x BUTTER", "Namikidori"}},
-		1567: {0: {"Claudors", "DRghie", "MONEY x BUTTER", "Namikidori"}},
-		4067: {1: {"343 Brew Dog [bot]", "Jf01", "Joueur90001", "Joueur90002"}},
+		227:  {0: {"343 Hundy [bot]", "Joueur90016", "Joueur90017", "Joueur90018"}},
+		1567: {0: {"Joueur90015", "Joueur90016", "Joueur90017", "Joueur90018"}},
+		4067: {1: {"343 Brew Dog [bot]", "Joueur90000", "Joueur90001", "Joueur90002"}},
 	}
 	for f, attendu := range instants {
 		got := affichesA(roster, f)
@@ -206,16 +206,16 @@ func TestTemoinB1ad85ebPlacesEtPresences(t *testing.T) {
 }
 
 // verifierLesPresencesDuTemoin tient les bornes que la regle des places fixe : le depart pendant la
-// mort sort a l'image-cle suivante, borne par l'arrivee du remplacant (FairyNectar -> Brew Dog a
+// mort sort a l'image-cle suivante, borne par l'arrivee du remplacant (Joueur90020 -> Brew Dog a
 // f3155, paquet de changement BOT_METADATA) ; un bot sort a la frame exacte de son retrait ; un
-// arrivant est present des sa premiere image-cle, avant son premier corps (Claudors : f1013).
+// arrivant est present des sa premiere image-cle, avant son premier corps (Joueur90015 : f1013).
 func verifierLesPresencesDuTemoin(t *testing.T, roster []RosterEntry) {
 	t.Helper()
 	attendu := map[string]PresenceInterval{
-		"FairyNectar5788": {From: 0, To: 3117, ToMax: new(3154)},
+		"Joueur90020":     {From: 0, To: 3117, ToMax: new(3154)},
 		"343 Hundy [bot]": {From: 0, To: 272},
-		"Hanover Cat":     {From: 412, To: 662, ToMax: new(773)},
-		"Claudors":        {From: 1013, To: temoinFrames - 1},
+		"Joueur90019":     {From: 412, To: 662, ToMax: new(773)},
+		"Joueur90015":     {From: 1013, To: temoinFrames - 1},
 	}
 	for _, e := range roster {
 		want, ok := attendu[e.Name]

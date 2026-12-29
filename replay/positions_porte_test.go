@@ -55,7 +55,7 @@ func porteRepli(doc ReplayDocument, nom fallback.Nom) int {
 	return 0
 }
 
-// R-B1 — le temoin de Madina (81c02726, slot 523) : un point 4,65 s AVANT la creation de son corps,
+// R-B1 — le temoin de Joueur90002 (81c02726, slot 523) : un point 4,65 s AVANT la creation de son corps,
 // a 440 m sous la carte, puis le vrai point d apparition. Le trou fait moins de `lifeGapUS` : sans
 // la regle, les deux points font UNE vie, et le client « faisait voler » le joueur de l un a
 // l autre. La vie commence desormais au record.

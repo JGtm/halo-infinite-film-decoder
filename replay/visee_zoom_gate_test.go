@@ -20,7 +20,7 @@ package replay
 //
 //	1. decoder tous les `unit_zoom` du film, avec l'unite qui zoome (ref0, domaine 4) ;
 //	2. reconstruire, PAR UNITE, les intervalles « a la lunette » (entree -> sortie) ;
-//	3. les confronter aux six episodes releves par l'utilisateur pour Nilton410.
+//	3. les confronter aux six episodes releves par l'utilisateur pour Joueur90028.
 //
 // Aucun pont ref0 -> joueur n'est suppose : c'est la chronologie qui DESIGNE l'unite. Si une unite
 // et une seule reproduit les six episodes, le pont est etabli PAR la mesure, et la question du
@@ -140,7 +140,7 @@ func TestViseeZoomGate(t *testing.T) {
 
 // zoomPontSlot teste L'HYPOTHESE DU PONT : l'index de ref0 (domaine 4) plus la base du domaine
 // donne-t-il le SLOT bipede du joueur ? Indice qui l'a fait naitre : l'unite 1 designee par la
-// chronologie correspond au slot 513 de Nilton410, et 513 = 512 + 1.
+// chronologie correspond au slot 513 de Joueur90028, et 513 = 512 + 1.
 //
 // L'epreuve est structurelle, sans seuil a declarer : pour chaque base candidate, on compte les
 // index dont (index + base) est un slot bipede REELLEMENT vu dans le film. La bonne base fait
@@ -182,10 +182,10 @@ func zoomPontSlot(t *testing.T, dir string, evts []zoomEvt, off int64) {
 		t.Logf("  base %4d : %d/%d index tombent sur un slot bipede existant (%.0f %%)",
 			e.base, e.touches, len(unites), 100*float64(e.touches)/float64(len(unites)))
 	}
-	// Controle nomme : le slot de Nilton dans la plage etiquetee est 513 (cf. le test de
+	// Controle nomme : le slot de Joueur90028 dans la plage etiquetee est 513 (cf. le test de
 	// chronologie) ; l'unite designee par la chronologie doit donc etre 513 - base.
 	t.Log("  CONTROLE NOMME : la chronologie designe l'unite 1 ; si la base vaut 512," +
-		" cela donne le slot 513 — celui de Nilton410 etabli par le pont des morts.")
+		" cela donne le slot 513 — celui de Joueur90028 etabli par le pont des morts.")
 }
 
 // zoomDecalage rend l'ecart feed -> film par le pont des morts (meme mecanique que la chronologie).
@@ -397,6 +397,6 @@ func zoomDetaille(t *testing.T, ivs [][2]float64) {
 		}
 		t.Logf("    %.1f -> %.1f s", iv[0], iv[1])
 	}
-	t.Log("  releve utilisateur (Nilton410) : 41->46,3 · 49->52 · 61->61,8 · 68->68,8 ·" +
+	t.Log("  releve utilisateur (Joueur90028) : 41->46,3 · 49->52 · 61->61,8 · 68->68,8 ·" +
 		" 71->73 · 85->86")
 }

@@ -93,7 +93,7 @@ var endMarker = []byte{0x00, 0x00, 0x2e, 0xe0}
 //
 // On gère les 2 formats : on tente une décompression zlib, si elle échoue
 // avec un header invalide on suppose que data est déjà en clair. Cette
-// double-tolérance résout l'incident 2026-05-22 (41/41 matchs JGtm failed
+// double-tolérance résout l'incident 2026-05-22 (41/41 matchs du joueur témoin failed
 // avec "zlib: invalid header" sur les fresh downloads, alors que les
 // matchs anciens cachés parsaient OK).
 //

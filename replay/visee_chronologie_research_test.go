@@ -9,7 +9,7 @@ package replay
 // (2026-08-30) et notee les periodes a la lunette, a la seconde pres (horloge de la video, qui
 // est celle du feed — le frag Counter-snipe est bien a 0:46 = 46 338 ms) :
 //
-//	Nilton410    0:41 -> frag a 0:46 ; 0:49 -> ~0:52 ; bref a ~1:01 ; bref vers ~1:08 ;
+//	Joueur90028    0:41 -> frag a 0:46 ; 0:49 -> ~0:52 ; bref a ~1:01 ; bref vers ~1:08 ;
 //	             ~1:11 -> ~1:13 ; encore a ~1:25.
 //	Joueur90002  0:45 -> sa mort a 0:46.
 //
@@ -20,7 +20,7 @@ package replay
 // par kill : de quoi tester d'un seul coup toutes les hypotheses restantes. TROIS MESURES :
 //
 //	A. SILENCE CAMERA — le flux type 97 (camera POV, phase 4) se tait-il pendant les periodes
-//	   zoomees de Nilton ? Taux de paquets pendant / hors periodes.
+//	   zoomees de Joueur90028 ? Taux de paquets pendant / hors periodes.
 //	B. ALIGNEMENT DES TYPES — pour chaque type d'event, ses paquets tombent-ils sur les
 //	   transitions (fenetre ±1,2 s, la precision de lecture video) plus souvent que son debit
 //	   de fond ne l'explique ?
@@ -59,8 +59,8 @@ const (
 	chronoGTVictime = "Joueur90002"
 )
 
-// chronoEpisodeMadina : la periode unique de la victime.
-var chronoEpisodeMadina = [2]float64{45, 46.3}
+// chronoEpisodeVictime : la periode unique de la victime.
+var chronoEpisodeVictime = [2]float64{45, 46.3}
 
 // TestViseeChronologie confronte les trois mesures a la chronologie relevee.
 func TestViseeChronologie(t *testing.T) {
@@ -136,7 +136,7 @@ func TestViseeChronologie(t *testing.T) {
 			}
 		}
 	}
-	// Vies et fragments de Nilton (diagnostic de nommage).
+	// Vies et fragments de Joueur90028 (diagnostic de nommage).
 	for _, l := range lives {
 		if l.xuid == xuid {
 			t.Logf("  vie %s : slot %d, film [%.1f ; %.1f] s", chronoGT, l.slot,
@@ -411,7 +411,7 @@ func chronoMesureTypes(t *testing.T, types [][2]int64, trans []int64) {
 	}
 }
 
-// chronoMesureComposants — mesure C : les emissions de chaque composant du bipede de Nilton.
+// chronoMesureComposants — mesure C : les emissions de chaque composant du bipede de Joueur90028.
 func chronoMesureComposants(t *testing.T, pos []grammar.BipedPosition, lives []lifeSpan,
 	xuid uint64, eps [][2]int64, trans []int64) {
 	t.Helper()

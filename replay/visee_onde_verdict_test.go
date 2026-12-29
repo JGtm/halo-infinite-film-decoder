@@ -227,8 +227,8 @@ type ondeVar struct {
 	queue bool
 }
 
-// ondePasse execute une variante sur les deux ondes de Nilton, puis — SEULEMENT si un candidat
-// atteint le seuil « a suivre » — la contre-verification C4 sur l'onde de Madina.
+// ondePasse execute une variante sur les deux ondes de Joueur90028, puis — SEULEMENT si un candidat
+// atteint le seuil « a suivre » — la contre-verification C4 sur l'onde de Joueur90002.
 func ondePasse(t *testing.T, v ondeVar, pk []ondePaquet, ondes []ondeCarree) {
 	t.Helper()
 	lot := ondeFiltre(pk, v.tetes)
@@ -243,7 +243,7 @@ func ondePasse(t *testing.T, v ondeVar, pk []ondePaquet, ondes []ondeCarree) {
 	if best.pos < 0 || best.score < ondeSeuilSuivre {
 		return
 	}
-	t.Logf("[%s] C4 — contre-verification sur l'onde de Madina (creneau unique) :", v.nom)
+	t.Logf("[%s] C4 — contre-verification sur l'onde de Joueur90002 (creneau unique) :", v.nom)
 	for _, o := range ondes[2:] {
 		ondeVariante(t, v.nom, c, o, v.queue)
 	}
@@ -251,8 +251,8 @@ func ondePasse(t *testing.T, v ondeVar, pk []ondePaquet, ondes []ondeCarree) {
 
 // TestViseeOndeCarree — LE LOT C. Cinq variantes sur 512 bits (debut de payload toutes tetes,
 // debut tete 80, fin de payload toutes tetes, fin tete 80, debut tetes 96/97/116), puis deux
-// variantes elargies a 1024 bits ; l'onde de Nilton en garde longue puis courte, et l'onde de
-// Madina en contre-verification.
+// variantes elargies a 1024 bits ; l'onde de Joueur90028 en garde longue puis courte, et l'onde de
+// Joueur90002 en contre-verification.
 func TestViseeOndeCarree(t *testing.T) {
 	dir := os.Getenv(ondeFilmEnv)
 	if dir == "" {
@@ -274,10 +274,10 @@ func TestViseeOndeCarree(t *testing.T) {
 	ondeMesure0(t, pk, courts)
 
 	ondes := []ondeCarree{
-		ondeConstruit("Nilton410", chronoEpisodes, ondeGardeMS),
-		ondeConstruit("Nilton410 garde 0,5 s", chronoEpisodes, ondeGardeBrefMS),
-		ondeConstruit("Joueur90002", [][2]float64{chronoEpisodeMadina}, ondeGardeMS),
-		ondeConstruit("Joueur90002 garde 0,5 s", [][2]float64{chronoEpisodeMadina}, ondeGardeBrefMS),
+		ondeConstruit(chronoGT, chronoEpisodes, ondeGardeMS),
+		ondeConstruit(chronoGT+" garde 0,5 s", chronoEpisodes, ondeGardeBrefMS),
+		ondeConstruit("Joueur90002", [][2]float64{chronoEpisodeVictime}, ondeGardeMS),
+		ondeConstruit("Joueur90002 garde 0,5 s", [][2]float64{chronoEpisodeVictime}, ondeGardeBrefMS),
 	}
 	for _, o := range ondes {
 		ondeDimensionne(t, o)

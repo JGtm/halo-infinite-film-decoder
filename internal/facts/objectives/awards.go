@@ -48,7 +48,7 @@ import (
 //
 // # Reconciliation, sur un match reel
 //
-// JGtm, film `1bc77d2e` (CTF), slot 18 : le film porte 22 x (+100), 6 x (+25), 2 x (+50),
+// le joueur témoin, film `1bc77d2e` (CTF), slot 18 : le film porte 22 x (+100), 6 x (+25), 2 x (+50),
 // 2 x (+125), 1 x (+300), 1 x (+10). L'API compte 24 `killed_player`, 1 `flag_captured`,
 // 2 `kill_assist`, 4 `flag_stolen` + 2 `flag_returned` + 2 `runner_stopped`, 1 `flag_taken`.
 // Une fois les +125 decomposes, les deux comptes coincident A L'UNITE, et les sommes
@@ -132,7 +132,7 @@ func LabelPersonalScore(points []types.ScorePoint, quotas map[int][]Award) []Lab
 //
 // LA PREMIERE LECTURE EST UN INCREMENT DEPUIS ZERO, et c'est exact : un score personnel
 // part de 0 au coup d'envoi, la premiere valeur observee est donc bien ce que le joueur
-// vient de gagner. La reconciliation JGtm le confirme a l'unite sur un match reel.
+// vient de gagner. La reconciliation du joueur témoin le confirme a l'unite sur un match reel.
 //
 // (Un garde `if first` vivait ici jusqu'au 2026-08-05, constat D-P2 de la revue du
 // 2026-08-02. Son commentaire annoncait de traiter la premiere lecture a part — le

@@ -6,7 +6,7 @@ package replay
 //
 // CE QUE C'EST. Le composant bipède i56 `biped-spartan-ability-energy` transmet, AU
 // CHANGEMENT, un compteur de charges entières par emplacement armé — le quartet HAUT de sa
-// valeur 7 bits (rapport R11 §2 : sur `1cd3848a` la série de JGtm vaut 4, 3, 2, 1, 0
+// valeur 7 bits (rapport R11 §2 : sur `1cd3848a` la série du joueur témoin vaut 4, 3, 2, 1, 0
 // exactement aux cinq usages relevés au Theater ; 36 accroches de grappin sur 36 appariées
 // à une baisse contre 2/36 pour un témoin décalé). `grammar.ScanFilmAbilityCharges` en rend
 // les lectures ARMÉES ; ce fichier leur donne une IDENTITÉ et les publie telles quelles.
