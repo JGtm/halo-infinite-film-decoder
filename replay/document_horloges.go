@@ -1,6 +1,6 @@
 package replay
 
-// document_horloges.go — L HORLOGE DE MANCHE ET LES COMPTES A REBOURS DE REAPPARITION.
+// document_horloges.go — L HORLOGE DE MANCHE, CELLE DE PROLONGATION ET LES COMPTES A REBOURS DE REAPPARITION.
 //
 // # CE QUE LE FILM ECRIT
 //
@@ -18,6 +18,9 @@ package replay
 // 1 (arretee), 6 (descend d une seconde par seconde) et 19 (monte d une seconde par seconde) font a eux trois
 // 99,9 % des lectures du parc, chacun des autres moins de 0,02 %, et ces dernieres sont des lectures de hasard.
 //
+// `overtimeClock[]` : la serie de l horloge de prolongation, que le meme moteur ecrit a cote de celle de manche,
+// jugee et repliee par les memes regles.
+//
 // `respawnCountdowns[]` : par joueur du film (`filmIndex`), les periodes ou son compte a rebours court. Une
 // periode est une suite de lectures dont les secondes restantes baissent d une par seconde, ou une lecture seule
 // qui vient de commencer (la mort que la fin du match inflige n ecrit que son debut) ; `seconds` est la duree
@@ -33,7 +36,7 @@ import (
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 )
 
-// ClockSample est une lecture de l horloge de manche.
+// ClockSample est une lecture de l horloge de manche ou de celle de prolongation.
 type ClockSample struct {
 	// T est la frame de la lecture ; negative pour une lecture anterieure a la frame 0.
 	T int `json:"t"`
@@ -75,6 +78,11 @@ type ClocksCoverage struct {
 	ClockPublished       int `json:"clockPublished"`
 	ClockImpossible      int `json:"clockImpossible"`
 	ClockUnmeasuredState int `json:"clockUnmeasuredState"`
+	// Overtime* : les memes comptes pour l horloge de prolongation, absents quand le film n en ecrit pas.
+	OvertimeReads           int `json:"overtimeReads,omitempty"`
+	OvertimePublished       int `json:"overtimePublished,omitempty"`
+	OvertimeImpossible      int `json:"overtimeImpossible,omitempty"`
+	OvertimeUnmeasuredState int `json:"overtimeUnmeasuredState,omitempty"`
 	// CountdownReads : lectures de compte a rebours ; CountdownImpossible : ecartees comme impossibles (secondes
 	// restantes au-dessus du total, ou total nul) ; CountdownNoPlayer : celles d une entite que le film ne
 	// nomme pas ; CountdownIsolated : suites d une seule lecture qui n est pas un debut de compte (secondes
@@ -157,6 +165,16 @@ func serieDeLHorloge(reads []grammar.LectureHorloge, origin, step uint64, cov *C
 		out = append(out, s)
 	}
 	cov.ClockPublished = len(out)
+	return out
+}
+
+// serieDeLaProlongation replie les lectures de l horloge de prolongation comme celles de la manche, et range
+// leurs comptes a part.
+func serieDeLaProlongation(reads []grammar.LectureHorloge, origin, step uint64, cov *ClocksCoverage) []ClockSample {
+	var c ClocksCoverage
+	out := serieDeLHorloge(reads, origin, step, &c)
+	cov.OvertimeReads, cov.OvertimePublished = c.ClockReads, c.ClockPublished
+	cov.OvertimeImpossible, cov.OvertimeUnmeasuredState = c.ClockImpossible, c.ClockUnmeasuredState
 	return out
 }
 
@@ -309,6 +327,7 @@ func (a *assemblage) poserLesHorloges() {
 	h := a.opt.Horloges
 	cov := ClocksCoverage{Frames: h.Stats.Trames, FramesUnread: h.Stats.TramesNonLues}
 	a.doc.RoundClock = serieDeLHorloge(h.Horloges, a.origin, a.step, &cov)
+	a.doc.OvertimeClock = serieDeLaProlongation(h.Prolongation, a.origin, a.step, &cov)
 	a.doc.RespawnCountdowns = periodesDeCompte(h.Comptes, a.origin, a.step, a.doc.Roster, &cov)
 	a.doc.Coverage.Clocks = &cov
 }

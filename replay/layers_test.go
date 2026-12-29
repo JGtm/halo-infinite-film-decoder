@@ -270,10 +270,10 @@ func TestCalquesProduitsSuiventLesGardes(t *testing.T) {
 // quatrieme), et le remede — une constante par nom — rendrait les deux tables de `layers.go`
 // illisibles ligne a ligne, ce qui est exactement ce qu elles existent pour etre.
 const calquesGardesGeles = "abilityCharges abilityImpulses ammoReads announcements attachments bombArmings bombCarries bombEvents " +
-	"bombStats chatter controlSpans damage drawnWeapons eliminations flagCarries flagReturnZone gestures grappleLines hits inventory medals offUnitDamage projectileCreations reloads respawnCountdowns roundClock rules scoreActions " +
+	"bombStats chatter controlSpans damage drawnWeapons eliminations flagCarries flagReturnZone gestures grappleLines hits inventory medals offUnitDamage overtimeClock projectileCreations reloads respawnCountdowns roundClock rules scoreActions " +
 	"scoreTimeline shotStats skullCarries t0FilmMs vehicles vipCrown vitals zoneMarkers zoneStates"
 
-// `controlSpans` rejoint les gardes : sans la marche des trames, aucune commande ne se lit.
+// `controlSpans` et `overtimeClock` rejoignent les gardes : sans la marche des trames, ni commande ni horloge ne se lit.
 //
 // `offUnitDamage` (2026-12-06, plan precision Fiesta 2.3) rejoint les gardes : comme `hits` et `damage`, il ne se produit que si les messages de degat se lisent.
 //

@@ -903,6 +903,12 @@ read from a NEW record in a delta packet, or, for an entity that is there when t
 names the seat the entity was created for, not the occupant at a given instant: a player who arrives and takes over a seat reads the
 index of the one who left, so a countdown is only attributed when the index has had a single occupant.
 
+**Overtime clock.** The next component of the same entity (`game-engine-sudden-death-time-left-component`, `i6`) writes a second timer of the same shape: limit, time, state.
+`overtimeClock[]` publishes it as `roundClock[]` publishes the round's: `t` (frame, negative before frame 0), `left` and `limit` (seconds), `state` (1 stopped, 6 counting down), a repeated reading not
+published again and an impossible one set aside and counted (`coverage.clocks.overtimeReads`, `overtimePublished`, `overtimeImpossible`, `overtimeUnmeasuredState`). A variant that has an overtime writes
+its length once at the start of the film, stopped: a stopped reading alone says that overtime exists, not that it was played, and the overtime starts at the first reading in state 6. On 63 films, 34 carry
+the timer and it runs in nine of them; in each of the nine it starts once the round clock has reached zero. `roundClock[]` does not change.
+
 **Kickoff.** The kickoff `t0FilmMs` is the instant the first round's clock starts, read on the round clock (`roundClock[]`): the first retained reading
 that runs is brought back to the instant the timer had its start value (`reading instant - elapsed time read`). When the reading before it
 is a stopped one (`coverage.t0Film.startRead` true) or when it has no elapsed time, that instant IS the start. When the first running reading

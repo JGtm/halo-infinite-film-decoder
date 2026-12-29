@@ -463,6 +463,7 @@ type ReplayDocument struct {
 	// là où le résultat l'est. Absent des artefacts construits avant cette version.
 	Coverage          *Coverage          `json:"coverage,omitempty"`
 	RoundClock        []ClockSample      `json:"roundClock,omitempty"`        // document_horloges.go
+	OvertimeClock     []ClockSample      `json:"overtimeClock,omitempty"`     // document_horloges.go
 	RespawnCountdowns []RespawnCountdown `json:"respawnCountdowns,omitempty"` // document_horloges.go
 	Rules             *MatchRules        `json:"rules,omitempty"`             // document_regles.go
 	ControlSpans      []ControlSpan      `json:"controlSpans,omitempty"`      // control_spans.go

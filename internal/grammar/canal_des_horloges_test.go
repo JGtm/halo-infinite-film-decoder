@@ -39,3 +39,28 @@ func TestComptesARebours_RattachementAuSlot(t *testing.T) {
 		t.Errorf("sans joueur %d, attendu 1", c.lu.Stats.CompteSansJoueur)
 	}
 }
+
+// Les trois composants de minuterie se rangent chacun dans sa liste : l horloge de prolongation (i6), de meme
+// forme que celle de manche (i5), ne s y melange jamais. MUTATIONS : la limite et le reste echanges, l i6 range
+// avec l i5 : ROUGE.
+func TestLesDeuxHorlogesDuMoteurNeSeMelangentPas(t *testing.T) {
+	c := &canalDesHorloges{}
+	// Deux fois la meme minuterie : R(16) limite 1311, R(16) reste 77, R(5) etat 6.
+	var w bitWriter
+	w.bits(1311, 16)
+	w.bits(77, 16)
+	w.bits(6, 5)
+	w.bits(0, 16)
+	for i, nom := range []string{compGameEngineRoundTimer, compGameEngineSuddenDeath} {
+		br := LecteurSur(w.buf)
+		_, _, valeur, lu := consumeByNameCapturing(br, nom, 0, 0)
+		if !lu || br.BitPos() != 37 {
+			t.Fatalf("%s : lu %v, %d bits, 37 attendus", nom, lu, br.BitPos())
+		}
+		c.rangerLeComposant(uint64(i), 0, CompResult{Payload: valeur, Ported: true})
+	}
+	attendu := LectureHorloge{TS: 1, Limite: 1311, Reste: 77, Etat: 6}
+	if len(c.lu.Horloges) != 1 || len(c.lu.Prolongation) != 1 || c.lu.Prolongation[0] != attendu {
+		t.Errorf("manche %+v, prolongation %+v ; %+v attendue", c.lu.Horloges, c.lu.Prolongation, attendu)
+	}
+}

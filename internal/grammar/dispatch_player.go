@@ -200,8 +200,9 @@ func consumeCrewFlockAndMusicComponent(br *Lecteur, name string, typeIndex uint3
 		// Grammaire dans decodeGameEngineRoundTimer (vitality.go) — copie unique.
 		_ = decodeGameEngineRoundTimer(br)
 		return variant, nil, true
-	case compGameEngineSuddenDeath: // ti=0 i6 (FUN_14116d3a4) — R(16)+R(16)+R(5), publie
-		consumeGameEngineSuddenDeath(br)
+	case compGameEngineSuddenDeath: // ti=0 i6 (FUN_14116d3a4) — R(16)+R(16)+R(5)
+		// Grammaire dans decodeGameEngineSuddenDeath (components_game_engine.go) — copie unique.
+		_ = decodeGameEngineSuddenDeath(br)
 		return variant, nil, true
 	case "game-engine-screen-sequence-component": // ti=0 i9 (FUN_14101d118) — R(4)+R(8)
 		br.ReadBits(4)

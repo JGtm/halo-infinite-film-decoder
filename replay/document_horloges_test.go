@@ -152,3 +152,25 @@ func TestOccupantUnique(t *testing.T) {
 		}
 	}
 }
+
+// L horloge de prolongation se plie comme celle de la manche, dans sa propre liste et ses propres comptes : la serie
+// et les comptes de la manche ne bougent pas.
+func TestSerieDeLaProlongation(t *testing.T) {
+	reads := []grammar.LectureHorloge{
+		{TS: testOrigine, Limite: 546, Reste: 546, Etat: 6},
+		{TS: testOrigine + 1_000_000, Limite: 546, Reste: 544, Etat: 6},
+		{TS: testOrigine + 1_500_000, Limite: 546, Reste: 544, Etat: 6}, // repetition
+		{TS: testOrigine + 2_000_000, Limite: 546, Reste: 900, Etat: 6}, // impossible
+		{TS: testOrigine + 3_000_000, Limite: 546, Reste: 540, Etat: 9}, // etat non mesure
+	}
+	cov := ClocksCoverage{ClockReads: 12, ClockPublished: 7}
+	got := serieDeLaProlongation(reads, testOrigine, testPas, &cov)
+	if len(got) != 2 || got[0].State != 6 || got[1].T != 30 || got[1].Left >= got[0].Left {
+		t.Errorf("serie %+v", got)
+	}
+	want := ClocksCoverage{ClockReads: 12, ClockPublished: 7, OvertimeReads: 5, OvertimePublished: 2, OvertimeImpossible: 1,
+		OvertimeUnmeasuredState: 1}
+	if cov != want {
+		t.Errorf("couverture %+v, %+v attendue", cov, want)
+	}
+}

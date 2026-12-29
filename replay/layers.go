@@ -197,6 +197,7 @@ var couchesDesCalques = map[string]string{
 	"drawnWeapons":        grammar.Rev, // document_arme_tiree.go <- FilmInputs.DrawnWeapons (jeu d armes desire i42, trames delta)
 	"vitals":              grammar.Rev, // vitals_reads.go <- FilmInputs.Vitals + Damages (sante et bouclier par vie, changements)
 	"roundClock":          grammar.Rev, // document_horloges.go <- FilmInputs.Horloges (ti=0 i5)
+	"overtimeClock":       grammar.Rev, // document_horloges.go <- FilmInputs.Horloges (ti=0 i6)
 	"rules":               grammar.Rev, // document_regles.go <- Options.FilmIdentity.InfosDeMatch (la variante de partie de chunk_00)
 	"respawnCountdowns":   grammar.Rev, // document_horloges.go <- FilmInputs.Horloges (ti=5 i1, nommee par l etat de creation de l entite)
 	"zoneStates":          grammar.Rev, // build_zones.go <- FilmInputs.ZoneReads, ZoneKeyReads (le catalogue de zones vient de l appelant, il ne decode rien)
@@ -316,7 +317,8 @@ var gardesDeProduction = map[string]func(doc *ReplayDocument, opt Options) bool{
 	"zoneMarkers": func(_ *ReplayDocument, opt Options) bool { return opt.Zone.Scanned },
 	// La marche des trames n a pas tourne : aucune trame lue, donc ni horloge ni compte a rebours
 	// (document_horloges.go, `poserLesHorloges`).
-	"roundClock": func(_ *ReplayDocument, opt Options) bool { return opt.Horloges.Stats.Trames > 0 },
+	"roundClock":    func(_ *ReplayDocument, opt Options) bool { return opt.Horloges.Stats.Trames > 0 },
+	"overtimeClock": func(_ *ReplayDocument, opt Options) bool { return opt.Horloges.Stats.Trames > 0 },
 	// La marche des trames n a lu aucune trame : aucun rechargement ne se lit (document_reloads.go, `poserLesRechargements`).
 	"reloads":      func(_ *ReplayDocument, opt Options) bool { return opt.ReloadStats.Frames > 0 },
 	"gestures":     func(_ *ReplayDocument, opt Options) bool { return opt.Gestures.Stats.Frames > 0 },
