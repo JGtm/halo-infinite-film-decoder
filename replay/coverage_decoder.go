@@ -135,15 +135,8 @@ type ProjectileCoverage struct {
 	// (Projectile.Shot).
 	ShotLinked int `json:"shotLinked"`
 	// ShotAmbiguous est le nombre de projectiles dont la naissance coïncide avec des tirs de deux
-	// armes ou de deux tireurs, et que leur départ n'a pas départagés : aucun lien publié (cf. lierLesTirs).
+	// armes ou de deux tireurs : aucun lien publié (cf. lierLesTirs).
 	ShotAmbiguous int `json:"shotAmbiguous"`
-	// ShotResolved est le nombre de liens, comptés dans ShotLinked, posés parce que le départ du projectile a
-	// écarté les tirs rivaux (cf. projectiles_depart.go). Les projectiles aux tirs rivaux sont donc
-	// ShotResolved + ShotAmbiguous. Absent à zéro, donc toujours sans vitesses au catalogue.
-	ShotResolved int `json:"shotResolved,omitempty"`
-	// ShotAllRejected est le nombre de projectiles, comptés dans ShotAmbiguous, dont le départ écarte TOUS les
-	// tirs candidats. Absent à zéro.
-	ShotAllRejected int `json:"shotAllRejected,omitempty"`
 	// ShotRejectedByAim est le nombre de projectiles d'une seule arme et d'un seul tireur possibles laissés sans
 	// lien parce que la visée contredit leur départ (cf. viseeContredit). Ils ne comptent ni dans ShotLinked ni
 	// dans ShotAmbiguous. Absent à zéro.

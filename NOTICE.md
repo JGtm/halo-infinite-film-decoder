@@ -157,9 +157,9 @@ All five are identifiers, labels and points, not content of the game: no mesh, t
   `internal/grammar/commandes_de_controle.go`, `internal/grammar/zoom_events.go`, `internal/grammar/transloc_events.go`,
   `internal/grammar/pings.go`, `internal/grammar/canal_des_horloges.go`, `replay/control_spans.go`) are written again in this
   module's single walk of the film and measured on the maintainer's films; the held trigger is limited to the weapons whose
-  charge the measurement confirms, and the overtime clock is read by the walk, not by a vote over candidate positions. The contributor also found that the launch speed and
-  direction of a projectile can set aside rival shots (commit `14505caa`), with the `LabelCatalog.LaunchSpeeds` table its host fills;
-  `replay/projectiles_depart.go` is written again with its own measurement, thresholds, named fallback and counters.
+  charge the measurement confirms, and the overtime clock is read by the walk, not by a vote over candidate positions. The contributor also found that the launch direction
+  of a projectile can contradict a shot (commit `14505caa`); `replay/projectiles_depart.go` is written again with its own measurement,
+  threshold, named fallback and counter. Its speed test and speed table are not taken.
   The link first reads the creator that the film writes with each projectile (`replay/projectiles_createur.go`), which is
   this module's own reading and comes before these estimates.
 - **llampwall, for the English wording of the messages** (same repository, folder `third_party/film-decoder`, commits

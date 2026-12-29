@@ -38,7 +38,7 @@ type Projectile struct {
 	// t0US est l'instant EXACT du premier point (microsecondes du film), dont T0 est la frame. Il ne se publie
 	// pas : le lien tir -> projectile compare deux instants a une duree, jamais deux frames.
 	t0US uint64
-	// depart est le départ mesuré sur les échantillons bruts ; non publié. Il départage les tirs rivaux
+	// depart est le départ mesuré sur les échantillons bruts ; non publié. Il refuse un tir que la visée contredit
 	// (projectiles_depart.go).
 	depart departProjectile
 	// vie est la cle (slot, generation) de la piste brute ; non publiee. Elle rattache le vol a sa creation

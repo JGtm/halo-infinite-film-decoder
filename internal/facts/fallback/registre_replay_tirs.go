@@ -156,24 +156,6 @@ var registreReplayTirs = []Repli{
 		CompteurBranche: true,
 	},
 	{
-		Nom:  NomTirDuProjectileParLeDepart,
-		Fait: "le tir qui a lance un projectile quand des tirs de deux armes ou de deux tireurs le peuvent (`Projectile.Shot`)",
-		Mecanisme: "le depart du projectile (du premier echantillon au quatrieme) ecarte les tirs dont la vitesse du canon " +
-			"(catalogue du titre) est hors d un rapport de 0,35 a 2 ou dont la visee est a plus de 20 degres ; le lien " +
-			"n est pose que si les restants sont d une seule arme et d un seul tireur, l un d eux confirme sur les deux mesures",
-		// Le film n ecrit aucune reference entre le projectile et le message de tir : la coincidence d instant et de
-		// lieu a tourne et ne tranche pas.
-		Condition: CondNonResolu,
-		Ordre:     OrdreApresLecture,
-		Sites: []Site{
-			{Fichier: pkgReplay + "projectiles_depart.go", Ancre: "func departagerParLeDepart("},
-		},
-		DatePose:        "2026-12-29",
-		CibleRetrait:    "la lecture d une reference du projectile a son tir ou a son tireur dans le film",
-		CritereRetrait:  "coverage.projectiles.shotResolved mesure a 0 sur le corpus du gate de rejeu : alors aucun lien ne depend du depart",
-		CompteurBranche: true,
-	},
-	{
 		Nom:  NomLienDuTirRefuseParLaVisee,
 		Fait: "l absence de lien entre un projectile et le seul tir qui coincide avec sa naissance (`Projectile.Shot`)",
 		Mecanisme: "createur non lu : le lien est refuse quand chaque tir candidat a une visee lue a plus de 105 degres du depart du " +

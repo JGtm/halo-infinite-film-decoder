@@ -34,6 +34,12 @@ func lienDe(p Projectile) int {
 	return *p.Shot
 }
 
+// linkShotsToProjectiles lie sans creation de projectile : le nombre de liens poses et de projectiles ambigus.
+func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade, intervalMS int) (linked, ambiguous int) {
+	b := lierLesTirs(projs, shots, grenades, intervalMS, nil)
+	return b.lies, b.ambigus
+}
+
 func TestLinkShots_Nominal(t *testing.T) {
 	projs := []Projectile{projectileNeA(10, 5, 5)}
 	shots := []Shot{tirDe(3, 1, "A", 5, 5), tirDe(10, 1, "A", 6, 5)}

@@ -26,9 +26,8 @@ const (
 // lierLesProjectilesAuxTirs pose les liens sur le document en construction et en publie le
 // compte dans la couverture des projectiles (absente, donc rien à compter, sans piste).
 func (a *assemblage) lierLesProjectilesAuxTirs() {
-	bilan := lierLesTirs(a.doc.Projectiles, a.doc.Shots, a.doc.Grenades, a.interval, &a.opt.Labels,
+	bilan := lierLesTirs(a.doc.Projectiles, a.doc.Shots, a.doc.Grenades, a.interval,
 		createursDeBipede(a.opt.ProjectileCreations.Reads, a.doc.Tracks, framesDeLaFenetreDuTir(a.interval)))
-	a.opt.Fallbacks.DeclencheN(fallback.NomTirDuProjectileParLeDepart, bilan.departages)
 	a.opt.Fallbacks.DeclencheN(fallback.NomLienDuTirRefuseParLaVisee, bilan.refuses)
 	a.opt.Fallbacks.DeclencheN(fallback.NomProjectileSansTirParSonType, bilan.horsTir)
 	if a.projCov != nil {
@@ -36,31 +35,21 @@ func (a *assemblage) lierLesProjectilesAuxTirs() {
 		a.projCov.ShotRejectedByAim = bilan.refuses
 		a.projCov.ShotByCreator, a.projCov.ShotRejectedByCreator = bilan.parCreateur, bilan.sansTirDuCreateur
 		a.projCov.ShotLinked, a.projCov.ShotAmbiguous = bilan.lies, bilan.ambigus
-		a.projCov.ShotResolved, a.projCov.ShotAllRejected = bilan.departages, bilan.tousEcartes
 	}
 }
 
-// bilanDesLiens compte les liens tir -> projectile d'un document : `lies` inclut les `departages` (liens
-// posés par le départ entre rivaux), `ambigus` les projectiles aux tirs rivaux restés sans lien, dont les
-// `tousEcartes` ; `refuses` les liens sans rival que la visée contredit. `parCreateur` compte les liens posés
-// parmi les tirs du créateur lu, `sansTirDuCreateur` les projectiles dont aucun candidat n'est de lui, `horsTir`
-// ceux dont le type ne naît d'aucun tir.
+// bilanDesLiens compte les liens tir -> projectile d'un document : `lies` les liens posés, `ambigus` les
+// projectiles aux tirs rivaux restés sans lien ; `refuses` les liens sans rival que la visée contredit.
+// `parCreateur` compte les liens posés parmi les tirs du créateur lu, `sansTirDuCreateur` les projectiles dont
+// aucun candidat n'est de lui, `horsTir` ceux dont le type ne naît d'aucun tir.
 type bilanDesLiens struct {
-	lies, ambigus, departages, tousEcartes, refuses, parCreateur, sansTirDuCreateur, horsTir int
+	lies, ambigus, refuses, parCreateur, sansTirDuCreateur, horsTir int
 }
 
 // tirCandidat résume un tir candidat : son index publié et sa distance au départ du projectile.
 type tirCandidat struct {
 	index int
 	dist  float64
-}
-
-// linkShotsToProjectiles pose les liens SANS catalogue de vitesses : rien ne départage deux rivaux (la visée
-// contraire refuse toujours un lien sans rival). Il rend
-// le nombre de liens posés et le nombre de projectiles laissés sans lien parce qu'AMBIGUS.
-func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade, intervalMS int) (linked, ambiguous int) {
-	b := lierLesTirs(projs, shots, grenades, intervalMS, &LabelCatalog{}, nil)
-	return b.lies, b.ambigus
 }
 
 // lierLesTirs pose `Projectile.Shot` sur les projectiles NON-GRENADE dont un tir publié rend la naissance.
@@ -72,14 +61,13 @@ func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade
 // `projShotMaxDistM` de son premier point. Le lien est publié quand tous les candidats sont de la
 // MÊME arme et du MÊME tireur (un seul tir, ou une salve) : le plus proche l'emporte, à égalité le plus petit index — l'ordre de `shots` est
 // déterministe, donc le lien aussi. Le créateur que le film nomme passe d'abord ([lierUnProjectile]). Deux armes
-// ou deux tireurs candidats : le départ du projectile en écarte ([departagerParLeDepart]) ; s'il n'en reste pas
-// un seul, ambigu, aucun lien.
+// ou deux tireurs candidats : ambigu, aucun lien.
 // Un projectile sans candidat n'est ni lié ni ambigu (balle, trace, tir non publié).
 //
 // Les projectiles que référence un lancer de grenade ([Grenade.Proj]) sont exclus : leur lien
 // est celui du lancer.
 func lierLesTirs(projs []Projectile, shots []Shot, grenades []Grenade,
-	intervalMS int, labels *LabelCatalog, createurs createurDuVol) (b bilanDesLiens) {
+	intervalMS int, createurs createurDuVol) (b bilanDesLiens) {
 	if len(projs) == 0 || len(shots) == 0 {
 		return b
 	}
@@ -99,24 +87,22 @@ func lierLesTirs(projs []Projectile, shots []Shot, grenades []Grenade,
 			continue
 		}
 		if cands := candidateShots(projs[i], shots, byFrame, window); len(cands) > 0 {
-			lierUnProjectile(&projs[i], cands, shots, labels, createurs, &b)
+			lierUnProjectile(&projs[i], cands, shots, createurs, &b)
 		}
 	}
 	return b
 }
 
 // lierUnProjectile tranche entre les tirs candidats d'un projectile et le compte dans `b`. LA LECTURE D'ABORD :
-// un createur lu restreint les candidats a ses tirs. Les estimations (projectiles_depart.go) ne jugent que ce
-// qu'il laisse indecis : deux armes de lui, ou un createur que le film n'ecrit pas.
-func lierUnProjectile(p *Projectile, cands []tirCandidat, shots []Shot, labels *LabelCatalog,
-	createurs createurDuVol, b *bilanDesLiens) {
+// un createur lu restreint les candidats a ses tirs. La visee (projectiles_depart.go) ne juge qu'un lien sans
+// rival dont le film n'ecrit pas le createur.
+func lierUnProjectile(p *Projectile, cands []tirCandidat, shots []Shot, createurs createurDuVol, b *bilanDesLiens) {
 	n := createurs.de(*p)
 	if n.horsTir {
 		b.horsTir++
 		return
 	}
-	lu := n.lu
-	if lu {
+	if n.lu {
 		cands = tirsDuSlot(cands, shots, n.createur)
 		if len(cands) == 0 {
 			b.sansTirDuCreateur++
@@ -124,25 +110,17 @@ func lierUnProjectile(p *Projectile, cands []tirCandidat, shots []Shot, labels *
 		}
 	}
 	best, ok := pickShot(cands, shots)
-	if ok && !lu && viseeContredit(p.depart, cands, shots) {
+	if !ok {
+		b.ambigus++
+		return
+	}
+	if !n.lu && viseeContredit(p.depart, cands, shots) {
 		b.refuses++
 		return
 	}
-	if !ok {
-		var tous bool
-		best, ok, tous = departagerParLeDepart(*p, cands, shots, labels)
-		if tous {
-			b.tousEcartes++
-		}
-		if !ok {
-			b.ambigus++
-			return
-		}
-		b.departages++
-	}
 	p.Shot = &best
 	b.lies++
-	if lu {
+	if n.lu {
 		b.parCreateur++
 	}
 }
