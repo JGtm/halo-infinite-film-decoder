@@ -150,5 +150,5 @@ const date0927 = "2026-09-27"
 // occurrence du litteral. C EST UNE DATE, PAS UN LOT, comme [dateVague2], [dateM3] et [date0927].
 const date1007 = "2026-10-07"
 
-// dateCompteurDeDrapeau : pose du repli des compteurs de drapeau sans equipe.
-const dateCompteurDeDrapeau = "2026-12-29"
+// datePose1130 : pose des replis de la version v1.13.0.
+const datePose1130 = "2026-12-29"

@@ -106,7 +106,7 @@ var registreReplayIdentites = []Repli{
 			Fichier: pkgReplay + "lives_decoupe.go",
 			Ancre:   "in.fb.Declenche(fallback.NomVieGardeeMemeCorpsSansMort)",
 		}},
-		DatePose:        "2026-12-29",
+		DatePose:        datePose1130,
 		CibleRetrait:    "une lecture ecrite de la continuite d'un corps a travers un silence de replication ; a defaut, " + retraitRegle4,
 		CritereRetrait:  "0 declenchement au corpus gate, ou la continuite du corps lue dans le film",
 		CompteurBranche: true,

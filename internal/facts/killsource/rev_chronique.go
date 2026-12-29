@@ -385,3 +385,5 @@ package killsource
 // classes ARME et GRENADE du catalogue (`tagAdmisAuPaquet`, un seul point de decision) ; un tag faible DEGAT_GLOBAL ou INCONNU autre
 // que `0000005f` est refuse. Mesure sur 1 462 films : les tags faibles retenus par ces chemins etaient `0000005f` (84 lignes), `0000d627`
 // (13), `0000d57e` (10), `00000027` (2 lignes, 1 film) et `0000b2a5` (1 ligne) ; effet : au plus 3 lignes du parc perdent ce repli.
+
+// ENTREE `killsource-2026-12-29` (2026-12-29, version v1.13.0 : les vieux films). La grammaire amont lit les listes de messages des films `HI_1_4_1` a `HI_1_10_0` (`grammar-2026-12-29`) : plus de kill-events y sont lus a la vue A, et le rattrapage lit la chaine sous la numerotation du build sur `HI_1_4_1` et `HI_1_5_1`. Les couples lus, les assistants et les parts de degats de ces films changent. Les kills restent ceux du kill-feed : un kill-event n en ajoute pas. Le code de cette couche ne change pas.

@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 22932 frames · intervalle 33 ms · duree 756756 ms
-schema 157 · titre halo_infinite
+schema 177 · titre halo_infinite
 version majeure du film : 41
 origine de la frame 0 sur l horloge du fil : 51707 ms
 coup d envoi lu par l horloge de manche : 51691 ms · source roundClock · depart lu true · marge depuis la frame 0 : -16 ms
@@ -461,8 +461,8 @@ provenance : 0 evenement(s) 103 lu(s) sur 7850 liste(s) d evenements non vides
 ## SOCLES D ARME AU SOL — la RECURRENCE fait le socle, et le film dit quand il se vide
 balaye=true · bande 1462 slot(s) · 479 ancre(s) -> 479 acceptee(s) -> 387 retenue(s) par l IDENTITE (92 ecartee(s))
 273 lachee(s) a une mort · 114 apparue(s) sans mort a proximite, dont 64 AU REPOS (jamais bougee : le seul jeu qui fait des socles)
-14 grappe(s) -> 10 socle(s) publie(s) · 112 occupation(s) : 89 datee(s) · 12 sans passage · 11 jamais videe(s)
-6 cycle(s) ETABLI(s) — un cycle instable publie `null`, jamais un chiffre
+14 grappe(s) -> 10 socle(s) publie(s) · 88 occupation(s) : 77 datee(s) · 0 sans passage · 11 jamais videe(s)
+8 cycle(s) ETABLI(s) — un cycle instable publie `null`, jamais un chiffre
 POWER-UPS (voie ti=37) — balaye=true · 529 creation(s) acceptee(s) -> 107 retenue(s) par l IDENTITE `powerup_*` -> 5 socle(s) publie(s)
   socle 0 0x2B1824D5 pos=(-22.24, 1.95, 60.60) apparitions=[0 2386 3364 5204 9603 12576] cycle=non etabli
     presence t0=0 prouvee jusqu a 1463, absente a 2069
@@ -481,15 +481,11 @@ POWER-UPS (voie ti=37) — balaye=true · 529 creation(s) acceptee(s) -> 107 ret
     presence t0=13517 prouvee jusqu a 13517, absente a 13587
     presence t0=14471 prouvee jusqu a 19042, absente a 19649
     presence t0=20388 prouvee jusqu a 22073, absente a 22679
-  socle 2 0x71AB0A2C pos=(-0.54, -0.33, 59.95) apparitions=[0 3899 4811 10284 11196 15033 15946 19935 20847] cycle=non etabli
+  socle 2 0x71AB0A2C pos=(-0.54, -0.33, 59.95) apparitions=[0 4811 11196 15946 20847] cycle=150.5 s (p10 135.0 · p90 158.8 · 4 ecarts mesures, 0 manques)
     presence t0=0 prouvee jusqu a 251, absente a 857
-    presence t0=3899 prouvee jusqu a 4494, absente a 5100
     presence t0=4811 prouvee jusqu a 5100, absente a 5706
-    presence t0=10284 prouvee jusqu a 11162, absente a 11768
     presence t0=11196 prouvee jusqu a 11768, absente a 12374
-    presence t0=15033 prouvee jusqu a 15405, absente a 16011
     presence t0=15946 prouvee jusqu a 16011, absente a 16618
-    presence t0=19935 prouvee jusqu a 20255, absente a 20861
     presence t0=20847 prouvee jusqu a 20861, absente a 21467
   socle 3 0x80977BA5 pos=(12.31, -3.83, 61.82) apparitions=[0 7027] cycle=non etabli
     presence t0=0 prouvee jusqu a 5706, absente a 6312
@@ -514,53 +510,33 @@ POWER-UPS (voie ti=37) — balaye=true · 529 creation(s) acceptee(s) -> 107 ret
   socle 7 0xC30D87C7 pos=(-0.54, 4.66, 63.10) apparitions=[0 11552] cycle=non etabli
     presence t0=0 prouvee jusqu a 10556, absente a 11162
     presence t0=11552 prouvee jusqu a 22679, absente a 22931
-  socle 8 0x0A1992BC pos=(-12.13, -0.33, 59.38) apparitions=[0 4548 5460 10009 10920 15468 16380 20928 21840] cycle=non etabli
+  socle 8 0x0A1992BC pos=(-12.13, -0.33, 59.38) apparitions=[0 5460 10920 16380 21840] cycle=non etabli
     presence t0=0 prouvee jusqu a 3888, absente a 4494
-    presence t0=4548 prouvee jusqu a 5100, absente a 5706
     presence t0=5460 prouvee jusqu a 5706, absente a 6312
-    presence t0=10009 prouvee jusqu a 10556, absente a 11162
     presence t0=10920 prouvee jusqu a 10920, absente a 11162
-    presence t0=15468 prouvee jusqu a 16011, absente a 16618
     presence t0=16380 prouvee jusqu a 16380, absente a 16618
-    presence t0=20928 prouvee jusqu a 21467, absente a 22073
     presence t0=21840 prouvee jusqu a 22679, absente a 22931
-  socle 9 0x0A1992BC pos=(11.08, -0.33, 59.38) apparitions=[0 4548 5460 10009 10920 15468 16380 20928 21840] cycle=non etabli
+  socle 9 0x0A1992BC pos=(11.08, -0.33, 59.38) apparitions=[0 5460 10920 16380 21840] cycle=non etabli
     presence t0=0 prouvee jusqu a 3888, absente a 4494
-    presence t0=4548 prouvee jusqu a 5100, absente a 5706
     presence t0=5460 prouvee jusqu a 6312, absente a 6918
-    presence t0=10009 prouvee jusqu a 10556, absente a 11162
     presence t0=10920 prouvee jusqu a 11162, absente a 11768
-    presence t0=15468 prouvee jusqu a 16011, absente a 16618
     presence t0=16380 prouvee jusqu a 16618, absente a 17224
-    presence t0=20928 prouvee jusqu a 21467, absente a 22073
     presence t0=21840 prouvee jusqu a 22679, absente a 22931
-  socle 10 powerup_camo pos=(-8.66, -0.40, 56.10) apparitions=[0 2728 3647 6368 7287 10009 10927 13648 14567 17288 18207 20928 21847] cycle=non etabli
+  socle 10 powerup_camo pos=(-8.66, -0.40, 56.10) apparitions=[0 3647 7287 10927 14567 18207 21847] cycle=107.5 s (p10 102.5 · p90 114.2 · 6 ecarts mesures, 0 manques)
     presence t0=0 prouvee jusqu a 251, absente a 857
-    presence t0=2728 prouvee jusqu a 3281, absente a 3888
     presence t0=3647 prouvee jusqu a 3647, absente a 3888
-    presence t0=6368 prouvee jusqu a 6918, absente a 7525
     presence t0=7287 prouvee jusqu a 7525, absente a 8131
-    presence t0=10009 prouvee jusqu a 10556, absente a 11162
     presence t0=10927 prouvee jusqu a 10927, absente a 11162
-    presence t0=13648 prouvee jusqu a 14193, absente a 14799
     presence t0=14567 prouvee jusqu a 14799, absente a 15405
-    presence t0=17288 prouvee jusqu a 17830, absente a 18436
     presence t0=18207 prouvee jusqu a 18436, absente a 19042
-    presence t0=20928 prouvee jusqu a 21467, absente a 22073
     presence t0=21847 prouvee jusqu a 22679, absente a 22931
-  socle 11 powerup_camo pos=(7.54, -0.32, 56.10) apparitions=[0 2728 3647 6368 7287 10009 10927 13648 14567 17288 18207 20928 21847] cycle=non etabli
+  socle 11 powerup_camo pos=(7.54, -0.32, 56.10) apparitions=[0 3647 7287 10927 14567 18207 21847] cycle=non etabli
     presence t0=0 prouvee jusqu a 251, absente a 857
-    presence t0=2728 prouvee jusqu a 3281, absente a 3888
     presence t0=3647 prouvee jusqu a 5100, absente a 5706
-    presence t0=6368 prouvee jusqu a 6918, absente a 7525
     presence t0=7287 prouvee jusqu a 7525, absente a 8131
-    presence t0=10009 prouvee jusqu a 10556, absente a 11162
     presence t0=10927 prouvee jusqu a 12374, absente a 12981
-    presence t0=13648 prouvee jusqu a 14193, absente a 14799
     presence t0=14567 prouvee jusqu a 14567, absente a 14799
-    presence t0=17288 prouvee jusqu a 17830, absente a 18436
     presence t0=18207 prouvee jusqu a 18436, absente a 19042
-    presence t0=20928 prouvee jusqu a 21467, absente a 22073
     presence t0=21847 prouvee jusqu a 22679, absente a 22931
   socle 12 repulsor pos=(-17.28, -4.93, 59.38) apparitions=[0 1988 4417 8981 11863 14229 16602 18639 21671] cycle=60.7 s (p10 60.6 · p90 60.9 · 8 ecarts mesures, 0 manques)
     presence t0=0 prouvee jusqu a 0, absente a 251
@@ -591,7 +567,7 @@ POWER-UPS (voie ti=37) — balaye=true · 529 creation(s) acceptee(s) -> 107 ret
     presence t0=7425 prouvee jusqu a 10556, absente a 11162
     presence t0=12500 prouvee jusqu a 12981, absente a 13587
     presence t0=15142 prouvee jusqu a 22073, absente a 22679
-101 occupation(s) achevee(s) publiee(s) · 72 datee(s) a l instant exact par l evenement natif · 72 avec un ramasseur nomme
+77 occupation(s) achevee(s) publiee(s) · 72 datee(s) a l instant exact par l evenement natif · 72 avec un ramasseur nomme
 
 ## ARMES PORTEES — l inventaire, pas la main : le loadout ne dit pas QUELLE arme est degainee
 373 loadout(s) publie(s) · 8 famille(s) distincte(s)
@@ -616,12 +592,14 @@ entrees 8 · sieges 8 · lus 8 · tirs 0 · apparies 0 · ouvertes 0 · sans pla
 arrivants 0 · presences closes 0 · sans presence 0 · occupants au plus 8 · depassements 0 · relais bornes 0 · sans table false
 
 ## REPLIS DECLENCHES — la part de ce document qui ne vient PAS d une lecture du film
+repli_apercu_de_socle                            24
 repli_fin_de_vie_sans_tableau_api                3
 repli_identite_premier_occupant_du_siege         66
+repli_lien_du_tir_refuse_par_la_visee            14
 repli_origine_au_sol_lachee_par_fenetre          322
 repli_position_du_tir_sur_l_echantillon_voisin   1
 repli_position_du_tir_tenue_par_l_immobilite     6
-repli_prise_de_socle_premiere_du_cycle           24
+repli_prise_de_socle_premiere_du_cycle           19
 repli_tirs_ecrits_a_defaut_des_projectiles_crees 1
 repli_touche_par_coefficient_ajuste              26
 
@@ -713,7 +691,7 @@ première : t=233 2808996413735222 -> 2705335195804900 0000b238 w=0x48C19D2D42C9
 dégât, première : t=233 2808996413735222 -> 2705335195804900 0000b238 bouclier 11.8 corps 0.0 · dernière : t=22547 2758522581629202 -> 2705335195804900 bb1a095b bouclier 0.0 corps 6.4
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 157 · c75de23d89df
+schemaVersion : 177 · 8cd251027157
 matchId : "fb1a1a72" · b07f3e9d6cb9
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 22932 · 650539c68db5
@@ -724,7 +702,7 @@ bounds.maxX : 27.7 · 724d684e9191
 bounds.maxY : 9.08 · eeaef02da89d
 bounds.minZ : 53.28 · ac1cdd0b6e73
 bounds.maxZ : 64.35 · e668458bcade
-tracks : n=144 · 418e2d34f6d5
+tracks : n=144 · d99925d95829
 frameIntervalMs : 33 · c6f3ac57944a
 durationMs : 756756 · 393248f537df
 originMs : 4f0413405d88
@@ -740,10 +718,11 @@ inventory : n=305 · 463f36a3382e
 grenadeLabels : n=4 · 4e0f62d5c394
 abilities : n=70 · 4a1f5b8a9a9a
 grenadeReads : n=569 · 6c8a2f28315e
+grenadeSwaps : n=12 · 1d441e86501a
 ammoReads : n=4442 · 4495eda951dc
 abilityLabels : n=3 · f729080b2f73
 equipmentEpisodes : n=25 · 7c4a489ab962
-stances : n=2888 · d179cff381a3
+stances : n=2888 · 1a04fcff0a9f
 grappleLines : n=0 · 74234e98afe7
 equipmentPlacements : n=341 · 295e8dd3c7ce
 weaponChanges : n=149 · 12fe1ebfcbf0
@@ -764,12 +743,12 @@ vehicleLabels : n=0 · 74234e98afe7
 vehicleWeapons : n=0 · 74234e98afe7
 vehicleScenery : absent
 vehicleCycles : n=0 · 74234e98afe7
-weaponPads : n=15 · e14172028333
-padPickups : n=101 · 76bcbf2c0f20
+weaponPads : n=15 · 0712efe1cdc1
+padPickups : n=77 · 7232ca88876b
 padCandidates : n=4 · 5d937c04dd14
 padCandidatePicks : n=0 · 74234e98afe7
 grenades : n=165 · de94505a124f
-projectiles : n=544 · e1f859bcce76
+projectiles : n=544 · 59fcdf1673ec
 weaponLabels : n=18 · 93b9d44f2ee9
 killEffects : n=31 · 610d4bb81323
 neutralDeaths : n=0 · 74234e98afe7
@@ -778,7 +757,7 @@ medals : n=62 · fc18aa792e23
 medalLabels : n=0 · 74234e98afe7
 scoreActions : n=234 · 2bb97ea3d05e
 hits : n=1774 · b68ba7ec68ef
-damage : n=2610 · 935eb35ab68c
+damage : n=2610 · ce3e6025012d
 offUnitDamage : n=98 · e99531300194
 shotStats : n=8 · 8902ebc9221a
 reloads : n=0 · 74234e98afe7
@@ -807,7 +786,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : 06ec439ec70f
+coverage : 0dcb19ef1c23
 coverage.shots : beed3fa5de9d
 coverage.shots.available : 3807 · fe0bae021682
 coverage.shots.attached : 3798 · d8de98b4e1b9
@@ -953,12 +932,16 @@ coverage.controlPlaces.shotsUnheld : 0 · 5feceb66ffc8
 coverage.controlPlaces.burstsByPlace : 1 · 6b86b273ff34
 coverage.controlPlaces.burstsBySeat : 0 · 5feceb66ffc8
 coverage.controlPlaces.burstsUnheld : 0 · 5feceb66ffc8
-coverage.projectiles : 3cdf66dee32a
+coverage.projectiles : 41224bc912c2
 coverage.projectiles.tracks : 544 · d359f8b537f1
 coverage.projectiles.published : 544 · d359f8b537f1
 coverage.projectiles.truncated : 0 · 5feceb66ffc8
-coverage.projectiles.shotLinked : 105 · 1253e9373e78
+coverage.projectiles.shotLinked : 91 · 1da51b8d8ff9
 coverage.projectiles.shotAmbiguous : 25 · b7a56873cd77
+coverage.projectiles.shotRejectedByAim : 14 · 8527a891e224
+coverage.projectiles.shotByCreator : 0 · 5feceb66ffc8
+coverage.projectiles.shotRejectedByCreator : 0 · 5feceb66ffc8
+coverage.projectiles.shotRejectedByType : 0 · 5feceb66ffc8
 coverage.projectiles.fullRateSamples : 15917 · f3de422c5561
 coverage.projectiles.attach : 587ef26b2247
 coverage.projectiles.attach.records : 17 · 4523540f1504
@@ -1091,7 +1074,7 @@ coverage.placements.byCause : n=4 · 00359675286f
 coverage.placements.lifeLinked : 0 · 5feceb66ffc8
 coverage.placements.lifeAmbiguous : 0 · 5feceb66ffc8
 coverage.placements.lifeEnds : 0 · 5feceb66ffc8
-coverage.groundWeapons : 89da3f110f95
+coverage.groundWeapons : 0f464be24c3a
 coverage.groundWeapons.scanned : true · b5bea41b6c62
 coverage.groundWeapons.slots : 1462 · 3e6ce2279a7d
 coverage.groundWeapons.anchors : 479 · 9869a8a3a11a
@@ -1104,11 +1087,11 @@ coverage.groundWeapons.spawned : 114 · 9f1f9dce319c
 coverage.groundWeapons.atRest : 64 · a68b412c4282
 coverage.groundWeapons.clusters : 14 · 8527a891e224
 coverage.groundWeapons.pads : 10 · 4a44dc153642
-coverage.groundWeapons.occupancies : 112 · b1556dea32e9
-coverage.groundWeapons.dated : 89 · cd70bea023f7
-coverage.groundWeapons.unknown : 12 · 6b51d431df5d
+coverage.groundWeapons.occupancies : 88 · 8b940be7fb78
+coverage.groundWeapons.dated : 77 · a88a7902cb4e
+coverage.groundWeapons.unknown : 0 · 5feceb66ffc8
 coverage.groundWeapons.never : 11 · 4fc82b26aecb
-coverage.groundWeapons.cycles : 6 · e7f6c011776e
+coverage.groundWeapons.cycles : 8 · 2c624232cdd2
 coverage.groundWeapons.powerupScanned : true · b5bea41b6c62
 coverage.groundWeapons.powerupAccepted : 529 · 8920a14a7f64
 coverage.groundWeapons.powerupKept : 107 · 3346f2bbf6c3
@@ -1118,18 +1101,18 @@ coverage.groundWeapons.releves : 0 · 5feceb66ffc8
 coverage.groundWeapons.plusieursLieux : 0 · 5feceb66ffc8
 coverage.groundWeapons.candidates : 4 · 4b227777d4dd
 coverage.groundWeapons.powerupCandidates : 0 · 5feceb66ffc8
-coverage.groundWeapons.families : 4ee9165a791c
-coverage.groundWeapons.families.weapons : aaab54bcf382
+coverage.groundWeapons.families : aac52ba1e474
+coverage.groundWeapons.families.weapons : 540274871326
 coverage.groundWeapons.families.weapons.pads : 10 · 4a44dc153642
-coverage.groundWeapons.families.weapons.occupancies : 60 · 39fa9ec190ee
-coverage.groundWeapons.families.weapons.dated : 48 · 98010bd9270f
-coverage.groundWeapons.families.weapons.unknown : 4 · 4b227777d4dd
+coverage.groundWeapons.families.weapons.occupancies : 48 · 98010bd9270f
+coverage.groundWeapons.families.weapons.dated : 40 · d59eced1ded0
+coverage.groundWeapons.families.weapons.unknown : 0 · 5feceb66ffc8
 coverage.groundWeapons.families.weapons.never : 8 · 2c624232cdd2
-coverage.groundWeapons.families.powerups : 8fdd91d580e3
+coverage.groundWeapons.families.powerups : c34d7ac44969
 coverage.groundWeapons.families.powerups.pads : 2 · d4735e3a265e
-coverage.groundWeapons.families.powerups.occupancies : 26 · 5f9c4ab08cac
-coverage.groundWeapons.families.powerups.dated : 16 · b17ef6d19c7a
-coverage.groundWeapons.families.powerups.unknown : 8 · 2c624232cdd2
+coverage.groundWeapons.families.powerups.occupancies : 14 · 8527a891e224
+coverage.groundWeapons.families.powerups.dated : 12 · 6b51d431df5d
+coverage.groundWeapons.families.powerups.unknown : 0 · 5feceb66ffc8
 coverage.groundWeapons.families.powerups.never : 2 · d4735e3a265e
 coverage.groundWeapons.families.equipment : 4f20c4232f0c
 coverage.groundWeapons.families.equipment.pads : 3 · 4e07408562be
@@ -1337,27 +1320,27 @@ coverage.hits.offUnitObjectTagged : 0 · 5feceb66ffc8
 coverage.hits.offUnitObjectNamed : 0 · 5feceb66ffc8
 coverage.hits.objectCreations : 0 · 5feceb66ffc8
 coverage.hits.objectCreationsDesynced : 0 · 5feceb66ffc8
-coverage.padDating : e7fe4ccfeda2
-coverage.padDating.occupations : 101 · 16dc368a89b4
+coverage.padDating : 84393080c196
+coverage.padDating.occupations : 77 · a88a7902cb4e
 coverage.padDating.dated : 72 · 872261620421
 coverage.padDating.named : 72 · 872261620421
-coverage.padDating.ambiguous : 14 · 8527a891e224
-coverage.padDating.uncovered : 15 · e629fa6598d7
-coverage.padDating.powerupOccupations : 49 · 0e17daca5f3e
-coverage.padDating.firstOfCycle : 24 · c2356069e9d1
-coverage.padDating.families : a78a1a885d79
-coverage.padDating.families.weapons : 2cfd65fc6ba8
-coverage.padDating.families.weapons.occupations : 52 · 41cfc0d1f2d1
+coverage.padDating.ambiguous : 2 · d4735e3a265e
+coverage.padDating.uncovered : 3 · 4e07408562be
+coverage.padDating.powerupOccupations : 37 · 7a61b53701be
+coverage.padDating.firstOfCycle : 19 · 9400f1b21cb5
+coverage.padDating.families : e062ba8d1cf5
+coverage.padDating.families.weapons : 7631b32a006f
+coverage.padDating.families.weapons.occupations : 40 · d59eced1ded0
 coverage.padDating.families.weapons.dated : 38 · aea92132c4cb
 coverage.padDating.families.weapons.named : 38 · aea92132c4cb
-coverage.padDating.families.weapons.ambiguous : 6 · e7f6c011776e
-coverage.padDating.families.weapons.uncovered : 8 · 2c624232cdd2
-coverage.padDating.families.powerups : 7d0a4bcb53a7
-coverage.padDating.families.powerups.occupations : 24 · c2356069e9d1
+coverage.padDating.families.weapons.ambiguous : 0 · 5feceb66ffc8
+coverage.padDating.families.weapons.uncovered : 2 · d4735e3a265e
+coverage.padDating.families.powerups : a4558b9f8c41
+coverage.padDating.families.powerups.occupations : 12 · 6b51d431df5d
 coverage.padDating.families.powerups.dated : 11 · 4fc82b26aecb
 coverage.padDating.families.powerups.named : 11 · 4fc82b26aecb
-coverage.padDating.families.powerups.ambiguous : 7 · 7902699be42c
-coverage.padDating.families.powerups.uncovered : 6 · e7f6c011776e
+coverage.padDating.families.powerups.ambiguous : 1 · 6b86b273ff34
+coverage.padDating.families.powerups.uncovered : 0 · 5feceb66ffc8
 coverage.padDating.families.equipment : 5ee2d45f7424
 coverage.padDating.families.equipment.occupations : 25 · b7a56873cd77
 coverage.padDating.families.equipment.dated : 23 · 535fa30d7e25
@@ -1585,6 +1568,10 @@ coverage.clocks.clockReads : 723 · 07e46896ba89
 coverage.clocks.clockPublished : 723 · 07e46896ba89
 coverage.clocks.clockImpossible : 0 · 5feceb66ffc8
 coverage.clocks.clockUnmeasuredState : 0 · 5feceb66ffc8
+coverage.clocks.overtimeReads : 0 · 5feceb66ffc8
+coverage.clocks.overtimePublished : 0 · 5feceb66ffc8
+coverage.clocks.overtimeImpossible : 0 · 5feceb66ffc8
+coverage.clocks.overtimeUnmeasuredState : 0 · 5feceb66ffc8
 coverage.clocks.countdownReads : 1557 · 9e2d999a438d
 coverage.clocks.countdownImpossible : 8 · 2c624232cdd2
 coverage.clocks.countdownNoPlayer : 0 · 5feceb66ffc8
@@ -1595,6 +1582,18 @@ coverage.clocks.withheldOutsidePresence : 4 · 4b227777d4dd
 coverage.clocks.countdowns : 141 · 2c7d5490e605
 coverage.clocks.startDeduced : 0 · 5feceb66ffc8
 coverage.clocks.endDeduced : 8 · 2c624232cdd2
+coverage.controlSpans : 54750376c92b
+coverage.controlSpans.recorded : n=1 · 93079af83a69
+coverage.controlSpans.published : n=1 · 93079af83a69
+coverage.scope : 5deba097de5e
+coverage.scope.published : 128 · 2747b7c71856
+coverage.scope.byExit : 121 · 89aa1e580023
+coverage.scope.byDeath : 2 · d4735e3a265e
+coverage.scope.byLifeEnd : 0 · 5feceb66ffc8
+coverage.scope.byNextScopeIn : 3 · 4e07408562be
+coverage.scope.byHoldCap : 2 · d4735e3a265e
+coverage.scope.byHit : 0 · 5feceb66ffc8
+coverage.scope.byWeaponChange : 0 · 5feceb66ffc8
 coverage.rules : absent
 coverage.objectiveObjects : 491cc2876dbd
 coverage.objectiveObjects.scanned : true · b5bea41b6c62
@@ -1669,19 +1668,21 @@ coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=8 · b01c9fcca471
-coverage.decoder : 0d6bd8e0fd4a
+coverage.fallbacks : n=10 · ed155f8d9a0e
+coverage.decoder : 31c0aa1b893e
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
-coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
-coverage.decoder.grammarRev : "grammar-2026-12-12" · 9162c41f7b75
-coverage.decoder.killsourceRev : "killsource-2026-12-09" · 23a2fc9cc892
-coverage.decoder.objectivesRev : "objectives-2026-11-29" · bee954eabf3b
+coverage.decoder.profileRev : "profile-2026-12-29" · ad20d032b553
+coverage.decoder.grammarRev : "grammar-2026-12-29" · 68f675c901bf
+coverage.decoder.killsourceRev : "killsource-2026-12-29" · 4326b4bb154a
+coverage.decoder.objectivesRev : "objectives-2026-12-29" · 18ff70cfdcfd
 coverage.decoder.build : "" · 12ae32cb1ec0
 coverage.decoder.registry : absent
 coverage.deathsPaths : absent
 roundClock : n=723 · 6f3f976f6263
+overtimeClock : n=0 · 74234e98afe7
 respawnCountdowns : n=141 · 09c4b479bc39
 rules : absent
+controlSpans : n=1 · b7f115be06ea
 identity : a238ef665dce
 identity.players : n=8 · bb557858f757
 identity.bipedSlots : n=144 · 374d3f249c9a
@@ -1720,5 +1721,5 @@ identity.coverage.filmTable.accord : 8 · 2c624232cdd2
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · 44874b1ab17f
+layers : n=66 · cf53babec152
 

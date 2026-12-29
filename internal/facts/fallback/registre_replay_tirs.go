@@ -166,7 +166,7 @@ var registreReplayTirs = []Repli{
 		Sites: []Site{
 			{Fichier: pkgReplay + "projectiles_depart.go", Ancre: "func viseeContredit("},
 		},
-		DatePose:        "2026-12-29",
+		DatePose:        datePose1130,
 		CibleRetrait:    "la lecture du createur sur les builds et les vols ou elle manque",
 		CritereRetrait:  "coverage.projectiles.shotRejectedByAim mesure a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,
@@ -182,7 +182,7 @@ var registreReplayTirs = []Repli{
 		Sites: []Site{
 			{Fichier: pkgReplay + "projectiles_createur.go", Ancre: "const tagProjectileHorsTir"},
 		},
-		DatePose:        "2026-12-29",
+		DatePose:        datePose1130,
 		CibleRetrait:    "l identification du type dans les fichiers du jeu, qui dira ce qui le lance",
 		CritereRetrait:  "coverage.projectiles.shotRejectedByType mesure a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,

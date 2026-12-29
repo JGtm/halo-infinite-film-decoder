@@ -51,22 +51,10 @@ func departureRecords(recs []types.StatRecord) map[int]bool {
 	for _, i := range ordre {
 		r := recs[i]
 		k := siege{r.Round, r.Slot}
-		vide, retombe := len(r.Comps) > 0, false
-		for comp, v := range r.Comps {
-			if v.A != 0 || v.B != 0 {
-				vide = false
-			}
-			switch {
-			case v.A > 0 || v.B > 0:
-				if compte[k] == nil {
-					compte[k] = map[int]bool{}
-				}
-				compte[k][comp] = true
-			case v.A == 0 && v.B == 0 && compte[k][comp]:
-				retombe = true
-			}
+		if compte[k] == nil {
+			compte[k] = map[int]bool{}
 		}
-		if vide && retombe {
+		if videApresCompte(r.Comps, compte[k]) {
 			if out == nil {
 				out = map[int]bool{}
 			}
@@ -74,4 +62,22 @@ func departureRecords(recs []types.StatRecord) map[int]bool {
 		}
 	}
 	return out
+}
+
+// videApresCompte dit si chaque composant de l'enregistrement vaut 0/0 alors que l'un d'eux avait compte, et
+// note dans `compte` les composants qui comptent.
+func videApresCompte(comps map[int]types.StatValue, compte map[int]bool) bool {
+	vide, retombe := len(comps) > 0, false
+	for comp, v := range comps {
+		if v.A != 0 || v.B != 0 {
+			vide = false
+		}
+		switch {
+		case v.A > 0 || v.B > 0:
+			compte[comp] = true
+		case v.A == 0 && v.B == 0 && compte[comp]:
+			retombe = true
+		}
+	}
+	return vide && retombe
 }

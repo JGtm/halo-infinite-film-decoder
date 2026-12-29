@@ -138,7 +138,7 @@ var registreObjectifsEtConstruction = []Repli{
 			Fichier: pkgObjectiveEvents + "replis_a_la_consultation.go",
 			Ancre:   "CompteursDeDrapeauSansEquipe: len(r.sansEquipe),",
 		}, siteDeVersement("NomCompteurDeDrapeauSansEquipe")},
-		DatePose:        dateCompteurDeDrapeau,
+		DatePose:        datePose1130,
 		CibleRetrait:    "un balayage du statborg qui ne reconnait un enregistrement qu a une position ecrite",
 		CritereRetrait:  "0 compteur ecarte sur le parc",
 		CompteurBranche: true,

@@ -377,7 +377,7 @@ var registreReplayEquipement = []Repli{
 			Fichier: pkgReplay + "ground_weapon_pads.go",
 			Ancre:   "clock.fb.DeclencheN(fallback.NomApercuDeSocle, len(apercus))",
 		}},
-		DatePose:        "2026-12-29",
+		DatePose:        datePose1130,
 		CibleRetrait:    "l'etat holographique de l'objet lu dans le film ; a defaut, " + retraitRegle4,
 		CritereRetrait:  "l'apercu reconnu par une lecture ecrite sur tout le corpus",
 		CompteurBranche: true,
