@@ -143,6 +143,7 @@ var versementsDesReplis = []ligneDeVersement{
 	{fallback.NomDebutDeMancheAuMinimum, func(s sourcesDeReplis) int { return s.objectifs.DebutsDeMancheAuMinimum }},
 	{fallback.NomSlotAbandonneAuPremierArrive, func(s sourcesDeReplis) int { return s.objectifs.SlotsAbandonnes }},
 	{fallback.NomEmissionHorsDomaineJetee, func(s sourcesDeReplis) int { return s.objectifs.EmissionsHorsDomaineJetees }},
+	{fallback.NomCompteurDeDrapeauSansEquipe, func(s sourcesDeReplis) int { return s.objectifs.CompteursDeDrapeauSansEquipe }},
 }
 
 // verserLesReplis joue la table sur `s` : chaque ligne verse son champ au compteur sous son nom.

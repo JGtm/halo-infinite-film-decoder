@@ -125,6 +125,24 @@ var registreObjectifsEtConstruction = []Repli{
 		CritereRetrait:  "emissions jetees comptees par cause ; une emission negative est un defaut d'alignement, pas une donnee a filtrer",
 		CompteurBranche: true,
 	},
+	{
+		Nom:       "repli_compteur_de_drapeau_sans_equipe",
+		Fait:      "quels compteurs de drapeau d un joueur entrent dans les actions nommees",
+		Mecanisme: "compteur de joueur (composants 20 a 24) qu aucune ligne d equipe ne porte au meme instant : lecture fortuite d un en-tete, le composant est ecarte avant la serie ; un film sans aucun compteur d equipe n est pas filtre",
+		Condition: CondNonResolu,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{{
+			Fichier: pkgObjectiveEvents + "flag_team_counter.go",
+			Ancre:   "cons.noterCompteurSansEquipe(comp, r)",
+		}, {
+			Fichier: pkgObjectiveEvents + "replis_a_la_consultation.go",
+			Ancre:   "CompteursDeDrapeauSansEquipe: len(r.sansEquipe),",
+		}, siteDeVersement("NomCompteurDeDrapeauSansEquipe")},
+		DatePose:        dateCompteurDeDrapeau,
+		CibleRetrait:    "un balayage du statborg qui ne reconnait un enregistrement qu a une position ecrite",
+		CritereRetrait:  "0 compteur ecarte sur le parc",
+		CompteurBranche: true,
+	},
 	// `repli_manche_du_slot_sautee` (pose le 2026-09-13) A QUITTE LE REGISTRE AU LOT J8.6 DU PLAN DE
 	// SUITE D AUDIT (2026-09-27, constat FO-4), AVEC SON CODE : la branche `len(kept) == 0` de
 	// `cumulateRounds` (et sa jumelle de `SeriesByRound`) ne pouvait pas se prendre — une manche

@@ -305,6 +305,8 @@ const (
 	// NomEmissionHorsDomaineJetee : `objectives/named_series.go`, releve a la CONSULTATION par
 	// evenement distinct (`objectives.ReplisALaConsultation`, lot J8.7-bis, 2026-09-28).
 	NomEmissionHorsDomaineJetee Nom = "repli_emission_hors_domaine_jetee"
+	// NomCompteurDeDrapeauSansEquipe : `objectives/flag_team_counter.go`, releve a la CONSULTATION.
+	NomCompteurDeDrapeauSansEquipe Nom = "repli_compteur_de_drapeau_sans_equipe"
 
 	// LES REPLIS DE LA CONSTRUCTION (`internal/replaybuild`, sous-lot replaybuild du lot J8.7,
 	// 2026-09-27) : `Declenche` au site, sur le compteur de la construction de la cuisson, dont le

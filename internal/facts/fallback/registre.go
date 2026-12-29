@@ -148,3 +148,6 @@ const date0927 = "2026-09-27"
 // pousseur, designateur et proprietaire de colline) ; `goconst` refuse a juste titre une quatrieme
 // occurrence du litteral. C EST UNE DATE, PAS UN LOT, comme [dateVague2], [dateM3] et [date0927].
 const date1007 = "2026-10-07"
+
+// dateCompteurDeDrapeau : pose du repli des compteurs de drapeau sans equipe.
+const dateCompteurDeDrapeau = "2026-12-29"

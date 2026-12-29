@@ -44,6 +44,7 @@ func rawSeriesByKey(recs []types.StatRecord, table map[statSlotKey]statSlot,
 func rawSeriesJugees(recs []types.StatRecord, table, juge map[statSlotKey]statSlot,
 	cons *ReplisALaConsultation) map[statSlotKey]map[int]map[int][]types.ScorePoint {
 	bornes := ResolveRoundBounds(recs)
+	recs = withoutDepartures(recs)
 	out := make(map[statSlotKey]map[int]map[int][]types.ScorePoint, len(table))
 	for key, slot := range table {
 		if !slot.Redundant {
