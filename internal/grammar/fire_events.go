@@ -37,7 +37,8 @@ import (
 //	e  R(1) ; si 0 : R(2)
 //	f  R(1) ; si 1 : R(32) l'arme, moitié haute (famille)
 //	g  R(32)               l'arme, moitié basse (variante)
-//	i, j R(1), R(1)        puis les comptes et la visée (`fire_aim_modal.go`)
+//	i  R(1)                le CANON de l'arme : 1, le second ([FireEvent.SecondBarrel])
+//	j  R(1)                puis les comptes et la visée (`fire_aim_modal.go`)
 //
 // La RÉFÉRENCE 0 est l'UNITÉ qui tire : le bipède à pied, le VÉHICULE ou la PIÈCE MONTÉE pour une
 // arme de véhicule à coup (sonde P1 : `772` pour le mortier du Wraith sur `8a485699`). Son slot est
@@ -91,7 +92,8 @@ type FireEvent struct {
 	// HasShooter dit que le record porte l'indice de tireur (garde du champ `d` ouverte).
 	HasShooter bool
 	// FireNumber est le NUMÉRO DE TIR du joueur, modulo 256 (`FUN_14202f3a0` l'incrémente à
-	// CHAQUE tir, émis ou non : ses sauts comptent les tirs continus non écrits, sonde P1-S3).
+	// CHAQUE tir, émis ou non : ses sauts comptent les tirs continus non écrits, sonde P1-S3). Zéro sur un
+	// film dont l'écrivain n'écrit pas le numéro ([profile.EcritureDuBuild.TirSansNumero]).
 	FireNumber uint8
 	// Unit est la RÉFÉRENCE 0 : l'unité qui tire (bipède, véhicule ou pièce montée).
 	Unit UnitRef
@@ -101,6 +103,9 @@ type FireEvent struct {
 	// metadata.weapon_labels.weapon_id et de filmshell.NomDArme. Sa moitié haute vaut 0
 	// quand la garde du champ `f` est fermée.
 	WeaponID uint64
+	// SecondBarrel dit que le tir part du SECOND canon de l'arme (champ `i`) : le mode alternatif d'une arme à deux modes, le tir
+	// chargé d'une arme à charge. Le film ne dit pas lequel des deux : l'arme le dit.
+	SecondBarrel bool
 	// HasAim indique que la visée a pu être lue (record modal, `fire_aim_modal.go`).
 	HasAim bool
 	// Aim est la direction UNITAIRE monde du tir (cubemap 30 bits déquantifié).
@@ -135,7 +140,7 @@ func ScanFilmFireEvents(dir string) ([]FireEvent, error) {
 // message de la même liste ([canalDesTirs.tirsApresLaTete]). Les chunks
 // illisibles sont ignorés (le film peut être partiel).
 func ScanFireEvents(fc *FilmContext) ([]FireEvent, error) {
-	c := &canalDesTirs{}
+	c := &canalDesTirs{sansNumero: fc.Profile().Ecriture().TirSansNumero}
 	distribuerLesTetesSeules(fc, []Canal{c})
 	if c.lus == 0 {
 		return nil, ErrNoReadableFilmChunk
@@ -146,6 +151,8 @@ func ScanFireEvents(fc *FilmContext) ([]FireEvent, error) {
 // canalDesTirs lit le record de tir de tête de chaque trame delta, et les messages de tir de sa vue A qui le suivent.
 type canalDesTirs struct {
 	out []FireEvent
+	// sansNumero : l ecrivain du film n ecrit pas le numero de tir ([profile.EcritureDuBuild.TirSansNumero]).
+	sansNumero bool
 	// lus : les chunks que la passe a pu lire.
 	lus int
 }
@@ -154,7 +161,7 @@ func (*canalDesTirs) Interets() []Interet { return nil }
 
 func (c *canalDesTirs) Tete(p *lecture.Paquet) {
 	t := teteDe(p)
-	if h, ok := lireEnteteTir36Sous(p.Payload, t); ok { // sinon : autre type d'événement de tête, ou record tronqué
+	if h, ok := lireEnteteTir36Sous(p.Payload, t, c.sansNumero); ok { // sinon : autre type d'événement de tête, ou record tronqué
 		e := evenementDeTir(p.Payload, h)
 		e.Chunk, e.PacketIndex, e.TimestampUS = p.Chunk, p.Index, p.TS
 		c.out = append(c.out, e)
@@ -178,7 +185,8 @@ func (c *canalDesTirs) tirsApresLaTete(p *lecture.Paquet) {
 			continue
 		}
 		e := FireEvent{Chunk: p.Chunk, PacketIndex: p.Index, TimestampUS: p.TS, FilmIndex: int(t.Tireur), HasShooter: t.Tireur >= 0,
-			FireNumber: t.Numero, Short: t.Drapeaux&lecture.TirCourt != 0, Bloc: t.Drapeaux&lecture.TirBloc != 0, WeaponID: t.Arme}
+			FireNumber: t.Numero, Short: t.Drapeaux&lecture.TirCourt != 0, Bloc: t.Drapeaux&lecture.TirBloc != 0, WeaponID: t.Arme,
+			SecondBarrel: t.Drapeaux&lecture.TirSecondCanon != 0}
 		if t.Drapeaux&lecture.TirUnite != 0 {
 			e.Unit = UnitRef{Present: true, Slot: parentHandleBase + uint32(t.Unite), Gen: uint32(t.Gen)}
 		}
@@ -196,22 +204,23 @@ type enteteTir36 struct {
 	tireur          int
 	armeHaute       uint32
 	armeBasse       uint32
+	secondCanon     bool
 	apresDrapeaux   int // le bit qui suit `i` et `j`
 	longueurPayload int
 }
 
-// lireEnteteTir36 lit la tête d'un record `action_weapon_fire` en tête de liste. Rend ok=false
-// quand le paquet ne porte pas ce type en tête, ou que la tête déborde du payload.
+// lireEnteteTir36 lit la tête d'un record `action_weapon_fire` en tête de liste, sous la forme du jeu (numéro de tir
+// écrit) : un payload seul ne dit pas son build ([lireEnteteTir36Sous] sinon). Rend ok=false quand le paquet ne porte pas ce type en tête, ou que la tête déborde du payload.
 func lireEnteteTir36(pay []byte) (enteteTir36, bool) {
 	if len(pay) < 2 {
 		return enteteTir36{tireur: -1, longueurPayload: len(pay) * 8}, false
 	}
-	return lireEnteteTir36Sous(pay, teteDuPayload(pay))
+	return lireEnteteTir36Sous(pay, teteDuPayload(pay), false)
 }
 
 // lireEnteteTir36Sous est [lireEnteteTir36] sous la tête `t` de la trame, déjà lue : le corps du
-// record se lit à partir du bit qui la suit.
-func lireEnteteTir36Sous(pay []byte, t teteDeTrame) (enteteTir36, bool) {
+// record se lit à partir du bit qui la suit. `sansNumero` : l'écrivain du film n'écrit pas le numéro de tir.
+func lireEnteteTir36Sous(pay []byte, t teteDeTrame, sansNumero bool) (enteteTir36, bool) {
 	h := enteteTir36{tireur: -1, longueurPayload: len(pay) * 8}
 	if len(pay) < 2 || !t.liste || t.genre != TypeTirArme {
 		return h, false
@@ -225,9 +234,8 @@ func lireEnteteTir36Sous(pay []byte, t teteDeTrame) (enteteTir36, bool) {
 		}
 	}
 	h.court, h.bloc = br.ReadBit(), br.ReadBit()
-	bas := br.ReadBits(largeurNumeroDeTir)
-	h.numero = uint8(bas | br.ReadBits(1)<<bitPoidsFortNumero) //nolint:gosec // huit bits
-	if !br.ReadBit() {                                         // d : polarité inversée
+	h.numero = lireNumeroDeTir(br, sansNumero)
+	if !br.ReadBit() { // d : polarité inversée
 		h.tireur = int(br.ReadBits(largeurTireur)) //nolint:gosec // cinq bits
 	}
 	if !br.ReadBit() { // e : polarité inversée
@@ -237,9 +245,20 @@ func lireEnteteTir36Sous(pay []byte, t teteDeTrame) (enteteTir36, bool) {
 		h.armeHaute = uint32(br.ReadBits(largeurMotArme)) //nolint:gosec // 32 bits
 	}
 	h.armeBasse = uint32(br.ReadBits(largeurMotArme)) //nolint:gosec // 32 bits
-	br.ReadBits(2)                                    // i, j
+	h.secondCanon = br.ReadBit()                      // i
+	br.ReadBit()                                      // j
 	h.apresDrapeaux = br.BitPos()
 	return h, h.apresDrapeaux <= h.longueurPayload
+}
+
+// lireNumeroDeTir lit le numéro de tir du joueur, modulo 256 (champ `c`) ; zéro, sans lire un bit, quand l'écrivain
+// du film ne l'écrit pas.
+func lireNumeroDeTir(br *Lecteur, absent bool) uint8 {
+	if absent {
+		return 0
+	}
+	bas := br.ReadBits(largeurNumeroDeTir)
+	return uint8(bas | br.ReadBits(1)<<bitPoidsFortNumero) //nolint:gosec // huit bits
 }
 
 // largeurGenerationRef : les deux bits de génération qui suivent l'index d'une référence gardée.
@@ -282,7 +301,7 @@ func decodeFireEvent(pay []byte) (FireEvent, bool) {
 // décrit : tireur, numéro, arme, unité, et la visée du record modal quand elle se lit.
 func evenementDeTir(pay []byte, h enteteTir36) FireEvent {
 	e := FireEvent{FilmIndex: h.tireur, HasShooter: h.tireur >= 0, FireNumber: h.numero,
-		Short: h.court, Bloc: h.bloc,
+		Short: h.court, Bloc: h.bloc, SecondBarrel: h.secondCanon,
 		WeaponID: uint64(h.armeHaute)<<32 | uint64(h.armeBasse)}
 	if h.unite.Present {
 		e.Unit = UnitRef{Present: true, Slot: parentHandleBase + h.unite.Index, Gen: h.unite.Gen,
@@ -295,7 +314,7 @@ func evenementDeTir(pay []byte, h enteteTir36) FireEvent {
 }
 
 // TireurDuTir rend l'indice de tireur (cinq bits) du record type 36 en tête d'un payload, ou -1
-// (autre type en tête, garde du tireur fermée, tête tronquée).
+// (autre type en tête, garde du tireur fermée, tête tronquée). Forme du jeu seulement ([lireEnteteTir36]).
 //
 // EXPORTÉ POUR LA MESURE, et pour une raison précise : les instruments qui confrontent l'indice du
 // NUMÉRATEUR de la précision (celui-ci) à celui du DÉNOMINATEUR (`weaponscan.FireEvent.FilmIndex5`)

@@ -1,0 +1,14 @@
+DEUX PAYLOADS DE PAQUETS DELTA REELS, octet pour octet, vecteurs de `vue_a_films_anciens_test.go` :
+
+- `vue_a_a521164d_5_400.bin` : film a521164d (Fragmentation, build HI_1_4_1), chunk de replication 5, paquet 400
+  (type 0), 1 063 octets. Sa vue A est un tir, un degat et un evenement de jeu, puis le terminateur ; elle finit au
+  bit 449. sha256 : 045c86a5fa4c316e934b048d33e2abf8306a6027597a3dcb2f933803345e75fd
+- `vue_a_60ae07c4_14_2142.bin` : film 60ae07c4 (Live Fire, build HI_1_8_0), chunk de replication 14, paquet 2142
+  (type 0), 277 octets. Sa vue A est un tir, un degat, un ramassage et un evenement de jeu, puis le terminateur ; elle
+  finit au bit 538, d ou la vue B ferme le paquet au bit.
+  sha256 : a17e29f538c29c1ecafacafb555dc11829abdcb717bbcfdd62f40d93825880da
+
+Ils se REGENERENT, ils ne s editent pas (instrument `va_v1_research_test.go`, film lu en place, lecture seule) :
+
+    CAMPAGNE_RACINE=<dossier film_chunks> CAMPAGNE_SORTIE=<dossier de sortie> VA_PAQUET=a521164d:5:400 \
+      go test -tags=research -count=1 -run '^TestVAV1Extraire$' ./internal/grammar/

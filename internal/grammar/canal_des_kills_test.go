@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar/lecture"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/profile"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
@@ -38,7 +39,7 @@ func TestLesKillsDeLaVueASeRelisentParLaChaine(t *testing.T) {
 			t.Fatalf("kill %+v : trame absente ou differente", k)
 		}
 		x := int(k.Kill.Debut) + 1
-		if !estAncreDeKill(p.Payload, x) {
+		if !estAncreDeKill(p.Payload, x, teteDeKill(profile.NumerotationDesGenres{})) {
 			t.Fatalf("kill %+v : pas de continuation suivie du genre 85 a %d", k, x)
 		}
 		r := nouveauCurseurEv(p.Payload, x+LargeurGenreVueA)
@@ -58,9 +59,12 @@ func TestLesKillsDeLaVueASeRelisentParLaChaine(t *testing.T) {
 
 // ecrireUnKill ecrit un message de kill complet : continuation, genre 85, trois gardes fermees, puis
 // victime 3, tueur 7, deux parts et un assistant absent.
-func (w *bitWriter) ecrireUnKill() {
+func (w *bitWriter) ecrireUnKill() { w.ecrireUnKillSousLeNumero(GenreJoueurTue) }
+
+// ecrireUnKillSousLeNumero ecrit le meme message sous le numero de genre `numero`.
+func (w *bitWriter) ecrireUnKillSousLeNumero(numero int) {
 	w.bit(1)
-	w.bits(GenreJoueurTue, LargeurGenreVueA)
+	w.bits(uint64(numero), LargeurGenreVueA) //nolint:gosec // numero de genre
 	w.bits(0, 3)
 	w.bit(0)
 	w.bits(3, 5)
@@ -135,6 +139,50 @@ func TestLeRattrapageCherchePartoutOuLaLectureNEstPasEtablie(t *testing.T) {
 		}
 		if !slices.Equal(lus, c.attendu) {
 			t.Errorf("%s : rattrapes %+v, attendu %+v (vue A : %+v)", c.nom, lus, c.attendu, p.VueA.Kills)
+		}
+	}
+}
+
+// TestLeRattrapageLitLaNumerotationDuFilm : les builds HI_1_4_1 et HI_1_5_1 ecrivent le kill sous les numeros 83 et 84, et
+// les messages qui le suivent sous leurs numeros. La chaine les traduit ; un numero que la correspondance n etablit pas
+// l arrete, et le numero 85 d un tel film n est pas un kill.
+//
+// MUTATIONS QUI DOIVENT LE FAIRE ROUGIR : la tete cherchee sous le numero 85 ; le code du jeu pris egal au numero du film.
+func TestLeRattrapageLitLaNumerotationDuFilm(t *testing.T) {
+	ecrire := func(kill int, suite ...int) []byte {
+		var w bitWriter
+		w.bits(0, 3)
+		w.ecrireUnKillSousLeNumero(kill)
+		for _, n := range suite {
+			w.bit(1)
+			w.bits(uint64(n), LargeurGenreVueA)
+			w.bits(0, 3) // trois gardes fermees, corps vide
+		}
+		w.bits(0, 16)
+		return w.buf
+	}
+	for _, c := range []struct {
+		build   string
+		kill    int
+		suite   []int
+		attendu int
+	}{
+		// 92 et 103 du jeu, a corps vide : 90 et 101 chez HI_1_4_1, 91 et 102 chez HI_1_5_1.
+		{"HI_1_4_1", 83, []int{90, 101, 3}, 1},
+		{"HI_1_5_1", 84, []int{91, 102, 3}, 1},
+		{"HI_1_13_0", 85, []int{92, 103, 3}, 1},
+		{"HI_1_4_1", 85, []int{90, 101, 3}, 0},
+		{"HI_1_13_0", 83, []int{92, 103, 3}, 0},
+		{"HI_1_4_1", 83, []int{90, 49, 3}, 0}, // 49 : numero non etabli
+	} {
+		pl := ecrire(c.kill, c.suite...)
+		g := grammaireDeLaChaine{numeros: profile.EcritureDuBuildPour(c.build).Numerotation}
+		lus, _ := killsAvecArrets(pl, fenetreDeRecherche{depuis: 1, jusqua: len(pl) * 8}, g)
+		if len(lus) != c.attendu {
+			t.Errorf("%s, kill sous %d puis %v : %d kill(s), attendu %d", c.build, c.kill, c.suite, len(lus), c.attendu)
+		}
+		if len(lus) == 1 && (lus[0].Kill.Victime != 3 || lus[0].Kill.Tueur != 7 || lus[0].Chaine != 3) {
+			t.Errorf("%s : %+v", c.build, lus[0])
 		}
 	}
 }

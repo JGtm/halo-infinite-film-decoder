@@ -68,19 +68,18 @@ func (c *canalDesPings) Tete(p *lecture.Paquet) {
 
 // LES PINGS COMME ÉVÉNEMENTS DE JEU. Un ping s'écrit en pratique comme deux `PlayerGameEventSmall` (genre 82)
 // dans un même paquet, chacun envoyé au pingeur puis à chaque équipier :
-//   - la ligne du fil : le texte [pingTexteLieu] (« <pingeur> <lieu> ») ou [pingTexteEnnemi]
-//     (« <pingeur> Ennemi à <lieu> »), emplacements : sous-type 1 l'index de participant du pingeur,
-//     sous-type 4 sur un ping d'ennemi (brut), sous-type 3 l'identifiant de chaîne du lieu ;
+//   - la ligne du fil : le texte [types.PingTextEnemy] (« Ennemi à <lieu> »), [types.PingTextEnemies]
+//     (« <n> ennemis à <lieu> ») ou [types.PingTextPlace] (la ligne d'un lieu) ; emplacements : sous-type 1
+//     l'index de participant du pingeur, sous-type 4 le nombre d'ennemis de la ligne qui en compte plusieurs,
+//     sous-type 3 l'identifiant de chaîne du lieu ;
 //   - le marqueur : les propriétés [pingProprieteProprietaire] (étiquette 6) et [pingProprietePosition]
 //     (le point visé, une position de niveau 0x10).
 //
-// MESURÉ sur un film du parc (36 aides de ping) : 110 lignes de fil à leurs pingeurs et 330 à leurs
+// MESURÉ sur un film du parc (36 aides de ping) : 110 lignes d'ennemi à leurs pingeurs et 330 à leurs
 // équipiers (une par équipier, équipe de quatre), chacune avec un marqueur au même instant pour le même
-// destinataire ; aucun genre 120 dans la liste. Les deux identifiants de texte sont les seuls textes de fil
-// de cette forme vus ; leurs mots sont DÉDUITS d'une capture d'écran.
+// destinataire ; aucun genre 120 dans la liste. Les trois textes sont nommés par la table des chaînes du jeu.
+// Leurs deux variantes sans lieu (`8c756e20`, `52c8978a`) n'ont été vues dans aucun film lu : refusées.
 const (
-	pingTexteLieu             uint32 = 0xfa73402f
-	pingTexteEnnemi           uint32 = 0x34078605
 	pingProprieteProprietaire uint32 = 0x436d4d78
 	pingProprietePosition     uint32 = 0x907156d5
 )
@@ -92,10 +91,15 @@ const (
 	pingSlotGenre  = 4
 )
 
+// texteDePing dit que le texte d'une ligne du fil est l'un des trois d'un ping.
+func texteDePing(t uint32) bool {
+	return t == types.PingTextEnemy || t == types.PingTextEnemies || t == types.PingTextPlace
+}
+
 // evenementDePing dit que l'événement de jeu lu porte un ping : la ligne du fil d'un ping, ou un marqueur
 // (une des deux propriétés). La vue A ne range que ceux-là.
 func evenementDePing(e lecture.EvenementCourt) bool {
-	return (e.TextePresent && (e.Texte == pingTexteLieu || e.Texte == pingTexteEnnemi)) || len(e.Proprietes) > 0
+	return (e.TextePresent && texteDePing(e.Texte)) || len(e.Proprietes) > 0
 }
 
 // pingsDesEvenements lit les pings des événements de jeu d'un paquet : chaque ligne du fil envoyée à son
@@ -128,10 +132,10 @@ func (c *canalDesPings) pingsDesEvenements(p *lecture.Paquet) {
 // ligneDePing lit un événement de jeu comme la ligne du fil d'un ping envoyée à son propre pingeur ; faux pour
 // tout autre événement (un autre texte, une copie envoyée à un équipier, une liste d'emplacements mal formée).
 func ligneDePing(e lecture.EvenementCourt) (types.PlayerCallout, bool) {
-	if !e.TextePresent || (e.Texte != pingTexteLieu && e.Texte != pingTexteEnnemi) {
+	if !e.TextePresent || !texteDePing(e.Texte) {
 		return types.PlayerCallout{}, false
 	}
-	ping := types.PlayerCallout{FromEvent: true, Pinger: -1, Enemy: e.Texte == pingTexteEnnemi, Text: e.Texte}
+	ping := types.PlayerCallout{FromEvent: true, Pinger: -1, Enemy: e.Texte != types.PingTextPlace, Text: e.Texte}
 	for _, en := range e.Entrees {
 		if !en.AValeur {
 			continue

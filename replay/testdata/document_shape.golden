@@ -1,9 +1,9 @@
 # EMPREINTE DE FORME DU DOCUMENT DE REJEU — fige par document_shape_test.go.
 # Ne s'edite JAMAIS a la main : regeneration decrite en tete de ce test.
-schema 157
-empreinte-stockee 970424801bc86629
-empreinte-servie 970424801bc86629
-empreinte-cuite e49581da094ddfd4
+schema 177
+empreinte-stockee 29149e5e49ff5956
+empreinte-servie 29149e5e49ff5956
+empreinte-cuite 70540252d07270b7
 empreinte-cuite-regle 4
 
 AbilityCharge
@@ -336,6 +336,10 @@ ClocksCoverage
   EndDeduced json:"endDeduced" int
   Frames json:"frames" int
   FramesUnread json:"framesUnread" int
+  OvertimeImpossible json:"overtimeImpossible,omitempty" int
+  OvertimePublished json:"overtimePublished,omitempty" int
+  OvertimeReads json:"overtimeReads,omitempty" int
+  OvertimeUnmeasuredState json:"overtimeUnmeasuredState,omitempty" int
   StartDeduced json:"startDeduced" int
   WithheldOutsidePresence json:"withheldOutsidePresence" int
   WithheldReusedIndex json:"withheldReusedIndex" int
@@ -400,6 +404,16 @@ ControlPlaceCoverage
   ShotsBySeat json:"shotsBySeat" int
   ShotsUnheld json:"shotsUnheld" int
   UnitContradicted json:"unitContradicted" int
+ControlSpan
+  Kind json:"kind" string
+  Ms0 json:"ms0" int64
+  Ms1 json:"ms1" int64
+  Slot json:"slot" uint32
+  T0 json:"t0" int
+  T1 json:"t1" int
+ControlSpanCoverage
+  Published json:"published,omitempty" map[string]int
+  Recorded json:"recorded,omitempty" map[string]int
 Coverage
   Abilities json:"abilities,omitempty" *AbilityCoverage
   AbilityCharges json:"abilityCharges,omitempty" *AbilityChargeCoverage
@@ -416,6 +430,7 @@ Coverage
   Clocks json:"clocks,omitempty" *ClocksCoverage
   ContinuousFire json:"continuousFire,omitempty" *ContinuousFireCoverage
   ControlPlaces json:"controlPlaces,omitempty" *ControlPlaceCoverage
+  ControlSpans json:"controlSpans,omitempty" *ControlSpanCoverage
   DeathsPaths json:"deathsPaths,omitempty" *DeathsPathsCoverage
   Decoder json:"decoder,omitempty" *DecoderCoverage
   DrawnWeapons json:"drawnWeapons,omitempty" *DrawnWeaponCoverage
@@ -447,6 +462,7 @@ Coverage
   Projectiles json:"projectiles,omitempty" *ProjectileCoverage
   Reloads json:"reloads,omitempty" *ReloadCoverage
   Rules json:"rules,omitempty" *RulesCoverage
+  Scope json:"scope,omitempty" *ScopeCoverage
   Score json:"score,omitempty" *ScoreCoverage
   ScoreActions json:"scoreActions,omitempty" *ScoreActionCoverage
   Seats json:"seats,omitempty" *SeatCoverage
@@ -464,6 +480,7 @@ Coverage
   WeaponChanges json:"weaponChanges,omitempty" *WeaponChangeCoverage
   Zones json:"zones,omitempty" *ZonesCoverage
 Damage
+  Amounts json:"amt" [2]int8
   Attacker json:"attacker,omitempty" string
   Body json:"body" float64
   Bone json:"bone,omitempty" string
@@ -590,6 +607,7 @@ EquipmentEpisode
   EndRead json:"endRead,omitempty" bool
   Fam json:"fam" string
   K json:"k,omitempty" int
+  Q json:"q,omitempty" [][2]int
   Slot json:"slot" uint32
   T0 json:"t0" int
   T1 json:"t1" int
@@ -772,6 +790,10 @@ FullRateTrack
   H json:"h,omitempty" []int32
   P json:"p,omitempty" []int32
   T json:"t" []int64
+  VX json:"vx,omitempty" []int32
+  VY json:"vy,omitempty" []int32
+  VZ json:"vz,omitempty" []int32
+  VelT json:"velT,omitempty" []int64
   X json:"x" []int32
   Y json:"y" []int32
   Z json:"z" []int32
@@ -865,6 +887,11 @@ GrenadeReadCoverage
   FromDelta json:"fromDelta" int
   FromKeyframe json:"fromKeyframe" int
   Unpublished json:"unpublished" int
+GrenadeSwap
+  Gs json:"gs" int
+  Ms json:"ms" int64
+  Slot json:"slot" uint32
+  T json:"t" int
 GroundWeapon
   Ammo json:"ammo,omitempty" *GroundWeaponAmmo
   Dropper json:"dropper" int
@@ -1096,6 +1123,9 @@ LifeEndCoverage
   Released json:"released" int
   Retaken json:"retaken" int
   Unread json:"unread" int
+LifeKey
+  Gen json:"" uint32
+  Slot json:"" uint32
 Link
   From json:"from" int
   Method json:"method,omitempty" string
@@ -1287,6 +1317,9 @@ PadPresence
   T0 json:"t0" int
   THigh json:"tHigh" int
   TLow json:"tLow" int
+PadPreview
+  T0 json:"t0" int
+  T1 json:"t1" int
 Pickup
   Class json:"class" int
   Family json:"family,omitempty" string
@@ -1409,7 +1442,11 @@ ProjectileCoverage
   FullRateSamples json:"fullRateSamples" int
   Published json:"published" int
   ShotAmbiguous json:"shotAmbiguous" int
+  ShotByCreator json:"shotByCreator,omitempty" int
   ShotLinked json:"shotLinked" int
+  ShotRejectedByAim json:"shotRejectedByAim,omitempty" int
+  ShotRejectedByCreator json:"shotRejectedByCreator,omitempty" int
+  ShotRejectedByType json:"shotRejectedByType,omitempty" int
   Tracks json:"tracks" int
   Truncated json:"truncated" int
 ProjectileCreation
@@ -1470,6 +1507,7 @@ ReplayDocument
   Bursts json:"bursts,omitempty" []FireBurst
   CarriedEquipment json:"carriedEquipment,omitempty" []CarriedEquipment
   Chatter json:"chatter,omitempty" []Chatter
+  ControlSpans json:"controlSpans,omitempty" []ControlSpan
   Coverage json:"coverage,omitempty" *Coverage
   Damage json:"damage,omitempty" []Damage
   DrawnWeapons json:"drawnWeapons,omitempty" []DrawnWeapon
@@ -1489,6 +1527,7 @@ ReplayDocument
   GrenadeItems json:"grenadeItems,omitempty" []GrenadeItem
   GrenadeLabels json:"grenadeLabels,omitempty" []Label
   GrenadeReads json:"grenadeReads,omitempty" []GrenadeRead
+  GrenadeSwaps json:"grenadeSwaps,omitempty" []GrenadeSwap
   Grenades json:"grenades,omitempty" []Grenade
   GroundWeapons json:"groundWeapons,omitempty" []GroundWeapon
   Hits json:"hits,omitempty" []Hit
@@ -1510,6 +1549,7 @@ ReplayDocument
   Objectives json:"objectives,omitempty" []ObjectiveAction
   OffUnitDamage json:"offUnitDamage,omitempty" []OffUnitDamage
   OriginMs json:"originMs,omitempty" *int64
+  OvertimeClock json:"overtimeClock,omitempty" []ClockSample
   PadCandidatePicks json:"padCandidatePicks,omitempty" []PadPickup
   PadCandidates json:"padCandidates,omitempty" []WeaponPad
   PadPickups json:"padPickups,omitempty" []PadPickup
@@ -1587,6 +1627,15 @@ RuleOptionsCoverage
   Unnamed json:"unnamed" int
 RulesCoverage
   Options json:"options" RuleOptionsCoverage
+ScopeCoverage
+  ByDeath json:"byDeath" int
+  ByExit json:"byExit" int
+  ByHit json:"byHit" int
+  ByHoldCap json:"byHoldCap" int
+  ByLifeEnd json:"byLifeEnd" int
+  ByNextScopeIn json:"byNextScopeIn" int
+  ByWeaponChange json:"byWeaponChange" int
+  Published json:"published" int
 ScoreAction
   Name json:"name" string
   Place json:"place,omitempty" *int
@@ -1701,6 +1750,7 @@ Shot
   O json:"o,omitempty" int
   P json:"p,omitempty" float32
   Pos json:"ps,omitempty" string
+  SecondBarrel json:"secondBarrel,omitempty" bool
   Slot json:"slot" uint32
   T json:"t" int
   Vehicle json:"v,omitempty" *uint32
@@ -2128,6 +2178,7 @@ WeaponLabel
 WeaponPad
   Cycle json:"cycle,omitempty" *PadCycle
   Presence json:"presence" []PadPresence
+  Previews json:"previews,omitempty" []PadPreview
   Spawns json:"spawns" []int
   Weapon json:"weapon" string
   X json:"x" float32
@@ -2197,3 +2248,4 @@ ZonesCoverage
   Spans json:"spans" int
   UnknownOwner json:"unknownOwner" int
   Unpaired json:"unpaired" int
+departProjectile

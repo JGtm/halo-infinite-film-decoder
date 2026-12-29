@@ -21,12 +21,12 @@ import (
 
 // Options règle l'assemblage du document de rejeu.
 type Options struct {
-	// Scoped (facultatif) rend le PALIER DE LUNETTE d'un slot a un instant. Cf. zoom_state.go.
-	Scoped func(slot uint32, tsUS uint64) int
+	Scoped func(slot uint32, tsUS uint64) int // facultatif : PALIER DE LUNETTE d'un slot a un instant (zoom_state.go)
+	scope  *ScopeCoverage                     // sa couverture, quand la lunette vient du film
 	// FrameIntervalMS : pas de temps de la grille ; 0 -> DefaultFrameIntervalMS.
-	FrameIntervalMS int
-	// MinPoints : seuil de publication d'une track ; 0 -> DefaultMinPoints.
-	MinPoints int
+	FrameIntervalMS  int
+	MinPoints        int  // seuil de publication d'une track ; 0 -> DefaultMinPoints
+	VitessesDesCorps bool // publie tracks[].fullRate.velT/vx/vy/vz ; faux par defaut, ces colonnes pesent lourd
 	// FilmMajorVersion : la version du film, LUE dans l'en-tete de son registre par l'appelant
 	// qui a charge le film (`grammar.FilmMajorVersion`). nil quand le film ne porte pas son
 	// registre, ou quand l'appelant construit depuis des positions sans film. Republiee telle
@@ -349,7 +349,7 @@ type Options struct {
 	ObjectivesUnnamed int
 	// ObjectivesRefused est le nombre d'actions que le film NOMMAIT et que la GARDE D'EFFECTIF
 	// de l'appelant refuse de publier : l'effectif du match dépasse les huit slots d'entité de
-	// joueur du statborg (`objectives.RosterFitsStatborg`). Le calque est alors VIDE, et
+	// joueur du statborg (`objectives.RosterFitsStatborg`). Le calque est alors vide (hors actions nommées par l'entrée, objectives_entries.go), et
 	// ce compte est son dénominateur — il devient `coverage.objectives.refusedByRoster`.
 	ObjectivesRefused int
 	// StatborgIdentity est le pont slot d'entité statborg -> xuid PAR MANCHE, résolu par

@@ -6,7 +6,7 @@
 
 ## AXE DE TEMPS
 16360 frames · intervalle 33 ms · duree 539880 ms
-schema 157 · titre halo_infinite
+schema 177 · titre halo_infinite
 version majeure du film : 40
 origine de la frame 0 sur l horloge du fil : 15914 ms
 coup d envoi lu par l horloge de manche : 38131 ms · source roundClock · depart lu true · marge depuis la frame 0 : 22217 ms
@@ -1028,6 +1028,7 @@ repli_effet_d_ecran_par_la_fin_de_la_grenade     4
 repli_fin_de_vie_sans_tableau_api                12
 repli_identite_premier_occupant_du_siege         112
 repli_impulsion_fusionnee_dans_le_geste          30
+repli_lien_du_tir_refuse_par_la_visee            11
 repli_lien_prise_arme_abandonne                  2
 repli_origine_au_sol_lachee_par_fenetre          548
 repli_place_du_remplacant_par_chainage_d_equipe  3
@@ -1205,7 +1206,7 @@ première : t=1125 2737134040163930 -> 2572310721014643 f712c64a w= · dernière
 dégât, première : t=1125 2737134040163930 -> 2572310721014643 f712c64a bouclier 43.0 corps 0.0 · dernière : t=16224 2672083226526653 -> 2672083226526653 5eaa815c bouclier 0.0 corps 37.7
 
 ## DOCUMENT COMPLET — chaque champ publie, son compte et l empreinte de son contenu
-schemaVersion : 157 · c75de23d89df
+schemaVersion : 177 · 8cd251027157
 matchId : "e5adf7b2" · ed7e579d004c
 titleSlug : "halo_infinite" · b625a6eb80ab
 frameCount : 16360 · c7a1e8c59fc9
@@ -1216,7 +1217,7 @@ bounds.maxX : 100.58 · 8759e6856dca
 bounds.maxY : 62.47 · e2b67c7ddfca
 bounds.minZ : -17.08 · 26fdbac1fa66
 bounds.maxZ : 21.35 · 5259f64fee83
-tracks : n=216 · 13c54cef2f07
+tracks : n=216 · f59eb8952b98
 frameIntervalMs : 33 · c6f3ac57944a
 durationMs : 539880 · 5d5b9c9c8196
 originMs : 7c80a593cef0
@@ -1232,10 +1233,11 @@ inventory : n=639 · fe5632eeb63e
 grenadeLabels : n=4 · 4e0f62d5c394
 abilities : n=316 · 8422e375a327
 grenadeReads : n=776 · cd2e656321dd
+grenadeSwaps : n=4 · 162b1e1a67af
 ammoReads : n=652 · 602f18b7415e
 abilityLabels : n=7 · ff9afb814bcc
 equipmentEpisodes : n=0 · 74234e98afe7
-stances : n=5315 · f72a47786c54
+stances : n=5315 · 91dd9ad72c60
 grappleLines : n=54 · eb73adebb15a
 equipmentPlacements : n=620 · b193e4c7ae17
 weaponChanges : n=124 · 4bdbd578cbaa
@@ -1261,7 +1263,7 @@ padPickups : n=0 · 74234e98afe7
 padCandidates : n=0 · 4f53cda18c2b
 padCandidatePicks : n=0 · 74234e98afe7
 grenades : n=138 · 77adbbf6bb8f
-projectiles : n=609 · e37913f2912c
+projectiles : n=609 · ec218159b039
 weaponLabels : n=50 · c003070b4cf3
 killEffects : n=31 · 610d4bb81323
 neutralDeaths : n=0 · 74234e98afe7
@@ -1270,7 +1272,7 @@ medals : n=87 · ad22d6df3063
 medalLabels : n=0 · 74234e98afe7
 scoreActions : n=268 · d5358c4a8065
 hits : n=1659 · a8a6d378c994
-damage : n=3829 · 59f7525f9ef7
+damage : n=3829 · 20637ba3bede
 offUnitDamage : n=1315 · 2f90b404ecd5
 shotStats : n=26 · f3128bcb29c2
 reloads : n=0 · 74234e98afe7
@@ -1299,7 +1301,7 @@ skullCarries : n=0 · 74234e98afe7
 bombCarries : n=0 · 74234e98afe7
 bombStats : absent
 bombEvents : n=0 · 74234e98afe7
-coverage : c667b6cfa49c
+coverage : cfee9bc7b67b
 coverage.shots : 07c3c9dd1503
 coverage.shots.available : 3104 · 8e2d91da4e36
 coverage.shots.attached : 3103 · 05550bc685f0
@@ -1445,12 +1447,16 @@ coverage.controlPlaces.shotsUnheld : 0 · 5feceb66ffc8
 coverage.controlPlaces.burstsByPlace : 157 · c75de23d89df
 coverage.controlPlaces.burstsBySeat : 0 · 5feceb66ffc8
 coverage.controlPlaces.burstsUnheld : 0 · 5feceb66ffc8
-coverage.projectiles : 971dec87c040
+coverage.projectiles : 10a1de40264b
 coverage.projectiles.tracks : 610 · 01ce4b291ad3
 coverage.projectiles.published : 609 · 1f594da9b409
 coverage.projectiles.truncated : 1 · 6b86b273ff34
-coverage.projectiles.shotLinked : 248 · 766cb53c753b
+coverage.projectiles.shotLinked : 237 · f0bc318fb896
 coverage.projectiles.shotAmbiguous : 18 · 4ec9599fc203
+coverage.projectiles.shotRejectedByAim : 11 · 4fc82b26aecb
+coverage.projectiles.shotByCreator : 0 · 5feceb66ffc8
+coverage.projectiles.shotRejectedByCreator : 0 · 5feceb66ffc8
+coverage.projectiles.shotRejectedByType : 0 · 5feceb66ffc8
 coverage.projectiles.fullRateSamples : 17408 · 959f3b93de74
 coverage.projectiles.attach : 336fde1483ff
 coverage.projectiles.attach.records : 356 · 03a3d955b879
@@ -2093,6 +2099,10 @@ coverage.clocks.clockReads : 512 · 94f8607915df
 coverage.clocks.clockPublished : 512 · 94f8607915df
 coverage.clocks.clockImpossible : 0 · 5feceb66ffc8
 coverage.clocks.clockUnmeasuredState : 0 · 5feceb66ffc8
+coverage.clocks.overtimeReads : 0 · 5feceb66ffc8
+coverage.clocks.overtimePublished : 0 · 5feceb66ffc8
+coverage.clocks.overtimeImpossible : 0 · 5feceb66ffc8
+coverage.clocks.overtimeUnmeasuredState : 0 · 5feceb66ffc8
 coverage.clocks.countdownReads : 2237 · 7e62ce154998
 coverage.clocks.countdownImpossible : 28 · 59e19706d51d
 coverage.clocks.countdownNoPlayer : 0 · 5feceb66ffc8
@@ -2103,6 +2113,18 @@ coverage.clocks.withheldOutsidePresence : 40 · d59eced1ded0
 coverage.clocks.countdowns : 183 · b8aed072d294
 coverage.clocks.startDeduced : 5 · ef2d127de37b
 coverage.clocks.endDeduced : 29 · 35135aaa6cc2
+coverage.controlSpans : 0cee29c0c561
+coverage.controlSpans.recorded : n=1 · 76420905f65e
+coverage.controlSpans.published : n=1 · 429e39c6c014
+coverage.scope : 93c22244d70e
+coverage.scope.published : 423 · 814bb6b8dc12
+coverage.scope.byExit : 313 · 8efbbe9bc19a
+coverage.scope.byDeath : 14 · 8527a891e224
+coverage.scope.byLifeEnd : 0 · 5feceb66ffc8
+coverage.scope.byNextScopeIn : 43 · 44cb730c4204
+coverage.scope.byHoldCap : 53 · 2858dcd1057d
+coverage.scope.byHit : 0 · 5feceb66ffc8
+coverage.scope.byWeaponChange : 0 · 5feceb66ffc8
 coverage.rules : absent
 coverage.objectiveObjects : 491cc2876dbd
 coverage.objectiveObjects.scanned : true · b5bea41b6c62
@@ -2177,19 +2199,21 @@ coverage.bridge.closedByShot : 0 · 5feceb66ffc8
 coverage.bridge.closedByRespawn : 0 · 5feceb66ffc8
 coverage.bridge.closedContested : 0 · 5feceb66ffc8
 coverage.bridge.closedRefused : 0 · 5feceb66ffc8
-coverage.fallbacks : n=18 · cfe458694efc
-coverage.decoder : 0d6bd8e0fd4a
+coverage.fallbacks : n=19 · 4bf36bfed926
+coverage.decoder : 31c0aa1b893e
 coverage.decoder.sourceRev : "source-2026-09-16.2" · e0d35cdb4213
-coverage.decoder.profileRev : "profile-2026-11-29" · 0427e2709258
-coverage.decoder.grammarRev : "grammar-2026-12-12" · 9162c41f7b75
-coverage.decoder.killsourceRev : "killsource-2026-12-09" · 23a2fc9cc892
-coverage.decoder.objectivesRev : "objectives-2026-11-29" · bee954eabf3b
+coverage.decoder.profileRev : "profile-2026-12-29" · ad20d032b553
+coverage.decoder.grammarRev : "grammar-2026-12-29" · 68f675c901bf
+coverage.decoder.killsourceRev : "killsource-2026-12-29" · 4326b4bb154a
+coverage.decoder.objectivesRev : "objectives-2026-12-29" · 18ff70cfdcfd
 coverage.decoder.build : "" · 12ae32cb1ec0
 coverage.decoder.registry : absent
 coverage.deathsPaths : absent
 roundClock : n=512 · 26e48a70907d
+overtimeClock : n=0 · 74234e98afe7
 respawnCountdowns : n=183 · f5446c022cd3
 rules : absent
+controlSpans : n=19 · ad5b5ed0e284
 identity : 457915966d22
 identity.players : n=28 · 915c05c50e9f
 identity.bipedSlots : n=216 · 971dac06c105
@@ -2228,5 +2252,5 @@ identity.coverage.filmTable.accord : 23 · 535fa30d7e25
 identity.coverage.filmTable.contradiction : 0 · 5feceb66ffc8
 identity.coverage.filmTable.silence : 0 · 5feceb66ffc8
 identity.coverage.filmTable.collisionsIndex : 0 · 5feceb66ffc8
-layers : n=63 · 44874b1ab17f
+layers : n=66 · cf53babec152
 

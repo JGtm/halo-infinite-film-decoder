@@ -2,7 +2,7 @@ package grammar
 
 // components_game_engine.go — LES COMPOSANTS DE L'ENTITE MOTEUR DE JEU (ti=0), QUI PUBLIENT.
 //
-// CE QUE CE FICHIER CHANGE, ET CE QU'IL NE CHANGE PAS. Les cinq deserialiseurs ci-dessous
+// CE QUE CE FICHIER CHANGE, ET CE QU'IL NE CHANGE PAS. Les deserialiseurs ci-dessous
 // consommaient EXACTEMENT les memes bits, en ligne dans le `switch` de `consumeByName`, et
 // jetaient leurs valeurs. Ils sont ici, nommes, et ils PUBLIENT par un hook de paquet. Aucune
 // largeur ne bouge, aucun ordre de lecture ne bouge : le garde-rail
@@ -19,7 +19,8 @@ package grammar
 // ou l'un des deux est corrige.
 //
 // CE QUI RESTE SUR LA COUCHE DE CAPTURE, ET NE DOIT PAS ETRE DUPLIQUE ICI : ti=0 i5
-// (`game-engine-round-timer-component`) et ti=5 i1 (`player-respawn-timer-component`) sont
+// (`game-engine-round-timer-component`), ti=0 i6 (l'horloge de prolongation, dont le deserialiseur est
+// ici) et ti=5 i1 (`player-respawn-timer-component`) sont
 // rendus par `consumeByNameCapturing` (`capture.go:20-25`) sous forme typee. Les publier une
 // seconde fois par un hook creerait la troisieme copie que la regle du depot interdit.
 
@@ -31,12 +32,11 @@ import "fmt"
 const (
 	compGameEngineCurrentState        = "game-engine-current-state-component"
 	compGameEngineCurrentRound        = "game-engine-current-round-component"
-	compGameEngineSuddenDeath         = "game-engine-sudden-death-time-left-component"
 	compGameEngineGracePeriod         = "game-engine-grace-period-time-left-component"
 	compGameEngineRoundConditionFlags = "game-engine-round-condition-flags-component"
 )
 
-// GameEngineField designe l'un des cinq champs publies.
+// GameEngineField designe l'un des quatre champs publies.
 //
 // POURQUOI UNE ENUMERATION ET NON L'INDEX DU REGISTRE. Le plan ecrit `comp int` ; le MODELE
 // qu'il designe (`equipment_state.go`) resout l'index par NOM et ne le cable jamais, parce
@@ -46,14 +46,13 @@ const (
 // de registre, seule facon honnete de nommer le champ.
 type GameEngineField int
 
-// Les cinq champs, dans l'ordre des index du registre de reference, et leur compte.
+// Les quatre champs, dans l'ordre des index du registre de reference, et leur compte.
 const (
 	GameEngineState           GameEngineField = iota // i2 : R(3)
 	GameEngineRound                                  // i4 : R(1) porte [si 0 -> R(5)]
-	GameEngineSuddenDeath                            // i6 : FUN_140d580d0, n = 16
 	GameEngineGracePeriod                            // i7 : FUN_140d580d0, n = 16
 	GameEngineRoundConditions                        // i8 : R(10)
-	GameEngineFieldCount      = 5
+	GameEngineFieldCount      = 4
 )
 
 // String rend l'etiquette de registre du champ.
@@ -63,8 +62,6 @@ func (f GameEngineField) String() string {
 		return compGameEngineCurrentState
 	case GameEngineRound:
 		return compGameEngineCurrentRound
-	case GameEngineSuddenDeath:
-		return compGameEngineSuddenDeath
 	case GameEngineGracePeriod:
 		return compGameEngineGracePeriod
 	case GameEngineRoundConditions:
@@ -95,12 +92,18 @@ func consumeGameEngineCurrentRound(br *Lecteur) {
 	br.obs.publishGameEngine(GameEngineRound, false)
 }
 
-// consumeGameEngineSuddenDeath porte ti=0 i6 (FUN_14116d3a4 -> FUN_140d580d0, n = 16) :
-// R(16)+R(16)+R(5), sans porte. C'est la source candidate de la prolongation (lot B, D5) —
-// mesuree, jamais devinee.
-func consumeGameEngineSuddenDeath(br *Lecteur) {
+// SuddenDeathTimer est l'horloge de prolongation (ti=0 i6) en quanta bruts : la limite, le temps de la
+// minuterie et l'etat, dans l'ordre et a l'echelle de l'horloge de manche ([RoundTimer]).
+type SuddenDeathTimer struct {
+	QA, QB uint16
+	Tail   uint8
+}
+
+// decodeGameEngineSuddenDeath porte ti=0 i6 (FUN_14116d3a4 -> FUN_140d580d0, n = 16) :
+// R(16)+R(16)+R(5), sans porte, la meme minuterie que l'horloge de manche i5.
+func decodeGameEngineSuddenDeath(br *Lecteur) SuddenDeathTimer {
 	m := lireMinuteur140d580d0(br, roundTimerBits)
-	br.obs.publishGameEngine(GameEngineSuddenDeath, true, m.A, m.B, m.Queue)
+	return SuddenDeathTimer{QA: uint16(m.A), QB: uint16(m.B), Tail: uint8(m.Queue)}
 }
 
 // consumeGameEngineGracePeriod porte ti=0 i7 (FUN_141165d24 -> FUN_140d580d0, n = 16) :

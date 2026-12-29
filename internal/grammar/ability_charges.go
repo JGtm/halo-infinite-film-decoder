@@ -10,7 +10,7 @@ package grammar
 // `FUN_140F8F300` de l'exe fait lui-même (`v / 127.0f` en continu, `(v >> 4) & 0xF` en
 // discret ; rapport RAPPORT_R11_REPULSEUR_CHARGES_2026-09-03.md §1.1 et §2).
 //
-// CE QUI LE PROUVE, EN TROIS CHIFFRES (R11 §2-3) : sur `1cd3848a`, la série de JGtm vaut
+// CE QUI LE PROUVE, EN TROIS CHIFFRES (R11 §2-3) : sur `1cd3848a`, la série du joueur témoin vaut
 // 4, 3, 2, 1, 0 EXACTEMENT aux cinq usages de propulseur que l'utilisateur a relevés au
 // Theater (précision 5/5, rappel 5/5, écart ≤ 1 s) ; 52 baisses sur 54 coïncident avec une
 // impulsion i57/i59 (canal de R8) sur trois films ; et 36 accroches de grappin sur 36

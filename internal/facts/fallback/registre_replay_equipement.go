@@ -367,4 +367,19 @@ var registreReplayEquipement = []Repli{
 		CritereRetrait:  "chaque effet lu par une reference du record de creation, ET coverage.carriedEquipment.trackedEffects a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,
 	},
+	{
+		Nom:       "repli_apercu_de_socle",
+		Fait:      "quelles creations d'un socle sont l'arme, et lesquelles son apercu holographique",
+		Mecanisme: "une creation suivie d'une autre du meme socle 30,0 a 30,45 s plus tard sans disparition recensee avant elle ni ramassage fait au socle entre les deux, est un apercu et non une occupation",
+		Condition: CondNonResolu,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{{
+			Fichier: pkgReplay + "ground_weapon_pads.go",
+			Ancre:   "clock.fb.DeclencheN(fallback.NomApercuDeSocle, len(apercus))",
+		}},
+		DatePose:        datePose1130,
+		CibleRetrait:    "l'etat holographique de l'objet lu dans le film ; a defaut, " + retraitRegle4,
+		CritereRetrait:  "l'apercu reconnu par une lecture ecrite sur tout le corpus",
+		CompteurBranche: true,
+	},
 }

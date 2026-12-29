@@ -382,4 +382,5 @@ package objectives
 // `replay-equiv` are identical on the 20 films of the corpus. Golden regenerated at a constant revision.
 //
 // A REVISION CONSTANTE (2026-12-09, branche non publiee) : `declared_mode.go` ajoute le mode que le match declare ([DeclareMode], [ModeOfVariantOptions], [FamilyOfMode], [ModeOfCategory]). Aucune sortie de cette couche ne le lit : le verdict du film de drapeau reste celui des scripts du film ([FlagFilmSignals.IsFlagFilm]). Empreinte du golden regeneree.
-const Rev = "objectives-2026-11-29"
+// ENTREE `objectives-2026-12-29` (2026-12-29, version v1.13.0 : les actions du drapeau). Trois changements de sortie. (1) L enregistrement tout a zero qui vide l entite d un joueur parti, et dont personne ne reprend le siege, n est plus lu comme une valeur (`departures.go`). (2) Un compteur de drapeau de joueur (composants 20 a 24) qu aucun compteur d equipe ne porte au meme instant est ecarte et compte, `repli_compteur_de_drapeau_sans_equipe` (`flag_team_counter.go`). (3) La publication nomme les actions du drapeau par l entree de leur entite avant le pont d identite de l appelant (`replay/objectives_entries.go`).
+const Rev = "objectives-2026-12-29"

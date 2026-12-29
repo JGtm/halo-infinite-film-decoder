@@ -6,7 +6,7 @@ package grammar
 //
 // CE QUI EST NEUF, ET POURQUOI CET INSTRUMENT EXISTE. R8 et R9 ont juge huit canaux sans
 // disposer d'un seul instant d'usage certain du repulseur. L'utilisateur en a livre un, et il
-// est NUMERIQUE : sur `72b0a25e`, JGtm ramasse un repulseur a 2:46 AVEC TROIS CHARGES. On ne
+// est NUMERIQUE : sur `72b0a25e`, le joueur témoin ramasse un repulseur a 2:46 AVEC TROIS CHARGES. On ne
 // cherche donc plus « un signal quelque part » mais une VALEUR qui vaut 3 au ramassage et
 // decroit par pas de 1. Cet instrument ne juge rien : il PUBLIE, minute par minute, tout ce
 // que les composants de capacite du bipede transmettent pour un joueur donne.
@@ -32,7 +32,7 @@ package grammar
 // nomme les rangs par `abilityLabels` de l'artefact.
 //
 // GARDES : `R9_FILMS`, `R9_ARTIFACTS`, `R8_BOUNDS`, `R11_IDS` (obligatoire), `R11_XUID`
-// (defaut JGtm), `R11_ALL` (1 = tous les joueurs). Aucune ecriture, aucune DuckDB,
+// (defaut le joueur témoin), `R11_ALL` (1 = tous les joueurs). Aucune ecriture, aucune DuckDB,
 // `CGO_ENABLED=0`. USAGE (depuis libs/film) :
 //
 //	CGO_ENABLED=0 R9_FILMS=<repo>/data/cache/film_chunks \

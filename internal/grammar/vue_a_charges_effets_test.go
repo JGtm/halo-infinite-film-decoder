@@ -99,6 +99,25 @@ func TestLeGenre93NonInhibeArreteLaLecture(t *testing.T) {
 	}
 }
 
+// TestUneCleDActionHorsDeLaTableArreteLaLecture : le jeu numerote ses cles d action de 0 a 99. La plus haute se
+// traverse ; au-dela, le genre 13 arrete la lecture sur son message. MUTATION — la borne retiree : ROUGE.
+func TestUneCleDActionHorsDeLaTableArreteLaLecture(t *testing.T) {
+	g := grammaireRecente()
+	g.interruptionDuMoteur = true
+	for cle, lue := range map[uint64]bool{0: true, 99: true, 100: false, 127: false} {
+		var w bitWriter
+		w.bit(1)
+		w.ecrireEnTeteDeMessage(13)
+		w.bit(1)
+		w.bits(cle, 7)
+		w.bit(1)
+		w.ecrireUnSuivant()
+		if a := lireSous(w.buf, g); a.Porte != lue {
+			t.Errorf("cle d action %d : vue A %+v, attendu lue %v", cle, a, lue)
+		}
+	}
+}
+
 // TestUneChargeCourteTronqueeArreteLaLecture : un message dont la charge deborde le payload arrete la
 // lecture apres son genre (le genre 27, deux bits, ne deborde jamais le dernier octet : sans cas).
 func TestUneChargeCourteTronqueeArreteLaLecture(t *testing.T) {

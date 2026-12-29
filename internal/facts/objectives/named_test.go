@@ -56,7 +56,7 @@ var oracle8 = map[string][]playerStat{
 	},
 	// 1bc77d2e — CTF, avec les vrais xuid.
 	"1bc77d2e": {
-		{types.PlayerLine{XUID: "2603225103667623", Kills: 24, Deaths: 13, Assists: 2}, map[string]int{ // JGtm
+		{types.PlayerLine{XUID: "2603225103667623", Kills: 24, Deaths: 13, Assists: 2}, map[string]int{ // le joueur témoin
 			StatFlagCaptures: 1, StatFlagReturns: 2, StatFlagSteals: 4,
 			StatFlagCaptureAssists: 0, StatFlagCarriersKilled: 2, StatFlagGrabs: 3}},
 		{types.PlayerLine{XUID: "2743346341622055", Kills: 20, Deaths: 15, Assists: 7}, map[string]int{

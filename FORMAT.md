@@ -271,9 +271,29 @@ the decoder was ported from is decided by the film's own version table (section 
 executable's native versions, with no build name and no major version:
 
 - **equal**: all 123 genres at their native versions. The end of view A is the start of view B, a reading and not a search;
-- **prefix**: fewer genres, each at its native version (an older writer). The end of view A is trusted only if reading view B
-  from it closes the packet. Genre numbering beyond 107 is presumed, not read;
-- **unreadable**: no identity section, an empty or longer table, or a differing version. View A is read as far as its head.
+- **prefix**: fewer genres, or a genre at an older version than the native one (an older writer). The end of view A is trusted
+  only if reading view B from it closes the packet. Genre numbering beyond 107 is presumed, not read. A genre declared at an older
+  version stops the view on its message, and on it alone; one older form is read, the fire message (genre 36) at version 2;
+- **unreadable**: no identity section, an empty or longer table, or a version above the native one. View A is read as far as its head.
+
+**Older writers.** The fire message (genre 36) of an older film lacks fields that the game reader expects. The final position (its
+gate included) is absent at version 2, which the film declares (`HI_1_8_0` and before). The 3-bit hit kind of each component is absent on
+`HI_1_10_0` and before, and the 8-bit shot number on `HI_1_5_1` and `HI_1_4_1`; no version says so, the profile's per-build table does
+(`internal/profile/ecriture.go`). `HI_1_5_1` and `HI_1_4_1` also precede genres inserted in the middle of the table: genres 0 to 48 keep
+their number, film genres from 59 (`HI_1_5_1`) are one below the game's and from 58 (`HI_1_4_1`) two below, and the genres in between are
+not established and stop the view. Share of the event lists read to their terminator, and of the packets that close, before and after these
+rules (films whose map is in the catalogue, except the `HI_1_5_1` film):
+
+| Build (films) | Lists before | Lists after | Closed before | Closed after |
+|---|---|---|---|---|
+| HI_1_10_0 (32) | 95.38 % | 99.80 % | 96.23 % | 99.52 % |
+| HI_1_9_0 (3) | 95.50 % | 99.96 % | 98.68 % | 99.97 % |
+| HI_1_8_0 (13) | 0 % | 99.86 % | 90.46 % | 98.99 % |
+| HI_1_5_1 (1) | 0 % | 90.59 % | 2.72 % | 2.74 % |
+| HI_1_4_1 (1) | 0 % | 95.28 % | 6.93 % | 6.99 % |
+
+On `HI_1_5_1` and `HI_1_4_1` view B rarely closes, so the messages of view A are not proven by closure there: the proof is the
+message that follows each shot, of a common genre in every case.
 
 The game writes the event list, a `0` bit, then view B, with no length prefix (`FUN_142f2c3b0`).
 
@@ -287,7 +307,7 @@ scripts are named in chunk 0: strings ending in `.lua`, written byte by byte 3 b
 one copy per recipient, and may send a copy again 10 to 25 ticks later with the same sequence number: the decoder keeps the first copy
 of an identical (rank, sequence, text word, mask) seen in the previous second. A participant slot is the film's player index, the same
 index space as the recipient mask. On 11 films it reads exactly the messages libfilmshell reads (2,085 of them carry personal score);
-a view A that stops at an unread message loses the ones behind it, which the films of builds 38 and 39 measured do, for a cause that is still open.
+a view A that stops at an unread message loses the ones behind it. The films of versions 38 and 39 lost many this way because their fire message lacks the hit kind (section 4, "Older writers").
 
 **Score responses.** A message names its response only through a table: for each group of event scripts, every rank of its event tree, with
 the response's script name (`killPersonalScore`), its kind and, for a personal-score response, its points, taken from libfilmshell
@@ -332,7 +352,7 @@ message, `place` the author's `roster[].filmIndex` (schema 152): the player whos
 reading of their event list did: read to its terminator, or stopped at an unread message, which loses the messages behind it, so that on
 a film with stopped frames the count is a floor), `read`, `copies`, `withoutPlayer` (no player index in the message), `beforeOrigin` and
 `afterEnd` (outside the frame axis), `published`, `reassigned` (absent at zero); `read` = `copies` + `withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. On
-builds whose view A stops early (the 1.4.1 and 1.8 builds and the film versions 31 and 33 of the 20-film set) no message is read and
+films whose view A is unreadable (the film versions 31 and 33 of the 20-film set) no message is read and
 `reloads` is empty: the coverage says why. Each line also carries `ms` (the instant of the packet in milliseconds since frame 0) and `copies` (how many copies of the message the game
 wrote in the same frame and the decoder removed; absent when the message is written once). The decoder publishes the count, not what a copy
 means: the sum of `copies` over the film is `coverage.reloads.copies`, less the copies of the reloads the coverage drops (`withoutPlayer`,
@@ -433,6 +453,8 @@ the film writes it, never by an assumed delay. A Spartan has 90 body points and 
 unit has no track (a vehicle, an object) is not a `damage[]` row (a zero-point message on such a unit is counted in `damagesZeroOffUnit`); `offUnitDamage[]` publishes it (next paragraph). Estimates: against the API's `damage_dealt` and `damage_taken`, for the `sufficient` players the median
 ratio is 1.01 and 1.02 and about three players in four are within 10 % (chronicle v125).
 
+**The two amounts of the message.** `damage[].amt` is `[health, shield]`, the two amounts the `damage_aftermath` message itself writes, five bits each, then one sign bit that applies to both. They follow the three bits after the flags of the message (`FUN_1424cd17c`, `FUN_1424cd150`), just before the body zone. Each is a signed code from -31 to 31: health spans 0 to 16, shield 0 to 3; code 0 is exactly zero, 31 exactly the maximum, any other value is `(|code| - 0.5) / 30` of the maximum, and a negative code gives back instead of taking. The film's amounts stand next to the estimate (`shield`, `body`), which they do not change: no total and no count reads them.
+
 **Damage on a target that is neither a player nor a bot.** `offUnitDamage[]` has one row per damage message whose unit hit has no player or bot track at that
 instant, every effect included (a grenade, a melee strike, a collision), without deduplication: the rule that counts them belongs to the reader, per target type. A row:
 `t` (frame), `attacker` (the player, absent for the world, a bot or an author the roster does not resolve), `by` (the slot of the responsible unit, its life possibly over, as `damage[].by`),
@@ -460,6 +482,10 @@ millisecond. It is a pure reading of the film's timestamp: the order of `shots[]
 
 **A thrown grenade takes the track born at or after the throw (schema 151).** The handle written by a throw is a key (slot, generation) that the game reuses: a throw is placed on the FIRST projectile track of that key born at or after the instant of the throw, never on an earlier one, and never on the track the next throw of the same key creates: the search stops at that next throw. A throw with no such track is not placed by the handle and follows the other rules, counted as before. A throw that writes its handle is never placed on the birth of a projectile of another key, in the 200 ms window or by the shooter's body: that birth is another throw's object.
 
+**The barrel of a shot.** `shots[].secondBarrel` is true when the fire message says that the shot leaves the second barrel of the weapon, absent otherwise: the vertical spread of the
+Heatwave, the locked shot of the Hydra, the second fire of the Mutilator, the charged shot of the Plasma Pistol and of the Ravager, and the second weapon of some vehicles. It is read in the message;
+`shots[].charged` stays what it was, the release of a held charge deduced from the battery gauge.
+
 **Body zone and bone of a hit (schema 156).** The `damage_aftermath` message carries two fields that older readings skipped: the 4-bit value that follows the scale bit (the body zone that was hit) and a gated 10-bit index (the bone, a node of the Spartan render model skeleton; gate bit 0 means the 10 bits follow, bit 1 means no bone). They are kept with the message, which changes no width read, and published as `damage[].zone`, `damage[].bone`, `hits[].zone` and `hits[].bone`. The zone is one of `head`, `chest`, `pelvis`, `leftArm`, `rightArm`, `leftLeg`, `rightLeg` (film values 3, 2, 1, 5, 9, 7, 11); the value 0 and any other value name no zone, and the key is absent. The bone is the bone's name (`b_helmet`, `b_neck0`, `b_spine3`, `b_torso`, `b_backarmor`...), read from the table of the `bonename` package, whose indices belong to the current Spartan model; the key is absent when the message has no bone or its index is outside the table. About 7% of the hits on a Spartan carry neither a zone nor a bone, for a reason not known. A line of `damage[]` keeps the zone and the bone of its own message. A hit of `hits[]` groups the messages of one author on one victim at one instant and takes the zone of the message that gives it its category when that zone is named, else the first message of the group whose zone is named, in the film's order, with the bone of the same message (a hit with no named zone has no bone). `shotStats[].weapons[].zones` is an object zone name to hits of that weapon in that zone, counted by the rules, weights and rounding of `hits`: each counted hit adds its weight to the zone of its message; `zoneUnknown` is the same for the hits without a zone (the Cindershot's secondary hits included); a bot, as target or shooter, keeps the zone the film writes. `zones` is absent when empty, `zoneUnknown` when zero, and the sum of `zones` and `zoneUnknown` equals `hits` to the hundredth of each term.
 
 **Head-multiplier hits are measured (schema 156).** A message of the `HeadshotMultiplier` category on a fixed-amount effect used to be computed from the body amount of the effects table, which the multiplier changes: a Shock Rifle head hit on a holding shield was published as 23 points instead of 57 to 60, a Pulse Carbine one as 7.5 on health instead of 22.4. Such a message is now classed as measured: its points come from the life read around the hit (`damage[].measured` is true).
@@ -468,7 +494,7 @@ millisecond. It is a pure reading of the film's timestamp: the order of `shots[]
 
 **Kill lines (schema 151).** The kill-source layer gains lines and names. A kill whose damage tag is the spike grenade's carries the weapon key `hinf_spike_grenade`; the two damage tags of the Scrap Cannon are named (weapon, reserve) and the two tags of the boarding and ejection melee of the Spartan are a valid melee instead of unknown. A player that the replication moves from one index to another keeps its final index instead of cancelling every reading of the film's motif, and a player that the film's table seats and the motif reads at another free index receives that second index. A death whose damage state names as source a player other than the feed's killer (without reading a team) is published with the feed's credit and marked divergent (`OriginOtherSource`). A self-inflicted death at the packet of the feed line passes with a catalogue tag even below 0x10000, and the weak tags (below 0x10000) of the victim's source at the packet are limited to `0000005f` and the weapon and grenade classes of the catalogue. The player table of the film (`ScanFilmPlayerTable`) is also read when the feed has no death, if the caller's roster names players. Measured against v1.9.4 on 1,462 films of the archive, with the API's kills per player as oracle: no published line disappears or changes killer; 94 films gain 123 lines.
 
-**Player pings (schema 151).** `pings[]` publishes the player callout of the view A (genre 120) raw, and the pings that the game writes as two small player events of the same packet. A row: `t` (frame), `r5` (the raw 5-bit field), `x`, `y`, `z` when the payload carries a position, `ref0`, `ref1`, `ref2` (the three message references, `index` and `gen`), `list1` and `list2` (two counted lists of references), and, for a ping read from the events, `event`, `pinger` (the participant index, `roster[].filmIndex`), `enemy`, `kind`, `location` (the id of the place's string) and `text`. **Which reference is the author is not established**: the fields are published as read, and what `r5` and `kind` encode is open. `coverage.pings`: `read`, `published`, `beforeOrigin`, `withPosition`, `withRef0` to `withRef2`, `fromEvents`.
+**Player pings (schema 151).** `pings[]` publishes the player callout of the view A (genre 120) raw, and the pings that the game writes as two small player events of the same packet. A row: `t` (frame), `r5` (the raw 5-bit field), `x`, `y`, `z` when the payload carries a position, `ref0`, `ref1`, `ref2` (the three message references, `index` and `gen`), `list1` and `list2` (two counted lists of references), and, for a ping read from the events, `event`, `pinger` (the participant index, `roster[].filmIndex`), `enemy`, `kind`, `location` (the id of the place's string) and `text`. **Which reference is the author is not established**: the fields are published as read, and what `r5` encodes is open. The `text` of an event ping is one of three lines, named by the game's string table: `fa73402f` (one enemy at a place), `34078605` (several enemies at a place, their number in `kind`) and `5752b16e` (a place). `enemy` is true on the two enemy lines, and `Ping.EnemyCount()` gives the number of enemies from `text` and `kind` (0 for a place; 2 when the number of a several-enemy line is not read). Up to v1.12.0 `enemy` marked the several-enemy line only and the place line was not read: `text` tells the lines apart in a document of any version. `coverage.pings`: `read`, `published`, `beforeOrigin`, `withPosition`, `withRef0` to `withRef2`, `fromEvents`.
 
 **Dispenser grenades (schema 151).** `grenadeItems[]` publishes the grenades that a dispenser carries, from creation to end: `t0`, `t1` (absent when the film gives no end), `x`, `y`, `z` (position at creation), `r` (rank in `grenadeLabels`, -1 outside them), `family`, `holder` (the slot of the dispenser object, shared by its grenades) and, for a grenade that was shot, `deto` (the detonation, whose frame is `t1`). The link between a detonation and a grenade is the place and the life, never a time window alone. `coverage.grenadeItems`: `read`, `unpositioned`, `beforeOrigin`, `published`, `endsRead`, `detonated`, `detonatedEndUnread`, `open`, `unlinked` (detonations that no throw, flight or dispenser grenade owns). Since schema 154 a detonation is linked to a grenade whose deletion is read up to 250 ms after it (66 ms before): a matchmaking film writes that deletion 117 to 168 ms after the detonation, a custom game in the same packet; a shot grenade ends at its detonation, so `t1` is the frame of `deto`.
 
@@ -524,6 +550,22 @@ state, which the decoder does not read), only aim records or nothing. Measured o
 body (330 bodies); on the two films examined the body had zero position records in the film (`fb1a1a72`: one body, 150 aim records;
 `1629c1b2`: four bodies of one player who never moved). Always present, 0 when no creation record is read.
 *Sources: `internal/grammar/bande_bipede_creations.go`, `replay/positions_porte.go`, `replay/tracks_publication.go`.*
+
+**Grenade selections (schema 177).** `grenadeSwaps[]` publishes the selections the film sends alone: a player who carries two grenade types switches the selected one without any counter changing. One row per such record of a published life: `t` (frame), `ms` (milliseconds from frame 0), `slot` (track slot) and `gs`, the rank now selected, an index of `grenadeLabels` (always written: 0 is a type). Absent when the film sends none.
+
+**Dated stances (schema 177).** `stances[]` rows of kind `sprint` and `clamber` carry `ms0` and `ms1`, the instants of the packets that opened and closed the interval, in milliseconds from frame 0. A bound is absent when it was clamped to the published life or precedes frame 0, and `ms1` is absent when the end of the life closed the interval. `crouch` and `slide` stay at frame precision.
+
+**Overshield value (schema 177).** `equipmentEpisodes[].q` lists `[frame, quantum]` pairs for an overshield episode: one at `t0`, then one at each frame where the quantum changes. The quantum is the raw shield value of the biped; divided by 64 (the full shield) it is the fraction of a normal shield. Absent for camouflage.
+
+**Body velocities (schema 177, on request).** With the caller option `Options.VitessesDesCorps`, `tracks[].fullRate` also carries `velT`, `vx`, `vy`, `vz`: the velocity the body replicates, at the instant of each position record that carries it, in thousandths of a world unit per second, written as differences like `x`, `y`, `z` (`velT` has its own instants). Without the option the four columns are absent and the rest of the document does not change.
+
+**Pad previews (schema 177).** The placement script creates a hologram of the weapon 30 s before the weapon itself. `weaponPads[].previews[]` (`t0`, `t1`, frames) is the interval during which the pad showed that preview; it is no occupation and no pick-up. Rule: a creation followed on the same pad by another 30.0 to 30.45 s later, with no disappearance proven by a keyframe and no pick-up made at the pad between the two, and the next one not created by a round reset (within 1 s). Deduced rule, counted as `repli_apercu_de_socle`.
+
+**Lives across a silence (schema 177).** A silence in the positions of a named player with no death written in the film no longer ends the life when the film writes the creation of the body before the gap and none inside it (`repli_vie_gardee_meme_corps_sans_mort`).
+
+**Flag actions and counters (schema 177).** The record that empties the entity of a player who leaves is read as a departure, not as zero values (a seat taken over by another player keeps its zero). A player's flag counter (components 20 to 24) that no team row carries at the same instant is dropped (`repli_compteur_de_drapeau_sans_equipe`). Flag actions are named by the player identifier the scoreboard entity of each entry carries; that reading comes before the identity bridge the caller gives, and the actions it names are published even when the roster is too large for the bridge. The others stay without a player and are counted.
+
+**Shot of a projectile (schema 177).** The creator the film writes at the creation of a projectile restricts the candidate shots when that unit holds a biped track (a vehicle or turret projectile names the machine, and is left to the estimate). No link is published for the projectile type `0x572976be`, which no shot launches, or when the only candidate shot's aim differs from the departure by more than 105 degrees. `coverage.projectiles`: `shotByCreator` (links made among the creator's shots, part of `shotLinked`), `shotRejectedByCreator`, `shotRejectedByType` and `shotRejectedByAim`; each is absent at zero. The creator is read on builds `HI_1_8_0` to `HI_1_13_0`, not on `HI_1_4_1`.
 
 **Full rate.** `tracks[].fullRate` keeps every position and aim record that the film replicates for the life, each at its own instant. `points[]` keeps one sample per frame
 of the grid (the first of the frame); `fullRate` keeps everything, with no resampling (60 or 30 per second, depending on the film). The columns are integer differences:
@@ -650,6 +692,22 @@ Beyond the gate, a command is not published during a vehicle ride of the occupan
 the same way, with `inVehicle`, `afterHole` and `gated` (film under the cadence gate of the kind); `holds` = `published` + `noTrack` + `noPlayer` + `inVehicle` + `afterHole` + `gated`.
 
 The crouch (`i29`) and slide (`i62`) states are published only where the film announces them: films of version 37 and later do not announce those two components in the biped's deltas, so `stances[]` carries no `crouch` or `slide` interval for them, and zero published does not say that nobody crouched or slid; `crouchCommand` says what the player asked, on the films recorded at 60 Hz or 30 Hz.
+
+**Weapon commands held on foot.** `controlSpans[]` publishes two weapon commands as intervals, placed on the published lives like the held commands above (cut at each life of the
+occupant of the seat, silent over an unread passage and during a vehicle ride). A row is `kind`, `slot` (the track), `t0` and `t1` (first and last frame), `ms0` and `ms1` (the bounds in
+milliseconds from frame 0). `altMode` is the bit of value 8 of the 5-bit field: the alternate mode of the weapon (the vertical spread of the Heatwave, the lock of the Hydra, the second
+fire of the Mutilator). It keeps its value when the weapon changes, so it means something only with a weapon that has two modes in hand. `trigger` is the held trigger of a charge
+weapon (Plasma Pistol, Ravager): holding it charges the shot that the release fires. The trigger of a continuous weapon is in `bursts[]`, never here. Measured on 63 films: 1,015 of the
+1,016 shots of the Hydra, the Heatwave and the Mutilator fired inside an `altMode` interval leave the second barrel, and 131 of the 136 second-barrel shots of the two charge weapons
+end a `trigger` interval. `coverage.controlSpans` gives, by kind, the commands `recorded` (for `trigger`, the main trigger of every weapon) and the intervals `published`.
+
+**Scope.** `tracks[].points[].s` is the scope level in force (absent: not scoped). A period ends at the exit the film writes,
+at the death the film writes (health down to zero), at the next birth of the slot, at the next scope-in, or at a 3.5 s hold
+bound. The film writes no exit for two cases, deduced from the game's rule and counted as fallbacks: a hit that takes
+something off a holder of one of 26 weapons (the Disruptor's damage over time excepted), and a change of the weapon in
+hand. `coverage.scope` counts the periods `published` and what ended each one (`byExit`, `byDeath`, `byLifeEnd`,
+`byNextScopeIn`, `byHoldCap`, `byHit`, `byWeaponChange`). Measured on 63 films: 1 of 985 checkable hits on a scoped holder
+of those weapons is followed by a written exit (the scope was still up), against 1,066 of 1,098 for the other weapons.
 
 **Limits of the held commands.** At 30 Hz a one-tick press is seen about once in two: on the same metric (a derived jump found within 100 ms of a published jump command),
 91.9 % on 120 films at 60 Hz, 50.9 % on two films at 30 Hz (`HI_1_11_0`, `HI_1_13_0`). The gate is a limit of the recording, not of the decoder.
@@ -868,6 +926,12 @@ The index of the player that an engine player entity belongs to is the `R(6)` of
 read from a NEW record in a delta packet, or, for an entity that is there when the film starts, from the keyframe record. That index
 names the seat the entity was created for, not the occupant at a given instant: a player who arrives and takes over a seat reads the
 index of the one who left, so a countdown is only attributed when the index has had a single occupant.
+
+**Overtime clock.** The next component of the same entity (`game-engine-sudden-death-time-left-component`, `i6`) writes a second timer of the same shape: limit, time, state.
+`overtimeClock[]` publishes it as `roundClock[]` publishes the round's: `t` (frame, negative before frame 0), `left` and `limit` (seconds), `state` (1 stopped, 6 counting down), a repeated reading not
+published again and an impossible one set aside and counted (`coverage.clocks.overtimeReads`, `overtimePublished`, `overtimeImpossible`, `overtimeUnmeasuredState`). A variant that has an overtime writes
+its length once at the start of the film, stopped: a stopped reading alone says that overtime exists, not that it was played, and the overtime starts at the first reading in state 6. On 63 films, 34 carry
+the timer and it runs in nine of them; in each of the nine it starts once the round clock has reached zero. `roundClock[]` does not change.
 
 **Kickoff.** The kickoff `t0FilmMs` is the instant the first round's clock starts, read on the round clock (`roundClock[]`): the first retained reading
 that runs is brought back to the instant the timer had its start value (`reading instant - elapsed time read`). When the reading before it
@@ -1134,7 +1198,7 @@ they are measured on witness films. Fallbacks and recoveries still fire on films
 (`internal/facts/fallback/`) holds about 130 entries across all layers (128 declarations at the time of writing); each fallback
 that fired is counted in the replay document.
 
-**View A payloads opened build by build.** Four short payloads of view A are read only on the builds where their closure at the bit is proven (at least five occurrences, all in a frame that closes): genre 13 (`motor_system_interruption`) on `HI_1_11_0`; genre 27 (`controlToggleResponse`) on `HI_1_11_0` and `HI_1_13_0`; genre 93 (`activate_spartan_ability`, the inhibited payload only) on `HI_1_11_0`, `HI_1_12_0` and `HI_1_13_0`; genre 117 (`EquipmentTranslocatorTeleportEffects`) on `HI_1_11_0` (since v1.7.0: charge closed, the 37 frames of 12 films that stopped on it all close at the bit and no frame of those films stays stopped), `HI_1_12_0` and `HI_1_13_0`. On any other build, and for a genre not open on its build, the first message of the genre stops the frame (`stoppedFrames`) and the messages after it are lost. Genre 27 on `HI_1_12_0` stays shut (three frames over 145 films, under the rule of five). Genre 30 (`biped_equipment_activation`) stays shut on every build: it stops frames only on `HI_1_9_0` and `HI_1_10_0`, and a trial reading of its payload closes at the bit on 3 frames of the 543 that carry the message (436 reach the terminator without closing, 104 stop on a later genre), so the rule is not met; the trial reading was removed. The widths of genres 13, 27 and 117 are those of libfilmshell (Den, MIT), the witness of the reading.
+**View A payloads opened build by build.** Four short payloads of view A are read only on the builds where their closure at the bit is proven (at least five occurrences, all in a frame that closes): genre 13 (`motor_system_interruption`) on `HI_1_10_0` and `HI_1_11_0` (an action key above 99, which the game does not have, stops the view); genre 27 (`controlToggleResponse`) on `HI_1_10_0`, `HI_1_11_0` and `HI_1_13_0`; genre 93 (`activate_spartan_ability`, the inhibited payload only: no film shows another form) on `HI_1_10_0`, `HI_1_11_0`, `HI_1_12_0` and `HI_1_13_0`; genre 117 (`EquipmentTranslocatorTeleportEffects`) on `HI_1_10_0`, `HI_1_11_0` (since v1.7.0: charge closed, the 37 frames of 12 films that stopped on it all close at the bit and no frame of those films stays stopped), `HI_1_12_0` and `HI_1_13_0`. On any other build, and for a genre not open on its build, the first message of the genre stops the frame (`stoppedFrames`) and the messages after it are lost. The payloads of genres 12 (`biped_melee_clang`), 14 (`PlayEffectOnObject`) and 106 (`ObjectCollisionDamage`), whose layout is measured, are read on `HI_1_11_0` to `HI_1_13_0` and, since the shots of the older builds are read without their hit kind, on `HI_1_10_0` (89 messages), `HI_1_9_0` (14) and `HI_1_8_0` (29), every one in a frame that closes at the bit. Genre 27 on `HI_1_12_0` stays shut (three frames over 145 films, under the rule of five). On `HI_1_8_0`, genre 117 closes on 34 messages of 35 and genre 27 on 56 of 85: both stay shut. Genre 30 (`biped_equipment_activation`) stays shut on every build: with the hit kind rule above, no message of this genre is left on the 94 films of `HI_1_8_0` to `HI_1_13_0` measured with their map, so its payload has no film to be proven on (the messages counted earlier on `HI_1_9_0` and `HI_1_10_0` came from misread shots). The widths of genres 13, 27 and 117 are those of libfilmshell (Den, MIT), the witness of the reading.
 
 
 **Open questions**, as the code leaves them:

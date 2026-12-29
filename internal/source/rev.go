@@ -68,6 +68,9 @@ package source
 //
 // A REVISION CONSTANTE (2026-11-22) : aucun octet n est lu autrement et aucune source de cette couche ne change ; les types de contrat que sa fermeture nomme (`types.ControlHold`, `types.ReloadRead`, deux champs de
 // `types.EquipmentCreation`) grandissent, et son golden est recopie au meme rang.
+//
+// A REVISION CONSTANTE (2026-12-29, v1.13.0) : un accesseur de lecture s ajoute aux lecteurs de bits (`Fenetre`) et les types de contrat de
+// sa fermeture grandissent ; aucun octet n est lu autrement, le golden est recopie au meme rang.
 const Rev = "source-2026-09-16.2"
 
 // L EMPREINTE DES SOURCES DE LA COUCHE VIT DANS UN GOLDEN, A COTE DE CETTE REVISION :

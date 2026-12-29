@@ -375,7 +375,10 @@ func scanProjectileRecords(pay []byte, band map[uint32]bool, wr *profile.Vec3Ran
 // puis un index de composant par entrée. Nommé parce que deux balayages s'en servent
 // (projectiles et équipement) : trois copies du littéral 21 auraient re-divergé.
 const (
-	worldObjectHeaderBits = 21
+	// worldObjectGateBits / worldObjectCountBits : la porte de masque et le nombre de composants.
+	worldObjectGateBits   = 2
+	worldObjectCountBits  = 3
+	worldObjectHeaderBits = prefixeDeltaBits + handleSlotBits + handleGenBits + worldObjectGateBits + worldObjectCountBits
 	worldObjectIndexBits  = 6
 	worldObjectMaxMaskCnt = 7
 )
@@ -400,6 +403,12 @@ type WorldObjectRecord struct {
 //     INTÉGRALEMENT en tag=0. Filtrer les perdrait toutes.
 //   - maskCount minimal à 1 (et non 2) : les records d'objet du monde sont courts.
 func matchWorldObjectRecord(pay []byte, p int, band map[uint32]bool) (WorldObjectRecord, bool) {
+	// Rejet rapide sur une fenetre, avant le handle : la forme d abord, la table ensuite.
+	if w, lisible := source.Fenetre(pay, p); lisible {
+		if slot, forme := formeDEnTeteDObjet(w); !forme || !band[slot] {
+			return WorldObjectRecord{}, false
+		}
+	}
 	h, ok := enteteDObjetDuMonde(pay, p)
 	if !ok || !band[h.Slot] {
 		return WorldObjectRecord{}, false

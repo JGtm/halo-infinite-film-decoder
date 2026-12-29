@@ -14,8 +14,8 @@ import (
 //
 // [SlotIdentityByDeaths] rend UN SEUL `map[slot]->xuid` pour tout le match. En MULTI-MANCHE
 // c'est FAUX, et la mesure le montre : le SLOT d'entite est REATTRIBUE d'une manche a l'autre.
-// Sur d9781168 (Oddball, 3 manches), les instants de mort du slot 22 valent scuderiasven en
-// manche 0 puis LadyJezz en manches 1-2 — un slot n'est donc PAS une identite stable sur le
+// Sur d9781168 (Oddball, 3 manches), les instants de mort du slot 22 valent Joueur90024 en
+// manche 0 puis Joueur90025 en manches 1-2 — un slot n'est donc PAS une identite stable sur le
 // match. En plus, le compteur de morts (`comp 2 B`) REPART DE ZERO a chaque manche : un
 // deroulage monotone sur tout le match ne voyait que la manche 0 (depuis le lot J8.5 du
 // 2026-09-27, le pont plat deroule la serie TOTALE publiee, cumulee par manche : il voit toutes les

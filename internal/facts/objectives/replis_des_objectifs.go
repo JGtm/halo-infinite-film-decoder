@@ -45,19 +45,24 @@ type ComptesDesReplis struct {
 	// (serie, instant) jetees par le filtre de domaine des series nommees (`named_series.go`),
 	// relevees par un [ReplisALaConsultation].
 	EmissionsHorsDomaineJetees int
+	// CompteursDeDrapeauSansEquipe : `repli_compteur_de_drapeau_sans_equipe` — compteurs de drapeau
+	// de joueur (composant, instant) ecartes faute de compteur d equipe (`flag_team_counter.go`),
+	// releves par un [ReplisALaConsultation].
+	CompteursDeDrapeauSansEquipe int
 }
 
 // Plus rend la somme champ a champ des deux rapports. Elle nomme chaque champ :
 // `TestPlusSommeChaqueChampDesComptes` le tient par reflexion.
 func (c ComptesDesReplis) Plus(d ComptesDesReplis) ComptesDesReplis {
 	return ComptesDesReplis{
-		EnregistrementsAbandonnes:  c.EnregistrementsAbandonnes + d.EnregistrementsAbandonnes,
-		ComposantsArretes:          c.ComposantsArretes + d.ComposantsArretes,
-		BandesParDefaut:            c.BandesParDefaut + d.BandesParDefaut,
-		TablesIdentiteVides:        c.TablesIdentiteVides + d.TablesIdentiteVides,
-		DebutsDeMancheAuMinimum:    c.DebutsDeMancheAuMinimum + d.DebutsDeMancheAuMinimum,
-		SlotsAbandonnes:            c.SlotsAbandonnes + d.SlotsAbandonnes,
-		EmissionsHorsDomaineJetees: c.EmissionsHorsDomaineJetees + d.EmissionsHorsDomaineJetees,
+		EnregistrementsAbandonnes:    c.EnregistrementsAbandonnes + d.EnregistrementsAbandonnes,
+		ComposantsArretes:            c.ComposantsArretes + d.ComposantsArretes,
+		BandesParDefaut:              c.BandesParDefaut + d.BandesParDefaut,
+		TablesIdentiteVides:          c.TablesIdentiteVides + d.TablesIdentiteVides,
+		DebutsDeMancheAuMinimum:      c.DebutsDeMancheAuMinimum + d.DebutsDeMancheAuMinimum,
+		SlotsAbandonnes:              c.SlotsAbandonnes + d.SlotsAbandonnes,
+		EmissionsHorsDomaineJetees:   c.EmissionsHorsDomaineJetees + d.EmissionsHorsDomaineJetees,
+		CompteursDeDrapeauSansEquipe: c.CompteursDeDrapeauSansEquipe + d.CompteursDeDrapeauSansEquipe,
 	}
 }
 

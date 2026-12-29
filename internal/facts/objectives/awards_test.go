@@ -6,7 +6,7 @@ import (
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
 
-// jgtmQuota1bc77d2e : ce que `personal_score_awards` donne pour JGtm sur le match
+// jgtmQuota1bc77d2e : ce que `personal_score_awards` donne pour le joueur témoin sur le match
 // 1bc77d2e (CTF). Verite terrain figee ici pour garder le test pur (aucune dependance
 // DuckDB), comme le fait deja extract_test.go pour les rosters.
 func jgtmQuota1bc77d2e() []Award {
@@ -22,7 +22,7 @@ func jgtmQuota1bc77d2e() []Award {
 }
 
 // TestLabelPersonalScoreReconciliesJGtm — la reconciliation qui ferme le nommage : les
-// increments que le film porte pour JGtm (22 x 100, 6 x 25, 2 x 50, 2 x 125, 1 x 300,
+// increments que le film porte pour le joueur témoin (22 x 100, 6 x 25, 2 x 50, 2 x 125, 1 x 300,
 // 1 x 10) doivent rendre EXACTEMENT les comptes de l'API une fois les +125 decomposes.
 func TestLabelPersonalScoreReconciliesJGtm(t *testing.T) {
 	// Suite d'increments observee sur le film, rejouee comme une courbe cumulee.

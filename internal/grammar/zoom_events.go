@@ -33,18 +33,15 @@ package grammar
 //
 // Ce n'est pas une corrélation, c'est une fermeture : une mauvaise base ne place presque aucun
 // index sur un slot existant. Contrôle nommé : sur le film 00162144, l'index 1 donne le slot
-// 513, celui que le pont des morts attribue à Nilton410 — et ses six entrées en lunette
+// 513, celui que le pont des morts attribue au joueur attendu — et ses six entrées en lunette
 // reproduisent la chronologie relevée à la main dans Theater (6/6 à moins de 1,2 s, contrôle
 // par translation à 0,00 % sur ~3 200 décalages témoins).
 //
 // # RÉSERVE HONNÊTE
 //
-// Seuls les événements portés EN TÊTE d'un paquet 0xCA sont lus ici. Une liste peut en contenir
-// plusieurs, et un `unit_zoom` en deuxième position échappe donc à ce scanner : les SORTIES de
-// lunette sont sous-comptées (sur le film témoin, 10 entrées pour 5 sorties dans la fenêtre
-// mesurée). Les ENTRÉES, elles, sont fidèles — c'est sur elles que la validation porte. Lire la
-// liste entière exige de connaître la longueur de charge de chaque type d'événement ; c'est le
-// prochain palier, et il est suivi au plan `PLAN_PERCER_TRAME_FILM_2026-08-30.md`.
+// Un `unit_zoom` se lit en tête d'un paquet 0xCA et, derrière un autre message, là où la vue A de la trame l'a
+// situé ([lecture.VueA.Situes]). Dans une liste qui s'arrête sur un message non lu, ce qui suit l'arrêt échappe encore :
+// une sortie de lunette peut manquer.
 
 import (
 	"cmp"
@@ -121,11 +118,18 @@ type canalDeLaLunette struct{ out []ZoomEvent }
 func (*canalDeLaLunette) Interets() []Interet { return nil }
 
 func (c *canalDeLaLunette) Tete(p *lecture.Paquet) {
-	if len(p.Payload) < 2 || p.Payload[0] != zoomFamilyByte {
-		return
+	if len(p.Payload) >= 2 && p.Payload[0] == zoomFamilyByte {
+		if ev, ok := decodeZoomHead(p.Payload, p.TS, teteDe(p)); ok {
+			c.out = append(c.out, ev)
+		}
 	}
-	if ev, ok := decodeZoomHead(p.Payload, p.TS, teteDe(p)); ok {
-		c.out = append(c.out, ev)
+	for _, m := range p.VueA.Situes {
+		if m.Genre != zoomEventType {
+			continue
+		}
+		if ev, ok := lireLaLunetteA(p.Payload, int(m.Corps), p.TS); ok {
+			c.out = append(c.out, ev)
+		}
 	}
 }
 
@@ -149,8 +153,13 @@ func decodeZoomHead(pay []byte, tsUS uint64, t teteDeTrame) (ZoomEvent, bool) {
 	if t.genre != zoomEventType {
 		return ZoomEvent{}, false
 	}
+	return lireLaLunetteA(pay, eventPayloadStartBit, tsUS) // le corps suit la tête (event_list.go)
+}
+
+// lireLaLunetteA lit le corps d'un `unit_zoom` au bit `corps` d'un payload ; ok=false si l'unité n'est pas désignée.
+func lireLaLunetteA(pay []byte, corps int, tsUS uint64) (ZoomEvent, bool) {
 	br := LecteurSur(pay)
-	br.SetBitPos(eventPayloadStartBit)            // le corps suit la tête (event_list.go)
+	br.SetBitPos(corps)
 	idx, ok := readZoomRef(br, zoomRefDomains[0]) // l'unité qui zoome
 	readZoomRef(br, zoomRefDomains[1])
 	readZoomRef(br, zoomRefDomains[2])
@@ -179,8 +188,8 @@ func readZoomRef(br *Lecteur, dom int) (uint64, bool) {
 // pour un slot et un instant, le palier en vigueur (0 = pas à la lunette).
 //
 // LA RÈGLE DE MAINTIEN, ET ELLE EST DÉLIBÉRÉMENT PRUDENTE : un palier reste en vigueur jusqu'à
-// la bascule suivante DU MÊME SLOT, mais pas au-delà de holdUS. Les sorties de lunette sont
-// sous-comptées (cf. la réserve en tête de fichier) ; sans plafond, une entrée non refermée
+// la bascule suivante DU MÊME SLOT, mais pas au-delà de holdUS. Une sortie de lunette
+// peut manquer (cf. la réserve en tête de fichier) ; sans plafond, une entrée non refermée
 // laisserait un joueur « à la lunette » pendant tout le reste du match. Le plafond transforme
 // une lacune de mesure en absence d'affirmation, ce qui est le bon défaut.
 func ZoomStateAt(evts []ZoomEvent, holdUS uint64) func(slot uint32, tsUS uint64) int {

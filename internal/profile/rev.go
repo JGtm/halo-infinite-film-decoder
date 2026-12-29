@@ -227,7 +227,11 @@ package profile
 //
 // `grammar.Rev` monte derriere cette ligne (entree `grammar-2026-11-29`).
 
-const Rev = "profile-2026-11-29"
+// ENTREE `profile-2026-12-29` (2026-12-29, version v1.13.0 : les formes anciennes du message de tir et les genres ouverts sur d autres builds). `ecriture.go` : la table dit, par build, quels champs le message de tir n ecrit pas (`HI_1_10_0` et avant) et comment les genres sont numerotes sur `HI_1_4_1` et `HI_1_5_1` ; les genres 12, 13, 14, 27, 93, 106 et 117 s ouvrent sur les builds ou chaque message lu est dans une trame fermee au bit. Les films `HI_1_11_0` a `HI_1_13_0` se lisent comme avant, aux genres ouverts pres.
+//
+// `grammar.Rev` monte derriere cette ligne (entree `grammar-2026-12-29`).
+
+const Rev = "profile-2026-12-29"
 
 // L EMPREINTE DES SOURCES DE LA COUCHE VIT DANS UN GOLDEN, A COTE DE CETTE REVISION :
 // `testdata/profile_rev.golden` porte le couple (revision, empreinte) avec son historique, et

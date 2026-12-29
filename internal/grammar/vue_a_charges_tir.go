@@ -14,6 +14,22 @@ import (
 // argument 0), [consume1408eff64], [consume140c1e9d4], [lireVecteur1431a0cbc], [consumeOpt1431a0abc],
 // [lireE494].
 
+// LES FORMES ANCIENNES. Un film n ecrit pas toujours les champs que le lecteur du jeu lit :
+//
+//	numero de tir   les huit bits du numero (`FUN_141fcf670`) manquent aux builds dont le profil l etablit
+//	                ([profile.EcritureDuBuild.TirSansNumero]) : le numero range vaut alors 0.
+//	genre de coup   le R(3) de chaque composante presente (`FUN_1406d310c(6)`) manque aux builds dont le
+//	                profil l etablit ([profile.EcritureDuBuild.TirSansGenreDeCoup]). Il est entre dans le
+//	                message SANS changement de version : ni la table du film ni le lecteur du jeu ne le
+//	                disent. Il vaut alors 0 : ni bloc composite ni visee ne suivent.
+//	position        la porte R(1) et la position qui finissent le message manquent a la version 2 du genre,
+//	                que le film declare lui-meme dans sa table des versions ([versionTirSansPosition]).
+//
+// Les deux dernieres absences ont ete trouvees par llampwall (voir `NOTICE.md`) et mesurees ici sur d autres films.
+
+// versionTirSansPosition est la version du genre 36 dont le message finit avant la position finale.
+const versionTirSansPosition = 2
+
 // largeurTirCourt est l immediat `R9D = 0xa` de `FUN_14076dc04` sur la branche courte du tir
 // (14080c465).
 const largeurTirCourt = 10
@@ -41,9 +57,8 @@ const (
 func chargeTirArme(br *Lecteur) bool {
 	court, bloc := br.ReadBit(), br.ReadBit() // [0], [0x1c]
 	t := lecture.MessageDeTir{Tireur: lecture.RefAbsente}
-	bas := br.ReadBits(largeurNumeroDeTir)                     // FUN_141fcf670 : R(7) puis R(1)
-	t.Numero = uint8(bas | br.ReadBits(1)<<bitPoidsFortNumero) //nolint:gosec // huit bits
-	if !br.ReadBit() {                                         // FUN_1407f2034 -> FUN_1407f2058, polarite inversee
+	t.Numero = lireNumeroDeTir(br, br.vueA.tirSansNumero)
+	if !br.ReadBit() { // FUN_1407f2034 -> FUN_1407f2058, polarite inversee
 		t.Tireur = int8(br.ReadBits(largeurTireur)) //nolint:gosec // cinq bits
 	}
 	consumeID2(br) // FUN_1406d00ec
@@ -52,7 +67,8 @@ func chargeTirArme(br *Lecteur) bool {
 		haute = br.ReadBits(largeurMotArme)
 	}
 	t.Arme = haute<<largeurMotArme | br.ReadBits(largeurMotArme) // FUN_14080dec4 « variant_name »
-	br.Skip(1 + 1)                                               // [0x1d], [2]
+	secondCanon := br.ReadBit()                                  // [0x1d] : le canon de l arme
+	br.Skip(1)                                                   // [2]
 	if r := br.refsDuMessage[0]; r.presente {
 		t.Unite, t.Gen, t.Drapeaux = uint16(r.index), uint8(r.gen), lecture.TirUnite //nolint:gosec // index de 13 bits, generation de 2
 	}
@@ -61,6 +77,9 @@ func chargeTirArme(br *Lecteur) bool {
 	}
 	if bloc {
 		t.Drapeaux |= lecture.TirBloc
+	}
+	if secondCanon {
+		t.Drapeaux |= lecture.TirSecondCanon
 	}
 	br.tirLu = t
 	horodatage := false
@@ -89,7 +108,7 @@ func chargeTirArme(br *Lecteur) bool {
 
 // lireCiblesEtComposantes lit les comptes (`FUN_14080cc68`), la boucle des cibles puis celle des
 // composantes, et dit si les deux lecteurs composites et la visee suivent (`bVar14` : vrai sauf
-// quand la derniere composante presente porte un R(3) nul).
+// quand la derniere composante presente porte un genre de coup nul, ou n en ecrit pas).
 func lireCiblesEtComposantes(br *Lecteur) bool {
 	nComp, nCib := lireComptesDuTir(br)
 	var genreUn [1 << largeurComptesDuTir]bool
@@ -108,7 +127,8 @@ func lireCiblesEtComposantes(br *Lecteur) bool {
 		if !br.ReadBit() {
 			continue
 		}
-		suite = br.ReadBits(uint(bitLen(6))) != 0 // FUN_1406d310c(6)
+		// FUN_1406d310c(6) : le genre de coup
+		suite = !br.vueA.tirSansGenreDeCoup && br.ReadBits(uint(bitLen(6))) != 0
 		largeurIndex := uint(largeurIndexCibleLong)
 		if nCib < ciblesAIndexCourt {
 			largeurIndex = largeurIndexCibleCourt
@@ -166,6 +186,9 @@ func lireQueueDuTir(br *Lecteur, bloc, horodatage bool) {
 	}
 	br.Skip(6)
 	consumeGateR(br, 7) // R(1) ; si 1 : FUN_1406d84b4 a 7 bits
+	if br.vueA.tirSansPosition {
+		return
+	}
 	if br.ReadBit() {
 		lireE494(br, niveauPosition) // FUN_14076e494(..., 0x10, 0, 1, 0)
 	}

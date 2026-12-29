@@ -118,7 +118,7 @@ func TestLeCanalDesPingsLitLesDeuxFormes(t *testing.T) {
 		{},
 	}
 	ligne := lecture.EvenementCourt{
-		Texte: pingTexteEnnemi, TextePresent: true, Destinataires: bitDuParticipant(2),
+		Texte: types.PingTextEnemies, TextePresent: true, Destinataires: bitDuParticipant(2),
 		Entrees: []lecture.EntreeDEvenement{
 			{SousType: pingSlotJoueur, Valeur: 2, AValeur: true},
 			{SousType: pingSlotLieu, Valeur: 0xabcd, AValeur: true},
@@ -149,5 +149,32 @@ func TestLeCanalDesPingsLitLesDeuxFormes(t *testing.T) {
 	if ev == nil || ev.Pinger != 2 || !ev.Enemy || !ev.HasKind || ev.Kind != 3 || !ev.HasLocation || ev.Location != 0xabcd ||
 		!ev.HasPosition || ev.X != 5 || ev.Y != 6 || ev.Z != 7 || ev.TimestampUS != 3000 {
 		t.Errorf("ping d'événement %+v", ev)
+	}
+}
+
+// Les trois lignes de fil d'un ping se distinguent par leur texte, nommé par la table des chaînes du jeu : un
+// ennemi, plusieurs ennemis, un lieu. Les deux variantes sans lieu n'ont pas été vues dans un film : refusées.
+// MUTATIONS : la ligne de lieu ignorée, `Enemy` porté par un seul des deux textes d'ennemi : ROUGE.
+func TestLesTroisLignesDePing(t *testing.T) {
+	for _, tc := range []struct {
+		texte       uint32
+		lue, ennemi bool
+	}{
+		{0xfa73402f, true, true}, {0x34078605, true, true}, {0x5752b16e, true, false},
+		{0x8c756e20, false, false}, {0x52c8978a, false, false}, {0x12345678, false, false},
+	} {
+		e := lecture.EvenementCourt{
+			Texte: tc.texte, TextePresent: true, Destinataires: bitDuParticipant(2),
+			Entrees: []lecture.EntreeDEvenement{
+				{SousType: pingSlotJoueur, Valeur: 2, AValeur: true}, {SousType: pingSlotLieu, Valeur: 9, AValeur: true},
+			},
+		}
+		ping, ok := ligneDePing(e)
+		if ok != tc.lue || ping.Enemy != tc.ennemi || evenementDePing(e) != tc.lue {
+			t.Errorf("texte %08x : lue %v, ennemi %v ; %v et %v attendus", tc.texte, ok, ping.Enemy, tc.lue, tc.ennemi)
+		}
+		if ok && (ping.Text != tc.texte || ping.Location != 9) {
+			t.Errorf("texte %08x : %+v", tc.texte, ping)
+		}
 	}
 }

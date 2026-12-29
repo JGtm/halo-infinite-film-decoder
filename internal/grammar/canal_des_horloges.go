@@ -1,19 +1,20 @@
 package grammar
 
-// canal_des_horloges.go — L HORLOGE DE MANCHE ET LES COMPTES A REBOURS DE REAPPARITION, UN CANAL DE LA
+// canal_des_horloges.go — L HORLOGE DE MANCHE, CELLE DE PROLONGATION ET LES COMPTES A REBOURS DE REAPPARITION, UN CANAL DE LA
 // MARCHE DES TRAMES (ADR 0037 IR-2).
 //
 // # CE QUE LE FILM ECRIT
 //
 // L entite moteur (`game-engine-round-timer-component`) porte la limite de la manche, le temps de la minuterie
 // et son etat sur 5 bits ; le jeu ne la reecrit que quand l un d eux change — la minuterie court ensuite
-// d elle-meme, au rythme que l etat designe. Chaque entite joueur du moteur
+// d elle-meme, au rythme que l etat designe. Sa minuterie de prolongation
+// (`game-engine-sudden-death-time-left-component`) a la meme forme. Chaque entite joueur du moteur
 // (`player-respawn-timer-component`) porte un drapeau, les secondes restantes et les secondes totales du
 // compte a rebours de son joueur, reecrit a chaque seconde tant qu il court.
 //
 // # CE QUE CE CANAL REND, ET CE QU IL NE DIT PAS
 //
-// Les lectures BRUTES des deux composants, dans l ordre du flux, rendues par la couche de capture : jamais un
+// Les lectures BRUTES des trois composants, dans l ordre du flux, rendues par la couche de capture : jamais un
 // octet. Une lecture de compte a rebours porte l INDEX DE JOUEUR de son entite — celui que l etat de creation
 // de l entite ecrit (R(6) apres le prefixe de version), lu a la creation dans une trame delta ou, pour une
 // entite deja la au debut du film, dans l etat complet d une image-cle. Les lectures d une entite qu aucun
@@ -36,7 +37,7 @@ const (
 	joueurDuMoteurNonRattache = -1
 )
 
-// LectureHorloge est une lecture de l horloge de manche (ti=0 i5).
+// LectureHorloge est une lecture de l horloge de manche (ti=0 i5) ou de celle de prolongation (ti=0 i6).
 type LectureHorloge struct {
 	// TS est l horloge du film du paquet qui la porte, en microsecondes.
 	TS uint64
@@ -75,8 +76,10 @@ type StatsDesHorloges struct {
 // HorlogesLues est ce que le canal rend d un film.
 type HorlogesLues struct {
 	Horloges []LectureHorloge
-	Comptes  []LectureCompteARebours
-	Stats    StatsDesHorloges
+	// Prolongation sont les lectures de l horloge de prolongation.
+	Prolongation []LectureHorloge
+	Comptes      []LectureCompteARebours
+	Stats        StatsDesHorloges
 }
 
 // creationDeJoueur est l index de joueur qu un record de creation ou une image-cle nomme pour un slot.
@@ -117,12 +120,13 @@ func nouveauCanalDesHorloges(reg *Registry, ctx ContexteDeLecture) *canalDesHorl
 	return c
 }
 
-// Interets : l horloge de l entite moteur et le compte a rebours de l entite joueur dans les trames, le
+// Interets : les deux horloges de l entite moteur et le compte a rebours de l entite joueur dans les trames, le
 // premier composant de l entite joueur dans les images-cles (son etat de creation y est relu).
 func (c *canalDesHorloges) Interets() []Interet {
 	var out []Interet
 	for _, ti := range c.moteur {
-		out = append(out, Interet{Phase: PhaseTrames, TI: ti, Composant: compGameEngineRoundTimer})
+		out = append(out, Interet{Phase: PhaseTrames, TI: ti, Composant: compGameEngineRoundTimer},
+			Interet{Phase: PhaseTrames, TI: ti, Composant: compGameEngineSuddenDeath})
 	}
 	for _, ti := range c.joueurs {
 		out = append(out, Interet{Phase: PhaseTrames, TI: ti, Composant: compPlayerRespawnTimer})
@@ -196,17 +200,24 @@ func (c *canalDesHorloges) Trame(p *lecture.Paquet) {
 			c.noterLaCreation(p.TS, r.Slot, int(r.Trace.JoueurDuMoteur))
 		}
 		for _, comp := range r.Trace.Comps {
-			if !comp.Ported {
-				continue
-			}
-			if rt, ok := comp.RoundTimerOf(); ok {
-				c.lu.Horloges = append(c.lu.Horloges, LectureHorloge{TS: p.TS, Limite: rt.QA, Reste: rt.QB, Etat: rt.Tail})
-			}
-			if rs, ok := comp.RespawnOf(); ok {
-				c.lu.Comptes = append(c.lu.Comptes, LectureCompteARebours{TS: p.TS, Slot: r.Slot,
-					Joueur: joueurDuMoteurNonRattache, Actif: rs.Active, Reste: rs.T0, Total: rs.T1})
+			if comp.Ported {
+				c.rangerLeComposant(p.TS, r.Slot, comp)
 			}
 		}
+	}
+}
+
+// rangerLeComposant range la valeur d un composant lu : une des deux horloges, ou un compte a rebours.
+func (c *canalDesHorloges) rangerLeComposant(ts uint64, slot uint32, comp CompResult) {
+	if h, ok := comp.RoundTimerOf(); ok {
+		c.lu.Horloges = append(c.lu.Horloges, LectureHorloge{TS: ts, Limite: h.QA, Reste: h.QB, Etat: h.Tail})
+	}
+	if h, ok := comp.SuddenDeathTimerOf(); ok {
+		c.lu.Prolongation = append(c.lu.Prolongation, LectureHorloge{TS: ts, Limite: h.QA, Reste: h.QB, Etat: h.Tail})
+	}
+	if v, ok := comp.RespawnOf(); ok {
+		c.lu.Comptes = append(c.lu.Comptes, LectureCompteARebours{TS: ts, Slot: slot,
+			Joueur: joueurDuMoteurNonRattache, Actif: v.Active, Reste: v.T0, Total: v.T1})
 	}
 }
 

@@ -111,9 +111,9 @@ func doutesApres(scan grammar.PlayerEntityScan, slot int) []grammar.DouteDAbsenc
 	return out
 }
 
-// posesSousDoute pose le temoin `b1ad85eb` dont les departs de FairyNectar (slot 1299) et de Hanover
+// posesSousDoute pose le temoin `b1ad85eb` dont les departs de Joueur90020 (slot 1299) et de Hanover
 // Cat (slot 1610) ne sont PROUVES par aucune image-cle, et rend le roster, la couverture et le
-// compteur de replis. `sansBrewDog` retire le remplacant de FairyNectar.
+// compteur de replis. `sansBrewDog` retire le remplacant de Joueur90020.
 func posesSousDoute(t *testing.T, sansBrewDog bool) ([]RosterEntry, SeatCoverage, *fallback.Compteur) {
 	t.Helper()
 	roster, tracks, occIn, placeIn := temoinB1ad85eb()
@@ -164,11 +164,11 @@ func verifierLaCapacite(t *testing.T, roster []RosterEntry) {
 
 // TestUnDepartDouteuxEstBorneParLeSuccesseurDeSaPlace (constat DFIX-R7) : le depart non prouve
 // recule jusqu'au bout du film, puis la regle des places le borne a la veille de l'arrivee du
-// remplacant sur SA place — FairyNectar a f3154 (Brew Dog, place 1), Hanover Cat a f773 (343
+// remplacant sur SA place — Joueur90020 a f3154 (Brew Dog, place 1), Joueur90019 a f773 (343
 // PardonMy, place 5). Le repli nomme compte les deux bornes differees.
 func TestUnDepartDouteuxEstBorneParLeSuccesseurDeSaPlace(t *testing.T) {
 	roster, cov, fb := posesSousDoute(t, false)
-	attendu := map[string]int{"FairyNectar5788": 3154, "Hanover Cat": 773}
+	attendu := map[string]int{"Joueur90020": 3154, "Joueur90019": 773}
 	for _, e := range roster {
 		fin, ok := attendu[e.Name]
 		if !ok {
@@ -190,17 +190,17 @@ func TestUnDepartDouteuxEstBorneParLeSuccesseurDeSaPlace(t *testing.T) {
 }
 
 // TestUnDepartDouteuxSansSuccesseurCourtJusquAuBout (constat DFIX-R7) : sans remplacant sur sa
-// place, le depart non prouve de FairyNectar court jusqu'au bout du film — sa part CERTAINE reste
+// place, le depart non prouve de Joueur90020 court jusqu'au bout du film — sa part CERTAINE reste
 // sa derniere vie — et la regle des places tient (son equipe garde 4 fiches au plus).
 func TestUnDepartDouteuxSansSuccesseurCourtJusquAuBout(t *testing.T) {
 	roster, cov, _ := posesSousDoute(t, true)
 	for _, e := range roster {
-		if e.Name != "FairyNectar5788" {
+		if e.Name != "Joueur90020" {
 			continue
 		}
 		if len(e.Presence) != 1 || e.Presence[0].ToMax == nil || *e.Presence[0].ToMax != temoinFrames-1 ||
 			e.Presence[0].To >= temoinFrames-1 {
-			t.Errorf("FairyNectar : presence %+v, attendu affichee jusqu'a %d, certaine avant", e.Presence,
+			t.Errorf("Joueur90020 : presence %+v, attendu affichee jusqu'a %d, certaine avant", e.Presence,
 				temoinFrames-1)
 		}
 	}

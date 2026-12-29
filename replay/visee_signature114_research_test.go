@@ -7,12 +7,12 @@ package replay
 //
 // L'ETALON. La chronologie relevee a la main par l'utilisateur sur 00162144 (`chronoEpisodes`,
 // partagee avec visee_chronologie_research_test.go — source unique) donne 12 transitions de
-// Nilton410 entre 0:41 et 1:26 d'horloge du feed. Le decalage feed->film de ce film vaut
+// Joueur90028 entre 0:41 et 1:26 d'horloge du feed. Le decalage feed->film de ce film vaut
 // +1 171 858 ms, etabli en phase 6 par appariement de 91 fins de vie (pont morts <-> pistes) ;
 // il est fige ici en constante pour eviter un balayage de positions couteux, et le fichier le
 // declare comme une DEPENDANCE, pas comme une mesure de cet instrument.
 //
-// POURQUOI UNE SEULE SIGNATURE SUFFIT SUR CETTE PLAGE : la vie de Nilton qui porte les douze
+// POURQUOI UNE SEULE SIGNATURE SUFFIT SUR CETTE PLAGE : la vie de Joueur90028 qui porte les douze
 // transitions court de 1211,1 a 1337,4 s (film), soit tout l'intervalle etiquete [1212,9 ;
 // 1257,9] s. Aucun respawn ne s'y produit : si un champ porte l'identite du bipede, il garde
 // une valeur UNIQUE sur toute la plage. C'est ce qui rend le critere ci-dessous severe.
@@ -32,7 +32,7 @@ package replay
 //	A2ter. CONTROLE NEGATIF : le meme balayage tourne sur les tranches situees APRES la fin
 //	    plausible de l'evenement (d >= 32, ou coule le reste du flux delta). Le nombre de
 //	    tranches qui y passent le critere est le taux de faux positifs, publie en chiffres.
-//	A3. Une tranche SEPARE le sens si, sur les paquets attribues a Nilton, les valeurs prises
+//	A3. Une tranche SEPARE le sens si, sur les paquets attribues a Joueur90028, les valeurs prises
 //	    aux entrees et celles prises aux sorties sont disjointes, avec >= 4 entrees et >= 4
 //	    sorties appariees — ET si la tranche n'est pas triviale : sa cardinalite sur les 125
 //	    paquets du film doit rester <= 8 (une tranche large donne une valeur unique par paquet

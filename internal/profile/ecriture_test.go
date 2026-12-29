@@ -14,6 +14,9 @@ func TestEcritureDuBuildPourSuitLaTable(t *testing.T) {
 		champBascule:          func(e EcritureDuBuild) bool { return e.BasculeDeControleLue },
 		champCapacite:         func(e EcritureDuBuild) bool { return e.ActivationDeCapaciteLue },
 		champTeleportation:    func(e EcritureDuBuild) bool { return e.TeleportationDuTranslocateurLue },
+		champTirSansNumero:    func(e EcritureDuBuild) bool { return e.TirSansNumero },
+		champTirSansGenre:     func(e EcritureDuBuild) bool { return e.TirSansGenreDeCoup },
+		champNumerotation:     func(e EcritureDuBuild) bool { return e.Numerotation != NumerotationDesGenres{} },
 	}
 	lignes := map[string]bool{}
 	for _, l := range tableProfilEcriture() {
@@ -31,6 +34,9 @@ func TestEcritureDuBuildPourSuitLaTable(t *testing.T) {
 		}
 	}
 	ouverts := map[string][4]bool{ // genres 13, 27, 93, 117
+		"HI_1_10_0": {true, true, true, true},
+		"HI_1_9_0":  {},
+		"HI_1_8_0":  {},
 		"HI_1_11_0": {true, true, true, true},
 		"HI_1_12_0": {false, false, true, true},
 		"HI_1_13_0": {false, true, true, true},
@@ -46,9 +52,41 @@ func TestEcritureDuBuildPourSuitLaTable(t *testing.T) {
 			t.Errorf("build %s : %+v, attendu les trois ecritures", build, e)
 		}
 	}
-	for _, build := range []string{"HI_1_10_0", "HI_1_9_0", "HI_1_8_0", "HI_1_5_1", "HI_1_4_1", ""} {
+	for _, build := range []string{"HI_1_10_0", "HI_1_9_0", "HI_1_8_0"} {
+		if e := EcritureDuBuildPour(build); !e.ChargesDeVueAMesurees || e.CreationParPorte || e.ProprieteGereeComplete {
+			t.Errorf("build %q : %+v, attendu les seules charges des genres 12, 14 et 106", build, e)
+		}
+	}
+	for _, build := range []string{"HI_1_5_1", "HI_1_4_1"} {
+		if e := EcritureDuBuildPour(build); e.ChargesDeVueAMesurees || e.CreationParPorte || e.ProprieteGereeComplete {
+			t.Errorf("build %q : %+v, attendu aucune des trois ecritures (non etablies)", build, e)
+		}
+	}
+	for _, build := range []string{"", "HI_1_14_0"} {
 		if e := EcritureDuBuildPour(build); e != (EcritureDuBuild{}) {
 			t.Errorf("build %q : %+v, attendu aucune ecriture (non prouvee)", build, e)
+		}
+	}
+}
+
+// TestLaNumerotationDesGenresTraduitLeNumeroDuFilm : sous la valeur zero un numero designe le genre du jeu de meme
+// numero ; sous une correspondance, les numeros d avant Fixes de meme, ceux de Fixes a Reprise - 1 aucun, les autres le
+// numero plus Ecart. MUTATION — une borne decalee d un : ROUGE.
+func TestLaNumerotationDesGenresTraduitLeNumeroDuFilm(t *testing.T) {
+	n := NumerotationDesGenres{Fixes: 49, Reprise: 58, Ecart: 2}
+	for _, c := range []struct {
+		n         NumerotationDesGenres
+		film, jeu int
+		etabli    bool
+	}{
+		{NumerotationDesGenres{}, 0, 0, true}, {NumerotationDesGenres{}, 122, 122, true},
+		{n, 48, 48, true}, {n, 49, 49, false}, {n, 57, 57, false}, {n, 58, 60, true}, {n, 115, 117, true},
+	} {
+		if jeu, etabli := c.n.GenreDuJeu(c.film); jeu != c.jeu || etabli != c.etabli {
+			t.Errorf("%+v, numero %d : genre %d (%v), attendu %d (%v)", c.n, c.film, jeu, etabli, c.jeu, c.etabli)
+		}
+		if c.etabli && c.n.NumeroDuFilm(c.jeu) != c.film {
+			t.Errorf("%+v, genre %d : numero %d, attendu %d", c.n, c.jeu, c.n.NumeroDuFilm(c.jeu), c.film)
 		}
 	}
 }

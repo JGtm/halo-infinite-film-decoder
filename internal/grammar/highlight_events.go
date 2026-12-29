@@ -52,6 +52,13 @@ const (
 	// Reproduit la valeur Python `selected = bits[start : start + 20_000]`.
 	eventWindowBits = 20_000
 
+	// xuidBits : la largeur du xuid, qui precede le prefixe et le marqueur.
+	xuidBits = 64
+	// prefixeEtMarqueurA / B : les deux octets qui suivent un xuid, prefixe (0x2d ou 0x25) puis
+	// marqueur 0xc0.
+	prefixeEtMarqueurA = uint16(0x2d)<<8 | 0xc0
+	prefixeEtMarqueurB = uint16(0x25)<<8 | 0xc0
+
 	// eventDataBytes est la taille fixe du bloc d'event data précédant le marqueur de fin.
 	eventDataBytes = 60
 
@@ -86,7 +93,7 @@ var endMarker = []byte{0x00, 0x00, 0x2e, 0xe0}
 //
 // On gère les 2 formats : on tente une décompression zlib, si elle échoue
 // avec un header invalide on suppose que data est déjà en clair. Cette
-// double-tolérance résout l'incident 2026-05-22 (41/41 matchs JGtm failed
+// double-tolérance résout l'incident 2026-05-22 (41/41 matchs du joueur témoin failed
 // avec "zlib: invalid header" sur les fresh downloads, alors que les
 // matchs anciens cachés parsaient OK).
 //
@@ -147,19 +154,19 @@ func scanHighlightEvents(data []byte, version int) []highlightevent.HighlightEve
 	// Scan bit par bit : chercher l'octet 0xc0 (8 bits = 11000000), puis valider :
 	//   bits[markerStart-8 : markerStart] = 0x2d ou 0x25
 	//   bits[markerStart-72 : markerStart-8] = uint64 LE dans [minXUID..maxXUID]
-	for markerStart := 8; markerStart <= totalBits-8; markerStart++ {
-		if source.OctetAuBit(data, markerStart) != 0xc0 {
+	//
+	// Les deux octets (prefixe puis marqueur) se lisent dans une FENETRE GLISSANTE de 16 bits, qui
+	// avance d un bit par position. La premiere position est celle ou le xuid tient avant le prefixe.
+	const premier = xuidBits + 8
+	fenetre := uint16(source.OctetAuBit(data, premier-8))<<8 | uint16(source.OctetAuBit(data, premier))
+	for markerStart := premier; markerStart <= totalBits-8; markerStart++ {
+		if markerStart > premier {
+			fenetre = glisserDUnBit(fenetre, data, markerStart+7)
+		}
+		if fenetre != prefixeEtMarqueurA && fenetre != prefixeEtMarqueurB {
 			continue
 		}
-		xuidEnd := markerStart - 8
-		if xuidEnd < 64 {
-			continue
-		}
-		prefix := source.OctetAuBit(data, xuidEnd)
-		if prefix != 0x2d && prefix != 0x25 {
-			continue
-		}
-		xuidStart := xuidEnd - 64
+		xuidStart := markerStart - 8 - xuidBits
 		if seenPositions[xuidStart] {
 			continue
 		}
@@ -179,6 +186,12 @@ func scanHighlightEvents(data []byte, version int) []highlightevent.HighlightEve
 		events = retenirLePlusProche(events, parMarqueur, ev, endPos, xuidStart)
 	}
 	return events
+}
+
+// glisserDUnBit avance la fenetre de 16 bits d une position : le bit `entrant` de `data` y entre par la
+// droite. `entrant` est dans le tampon.
+func glisserDUnBit(fenetre uint16, data []byte, entrant int) uint16 {
+	return fenetre<<1 | uint16(data[entrant>>3]>>(7-entrant&7)&1)
 }
 
 // parseEventAtBit parse l'event situé à xuidStartBit dans le flux binaire

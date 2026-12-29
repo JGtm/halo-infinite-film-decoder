@@ -17,11 +17,12 @@ import "github.com/JGtm/halo-infinite-film-decoder/types"
 // consommer un nombre de bits différent de l'autre. C'est le garde-rail exigé par la règle
 // « ≤ 2 copies, et une factorisation sans garde-rail re-diverge ».
 
-// Les etiquettes de registre des deux composants de minuterie que la capture rend : une seule ecriture
+// Les etiquettes de registre des composants de minuterie que la capture rend : une seule ecriture
 // pour la capture, le dispatch et les canaux qui les lisent.
 const (
-	compGameEngineRoundTimer = "game-engine-round-timer-component" // ti=0 i5
-	compPlayerRespawnTimer   = "player-respawn-timer-component"    // ti=5 i1
+	compGameEngineRoundTimer  = "game-engine-round-timer-component"            // ti=0 i5
+	compPlayerRespawnTimer    = "player-respawn-timer-component"               // ti=5 i1
+	compGameEngineSuddenDeath = "game-engine-sudden-death-time-left-component" // ti=0 i6
 )
 
 // captureNames liste les composants dont consumeByNameCapturing rend la valeur. Sert au
@@ -33,6 +34,7 @@ var captureNames = []string{
 	compObjectDissolver,
 	compPlayerRespawnTimer,
 	compGameEngineRoundTimer,
+	compGameEngineSuddenDeath,
 	compManagedObjectProperty,
 	compManagedObjectPlayerMaskedProperty,
 	compEquipmentEnergy,
@@ -75,6 +77,8 @@ func consumeByNameCapturing(br *Lecteur, name string, typeIndex, level uint32) (
 		return noVariant, nil, decodeEquipmentTrackedStack(br), true
 	case compGameEngineRoundTimer: // ti=0 i5
 		return noVariant, nil, decodeGameEngineRoundTimer(br), true
+	case compGameEngineSuddenDeath: // ti=0 i6
+		return noVariant, nil, decodeGameEngineSuddenDeath(br), true
 	case compNavpointVisualStateGroups0, compNavpointVisualStateGroups1, compNavpointVisualStateGroups2,
 		compNavpointVisualStateGroups3, compNavpointVisualStateGroups4, compNavpointVisualStateGroups5,
 		compNavpointVisualStateGroups6, compNavpointVisualStateGroups7: // ti=12 i20 a i27
@@ -122,6 +126,12 @@ func (c CompResult) RespawnOf() (RespawnTimer, bool) {
 // RoundTimerOf rend l'horloge de manche capturée, si c'en est une.
 func (c CompResult) RoundTimerOf() (RoundTimer, bool) {
 	v, ok := c.Payload.(RoundTimer)
+	return v, ok
+}
+
+// SuddenDeathTimerOf rend l'horloge de prolongation capturée, si c'en est une.
+func (c CompResult) SuddenDeathTimerOf() (SuddenDeathTimer, bool) {
+	v, ok := c.Payload.(SuddenDeathTimer)
 	return v, ok
 }
 

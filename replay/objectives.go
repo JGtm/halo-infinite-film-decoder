@@ -180,8 +180,8 @@ func countActionsWithoutTrack(actions []ObjectiveAction, tracks []Track,
 // l'origine (cf. buildObjectiveActions et build_score.go).
 func attachObjectiveActions(ctx context.Context, doc *ReplayDocument, opt Options, reg IdentityRegistry,
 	c scoreClock) LayerCoverage {
-	actions, cov := buildObjectiveActions(opt.Objectives, opt.ObjectivesUnnamed,
-		opt.ObjectivesRefused, c)
+	lues := actionsParLEntree(opt)
+	actions, cov := buildObjectiveActions(lues.evs, lues.unnamed, lues.refused, c)
 	doc.Objectives = actions
 	if n := countActionsWithoutTrack(actions, doc.Tracks, reg.PontEpure()); n > 0 {
 		// PUBLIEES QUAND MEME, ET SIGNALEES : le defaut est dans le calque des POSITIONS, pas

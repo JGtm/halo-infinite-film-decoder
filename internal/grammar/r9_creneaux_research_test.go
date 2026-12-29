@@ -473,7 +473,7 @@ func (a *r9Art) r9LabelOf(rank int) string {
 	return fmt.Sprintf("rang %d", rank)
 }
 
-// r9LogCreneaux publie les creneaux, JGtm EN TETE — ce sont les seuls que l'utilisateur
+// r9LogCreneaux publie les creneaux, le joueur témoin EN TETE — ce sont les seuls que l'utilisateur
 // retrouvera de memoire, et le Theater ne lui montre que ses propres matchs de toute facon.
 func r9LogCreneaux(t *testing.T, id string, cre []r9Creneau, rThr int) {
 	t.Helper()
@@ -484,7 +484,7 @@ func r9LogCreneaux(t *testing.T, id string, cre []r9Creneau, rThr int) {
 	for _, c := range cre {
 		who := "-"
 		if c.XUID == r9JGXUID {
-			who, mine = "JGtm", mine+1
+			who, mine = "temoin", mine+1
 		} else {
 			autres++
 		}
@@ -495,5 +495,5 @@ func r9LogCreneaux(t *testing.T, id string, cre []r9Creneau, rThr int) {
 		t.Logf("    %-7s %-7s %-17s %6.2f %-16s %-16s %d%s",
 			who, r9MMSS(c.MS), c.Name, c.Peak, c.RankLab, c.VieLab, c.Frame, flag)
 	}
-	t.Logf("    -> %d impulsions de JGtm, %d des autres joueurs", mine, autres)
+	t.Logf("    -> %d impulsions du joueur témoin, %d des autres joueurs", mine, autres)
 }

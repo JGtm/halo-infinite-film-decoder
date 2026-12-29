@@ -317,3 +317,18 @@ func bitsTronquesBoucle(d []byte, pos, n int) uint64 {
 	}
 	return r
 }
+
+// Fenetre lit les 64 bits de `d` a partir de l octet qui porte le bit `pos`, et les cadre pour que le
+// bit `pos` soit en tete : les 57 premiers bits au moins sont ceux du tampon. `lisible` est faux quand
+// ces huit octets ne tiennent pas dans le tampon (ou `pos` est negatif) : l appelant prend alors son
+// chemin de lecture ordinaire, qui seul porte les conventions de bord.
+//
+// C EST LA LECTURE DES REJETS RAPIDES des balayages bit a bit : une seule lecture par position, et
+// la fonction reste inlinee dans leur boucle.
+func Fenetre(d []byte, pos int) (w uint64, lisible bool) {
+	i := pos >> 3
+	if pos < 0 || i+8 > len(d) {
+		return 0, false
+	}
+	return binary.BigEndian.Uint64(d[i:i+8]) << uint(pos&7), true
+}

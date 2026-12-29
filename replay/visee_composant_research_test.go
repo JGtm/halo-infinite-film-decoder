@@ -48,7 +48,7 @@ package replay
 // moyen du dernier composant consomme.
 //
 // LES CLASSES VIENNENT DU RELEVE THEATER DE L'UTILISATEUR (film 00162144, decalage feed->film
-// +1 171 858 ms) : les episodes de `chronoEpisodes` / `chronoEpisodeMadina`, source unique
+// +1 171 858 ms) : les episodes de `chronoEpisodes` / `chronoEpisodeVictime`, source unique
 // partagee avec les instruments des phases 6, A et C. L'onde carree, ses bandes de garde et son
 // controle par translation sont ceux du LOT C (`visee_onde_research_test.go`) : moteur reutilise
 // tel quel, pas reecrit — c'est le seul moyen que les deux verdicts soient comparables.

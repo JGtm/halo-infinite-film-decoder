@@ -59,9 +59,9 @@ func TestSlotIdentityMatchesKnownOwners(t *testing.T) {
 		t.Skipf("film 1bc77d2e absent du cache (%s=%q)", filmCacheEnv, cacheRoot())
 	}
 	got := SlotIdentityFrom(StatRecords(bobine), linesOf("1bc77d2e"), nil)
-	// slotOwners (named_test.go) donne slot 18 = JGtm, dont le xuid est etabli en §16.2.
+	// slotOwners (named_test.go) donne slot 18 = le joueur témoin, dont le xuid est etabli en §16.2.
 	for slot, want := range map[int]string{
-		18: "2603225103667623", // JGtm
+		18: "2603225103667623", // le joueur témoin
 		24: "2547408409520575", // Joueur90001
 		16: "2623439693412443", // Joueur90002
 	} {
@@ -172,7 +172,7 @@ func TestIdentifyNamedEventsOnRealFilm(t *testing.T) {
 			t.Fatalf("evenements non chronologiques a l'index %d", i)
 		}
 	}
-	// JGtm doit porter ses 4 vols de drapeau, sous son xuid.
+	// le joueur témoin doit porter ses 4 vols de drapeau, sous son xuid.
 	steals := 0
 	for _, e := range got {
 		if e.XUID == "2603225103667623" && e.Stat == StatFlagSteals {
@@ -180,6 +180,6 @@ func TestIdentifyNamedEventsOnRealFilm(t *testing.T) {
 		}
 	}
 	if steals != 4 {
-		t.Errorf("JGtm : %d flag_stolen, attendu 4 (personal_score_awards)", steals)
+		t.Errorf("joueur témoin : %d flag_stolen, attendu 4 (personal_score_awards)", steals)
 	}
 }

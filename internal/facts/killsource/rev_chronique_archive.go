@@ -438,7 +438,7 @@ package killsource
 //
 // CE QUE LA MESURE DIT, SUR `b1ad85eb` (Domicile, HI_1_13_0, 2026-09-20) : la table de
 // `chunk_00` nomme HUIT sieges (0..7), BOT_METADATA tient le 8, et le kill-feed nomme un
-// NEUVIEME humain — `Claudors` — que rien ne pouvait placer. Le motif du xuid le lit a l indice
+// NEUVIEME humain — `Joueur90015` — que rien ne pouvait placer. Le motif du xuid le lit a l indice
 // 10, UNANIME sur 22 chunks de replication sur 27, et il CONFIRME les huit sieges de la table
 // (`MotifAgree = 8`, zero contradiction). Les huit dead-states hors roster disparaissent, la
 // publication ligne par ligne s ouvre, 77 lignes sortent dont 63 a source NOMMEE.

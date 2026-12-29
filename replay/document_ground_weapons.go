@@ -77,6 +77,9 @@ type WeaponPad struct {
 	// est donc la vérité publiée, et c'est elle que la note UI et le client doivent lire —
 	// `cycle == null` en TypeScript couvre les deux, `cycle?.medianS` aussi.
 	Cycle *PadCycle `json:"cycle,omitempty"`
+	// Previews porte les aperçus holographiques de l'arme, créés par le jeu 30 s avant elle
+	// (ground_weapon_pads_apercus.go). Aucune de leurs créations n'est dans `Spawns` ni `Presence`.
+	Previews []PadPreview `json:"previews,omitempty"`
 }
 
 // PadPresence est UNE occupation du socle : de l'apparition de l'arme à sa disparition, telle

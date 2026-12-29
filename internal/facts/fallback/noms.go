@@ -53,6 +53,10 @@ const (
 	// `causeDeLaCoupure` (film muet sur les morts du joueur) et `replay/tracks_publication.go`,
 	// `bornesDesVies` (table d'index des joueurs vide). Le registre porte la condition de chacun.
 	NomVieCoupeeAuTrouDeReplication Nom = "repli_vie_coupee_au_trou_de_replication"
+	// NomVieGardeeMemeCorpsSansMort : `replay/lives_decoupe.go`, `causeDeLaCoupure`.
+	NomVieGardeeMemeCorpsSansMort Nom = "repli_vie_gardee_meme_corps_sans_mort"
+	// NomApercuDeSocle : `replay/ground_weapon_pads.go`, `gwBuildPad`.
+	NomApercuDeSocle Nom = "repli_apercu_de_socle"
 	// NomFinDeVieAuDernierPoint : `replay/tracks_fin_de_vie.go`, `clotureParMort.compterLeSilenceDeCalage`.
 	NomFinDeVieAuDernierPoint Nom = "repli_fin_de_vie_au_dernier_point"
 	// NomFinDeVieSansTableauAPI : `replay/tracks_fin_de_vie_presence.go`, `motifFin.compter`.
@@ -305,6 +309,8 @@ const (
 	// NomEmissionHorsDomaineJetee : `objectives/named_series.go`, releve a la CONSULTATION par
 	// evenement distinct (`objectives.ReplisALaConsultation`, lot J8.7-bis, 2026-09-28).
 	NomEmissionHorsDomaineJetee Nom = "repli_emission_hors_domaine_jetee"
+	// NomCompteurDeDrapeauSansEquipe : `objectives/flag_team_counter.go`, releve a la CONSULTATION.
+	NomCompteurDeDrapeauSansEquipe Nom = "repli_compteur_de_drapeau_sans_equipe"
 
 	// LES REPLIS DE LA CONSTRUCTION (`internal/replaybuild`, sous-lot replaybuild du lot J8.7,
 	// 2026-09-27) : `Declenche` au site, sur le compteur de la construction de la cuisson, dont le
@@ -372,4 +378,12 @@ const (
 	NomTirAmbiguAttribueAuSlotLePlusProche Nom = "repli_tir_ambigu_attribue_au_slot_le_plus_proche"
 	// NomViseeDuTirALaDerniereLectureDuSlot : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `viseurDesTirs.viser`).
 	NomViseeDuTirALaDerniereLectureDuSlot Nom = "repli_visee_du_tir_a_la_derniere_lecture_du_slot"
+	// NomLunetteSortieAuCoup : `replay/zoom_causes.go`, `scopeCutsOf` (compte par `FilmInputs.poserLaLunette`).
+	NomLunetteSortieAuCoup Nom = "repli_lunette_sortie_au_coup"
+	// NomLunetteSortieAuChangementDArme : `replay/zoom_causes.go`, `scopeCutsOf` (meme compteur).
+	NomLunetteSortieAuChangementDArme Nom = "repli_lunette_sortie_au_changement_d_arme"
+	// NomLienDuTirRefuseParLaVisee : `replay/projectiles_depart.go`, `viseeContredit`.
+	NomLienDuTirRefuseParLaVisee Nom = "repli_lien_du_tir_refuse_par_la_visee"
+	// NomProjectileSansTirParSonType : `replay/projectiles_createur.go`, `tagProjectileHorsTir`.
+	NomProjectileSansTirParSonType Nom = "repli_projectile_sans_tir_par_son_type"
 )

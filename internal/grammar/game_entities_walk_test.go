@@ -262,8 +262,8 @@ func (w *gameEntityWalk) countRead(class int, st *GameEntityStats) {
 }
 
 // fieldOf resout l'index de champ (au sens des enumerations du lot 0) d'un index de
-// composant du registre. Les deux composants de la couche de capture n'ont pas de champ :
-// ils rendent -1 et sont comptes par `HasRoundTimer`/`HasRespawn`.
+// composant du registre. Les trois composants de la couche de capture n'ont pas de champ :
+// ils rendent -1 et sont comptes par `HasRoundTimer`/`HasSuddenDeath`/`HasRespawn`.
 func (w *gameEntityWalk) fieldOf(class, id int) int {
 	name := w.arch[class].component(id)
 	switch class {
@@ -317,12 +317,14 @@ func (w *gameEntityWalk) walk(pay []byte, at, total, class int, idx []int, last 
 	return false
 }
 
-// capture range la valeur typee rendue par la couche de capture pour les deux composants qui
-// y vivent (ti=0 i5 horloge de manche, ti=5 i1 compte a rebours de reapparition).
+// capture range la valeur typee rendue par la couche de capture pour les trois composants qui
+// y vivent (ti=0 i5 horloge de manche, ti=0 i6 horloge de prolongation, ti=5 i1 compte a rebours de reapparition).
 func (w *gameEntityWalk) capture(payload any) {
 	switch v := payload.(type) {
 	case RoundTimer:
 		w.cur.HasRoundTimer, w.cur.RoundTimer = true, v
+	case SuddenDeathTimer:
+		w.cur.HasSuddenDeath, w.cur.SuddenDeath = true, v
 	case RespawnTimer:
 		w.cur.HasRespawn, w.cur.Respawn = true, v
 	}

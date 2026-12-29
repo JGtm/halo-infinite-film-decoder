@@ -50,7 +50,7 @@ func TestPortePositionsTemoins(t *testing.T) {
 		}
 		return BuildFromFacts(context.Background(), court, "halo_infinite", f, Options{FrameIntervalMS: DefaultFrameIntervalMS})
 	}
-	t.Run("81c02726 Madina et le Mongoose 770", func(t *testing.T) { temoin81c02726(t, doc("81c02726", "Isolation")) })
+	t.Run("81c02726 Joueur90002 et le Mongoose 770", func(t *testing.T) { temoin81c02726(t, doc("81c02726", "Isolation")) })
 	t.Run("ab526724 vies 769 et 770", func(t *testing.T) {
 		for _, v := range doc("ab526724", "Starboard").Vehicles {
 			if v.Slot == 769 || v.Slot == 770 {
@@ -65,12 +65,12 @@ func TestPortePositionsTemoins(t *testing.T) {
 	})
 }
 
-// temoin81c02726 : la vie de Madina (slot 523) commence au vrai point d apparition (frame 692),
+// temoin81c02726 : la vie de Joueur90002 (slot 523) commence au vrai point d apparition (frame 692),
 // plus au point ecrit 4,65 s avant la creation de son corps ; le Mongoose 770 n a plus
 // l echantillon lointain de la frame 983, et son retour porte la lacune.
 //
 // CE QUE CE TEMOIN EPINGLE, ET CE QU IL N EPINGLE PAS (revue adverse du 2026-09-24). Le point de
-// Madina est a la fois anterieur a la creation (R-B1) et hors de l emprise (F-1) : c est
+// Joueur90002 est a la fois anterieur a la creation (R-B1) et hors de l emprise (F-1) : c est
 // `avantCreation >= 1` qui prouve R-B1 sur faits reels (la porte tourne R-B1 d abord), le debut a
 // 692 prouve seulement que le point ne revient par aucune des deux voies. L echantillon 983 du
 // Mongoose est hors de l emprise : F-1 le retire. F-2 N A PAS DE TEMOIN REEL parmi les trois films
@@ -87,11 +87,11 @@ func temoin81c02726(t *testing.T, d ReplayDocument) {
 		}
 		vue = true
 		if tr.StartFrame != 692 {
-			t.Errorf("vie de Madina : debut frame %d, attendu 692 (le record de creation)", tr.StartFrame)
+			t.Errorf("vie de Joueur90002 : debut frame %d, attendu 692 (le record de creation)", tr.StartFrame)
 		}
 	}
 	if !vue {
-		t.Fatal("vie de Madina (slot 523, frames 645..741) absente du document : une vie disparue " +
+		t.Fatal("vie de Joueur90002 (slot 523, frames 645..741) absente du document : une vie disparue " +
 			"ne prouve pas qu elle commence au record")
 	}
 	temoinSansEchantillonA(t, d, 770, 983)
@@ -103,7 +103,7 @@ func temoin81c02726(t *testing.T, d ReplayDocument) {
 		}
 	}
 	if d.Coverage.Tracks.AvantCreation < 1 {
-		t.Errorf("avantCreation = %d, attendu au moins le point de Madina", d.Coverage.Tracks.AvantCreation)
+		t.Errorf("avantCreation = %d, attendu au moins le point de Joueur90002", d.Coverage.Tracks.AvantCreation)
 	}
 }
 

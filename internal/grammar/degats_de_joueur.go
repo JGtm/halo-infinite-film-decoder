@@ -32,7 +32,9 @@ type DegatLu struct {
 	Categorie uint8
 	// Zone est la zone du corps touchee (1 bassin, 2 torse, 3 tete, 5 bras gauche, 9 bras droit, 7 jambe gauche, 11 jambe droite ; 0 ou
 	// une autre valeur : aucune zone). Os est l index d os du modele du Spartan, valable quand AOs.
-	Zone                              uint8
+	Zone uint8
+	// Sante et Bouclier sont les deux montants du message, en codes signes ([lecture.DegatDeJoueur]).
+	Sante, Bouclier                   int8
 	Os                                uint16
 	ATag, AOs, AVictime, AResponsable bool
 }
@@ -87,7 +89,7 @@ func (c *canalDesDegats) Tete(p *lecture.Paquet) {
 	}
 	for _, d := range p.VueA.Degats {
 		c.lus = append(c.lus, DegatLu{TS: p.TS, Tag: d.Tag, Victime: d.Victime, GenVictime: d.GenVictime, Responsable: d.Responsable,
-			Joueur: d.Joueur, Echelle: d.Echelle, Categorie: modificateurDuDegat(d), Zone: d.Zone, Os: d.Os, AOs: d.Drapeaux&lecture.DegatOs != 0, ATag: d.Drapeaux&lecture.DegatTag != 0,
+			Joueur: d.Joueur, Echelle: d.Echelle, Categorie: modificateurDuDegat(d), Zone: d.Zone, Sante: d.Sante, Bouclier: d.Bouclier, Os: d.Os, AOs: d.Drapeaux&lecture.DegatOs != 0, ATag: d.Drapeaux&lecture.DegatTag != 0,
 			AVictime: d.Drapeaux&lecture.DegatVictime != 0, AResponsable: d.Drapeaux&lecture.DegatResponsable != 0})
 		c.stats.Messages++
 	}

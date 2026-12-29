@@ -5,7 +5,7 @@ package replay
 //
 // CE QU'IL CONTRÔLE, ET POURQUOI IL EXISTE. Le rapport R11 établit que le quartet haut
 // d'i56 est un compteur de charges entières, et sa validation porte sur DEUX témoins
-// indépendants : la série 4, 3, 2, 1, 0 de JGtm sur `1cd3848a`, tombée exactement sur les
+// indépendants : la série 4, 3, 2, 1, 0 du joueur témoin sur `1cd3848a`, tombée exactement sur les
 // cinq usages de propulseur relevés au Theater (1:51, 1:54, 2:03, 2:05, 2:14), et
 // l'appariement des baisses de grappin aux accroches `grappleLines` (36/36 sur quatre
 // films, témoin décalé 2/36). Ces mesures venaient d'INSTRUMENTS de recherche ; ce test
@@ -34,7 +34,7 @@ const (
 	p5FilmEnv        = "P5_FILM"
 	p5GrappleFilmEnv = "P5_GRAPPLE_FILM"
 	p5BoundsEnv      = "P5_BOUNDS"
-	// p5WitnessFilm : le film du relevé Theater (propulseur, JGtm).
+	// p5WitnessFilm : le film du relevé Theater (propulseur, le joueur témoin).
 	p5WitnessFilm = "1cd3848a"
 	// p5PairToleranceMS : la tolérance d'appariement baisse <-> accroche de R11 §3.2 (±1,5 s),
 	// reprise telle quelle — pas un réglage de ce test.
@@ -53,7 +53,7 @@ var p5WitnessSeries = []struct {
 }
 
 // TestP5ChargesJGtm rejoue la chaîne de production sur le film témoin et compare la série
-// de charges du propulseur de JGtm au relevé Theater.
+// de charges du propulseur du joueur témoin au relevé Theater.
 func TestP5ChargesJGtm(t *testing.T) {
 	dir := os.Getenv(p5FilmEnv)
 	if dir == "" {
@@ -72,7 +72,7 @@ func TestP5ChargesJGtm(t *testing.T) {
 	offsetMS := p3FilmClockOffsetMS(t, doc)
 	got := p5ChargesOf(t, doc, p3WitnessGamertag, "thruster", offsetMS)
 	for _, c := range got {
-		t.Logf("  charge JGtm a %s (%d ms) : %d restante(s)", p3MMSS(c.ms), c.ms, c.charges)
+		t.Logf("  charge du joueur témoin a %s (%d ms) : %d restante(s)", p3MMSS(c.ms), c.ms, c.charges)
 	}
 	if filepath.Base(dir) != p5WitnessFilm {
 		t.Logf("film different du temoin %s : chiffres NON controles", p5WitnessFilm)

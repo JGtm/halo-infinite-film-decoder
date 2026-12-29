@@ -128,7 +128,7 @@ func vfPropage(lives []lifeSpan) {
 
 // LE RATTACHEMENT DES FRAGMENTS ANONYMES — LE GESTE QUI DEBLOQUE LE LOT F, ET SON CRITERE.
 //
-// Mesure du 2026-08-30 sur 00162144 : la premiere mort de Nilton410 tombe a 1 333 133 ms de
+// Mesure du 2026-08-30 sur 00162144 : la premiere mort de Joueur90028 tombe a 1 333 133 ms de
 // film, et le fragment anonyme du slot 513 court sur [1 211,1 ; 1 337,4] s. Sa fin depasse la
 // mort de 4,3 s — le corps reste replique quelques secondes apres le coup fatal — donc
 // `nameLivesByDeaths`, qui exige un appariement serre, ne le nomme pas. Or c'est EXACTEMENT le
@@ -151,7 +151,7 @@ func vfPropage(lives []lifeSpan) {
 // est publie fragment par fragment : deux candidats, le fragment reste anonyme, et on le voit.
 //
 // LES DEUX FENETRES SONT BORNEES PAR LA DONNEE, PAS AJUSTEES SUR ELLE. 6 s couvre la
-// replication post-mortem ; la reapparition suivante de Nilton arrive 8,1 s apres sa mort, donc
+// replication post-mortem ; la reapparition suivante de Joueur90028 arrive 8,1 s apres sa mort, donc
 // une fenetre de 6 s ne peut pas confondre une mort avec le debut de la vie d'apres. Les ecarts
 // REELLEMENT mesures sont publies a cote du rattachement, pour que le lecteur juge la marge.
 const (

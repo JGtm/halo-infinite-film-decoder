@@ -21,6 +21,8 @@ import (
 	"fmt"
 	"slices"
 	"sort"
+
+	"github.com/JGtm/halo-infinite-film-decoder/internal/source"
 )
 
 // WeaponHitPairWindowUS est la fenetre d'appariement W = 1 s : le degat est horodate a l'IMPACT,
@@ -187,11 +189,16 @@ func nearestDamage(slots []dmgSlot, T, W uint64) (WeaponDamage, bool) {
 
 // ScanFilmWeaponShots decode les tirs (record `action_weapon_fire`, type 36, en tete de liste) des
 // chunks 1..n : attaquant (ref0 dom1, index brut) et WeaponID / index tireur, par LA grammaire du
-// record ([lireEnteteTir36], lot M4b — plus d'offsets fixes). L'ordre du film est conserve ; un tir
+// record ([lireEnteteTir36Sous]), sous la forme que le build du film ecrit. L'ordre du film est conserve ; un tir
 // sans unite ou sans indice de tireur est emis avec HasPair=false (compte dans le total, ecarte du
 // pairing : il ne se rattache a aucun joueur). Le verrou de process de decode est a l'appelant
 // (cf. ScanFilmFireEvents).
 func ScanFilmWeaponShots(dir string, n int) ([]WeaponShot, error) {
+	film, err := source.LoadDir(dir, nil)
+	if err != nil {
+		return nil, err
+	}
+	sansNumero := NewFilmContext(film).Profile().Ecriture().TirSansNumero
 	var out []WeaponShot
 	for c := 1; c <= n; c++ {
 		data, err := ReadFilmChunk(dir, c)
@@ -203,12 +210,12 @@ func ScanFilmWeaponShots(dir string, n int) ([]WeaponShot, error) {
 				continue
 			}
 			pay := pk.Payload(data)
-			h, ok := lireEnteteTir36(pay)
+			h, ok := lireEnteteTir36Sous(pay, teteDuPayload(pay), sansNumero)
 			if !ok {
 				continue
 			}
 			s := WeaponShot{TimestampUS: pk.TimestampUS}
-			if fe, okF := decodeFireEvent(pay); okF && h.unite.Present && fe.HasShooter {
+			if fe := evenementDeTir(pay, h); h.unite.Present && fe.HasShooter {
 				// La cle de tireur est l'indice sur CINQ bits : le pont FilmIndex->xuid
 				// (resolvePlayerIndices) et le denominateur (match_weapon_shots) sont keyes sur lui.
 				// L'attaquant est l'index BRUT de la ref0, meme espace que le responsable d'un degat.

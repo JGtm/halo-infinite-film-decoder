@@ -272,7 +272,7 @@ func TestGoldenEquipementOriginesCouvre(t *testing.T) {
 	}
 }
 
-// TestGoldenEquipementOriginesTemoinNominal : `bc4bde17`, slot 518 (JGtm, Bazaar, Super Fiesta) — le detecteur de menaces
+// TestGoldenEquipementOriginesTemoinNominal : `bc4bde17`, slot 518 (le joueur témoin, Bazaar, Super Fiesta) — le detecteur de menaces
 // de depart de match, cree 22,3 s avant la premiere frame, active quatre fois : il est publie (prise a la frame 0), avec ses
 // quatre activations, ses quatre objets engendres, tous situes, et ses usages restants.
 func TestGoldenEquipementOriginesTemoinNominal(t *testing.T) {

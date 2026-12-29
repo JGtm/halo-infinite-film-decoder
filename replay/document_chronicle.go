@@ -509,7 +509,7 @@ package replay
 // exactement le saut ; le relachement inconditionnel est REFUTE (+800 fausses acceptations
 // sur 10 films, R2 §5). `gap` publie le saut RESIDUEL apres recuperation : un `from` sous
 // gap n'est plus une identite fiable, et le document le dit au lieu de le laisser croire.
-// Cas fondateur (Dynasty 1b2d9e08) : la prise du translocateur de JGtm etait invisible et
+// Cas fondateur (Dynasty 1b2d9e08) : la prise du translocateur du joueur témoin etait invisible et
 // son `spent` portait `from=4` (le grappin) — l'emission recuperee (c6, rang 11) le
 // corrige, et les stats comptent les recuperees A PART (`coverage.equipmentChanges.
 // recovered` ; les temoins missedEstimate/counterJumps/livesFirstOffSpec decrivent la
@@ -2560,11 +2560,11 @@ package replay
 // 82,6 -> 92,3 % (par l unite ; l ancien rattachement y rendait les tirs au joueur 2, lu dans quatre
 // bits d un champ constant) ; `b1ad85eb` 992 -> 1 061 (les remplacants). Tir continu, documents
 // publies (gates G1 et G2 par famille, frags de vehicule du kill-feed) : `81c02726` une rafale dans
-// les 2 s de chacun des 6 frags de G MONEY (0 au temoin -60 s, 0 hors monture) ; LAAG `1cd3848a` 3/3 ;
+// les 2 s de chacun des 6 frags de Joueur90027 (0 au temoin -60 s, 0 hors monture) ; LAAG `1cd3848a` 3/3 ;
 // canons de la Banshee `7b0d89c4` 13/14 et `8a485699` (index 7 : 4,2 s de rafale contre 37 tirs
 // numerotes et dix touches) ; Chopper, LMG du Wasp et Rayon de Sentinelle publies sur `8a485699`,
 // `1cd3848a` et `7b0d89c4` ; aucun document non BTB du parc ne porte de Falcon. Les coups publies
-// restent sous les sauts du numero de tir. OUVERT : la 3e monture de G MONEY (`81c02726`, 2984-3021
+// restent sous les sauts du numero de tir. OUVERT : la 3e monture de Joueur90027 (`81c02726`, 2984-3021
 // et 3104-3119) n est pas publiee — ses rafales sont lues, comptees `noTrack` (2) : l embarquement
 // suit la naissance d un dispositif (`ti=43`, 2941) dont le record NEW desynchronise sur un composant
 // non porte (`i21`), et chaque paquet suivant se clot sur son rejet.
@@ -5261,3 +5261,25 @@ package replay
 // (4) LE DRAPEAU. `GardesDuFilm` ouvre la garde du drapeau quand le script du film le declare (`replay/porteurs_*`).
 //
 // CE QUI MONTE. `SchemaVersion` 156 -> 157, et avec lui `publication-157`. `SchemaDesFaits`, `grammar.Rev`, `killsource.Rev` et `objectives.Rev` gardent leur valeur. Precedent suivi : v1.11.1 (v154, valeurs qui changent sans champ neuf : patch et montee du schema). Un document 156 est a republier ; la regeneration reste la decision de l utilisateur, une seule fois a la publication de la version.
+//
+// v177 (2026-12-29, version v1.13.0, les films anciens mieux lus, les champs des messages que la lecture sautait, les actions du drapeau, les apercus de socle et la lunette). CETTE ENTREE SAUTE DE 157 A 177 : les numeros 158 a 176 sont pris par la copie du contributeur (llampwall, projet Hindsight, voir `NOTICE.md`), dont le schema est a 176. Ce ne sont pas des versions de ce decodeur et ils n ont aucun artefact ici ; comme au saut de 130 a 151, un document range de lui comme de nous se regenere.
+//
+// VIEUX FILMS (`HI_1_4_1` a `HI_1_10_0`). Le message de tir de ces builds n ecrit pas tous les champs, et un genre a une version plus ancienne n arrete plus que son message. Les listes de messages lues jusqu au bout passent de 0 a 99,86 % sur 1.8, de 95,50 a 99,96 % sur 1.9, de 95,38 a 99,80 % sur 1.10, de 0 a 95,28 % sur 1.4.1 et de 0 a 90,59 % sur 1.5.1. DES VALEURS DEJA PUBLIEES CHANGENT sur ces films seuls : `shots[]`, `damage[]`, `hits[]`, `shotStats[]`, `reloads[]`, `gestures[]`, `pings[]`, les repliques et les annonces, et tout ce qui se lit derriere un message qui arretait la vue ; les assistants et les parts de degats des kills. Les films `HI_1_11_0` a `HI_1_13_0` se lisent comme avant.
+//
+// CHAMPS NEUFS DES MESSAGES. `damage[].amt` : `[sante, bouclier]`, les deux montants que le message de degat ecrit, codes signes de -31 a 31, toujours present, a cote de `shield` et `body` qu il ne change pas (accord avec nos points : 95,8 % sur 141 873 lignes). `shots[].secondBarrel` : le tir sort du second canon de l arme ; absent sinon ; `charged` garde sa regle. `controlSpans[]` : mode alternatif (`altMode`) et gachette tenue d une arme a charge (`trigger`), avec `coverage.controlSpans`. `overtimeClock[]` : la minuterie de prolongation, sous la forme de `roundClock[]`, qui ne change pas ; `coverage.clocks.overtime*`. `grenadeSwaps[]` : la grenade selectionnee que le film envoie sans compteur (`t`, `ms`, `slot`, `gs`).
+//
+// CHAMPS NEUFS SANS LECTURE DE MESSAGE NEUVE. `stances[]` `sprint` et `clamber` portent `ms0` / `ms1`, l instant du paquet. `equipmentEpisodes[].q` : la valeur du surbouclier pendant son episode, paires `[frame, quantum]` (64 = un bouclier normal). `tracks[].fullRate.velT`, `vx`, `vy`, `vz` : la vitesse du corps, SEULEMENT sur demande de l appelant (`Options.VitessesDesCorps`, faux par defaut ; environ 30 % de poids compresse en plus).
+//
+// PINGS. Les trois lignes sont nommees par la table des chaines du jeu et la ligne de lieu (`5752b16e`) se lit. `pings[].enemy` CHANGE DE SENS : vrai sur les deux lignes d ennemi (un, ou plusieurs), la ou il marquait la seule ligne de plusieurs ennemis ; `Ping.EnemyCount()` rend leur nombre.
+//
+// LUNETTE (`tracks[].points[].s`). La periode finit a la sortie ecrite, a la mort, a la naissance suivante, et, par deux regles du jeu que le film n ecrit pas, au coup recu et au changement d arme (replis nommes et comptes) ; les messages de lunette et de teleportation se lisent aussi derriere un autre message (`translocations[]` s allonge). Les periodes raccourcissent ; `coverage.scope`.
+//
+// PROJECTILES. `projectiles[].shot` suit d abord le createur que le film ecrit ; un lien que la visee contredit tombe ; le type qu aucun tir ne lance n est plus lie. Des liens apparaissent, d autres tombent ou changent de tir ; `coverage.projectiles.shotByCreator`, `shotRejectedByCreator`, `shotRejectedByAim`, `shotRejectedByType`.
+//
+// DRAPEAU. Le zero de depart d un joueur n est plus une valeur, un compteur de joueur que son equipe n ecrit pas est ecarte, et les actions sont nommees par l entree de leur entite, grande bataille comprise. Sur 26 films, manquants face a l API avant puis apres : captures 40 et 2, vols 113 et 9, prises 295 et 31, retours 100 et 5, aides 45 et 2. `objectives[]`, `flagCarries[]` et les series qui les suivent changent.
+//
+// SOCLES. Une arme ou un equipement cree 30,0 a 30,45 s avant sa suivante sur le meme socle, sans prise prouvee, est un APERCU : il quitte `weaponPads[].spawns` et `presence`, se publie dans `weaponPads[].previews[]` (`t0`, `t1`), et les prises de socle et ramassages qui le visaient se deplacent ou tombent.
+//
+// VIES. Un joueur immobile que le film ne fait pas mourir garde sa vie a travers un silence de replication quand son corps est ecrit avant le trou et qu aucun ne l est dedans (`repli_vie_gardee_meme_corps_sans_mort`) : des vies de `tracks[]` se rejoignent.
+//
+// CE QUI MONTE. `SchemaVersion` 157 -> 177, et avec lui `publication-177`. `SchemaDesFaits` 38 -> 39. `grammar.Rev`, `profile.Rev`, `killsource.Rev` et `objectives.Rev` passent au 2026-12-29 ; `source.Rev` garde sa valeur (rejets rapides des balayages, sortie identique). LE PARC. Un document 157 est a redecoder ; la regeneration reste la decision de l utilisateur, une seule fois a la publication de la version.

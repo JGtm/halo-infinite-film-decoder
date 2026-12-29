@@ -141,22 +141,24 @@ func TestLesChargesMesureesNeSeLisentQueSousUnBuildQuiLesEtablit(t *testing.T) {
 }
 
 // TestLeProfilDuBuildPoseLesTroisEcritures : la grammaire que le profil d un film rend porte les trois
-// dispositions sur HI_1_11_0 a HI_1_13_0 et sur aucun autre build, un film sans section d identification compris.
+// dispositions sur HI_1_11_0 a HI_1_13_0, les seules charges mesurees sur HI_1_8_0 a HI_1_10_0, et aucune sur un autre
+// build, un film sans section d identification compris.
 // MUTATION — une ligne de [profile.EcritureDuBuildPour] retiree ou ajoutee : ROUGE.
 func TestLeProfilDuBuildPoseLesTroisEcritures(t *testing.T) {
 	for _, c := range []struct {
-		build   string
-		attendu bool
+		build            string
+		attendu, charges bool
 	}{
-		{"HI_1_13_0", true}, {"HI_1_12_0", true}, {"HI_1_11_0", true},
-		{"HI_1_10_0", false}, {"HI_1_9_0", false}, {"HI_1_8_0", false}, {"HI_1_4_1", false}, {"HI_1_14_0", false}, {"", false},
+		{"HI_1_13_0", true, true}, {"HI_1_12_0", true, true}, {"HI_1_11_0", true, true},
+		{"HI_1_10_0", false, true}, {"HI_1_9_0", false, true}, {"HI_1_8_0", false, true}, {"HI_1_4_1", false, false},
+		{"HI_1_14_0", false, false}, {"", false, false},
 	} {
 		p := profilDIdentite(profile.FilmIdentity{Build: c.build}, nil)
 		g, _ := grammaireSousFilm(ProfilDeBalayageParDefaut().Grammaire, p)
 		if g.CreationParPorte != c.attendu || g.ProprieteGereeComplete != c.attendu ||
-			grammaireDeLaVueASousFilm(p).chargesMesurees != c.attendu {
-			t.Errorf("build %q : creation par porte %v, propriete %v, charges mesurees %v, attendu %v", c.build,
-				g.CreationParPorte, g.ProprieteGereeComplete, grammaireDeLaVueASousFilm(p).chargesMesurees, c.attendu)
+			grammaireDeLaVueASousFilm(p).chargesMesurees != c.charges {
+			t.Errorf("build %q : creation par porte %v, propriete %v, charges mesurees %v, attendu %v et %v", c.build,
+				g.CreationParPorte, g.ProprieteGereeComplete, grammaireDeLaVueASousFilm(p).chargesMesurees, c.attendu, c.charges)
 		}
 	}
 	sans := profile.Resoudre(profile.ClesDuFilm{}, nil)

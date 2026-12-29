@@ -190,7 +190,7 @@ func psSoclesUniques(docs []ReplayDocument) []psPoint {
 	return out
 }
 
-// chronoEpisodes : les periodes zoomees de Nilton410, en SECONDES d'horloge du feed.
+// chronoEpisodes : les periodes zoomees de Joueur90028, en SECONDES d'horloge du feed.
 var chronoEpisodes = [][2]float64{
 	{41, 46.3}, {49, 52}, {61, 61.8}, {68, 68.8}, {71, 73}, {85, 86},
 }

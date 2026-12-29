@@ -5,7 +5,7 @@ package replay
 // # LE FAIT (rapport `RAPPORT_equipes_b1ad85eb.md`, « le fait qui ouvre la solution » ; sonde P4)
 //
 // L'index de tireur d'un tir n'est pas l'index de participant : c'est la PLACE, et le remplacant
-// en herite. Mesure : 3 remplacements sur 3 (b1ad85eb place 5 -> Claudors 84/84, 43716616 place 5
+// en herite. Mesure : 3 remplacements sur 3 (b1ad85eb place 5 -> Joueur90015 84/84, 43716616 place 5
 // -> KernelPanic10 65/65, 43e96765 place 0 -> Cmillward21), et chaque autre index de tireur tombe
 // a 89-100 % dans les vies du joueur de la table au meme numero. La lecture est donc :
 //

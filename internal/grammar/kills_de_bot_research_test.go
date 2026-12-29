@@ -55,7 +55,8 @@ func TestKillsDeBotDansLeFilm(t *testing.T) {
 	}
 	morts := mortsCherchees(t, os.Getenv("KB_MORTS"))
 	base := origineDuFilm(film)
-	gate15 := trancherGate15(film)
+	numeros := NewFilmContext(film).Profile().Ecriture().Numerotation
+	gate15 := trancherGate15(film, numeros)
 	total := 0
 	for _, p := range film.AllPackets() {
 		if p.Type != int(PacketTypeDelta) {
@@ -64,7 +65,7 @@ func TestKillsDeBotDansLeFilm(t *testing.T) {
 		ms := int((p.TS - base) / 1000)
 		nb := len(p.Payload) * 8
 		for x := 1; x+8 <= nb; x++ {
-			if !estAncreDeKill(p.Payload, x) {
+			if !estAncreDeKill(p.Payload, x, teteDeKill(numeros)) {
 				continue
 			}
 			r := nouveauCurseurEv(p.Payload, x+LargeurGenreVueA)
@@ -76,7 +77,7 @@ func TestKillsDeBotDansLeFilm(t *testing.T) {
 				continue
 			}
 			total++
-			n := evChainLen(p.Payload, fin, gate15, maxChainProbe)
+			n := evChainLen(p.Payload, fin, grammaireDeLaChaine{gate15: gate15, numeros: numeros}, maxChainProbe)
 			for i := range morts {
 				m := &morts[i]
 				if d := ms - m.ms; d < -toleranceInstant || d > toleranceInstant ||

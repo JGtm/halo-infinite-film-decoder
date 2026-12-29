@@ -17,7 +17,7 @@ package replay
 // Le moteur CREE l entite (record `ti=35`), puis replique ses positions dans un paquet ulterieur
 // (lot E2 : delai creation -> premiere position valide, mediane 10 a 30 ms). Mesure sur les faits
 // de trois films (2026-09-23) : les seules positions anterieures a la creation de leur corps sont
-// les deux points aberrants de Madina ; au parc, les 20 vies entierement anterieures a la premiere
+// les deux points aberrants de Joueur90002 ; au parc, les 20 vies entierement anterieures a la premiere
 // creation de leur slot font TOUTES 1 ou 2 points. D ou, sur un slot dont le PREMIER record de
 // creation lu est celui du premier corps (generation 1) :
 //

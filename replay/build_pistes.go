@@ -63,6 +63,7 @@ func (a *assemblage) poserLesPistes() {
 	a.trackCov = poserLesTraces(a.ctx, &a.doc, a.sorted, decoupeDesTraces{
 		origin: a.origin, step: a.step, minPoints: a.opt.minPoints(), scoped: a.opt.Scoped,
 		vies: a.reg.Vies(), fb: a.opt.Fallbacks, sansPleineCadence: a.opt.documentInterne, viseesSeules: a.opt.Vehicles.Aims,
+		avecVitesses: a.opt.VitessesDesCorps,
 		fin: nouvelleClotureParMort(a.opt.Deaths, a.reg.CalageSiConnu(), a.reg.Vies(), a.opt.Participants, a.horloge()).
 			avecLesTirs(a.opt.BipedCreations, refs),
 	})
@@ -331,6 +332,7 @@ func (a *assemblage) poserEpisodesDEquipement() {
 // avant elle garde sa mesure et la pose apres.
 func (a *assemblage) composerLaCouverture() {
 	a.doc.Coverage = buildCoverage(a.ctx, a.shotCov, a.grenCov, a.objCov, a.reg, a.doc.OriginMs != nil, a.scoreCov)
+	a.doc.Coverage.Scope = a.opt.scope
 	a.doc.Coverage.Projectiles = a.projCov
 	// LES ARMES A L INSTANT (schema 69, lot M3) : la sante de la marche d image-cle et les
 	// dotations de naissance, mesurees avant la couverture et posees ici.

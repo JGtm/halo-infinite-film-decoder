@@ -26,7 +26,7 @@ package killsource
 //	     les joueurs qui TUENT ou qui MEURENT : l inference n avait aucun moyen de placer ces
 //	     six-la, et elle a mis un AUTRE joueur sur leur indice. Ce n est pas un desaccord, c est
 //	     un trou de l inference que la lecture comble.
-//	DEUX le gamertag EST au feed (`CR951802` 23ffd885 i2, `SerdarTsn` b1bcbe24 i13) — et les deux
+//	DEUX le gamertag EST au feed (`Joueur90022` 23ffd885 i2, `Joueur90023` b1bcbe24 i13) — et les deux
 //	     tombent sur un film dont la MARGE DE BIJECTION VAUT ZERO, c est-a-dire ou l inference
 //	     DIT ELLE-MEME que deux joueurs sont interchangeables et ou les lignes ne sont pas
 //	     publiables. Aucun ecart sur un film ou l inference se declare fiable.

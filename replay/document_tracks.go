@@ -108,6 +108,10 @@ type Shot struct {
 	// par le client pour le Pistolet à plasma. Absent pour une arme dont le film ne donne aucune jauge,
 	// ou pour un tir qui n'est pas un relâchement (tir ordinaire au coup par coup, canon non chargé).
 	Charged bool `json:"charged,omitempty"`
+	// SecondBarrel dit que le film écrit ce tir sur le SECOND canon de l'arme (un bit du message de tir) : le mode alternatif d'une
+	// arme à deux modes (l'éventail vertical de la Heatwave, le tir guidé de l'Hydra), le tir chargé d'une arme à charge.
+	// Absent : le premier canon. `charged`, tiré de la jauge, n'en dépend pas.
+	SecondBarrel bool `json:"secondBarrel,omitempty"`
 
 	// tUS est l'instant EXACT du tir (microsecondes du film), dont T est la frame. Il ne se publie pas : le lien
 	// tir -> projectile compare deux instants a une duree, jamais deux frames.

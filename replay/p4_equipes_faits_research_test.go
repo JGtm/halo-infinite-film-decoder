@@ -13,7 +13,7 @@ package replay
 //     participant p, combien de tirs de s tombent DANS une vie de p (tolerance 2 frames) et combien
 //     HORS de toute vie de p. Un tireur n'est pas mort quand il tire : un seul tir hors des vies de p
 //     exclut p ; le tireur est le p a 0 tir hors vie. L'hypothese : s = PLACE, pas index de
-//     participant (Claudors, index 10, tire sous l'index 5).
+//     participant (Joueur90015, index 10, tire sous l'index 5).
 //
 // ETALONNAGE : pour tout index s tenu par un seul occupant du debut a la fin (sieges de la table de
 // depart), le p a 0 tir hors vie doit etre s lui-meme — c'est le temoin positif de la jointure.

@@ -9,14 +9,21 @@ type MessageDeTir struct {
 	// génération (2 bits).
 	Unite uint16
 	Gen   uint8
-	// Numero est le numéro de tir du joueur, modulo 256.
+	// Numero est le numéro de tir du joueur, modulo 256 ; zéro quand l'écrivain du film ne l'écrit pas.
 	Numero uint8
 	// Tireur est l'indice de joueur (cinq bits), ou [RefAbsente] quand la garde du champ est fermée.
 	Tireur int8
-	// Drapeaux : [TirUnite], [TirCourt], [TirBloc].
+	// Drapeaux : [TirUnite], [TirCourt], [TirBloc], [TirSecondCanon].
 	Drapeaux uint8
 	// Arme est l'identifiant global 64 bits de l'arme.
 	Arme uint64
+}
+
+// MessageSitue est un message de la vue A connu par son genre et la position de son corps : le bit qui suit le genre, celui de la
+// garde de la première référence.
+type MessageSitue struct {
+	Corps uint32
+	Genre uint8
 }
 
 // Les drapeaux d'un [MessageDeTir].
@@ -26,4 +33,6 @@ const (
 	// TirCourt et TirBloc sont les deux drapeaux de tête du message.
 	TirCourt
 	TirBloc
+	// TirSecondCanon : le tir part du second canon de l'arme (`[0x1d]`, le R(1) qui suit l'arme).
+	TirSecondCanon
 )

@@ -47,8 +47,8 @@ package grammar
 // categorie : un bit a 0 arrete la lecture apres la tete, comme tout message que le lecteur ne sait
 // pas lire.
 //
-// CE QUI REND LA SUITE LISIBLE : un film dont la table des genres est EGALE a la table native ou en
-// est un PREFIXE STRICT ([classeDesGenres]), un bit de configuration a 1. Le lecteur porte le profil
+// CE QUI REND LA SUITE LISIBLE : un film dont la table des genres est de classe EGALE ou PREFIXE
+// ([classeDesGenres]), un bit de configuration a 1. Le lecteur porte le profil
 // du cadre (controle de corruption, tables du profil), la grammaire de la vue A que le film declare
 // ([grammaireDeLaVueA] : table des genres, Script, tables de la region jouee) et AUCUNE
 // observation : la vue A ne publie rien.
@@ -64,8 +64,9 @@ type FluxVueA struct {
 	Debut int
 	// Vide : la vue n a ecrit que son terminateur (UN bit).
 	Vide bool
-	// Genres : les selecteurs `R(7)` des messages lus, dans l ordre, puis celui du message qui a
-	// arrete la lecture. Le premier est le genre de la TETE.
+	// Genres : les genres des messages lus (`R(7)`), dans l ordre, puis celui du message qui a arrete la
+	// lecture, chacun sous le numero du jeu quand il est etabli ([grammaireDeLaVueA.genreDuJeu]). Le
+	// premier est le genre de la TETE.
 	Genres []int
 	// Porte : la vue a ete lue jusqu a son terminateur.
 	Porte bool
@@ -99,6 +100,8 @@ type FluxVueA struct {
 	Gestes []lecture.MessageDeGeste
 	// Tirs : les messages `action_weapon_fire` (genre 36) lus, a tout rang, dans l ordre.
 	Tirs []lecture.MessageDeTir
+	// Situes : la position des messages de lunette et de teleportation (genres 21 et 117) lus derriere un autre, dans l ordre.
+	Situes []lecture.MessageSitue
 	// Repliques et Annonces : les messages des genres 75 et 76 lus, dans l ordre ; rangees seulement
 	// quand un lecteur est inscrit ([canalDeRepliques]).
 	Repliques []lecture.MessageDeReplique
@@ -151,10 +154,10 @@ func lireLaVueA(pay []byte, debut int, bal ProfilDeBalayage, g grammaireDeLaVueA
 		if !placeDisponible(br, frameLen, LargeurGenreVueA) {
 			break
 		}
-		genre := int(br.ReadBits(LargeurGenreVueA))
+		genre, lu := g.genreDuJeu(int(br.ReadBits(LargeurGenreVueA)))
 		out.Genres = append(out.Genres, genre)
 		finDuGenre := br.BitPos()
-		if !lisible || !lireUnMessage(br, genre) || br.Deborde() {
+		if !lisible || !lu || !lireUnMessage(br, genre) || br.Deborde() {
 			br.SetBitPos(finDuGenre)
 			break
 		}
@@ -187,6 +190,9 @@ func recueillirLeMessage(br *Lecteur, out *FluxVueA, genre, debut int) { //nolin
 	if genre == GenreAppelDeJoueur && br.vueA.pings {
 		out.Pings = append(out.Pings, messageAppelDeJoueur(br, debut))
 	}
+	if (genre == zoomEventType || genre == translocEventType) && len(out.Genres) > 1 {
+		out.Situes = append(out.Situes, lecture.MessageSitue{Corps: uint32(debut + 1 + LargeurGenreVueA), Genre: uint8(genre)}) //nolint:gosec // position dans un payload, genre R(7)
+	}
 	switch {
 	case genre == GenreJoueurTue:
 		k := br.killLu
@@ -211,12 +217,9 @@ func recueillirLeMessage(br *Lecteur, out *FluxVueA, genre, debut int) { //nolin
 	}
 }
 
-// lireUnMessage lit le corps d un message de genre `genre` (`FUN_14080a9d4` apres `R(7)`). Un genre
-// au-dela du cardinal du film n existe pas chez son ecrivain : il arrete la lecture.
+// lireUnMessage lit le corps d un message du genre du jeu `genre` (`FUN_14080a9d4` apres `R(7)`), que
+// [grammaireDeLaVueA.genreDuJeu] a dit lisible.
 func lireUnMessage(br *Lecteur, genre int) bool {
-	if genre >= br.vueA.genres {
-		return false
-	}
 	domaines, vide := descripteurDuGenre(genre)
 	for i, dom := range domaines {
 		br.refsDuMessage[i] = refDeMessage{}

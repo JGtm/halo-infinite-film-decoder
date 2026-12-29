@@ -134,7 +134,7 @@ func TestParseHighlightEvents_NonZlibBytesTreatedAsPlain(t *testing.T) {
 // TestParseHighlightEvents_PlainBytes_FreshDownloadPath : reproduit le path
 // fresh download — buildRawChunk donne du plain binaire, on passe ce plain
 // directement (pas de zlibCompress). Doit parser comme si c'était décompressé.
-// Régression du bug 2026-05-22 (41/41 matchs JGtm "zlib invalid header" car
+// Régression du bug 2026-05-22 (41/41 matchs du joueur témoin "zlib invalid header" car
 // downloadBlob décompresse déjà depuis 9cc4c2bb mais le parser tentait un
 // 2e zlib).
 func TestParseHighlightEvents_PlainBytes_FreshDownloadPath(t *testing.T) {

@@ -202,6 +202,7 @@ func ScanManagedProperties(fc *FilmContext) (ManagedPropertyScan, error) {
 	}
 	w := managedPropertyWalk{prof: fc.ProfilDeBalayage(), arch: arch}
 	w.obs = w.install()
+	bande := figerLaBande(band)
 	for _, c := range nums {
 		data, pks, ok := fc.ChunkAt(c)
 		if !ok {
@@ -211,7 +212,7 @@ func ScanManagedProperties(fc *FilmContext) (ManagedPropertyScan, error) {
 			if pk.Type != PacketTypeDelta {
 				continue
 			}
-			w.scanPayload(pk.Payload(data), band, pk.TimestampUS, &sc)
+			w.scanPayload(pk.Payload(data), bande, pk.TimestampUS, &sc)
 		}
 	}
 	scanKeyframeManagedProperties(fc, arch, &sc)
@@ -273,12 +274,15 @@ func (w *managedPropertyWalk) install() *Observation {
 
 // scanPayload balaye UN payload delta : ancre les records de la bande, marche leur masque, et
 // compte le chainage.
-func (w *managedPropertyWalk) scanPayload(pay []byte, band map[uint32]bool, ts uint64,
+func (w *managedPropertyWalk) scanPayload(pay []byte, bande *bandeFigee, ts uint64,
 	sc *ManagedPropertyScan,
 ) {
 	limit := len(pay)*8 - (worldObjectHeaderBits + worldObjectIndexBits)
 	for p := 0; p <= limit; p++ {
-		rec, ok := matchWorldObjectRecord(pay, p, band)
+		if w, lisible := source.Fenetre(pay, p); lisible && bande.ecarte(w) {
+			continue
+		}
+		rec, ok := matchWorldObjectRecord(pay, p, bande.slots)
 		if !ok {
 			continue
 		}

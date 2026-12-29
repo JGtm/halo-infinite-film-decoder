@@ -22,7 +22,7 @@ var plafondsGeles = map[string]int{
 	"internal/facts/killsource/e197_identite_paquet_mesure_research_test.go": 651,
 	"internal/facts/objectives/assaut_pied_ancre_test.go":                    558,
 	"internal/facts/objectives/e1911_manches_mesure_research_test.go":        525,
-	"internal/grammar/components_hooks_test.go":                              600,
+	"internal/grammar/components_hooks_test.go":                              595,
 	"internal/grammar/golden_minibobine_test.go":                             544,
 	"internal/grammar/ground_weapon_lifecycle_research_test.go":              566,
 	"internal/grammar/i59_anchor_test.go":                                    1138,
@@ -36,12 +36,12 @@ var plafondsGeles = map[string]int{
 	"replay/attachement_phase0_bord_test.go":                                 522,
 	"replay/closures_test.go":                                                592,
 	"replay/ctf_retour_zone_research_test.go":                                798,
-	"replay/document_chronicle.go":                                           5263, // 2026-12-13, schema 157 (entry v157; before: 5251 on 2026-12-12, schema 156)
+	"replay/document_chronicle.go":                                           5285, // 2026-12-29, schema 177 (entry v177; before: 5263 on 2026-12-13, schema 157)
 	"replay/equipment_uses_join_test.go":                                     573,
 	"replay/golden_assembly_test.go":                                         1159,
 	"replay/ground_link_research_test.go":                                    813,
 	"replay/minifilm_test.go":                                                579,
-	"replay/structure_test.go":                                               1623, // 2026-12-13, schema 157 (before: 1620 on 2026-12-12, schema 156)
+	"replay/structure_test.go":                                               1627, // 2026-12-29, schema 177 (before: 1623 on 2026-12-13, schema 157)
 	"replay/t0_mouvement_research_test.go":                                   868,
 	"replay/vehicules_v1a_test.go":                                           577,
 	"replay/visee_larg114_research_test.go":                                  501,

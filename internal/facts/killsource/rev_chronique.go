@@ -83,7 +83,7 @@ package killsource
 //   - le nom d un bot publie se lit a l instant de la ligne : sur un indice que plusieurs bots tiennent
 //     l un apres l autre, celui que BOT_METADATA declare a cet instant (`hybrid_bots.go`).
 // PREUVE (2026-10-08, `cmd/killsource json`, binaire de `2761162de` contre binaire du lot) : sur
-// `0a08d2f2`, 119 -> 124 lignes, +4 morts de bot (trois du joueur A, une de JGtm, dont une par
+// `0a08d2f2`, 119 -> 124 lignes, +4 morts de bot (trois du joueur A, une du joueur témoin, dont une par
 // la source du bot) et +1 mort infligee par un bot (Joueur90002) ; `ca684191` 79 -> 80 (une mort
 // infligee par un bot que le recollage prenait) ; `760fb768` une victime renommee a l instant
 // (343 Cliffton -> 343 Chilies) ; `b1ad85eb`, `4f77afc1`, `50f16538` identiques. Aucune ligne
@@ -385,3 +385,5 @@ package killsource
 // classes ARME et GRENADE du catalogue (`tagAdmisAuPaquet`, un seul point de decision) ; un tag faible DEGAT_GLOBAL ou INCONNU autre
 // que `0000005f` est refuse. Mesure sur 1 462 films : les tags faibles retenus par ces chemins etaient `0000005f` (84 lignes), `0000d627`
 // (13), `0000d57e` (10), `00000027` (2 lignes, 1 film) et `0000b2a5` (1 ligne) ; effet : au plus 3 lignes du parc perdent ce repli.
+
+// ENTREE `killsource-2026-12-29` (2026-12-29, version v1.13.0 : les vieux films). La grammaire amont lit les listes de messages des films `HI_1_4_1` a `HI_1_10_0` (`grammar-2026-12-29`) : plus de kill-events y sont lus a la vue A, et le rattrapage lit la chaine sous la numerotation du build sur `HI_1_4_1` et `HI_1_5_1`. Les couples lus, les assistants et les parts de degats de ces films changent. Les kills restent ceux du kill-feed : un kill-event n en ajoute pas. Le code de cette couche ne change pas.

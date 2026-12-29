@@ -7,10 +7,9 @@ import "math"
 // fichier en est le jumeau Go, exécuté à la cuisson au lieu du rendu, pour que le signal voyage dans
 // le document et qu'un test du décodeur le tienne aux faits).
 //
-// POURQUOI LA JAUGE ET PAS UN NOUVEAU DÉCODAGE : le film n'écrit ni bouton de charge ni index de
-// canon ou de mode de tir sur l'événement de tir (fire_events.go n'en porte aucun) ; le SEUL signal par
-// instant que laisse une charge tenue est la descente d'un quantum de la jauge de batterie, déjà lue
-// pour AmmoRead.Gauge (ammo_reads.go). Le RELÂCHEMENT d'un tir chargé est la lecture qui clôt une
+// POURQUOI LA JAUGE : elle date la charge tenue elle-même, par la descente d'un quantum de la batterie, déjà
+// lue pour AmmoRead.Gauge (ammo_reads.go). Le message de tir, lui, dit de quel CANON part le tir
+// ([Shot.SecondBarrel]) : une lecture distincte, que ce fichier ne consulte pas. Le RELÂCHEMENT d'un tir chargé est la lecture qui clôt une
 // série de montées d'un quantum par un saut de plus d'un quantum, le coût du tir chargé. L'en-tête de
 // `batteryGauge.ts` le documente sur un film réel (Pistolet à plasma) : la jauge monte d'un quantum
 // toutes les ~16,7 ms pendant la charge tenue, puis saute au relâchement, à la même frame que le tir

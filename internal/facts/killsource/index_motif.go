@@ -9,11 +9,11 @@ package killsource
 // sieges du depart. Quand un joueur QUITTE et qu un autre le REMPLACE en cours de match, le
 // remplacant n y est pas — et le roster du decodeur reste borne a ce que la table dit. Sur
 // `b1ad85eb` : table = 8 sieges occupes (index 0..7), plus un bot a l index 8 par BOT_METADATA,
-// donc `nPlay = 9`. Or le kill-feed NOMME un neuvieme humain, `Claudors`, que la table ignore, et
+// donc `nPlay = 9`. Or le kill-feed NOMME un neuvieme humain, `Joueur90015`, que la table ignore, et
 // que la bijection ne peut placer nulle part : les neuf indices sont deja epingles.
 //
 // CONSEQUENCE MESUREE : HUIT dead-states a tag `jpt!` valide portent l indice 10 (celui de
-// `Claudors`, cf. ci-dessous), `selectCredible` les refuse tous, le compteur `OutOfRoster` vaut 8
+// `Joueur90015`, cf. ci-dessous), `selectCredible` les refuse tous, le compteur `OutOfRoster` vaut 8
 // et l alerte dure qui en decoulait rendait `LineByLinePublishable() == false` POUR TOUT LE
 // MATCH — donc `publishable = FALSE` sur les 77 lignes ecrites en base, donc un kill-feed sans
 // aucune arme cote produit (Q21b filtre sur `publishable`).

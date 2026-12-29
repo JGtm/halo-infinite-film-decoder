@@ -9,7 +9,8 @@ package grammar
 // GRAMMAIRE D UN EVENEMENT (desassemblage FUN_14076a1c4 + FUN_14080a9d4, RE_LOG 7ter.25) :
 //
 //	[1 bit de continuation]   0 => fin de la liste
-//	[R(7) code]               code >= 123 => le dispatcher renvoie une erreur
+//	[R(7) numero]             le code du jeu qu il designe chez l ecrivain du film ([profile.NumerotationDesGenres]) ;
+//	                          code >= 123 => le dispatcher renvoie une erreur
 //	3 x { [1 bit de porte] ; si 1 -> champ de presence(cfgIdx[code][i]) }
 //	[corps : vtable+0x68 du descripteur du code]
 //
@@ -26,6 +27,7 @@ package grammar
 
 import (
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar/lecture"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/profile"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/source"
 )
 
@@ -229,31 +231,43 @@ func killPlausible(k lecture.MessageDeKill, fin int) bool {
 	return fin > 0 && k.Tueur >= 0 && k.Victime >= 0 && k.Tueur != k.Victime
 }
 
+// grammaireDeLaChaine est ce que la chaine lit d un film et que ses bits ne disent pas : `gate15`, l etat d execution
+// que le corps du code 15 suppose ([trancherGate15]), et la numerotation des genres de son build.
+type grammaireDeLaChaine struct {
+	gate15  bool
+	numeros profile.NumerotationDesGenres
+}
+
 // evStep : decode UN evenement complet a partir de son bit de continuation.
 // `fin` vaut vrai quand le bit de continuation est a 0 — fin NORMALE de la liste, pas une erreur.
-func evStep(r *curseurEv, gate15 bool) (fin, ok bool) {
-	fin, ok, _ = evStepAvecVerdict(r, gate15)
+func evStep(r *curseurEv, g grammaireDeLaChaine) (fin, ok bool) {
+	fin, ok, _ = evStepAvecVerdict(r, g)
 	return fin, ok
 }
 
 // evStepAvecVerdict est [evStep], plus `nonModelise` : l arret vient d un code dont la longueur
-// n est pas modelisee (presence a cfgIdx non resolu, ou corps inconnu) et non d un debordement —
+// n est pas modelisee (numero que la numerotation du film n etablit pas, presence a cfgIdx non resolu, ou
+// corps inconnu) et non d un debordement —
 // le verdict de `repli_chaine_evenement_code_non_modelise`.
-func evStepAvecVerdict(r *curseurEv, gate15 bool) (fin, ok, nonModelise bool) {
+func evStepAvecVerdict(r *curseurEv, g grammaireDeLaChaine) (fin, ok, nonModelise bool) {
 	if r.epuise() {
 		return false, false, false
 	}
 	if r.g1() == 0 {
 		return true, true, false
 	}
-	code := int(r.rd(7)) //nolint:gosec // R(7)
+	numero := int(r.rd(LargeurGenreVueA)) //nolint:gosec // R(7)
+	code, etabli := g.numeros.GenreDuJeu(numero)
 	if r.over || code >= codesDEvenement {
 		return false, false, false
+	}
+	if !etabli {
+		return false, false, true
 	}
 	if !evPresence(r, code) {
 		return false, false, !r.over
 	}
-	if !evBody(r, code, gate15) {
+	if !evBody(r, code, g.gate15) {
 		return false, false, !r.over
 	}
 	return false, !r.over, false
@@ -263,17 +277,17 @@ func evStepAvecVerdict(r *curseurEv, gate15 bool) (fin, ok, nonModelise bool) {
 // LOCALISATION : une coincidence ne s enchaine pas. Seuil retenu : 3 evenements — 132/133 vrais
 // gardes (rappel 99.2 %), 11/1739 faux gardes, dont 10 sont des kill-events REELS du meme paquet
 // (multi-kill atteste) et 1 porte un indice de victime hors roster (RE_LOG 7ter.25 (3)).
-func evChainLen(pl []byte, p int, gate15 bool, maxEv int) int {
-	n, _ := evChainLenAvecVerdict(pl, p, gate15, maxEv)
+func evChainLen(pl []byte, p int, g grammaireDeLaChaine, maxEv int) int {
+	n, _ := evChainLenAvecVerdict(pl, p, g, maxEv)
 	return n
 }
 
 // evChainLenAvecVerdict est [evChainLen], plus `arretee` : la chaine s est arretee sur un code non
 // modelise ([evStepAvecVerdict]) avant sa fin normale et avant `maxEv`.
-func evChainLenAvecVerdict(pl []byte, p int, gate15 bool, maxEv int) (n int, arretee bool) {
+func evChainLenAvecVerdict(pl []byte, p int, g grammaireDeLaChaine, maxEv int) (n int, arretee bool) {
 	r := nouveauCurseurEv(pl, p)
 	for n < maxEv {
-		fin, ok, nonModelise := evStepAvecVerdict(r, gate15)
+		fin, ok, nonModelise := evStepAvecVerdict(r, g)
 		if fin || !ok {
 			return n, nonModelise
 		}

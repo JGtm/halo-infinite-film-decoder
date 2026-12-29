@@ -27,7 +27,7 @@ package grammar
 //
 // Elle dit la presence AU PAS DES IMAGES-CLES (une toutes les ~20 s) : l'occupant est la a chacune
 // des images-cles qui portent son record. Un TROU entre la premiere et la derniere n'est pas un
-// depart (sonde P4 : MONEY absent de l'image-cle f613 par perte de marche, present avant et apres
+// depart (sonde P4 : Joueur90017 absent de l'image-cle f613 par perte de marche, present avant et apres
 // sur le meme slot) — il se COMPTE ([PlayerEntityScan.Holes]) et ne coupe rien. L'arrivee et le
 // depart ne se datent qu'a l'image-cle pres : c'est la publication qui les affine par les vies et
 // par BOT_METADATA, jamais ce fichier.

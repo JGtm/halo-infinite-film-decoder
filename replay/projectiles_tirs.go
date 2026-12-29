@@ -11,6 +11,8 @@ package replay
 // projectile d'une autre arme ; l'absence de lien ne coûte qu'une explosion non dessinée, et
 // elle est comptée ([ProjectileCoverage.ShotAmbiguous]).
 
+import "github.com/JGtm/halo-infinite-film-decoder/internal/facts/fallback"
+
 const (
 	// projShotWindowMS est l'écart maximal, en millisecondes, entre la naissance du projectile et
 	// l'instant du tir, jugé sur les instants EXACTS des deux enregistrements : la décision ne
@@ -24,10 +26,24 @@ const (
 // lierLesProjectilesAuxTirs pose les liens sur le document en construction et en publie le
 // compte dans la couverture des projectiles (absente, donc rien à compter, sans piste).
 func (a *assemblage) lierLesProjectilesAuxTirs() {
-	linked, ambiguous := linkShotsToProjectiles(a.doc.Projectiles, a.doc.Shots, a.doc.Grenades, a.interval)
+	bilan := lierLesTirs(a.doc.Projectiles, a.doc.Shots, a.doc.Grenades, a.interval,
+		createursDeBipede(a.opt.ProjectileCreations.Reads, a.doc.Tracks, framesDeLaFenetreDuTir(a.interval)))
+	a.opt.Fallbacks.DeclencheN(fallback.NomLienDuTirRefuseParLaVisee, bilan.refuses)
+	a.opt.Fallbacks.DeclencheN(fallback.NomProjectileSansTirParSonType, bilan.horsTir)
 	if a.projCov != nil {
-		a.projCov.ShotLinked, a.projCov.ShotAmbiguous = linked, ambiguous
+		a.projCov.ShotRejectedByType = bilan.horsTir
+		a.projCov.ShotRejectedByAim = bilan.refuses
+		a.projCov.ShotByCreator, a.projCov.ShotRejectedByCreator = bilan.parCreateur, bilan.sansTirDuCreateur
+		a.projCov.ShotLinked, a.projCov.ShotAmbiguous = bilan.lies, bilan.ambigus
 	}
+}
+
+// bilanDesLiens compte les liens tir -> projectile d'un document : `lies` les liens posés, `ambigus` les
+// projectiles aux tirs rivaux restés sans lien ; `refuses` les liens sans rival que la visée contredit.
+// `parCreateur` compte les liens posés parmi les tirs du créateur lu, `sansTirDuCreateur` les projectiles dont
+// aucun candidat n'est de lui, `horsTir` ceux dont le type ne naît d'aucun tir.
+type bilanDesLiens struct {
+	lies, ambigus, refuses, parCreateur, sansTirDuCreateur, horsTir int
 }
 
 // tirCandidat résume un tir candidat : son index publié et sa distance au départ du projectile.
@@ -36,9 +52,7 @@ type tirCandidat struct {
 	dist  float64
 }
 
-// linkShotsToProjectiles pose `Projectile.Shot` sur les projectiles NON-GRENADE dont un tir
-// publié rend la naissance. Il rend le nombre de liens posés et le nombre de projectiles
-// laissés sans lien parce qu'AMBIGUS.
+// lierLesTirs pose `Projectile.Shot` sur les projectiles NON-GRENADE dont un tir publié rend la naissance.
 //
 // Les candidats d'un projectile sont les tirs dont l'instant est à `projShotWindowMS` de sa
 // naissance — comparés en MICROSECONDES : la fenêtre valait 99 ms ou 200 ms de portée réelle selon que les deux
@@ -46,23 +60,18 @@ type tirCandidat struct {
 // ranger les tirs par frame pour ne parcourir que ceux qui peuvent tomber dans la fenêtre — et dont le point est à
 // `projShotMaxDistM` de son premier point. Le lien est publié quand tous les candidats sont de la
 // MÊME arme et du MÊME tireur (un seul tir, ou une salve) : le plus proche l'emporte, à égalité le plus petit index — l'ordre de `shots` est
-// déterministe, donc le lien aussi. Deux armes ou deux tireurs candidats : ambigu, aucun lien.
+// déterministe, donc le lien aussi. Le créateur que le film nomme passe d'abord ([lierUnProjectile]). Deux armes
+// ou deux tireurs candidats : ambigu, aucun lien.
 // Un projectile sans candidat n'est ni lié ni ambigu (balle, trace, tir non publié).
 //
 // Les projectiles que référence un lancer de grenade ([Grenade.Proj]) sont exclus : leur lien
 // est celui du lancer.
-func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade,
-	intervalMS int) (linked, ambiguous int) {
+func lierLesTirs(projs []Projectile, shots []Shot, grenades []Grenade,
+	intervalMS int, createurs createurDuVol) (b bilanDesLiens) {
 	if len(projs) == 0 || len(shots) == 0 {
-		return 0, 0
+		return b
 	}
-	// `window` ne sert qu'a ranger les tirs par frame : un tir et une naissance a au plus `projShotWindowMS` l'un de
-	// l'autre sont separes d'au plus cette duree arrondie au-dessus, plus une frame (l'arrondi des deux instants a
-	// la grille). Un pas absent est le pas historique, comme pour `framesOfMS`.
-	if intervalMS <= 0 {
-		intervalMS = HistoricalFrameIntervalMS
-	}
-	window := (projShotWindowMS+intervalMS-1)/intervalMS + 1
+	window := framesDeLaFenetreDuTir(intervalMS)
 	byFrame := make(map[int][]int, len(shots))
 	for i, s := range shots {
 		byFrame[s.T] = append(byFrame[s.T], i)
@@ -77,19 +86,53 @@ func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade
 		if fromGrenade[i] || len(projs[i].P) == 0 {
 			continue
 		}
-		cands := candidateShots(projs[i], shots, byFrame, window)
-		if len(cands) == 0 {
-			continue
+		if cands := candidateShots(projs[i], shots, byFrame, window); len(cands) > 0 {
+			lierUnProjectile(&projs[i], cands, shots, createurs, &b)
 		}
-		best, ok := pickShot(cands, shots)
-		if !ok {
-			ambiguous++
-			continue
-		}
-		projs[i].Shot = &best
-		linked++
 	}
-	return linked, ambiguous
+	return b
+}
+
+// lierUnProjectile tranche entre les tirs candidats d'un projectile et le compte dans `b`. LA LECTURE D'ABORD :
+// un createur lu restreint les candidats a ses tirs. La visee (projectiles_depart.go) ne juge qu'un lien sans
+// rival dont le film n'ecrit pas le createur.
+func lierUnProjectile(p *Projectile, cands []tirCandidat, shots []Shot, createurs createurDuVol, b *bilanDesLiens) {
+	n := createurs.de(*p)
+	if n.horsTir {
+		b.horsTir++
+		return
+	}
+	if n.lu {
+		cands = tirsDuSlot(cands, shots, n.createur)
+		if len(cands) == 0 {
+			b.sansTirDuCreateur++
+			return
+		}
+	}
+	best, ok := pickShot(cands, shots)
+	if !ok {
+		b.ambigus++
+		return
+	}
+	if !n.lu && viseeContredit(p.depart, cands, shots) {
+		b.refuses++
+		return
+	}
+	p.Shot = &best
+	b.lies++
+	if n.lu {
+		b.parCreateur++
+	}
+}
+
+// framesDeLaFenetreDuTir rend [projShotWindowMS] en frames de la grille, arrondi au-dessus, plus une frame
+// (l'arrondi des deux instants a la grille) : un tir et une naissance a au plus cette duree l'un de l'autre sont
+// separes d'au plus autant de frames. Un pas absent est le pas historique, comme pour `framesOfMS`.
+func framesDeLaFenetreDuTir(intervalMS int) int {
+	if intervalMS <= 0 {
+		intervalMS = HistoricalFrameIntervalMS
+	}
+	return (projShotWindowMS+intervalMS-1)/intervalMS + 1
 }
 
 // candidateShots rend les tirs candidats de `p`, par frame croissante puis index croissant.

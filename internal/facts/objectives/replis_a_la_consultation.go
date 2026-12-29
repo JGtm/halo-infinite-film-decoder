@@ -20,6 +20,7 @@ package objectives
 // ne depend ni de l ordre ni du nombre des lectures.
 //
 //	emission jetee          (composant, cote, slot, manche, instant) — la cle de la serie et l instant
+//	compteur sans equipe    (composant, slot, manche, instant) — `repli_compteur_de_drapeau_sans_equipe`
 //
 // POURQUOI PAR DOCUMENT ET PAS PAR RESOLVEUR. Un document resout son identite par manche jusqu a
 // quatre fois (le pont de la cuisson, puis la couronne, les compteurs de joueurs multi-manche, et le
@@ -42,6 +43,9 @@ import (
 type ReplisALaConsultation struct {
 	mu        sync.Mutex
 	emissions map[cleDEmission]struct{}
+	// sansEquipe : les compteurs de drapeau de joueur ecartes faute de compteur d equipe
+	// ([withTeamFlagCounters]).
+	sansEquipe map[cleDEmission]struct{}
 	// gardees : les emissions que la garde des compteurs nommes ecarte ([withinKillBound]), par serie et instant.
 	gardees map[cleDEmission]struct{}
 	// diag : les DIAGNOSTICS des lectures faites sous cet enregistreur (bornes de deroulage, serie
@@ -99,6 +103,20 @@ func (r *ReplisALaConsultation) noterEmissionJetee(key statSlotKey, rec types.St
 	r.emissions[cleDEmission{key: key, slot: rec.Slot, round: rec.Round, timeMS: rec.TimeMS}] = struct{}{}
 }
 
+// noterCompteurSansEquipe note un compteur de drapeau de joueur que rien n accompagne cote equipe
+// (`repli_compteur_de_drapeau_sans_equipe`).
+func (r *ReplisALaConsultation) noterCompteurSansEquipe(comp int, rec types.StatRecord) {
+	if r == nil {
+		return
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.sansEquipe == nil {
+		r.sansEquipe = map[cleDEmission]struct{}{}
+	}
+	r.sansEquipe[cleDEmission{key: statSlotKey{Comp: comp}, slot: rec.Slot, round: rec.Round, timeMS: rec.TimeMS}] = struct{}{}
+}
+
 // noterEmissionGardee note une emission que la garde des compteurs nommes ecarte ([withinKillBound]). Ce n'est pas un repli :
 // l'emission ne remplace rien, elle est retiree, et le compte ne se verse pas au registre des replis.
 func (r *ReplisALaConsultation) noterEmissionGardee(key statSlotKey, slot, round, timeMS int) {
@@ -145,6 +163,7 @@ func (r *ReplisALaConsultation) ComptesDesReplis() ComptesDesReplis {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return ComptesDesReplis{
-		EmissionsHorsDomaineJetees: len(r.emissions),
+		EmissionsHorsDomaineJetees:   len(r.emissions),
+		CompteursDeDrapeauSansEquipe: len(r.sansEquipe),
 	}
 }

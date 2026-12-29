@@ -97,6 +97,21 @@ var registreReplayIdentites = []Repli{
 		CompteurBranche: true,
 	},
 	{
+		Nom:       "repli_vie_gardee_meme_corps_sans_mort",
+		Fait:      "ou finit une vie de joueur",
+		Mecanisme: "un silence de positions de plus de lifeGapUS d'un joueur nomme sans aucune mort ecrite dans le film ne ferme pas sa vie quand le film ecrit la creation de son corps avant le trou et aucune dans le trou",
+		Condition: CondFilmMuet,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{{
+			Fichier: pkgReplay + "lives_decoupe.go",
+			Ancre:   "in.fb.Declenche(fallback.NomVieGardeeMemeCorpsSansMort)",
+		}},
+		DatePose:        datePose1130,
+		CibleRetrait:    "une lecture ecrite de la continuite d'un corps a travers un silence de replication ; a defaut, " + retraitRegle4,
+		CritereRetrait:  "0 declenchement au corpus gate, ou la continuite du corps lue dans le film",
+		CompteurBranche: true,
+	},
+	{
 		Nom:       "repli_fin_de_vie_au_dernier_point",
 		Fait:      "ou finit une vie de joueur dont le film ecrit la mort apres sa derniere position repliquee",
 		Mecanisme: "le calage du fil des morts sur l'horloge du film n'est pas resolu : aucune mort ne se place sur l'axe des frames, la vie finit a son dernier point publie",

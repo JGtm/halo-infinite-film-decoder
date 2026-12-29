@@ -42,3 +42,21 @@ func TestCodecDesHorloges(t *testing.T) {
 		t.Errorf("section vide relue : %+v (erreur %v)", vide, r.err)
 	}
 }
+
+// Les lectures de l horloge de prolongation voyagent dans le bloc des messages completes, a cote de la section des
+// horloges, qui ne les porte pas.
+func TestCodecDeLaProlongation(t *testing.T) {
+	for _, l := range [][]grammar.LectureHorloge{nil, {
+		{TS: 9_000_000_000, Limite: 546, Reste: 546, Etat: 1},
+		{TS: 9_001_000_000, Limite: 546, Reste: 544, Etat: 6},
+	}} {
+		w := &gwriter{}
+		encodeMessagesCompletes(w, &FilmFacts{FilmInputs: FilmInputs{Horloges: grammar.HorlogesLues{Prolongation: l}}})
+		r := &greader{b: w.b}
+		var g FilmFacts
+		decodeMessagesCompletes(r, &g)
+		if r.err != nil || r.off != len(w.b) || !reflect.DeepEqual(g.Horloges.Prolongation, l) {
+			t.Errorf("aller-retour : %+v (erreur %v, %d octets sur %d), attendu %+v", g.Horloges.Prolongation, r.err, r.off, len(w.b), l)
+		}
+	}
+}

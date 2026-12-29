@@ -1616,8 +1616,12 @@ func TestStructureIsOptionalInDocument(t *testing.T) {
 	// - 157 (2026-12-13, v1.12.1 : le portage du crâne finit au lâcher que rien ne suit, un lancer ne prend plus la naissance d'une autre clé, un tir de
 	//   tourelle sur deux vies publiées se compte ambigu, le drapeau s'ouvre sur le script du film) : aucun champ neuf ; `skullCarries[].t1`, `grenades[]`
 	//   (position, `proj`) et `coverage.shots.position.ambiguous` changent de valeur. Détail : `document_chronicle.go`.
-	if SchemaVersion != 157 {
-		t.Fatalf("SchemaVersion = %d, attendu 157 : incrémenter exige une raison écrite ci-dessus "+
+	// - 177 (2026-12-29, v1.13.0 : reprises de la copie d'un contributeur) : le schéma saute de 157 à 177, les numéros 158 à 176 étant pris par
+	//   cette copie. `grenadeSwaps[]`, `controlSpans[]`, `damage[].amt`, `overtimeClock`, les instants du sprint et de l'escalade, la valeur du
+	//   surbouclier, la lunette, les aperçus de socle, les colonnes de vitesse sur demande ; drapeau, vies, pings et liens projectile-tir changent de
+	//   valeur. Révisions grammar, profile, killsource, objectives au 2026-12-29, `SchemaDesFaits` 38 -> 39. Détail : `document_chronicle.go`.
+	if SchemaVersion != 177 {
+		t.Fatalf("SchemaVersion = %d, attendu 177 : incrémenter exige une raison écrite ci-dessus "+
 			"(un champ optionnel de plus n'en est pas une)", SchemaVersion)
 	}
 }

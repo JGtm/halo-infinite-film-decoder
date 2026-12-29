@@ -20,7 +20,7 @@ import (
 // TestAccumulateurDEntites execute ENT-ACC sur une suite d'images-cles fabriquee.
 //
 // LE TEMOIN EST AU GABARIT DE LA SONDE P4 (`b1ad85eb`) : un occupant qui manque a UNE image-cle
-// puis revient (le trou de MONEY a f613), deux entites qui se relaient sur le meme index avec
+// puis revient (le trou de Joueur90017 a f613), deux entites qui se relaient sur le meme index avec
 // deux designateurs differents (les bots d'index 8), et un record double dans une image-cle.
 func TestAccumulateurDEntites(t *testing.T) {
 	a := nouvelAccumulateurDEntites()

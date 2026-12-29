@@ -156,9 +156,9 @@ type Point struct {
 	// orthogonales et lisibles ensemble : un joueur qui vise a la lunette vers le bas a un
 	// cone a la fois plus etroit et plus court.
 	//
-	// RESERVE PUBLIEE : seuls les evenements portes EN TETE d'un paquet sont lus aujourd'hui.
-	// Les sorties de lunette sont donc sous-comptees, ce que le maintien borne compense en
-	// refusant d'affirmer au-dela d'un delai. Une absence de `s` se lit « pas a la lunette »,
-	// jamais « inconnu » — meme contrat que `P`.
+	// DEDUIT ET LU. La sortie ecrite par le film ferme la periode a son instant. Le film n en ecrit aucune pour un coup
+	// recu ni pour un changement d arme : ces deux fins sont deduites de la regle du jeu (replis nommes, comptes par
+	// `coverage.scope`, cf. zoom_causes.go). Faute de toute cause, le maintien borne cesse d affirmer. Une absence de
+	// `s` se lit « pas a la lunette », jamais « inconnu » — meme contrat que `P`.
 	S int `json:"s,omitempty"`
 }

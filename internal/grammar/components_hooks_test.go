@@ -28,7 +28,7 @@ import (
 // L'ordre est celui des familles : ti=0, ti=5, ti=37, ti=10, sondes.
 var hookedNames = []string{
 	// ti=0 — moteur de jeu
-	compGameEngineCurrentState, compGameEngineCurrentRound, compGameEngineSuddenDeath,
+	compGameEngineCurrentState, compGameEngineCurrentRound,
 	compGameEngineGracePeriod, compGameEngineRoundConditionFlags,
 	// ti=5 — entite joueur
 	compPlayerSoftKillTimer, compPlayerTargetTracking, compPlayerDesiredRespawnPlayer,
@@ -103,12 +103,12 @@ func TestHooksConsumeSameBitsWithoutHook(t *testing.T) {
 //
 // Un `case` deplace mais absent de `hookedNames` ne serait garde par rien. Le test interroge le
 // DISPATCH REEL : chaque nom de la liste doit y etre traite, et le compte doit valoir celui que
-// le plan a ferme (23 composants).
+// le plan a ferme (22 composants : l'horloge de prolongation est passee a la couche de capture).
 func TestHookedNamesCoversMovedCases(t *testing.T) {
-	const attendus = 23
+	const attendus = 22
 	if len(hookedNames) != attendus {
 		t.Fatalf("hookedNames porte %d noms, %d attendus — le perimetre de l'item 0.6 est FERME "+
-			"(5 de ti=0, 11 de ti=5, 2 de ti=37, 1 de ti=10, 4 sondes)", len(hookedNames), attendus)
+			"(4 de ti=0, 11 de ti=5, 2 de ti=37, 1 de ti=10, 4 sondes)", len(hookedNames), attendus)
 	}
 	vus := map[string]bool{}
 	for _, n := range hookedNames {
@@ -118,7 +118,7 @@ func TestHookedNamesCoversMovedCases(t *testing.T) {
 		vus[n] = true
 	}
 	// LA COUCHE DE CAPTURE N'EST PAS DOUBLEE PAR UN HOOK, et c'est une regle, pas un hasard :
-	// ti=0 i5 et ti=5 i1 sont deja rendus par `consumeByNameCapturing` sous forme typee. Un
+	// ti=0 i5, ti=0 i6 et ti=5 i1 sont deja rendus par `consumeByNameCapturing` sous forme typee. Un
 	// hook sur eux ferait une TROISIEME copie de la meme grammaire, ce que le depot interdit.
 	// Ce test le verrouille pour les lots suivants, qui liront ces hooks sans lire ce fichier.
 	for _, n := range captureNames {
@@ -184,7 +184,7 @@ func runHookCases(t *testing.T, cas []hookCase, capture func(*[]uint64, *bool, *
 	}
 }
 
-// TestGameEngineHookValues — ti=0 : les cinq champs, valeur par valeur.
+// TestGameEngineHookValues — ti=0 : les quatre champs, valeur par valeur.
 func TestGameEngineHookValues(t *testing.T) {
 	cas := []hookCase{
 		{
@@ -200,11 +200,6 @@ func TestGameEngineHookValues(t *testing.T) {
 			nom: "i4 manche, porte FERMEE (bit 1)", comp: compGameEngineCurrentRound,
 			ecr:     func(w *bitw) { w.put(1, 1); w.put(31, 5) },
 			present: false, valeurs: nil, bits: 1,
-		},
-		{
-			nom: "i6 mort subite", comp: compGameEngineSuddenDeath,
-			ecr:     func(w *bitw) { w.put(0xbeef, 16); w.put(0x1234, 16); w.put(21, 5) },
-			present: true, valeurs: []uint64{0xbeef, 0x1234, 21}, bits: 37,
 		},
 		{
 			nom: "i7 periode de grace", comp: compGameEngineGracePeriod,

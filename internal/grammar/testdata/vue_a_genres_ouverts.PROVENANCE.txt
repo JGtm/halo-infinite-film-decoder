@@ -1,0 +1,18 @@
+QUATRE PAYLOADS DE PAQUETS DELTA REELS (type 0), octet pour octet, vecteurs de `vue_a_genres_ouverts_test.go`. Chacun se
+ferme au bit depuis la fin de sa vue A, la carte du film posee.
+
+- `vue_a_8c12fd58_4_1952.bin` : film 8c12fd58 (build HI_1_10_0), chunk 4, paquet 1952, 603 octets. Vue A : genres 27, 15,
+  15, 109, fin au bit 399. sha256 : f24283cb2997798bee384065c7c058a8b54e33a9dd71efe549d4aabbbc14c003
+- `vue_a_b0590dea_13_1102.bin` : film b0590dea (Fragmentation, build HI_1_10_0), chunk 13, paquet 1102, 722 octets. Vue A :
+  genres 14, 1, 75, 0, 14, 0, fin au bit 624. sha256 : 5408fee2fc8a7e1cc7a4ea920c2d41798d1e30b09dd7df77b443a5a03f7e192e
+- `vue_a_11de8353_20_340.bin` : film 11de8353 (Thunderhead, build HI_1_9_0), chunk 20, paquet 340, 541 octets. Vue A :
+  genres 1, 75, 0, 1, 75, 0, 12, 12, 0, fin au bit 1102.
+  sha256 : 4ffe27141c99e7f747c874c93a877ea52ecb99916de326a9677496c8f93ed982
+- `vue_a_60ae07c4_23_1682.bin` : film 60ae07c4 (Live Fire, build HI_1_8_0), chunk 23, paquet 1682, 245 octets. Vue A :
+  genres 106, 1, 75, 0, fin au bit 375. sha256 : ce47cdb00c10860e0a6ea9944c1e53d73c6f5ab5882df6f172ea3c9e15d62824
+
+Les deux films HI_1_10_0 n ont pas de bobine au depot : le test les lit sous l identite de la bobine 111fa685, du meme build.
+Ils se REGENERENT, ils ne s editent pas (instrument `va_v1_research_test.go`, film lu en place, lecture seule) :
+
+    CAMPAGNE_RACINE=<dossier film_chunks> CAMPAGNE_SORTIE=<dossier de sortie> VA_PAQUET=8c12fd58:4:1952 \
+      go test -tags=research -count=1 -run '^TestVAV1Extraire$' ./internal/grammar/

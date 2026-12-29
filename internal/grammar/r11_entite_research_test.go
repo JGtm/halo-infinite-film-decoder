@@ -12,7 +12,7 @@ package grammar
 // CE QUE L'ANCRE CHANGE. R9 a juge ce canal sur une jointure d'identite globale (13 % par les
 // poses, 3,2 % par les handles d'i26) et sur un recensement de masque qui le laissait a 4x le
 // plancher de bruit. Ici on ne demande plus une jointure de corpus : on demande UNE entite —
-// celle que JGtm tient a 2:47 sur `72b0a25e` — et on regarde ses charges. Le handle vient
+// celle que le joueur témoin tient a 2:47 sur `72b0a25e` — et on regarde ses charges. Le handle vient
 // d'i26 `unit-equipment-component`, le canal cote PORTEUR (70,2 % des prises d'equipement
 // gagnent une entree i26 dans la seconde, mesure du 2026-08-30).
 //

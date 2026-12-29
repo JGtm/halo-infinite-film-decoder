@@ -41,14 +41,33 @@ type Ping struct {
 
 	// Un ping lu dans ses événements de jeu (grammar/pings.go) porte `event`, `pinger` (l'index de participant
 	// du pingeur, `roster[].filmIndex`), `location` (l'identifiant de chaîne du lieu), `text` (l'identifiant
-	// brut du texte), `enemy` pour la ligne d'ennemi et `kind` (le sous-type 4 brut de cette ligne). X, Y, Z
-	// sont alors le point visé de son marqueur.
+	// brut du texte), `enemy` pour les deux lignes d'ennemi et `kind` (le sous-type 4 brut : le nombre
+	// d'ennemis de la ligne qui en compte plusieurs, voir [Ping.EnemyCount]). X, Y, Z sont le point visé de son
+	// marqueur.
 	Event    bool    `json:"event,omitempty"`
 	Pinger   *int    `json:"pinger,omitempty"`
 	Enemy    bool    `json:"enemy,omitempty"`
 	Kind     *uint64 `json:"kind,omitempty"`
 	Location *uint32 `json:"location,omitempty"`
 	Text     uint32  `json:"text,omitempty"`
+}
+
+// participantsDUnFil borne le nombre d'ennemis qu'une ligne peut annoncer : les participants du fil des événements.
+const participantsDUnFil = 32
+
+// EnemyCount rend le nombre d'ennemis que la ligne d'un ping annonce, d'après son texte : 1 pour un ennemi, le
+// sous-type 4 pour plusieurs (2 quand il n'est pas lu ou pas plausible), 0 pour un lieu ou un message brut.
+func (p Ping) EnemyCount() int {
+	switch p.Text {
+	case types.PingTextEnemy:
+		return 1
+	case types.PingTextEnemies:
+		if p.Kind != nil && *p.Kind >= 2 && *p.Kind <= participantsDUnFil {
+			return int(*p.Kind) //nolint:gosec // borné ci-dessus
+		}
+		return 2
+	}
+	return 0
 }
 
 // PingRef est une référence d'entité brute portée par un ping : son index à largeur variable et sa

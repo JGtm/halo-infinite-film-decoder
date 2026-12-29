@@ -167,6 +167,20 @@ func TestCollectI22NePubliePasUneLectureImplausible(t *testing.T) {
 	}
 }
 
+// TestCollectI47SeTaitDerriereDesCompteursImplausibles : i22 hors bornes dit que le curseur n'était pas à sa place ; la
+// sélection lue après lui n'est pas publiée. MUTATION — la garde retirée : ROUGE.
+func TestCollectI47SeTaitDerriereDesCompteursImplausibles(t *testing.T) {
+	sc := &invDeltaScanner{got22: true, last22c: 4, last22v: []uint64{0, 200, 0, 0}, got47: true, last47mask: 0b0001, last47sel: 1}
+	var rec types.InventoryDelta
+	if sc.collectI47(&rec) || rec.SelRead {
+		t.Fatalf("sélection publiée derrière des compteurs implausibles : %+v", rec)
+	}
+	sc.last22v = []uint64{0, 2, 0, 0}
+	if !sc.collectI47(&rec) || !rec.SelRead {
+		t.Fatalf("sélection tue derrière des compteurs plausibles : %+v", rec)
+	}
+}
+
 // ammoBits construit un `weapon-state-ammo` isolé. LES DEUX PORTES SONT ACTIVES-BAS : le
 // champ est présent quand son bit vaut 0 (relu au désassemblage le 2026-07-26, cf.
 // consumeWeaponStateAmmo). Se tromper de polarité décale de 8 ou 12 bits tout ce qui suit.
