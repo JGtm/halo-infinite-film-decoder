@@ -91,7 +91,8 @@ type FireEvent struct {
 	// HasShooter dit que le record porte l'indice de tireur (garde du champ `d` ouverte).
 	HasShooter bool
 	// FireNumber est le NUMÉRO DE TIR du joueur, modulo 256 (`FUN_14202f3a0` l'incrémente à
-	// CHAQUE tir, émis ou non : ses sauts comptent les tirs continus non écrits, sonde P1-S3).
+	// CHAQUE tir, émis ou non : ses sauts comptent les tirs continus non écrits, sonde P1-S3). Zéro sur un
+	// film dont l'écrivain n'écrit pas le numéro ([profile.EcritureDuBuild.TirSansNumero]).
 	FireNumber uint8
 	// Unit est la RÉFÉRENCE 0 : l'unité qui tire (bipède, véhicule ou pièce montée).
 	Unit UnitRef
@@ -135,7 +136,7 @@ func ScanFilmFireEvents(dir string) ([]FireEvent, error) {
 // message de la même liste ([canalDesTirs.tirsApresLaTete]). Les chunks
 // illisibles sont ignorés (le film peut être partiel).
 func ScanFireEvents(fc *FilmContext) ([]FireEvent, error) {
-	c := &canalDesTirs{}
+	c := &canalDesTirs{sansNumero: fc.Profile().Ecriture().TirSansNumero}
 	distribuerLesTetesSeules(fc, []Canal{c})
 	if c.lus == 0 {
 		return nil, ErrNoReadableFilmChunk
@@ -146,6 +147,8 @@ func ScanFireEvents(fc *FilmContext) ([]FireEvent, error) {
 // canalDesTirs lit le record de tir de tête de chaque trame delta, et les messages de tir de sa vue A qui le suivent.
 type canalDesTirs struct {
 	out []FireEvent
+	// sansNumero : l ecrivain du film n ecrit pas le numero de tir ([profile.EcritureDuBuild.TirSansNumero]).
+	sansNumero bool
 	// lus : les chunks que la passe a pu lire.
 	lus int
 }
@@ -154,7 +157,7 @@ func (*canalDesTirs) Interets() []Interet { return nil }
 
 func (c *canalDesTirs) Tete(p *lecture.Paquet) {
 	t := teteDe(p)
-	if h, ok := lireEnteteTir36Sous(p.Payload, t); ok { // sinon : autre type d'événement de tête, ou record tronqué
+	if h, ok := lireEnteteTir36Sous(p.Payload, t, c.sansNumero); ok { // sinon : autre type d'événement de tête, ou record tronqué
 		e := evenementDeTir(p.Payload, h)
 		e.Chunk, e.PacketIndex, e.TimestampUS = p.Chunk, p.Index, p.TS
 		c.out = append(c.out, e)
@@ -206,12 +209,12 @@ func lireEnteteTir36(pay []byte) (enteteTir36, bool) {
 	if len(pay) < 2 {
 		return enteteTir36{tireur: -1, longueurPayload: len(pay) * 8}, false
 	}
-	return lireEnteteTir36Sous(pay, teteDuPayload(pay))
+	return lireEnteteTir36Sous(pay, teteDuPayload(pay), false)
 }
 
 // lireEnteteTir36Sous est [lireEnteteTir36] sous la tête `t` de la trame, déjà lue : le corps du
-// record se lit à partir du bit qui la suit.
-func lireEnteteTir36Sous(pay []byte, t teteDeTrame) (enteteTir36, bool) {
+// record se lit à partir du bit qui la suit. `sansNumero` : l'écrivain du film n'écrit pas le numéro de tir.
+func lireEnteteTir36Sous(pay []byte, t teteDeTrame, sansNumero bool) (enteteTir36, bool) {
 	h := enteteTir36{tireur: -1, longueurPayload: len(pay) * 8}
 	if len(pay) < 2 || !t.liste || t.genre != TypeTirArme {
 		return h, false
@@ -225,9 +228,8 @@ func lireEnteteTir36Sous(pay []byte, t teteDeTrame) (enteteTir36, bool) {
 		}
 	}
 	h.court, h.bloc = br.ReadBit(), br.ReadBit()
-	bas := br.ReadBits(largeurNumeroDeTir)
-	h.numero = uint8(bas | br.ReadBits(1)<<bitPoidsFortNumero) //nolint:gosec // huit bits
-	if !br.ReadBit() {                                         // d : polarité inversée
+	h.numero = lireNumeroDeTir(br, sansNumero)
+	if !br.ReadBit() { // d : polarité inversée
 		h.tireur = int(br.ReadBits(largeurTireur)) //nolint:gosec // cinq bits
 	}
 	if !br.ReadBit() { // e : polarité inversée
@@ -240,6 +242,16 @@ func lireEnteteTir36Sous(pay []byte, t teteDeTrame) (enteteTir36, bool) {
 	br.ReadBits(2)                                    // i, j
 	h.apresDrapeaux = br.BitPos()
 	return h, h.apresDrapeaux <= h.longueurPayload
+}
+
+// lireNumeroDeTir lit le numéro de tir du joueur, modulo 256 (champ `c`) ; zéro, sans lire un bit, quand l'écrivain
+// du film ne l'écrit pas.
+func lireNumeroDeTir(br *Lecteur, absent bool) uint8 {
+	if absent {
+		return 0
+	}
+	bas := br.ReadBits(largeurNumeroDeTir)
+	return uint8(bas | br.ReadBits(1)<<bitPoidsFortNumero) //nolint:gosec // huit bits
 }
 
 // largeurGenerationRef : les deux bits de génération qui suivent l'index d'une référence gardée.

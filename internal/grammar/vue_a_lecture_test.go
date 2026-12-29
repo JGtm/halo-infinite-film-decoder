@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar/lecture"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/profile"
 )
 
 // vue_a_lecture_test.go — les vecteurs de la lecture de la vue A (lots LN et VA), ecrits d apres
@@ -199,8 +200,8 @@ func TestLeControleDeCorruptionSuitLaCharge(t *testing.T) {
 }
 
 // TestLaTableDuFilmSeRangeEnDeuxClasses : la table du film EGALE a la table native (film recent),
-// PREFIXE STRICT de la table native (film ancien), et les tables que la grammaire de l executable ne
-// lit pas — une version differente, plus longue, vide. Les versions des dix genres dont le lecteur
+// PREFIXE (film ancien : moins de genres, ou un genre a une version plus ancienne), et les tables que la grammaire
+// de l executable ne lit pas — une version plus haute, plus longue, vide. Les versions des dix genres dont le lecteur
 // consulte la sienne, et les deux plus hautes, sont celles de `DAT_14474cd90`. MUTATIONS : egalite
 // lue comme un prefixe, comparaison de version retiree, table native reduite a la version du genre
 // 0 -> ROUGE.
@@ -216,6 +217,8 @@ func TestLaTableDuFilmSeRangeEnDeuxClasses(t *testing.T) {
 	}
 	autre := slices.Clone(natives)
 	autre[TypeTirArme]--
+	haute := slices.Clone(natives)
+	haute[TypeTirArme]++
 	for _, c := range []struct {
 		nom      string
 		table    []uint32
@@ -225,12 +228,14 @@ func TestLaTableDuFilmSeRangeEnDeuxClasses(t *testing.T) {
 		{"table native", natives, vueAEgale, GenresVueA},
 		{"prefixe de 122 genres", natives[:122], vueAPrefixe, 122},
 		{"prefixe de 121 genres", natives[:121], vueAPrefixe, 121},
-		{"version differente du genre 36", autre, vueAIllisible, 0},
-		{"prefixe a version differente", autre[:121], vueAIllisible, 0},
+		{"version plus ancienne du genre 36", autre, vueAPrefixe, GenresVueA},
+		{"prefixe a version plus ancienne", autre[:121], vueAPrefixe, 121},
+		{"version plus haute du genre 36", haute, vueAIllisible, 0},
+		{"prefixe a version plus haute", haute[:121], vueAIllisible, 0},
 		{"table de 124 genres", append(slices.Clone(natives), 1), vueAIllisible, 0},
 		{"table vide", nil, vueAIllisible, 0},
 	} {
-		if classe, cardinal := classeDesGenres(c.table); classe != c.classe || cardinal != c.cardinal {
+		if classe, cardinal := classeDesGenres(c.table, profile.NumerotationDesGenres{}); classe != c.classe || cardinal != c.cardinal {
 			t.Errorf("%s : classe %d, cardinal %d ; attendu %d, %d", c.nom, classe, cardinal, c.classe, c.cardinal)
 		}
 	}
