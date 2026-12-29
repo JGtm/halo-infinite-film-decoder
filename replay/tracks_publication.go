@@ -71,6 +71,8 @@ type decoupeDesTraces struct {
 	// document interne du sync, qui n est pas publie ([Options.documentInterne]) : la pleine cadence s y calculerait pour
 	// rien. Faux, sa valeur zero, est celui de tout document publie.
 	sansPleineCadence bool
+	// avecVitesses : publier les colonnes de vitesse de la pleine cadence ([Options.VitessesDesCorps]).
+	avecVitesses bool
 	// viseesSeules : les visees que le film replique SANS position, a poser sur les colonnes de visee de la pleine
 	// cadence de la vie qui couvre leur instant (cf. tracks_visees_seules.go). Vide = aucune. Sans effet sur le document interne.
 	viseesSeules []grammar.BipedAim
@@ -170,7 +172,7 @@ func (in decoupeDesTraces) nouveauPleinDebit() *pleinDebit {
 	if in.sansPleineCadence {
 		return nil
 	}
-	return &pleinDebit{}
+	return &pleinDebit{avecVitesses: in.avecVitesses}
 }
 
 // publierLesVies rend une Track par vie, dans l'ordre de première apparition des slots, et tient

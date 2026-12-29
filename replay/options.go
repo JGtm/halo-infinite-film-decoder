@@ -27,6 +27,9 @@ type Options struct {
 	FrameIntervalMS int
 	// MinPoints : seuil de publication d'une track ; 0 -> DefaultMinPoints.
 	MinPoints int
+	// VitessesDesCorps publie la vitesse de chaque position dans `tracks[].fullRate` (velT, vx, vy, vz). Faux par
+	// defaut : ces colonnes pesent sur le document et seul un rendu continu des corps les lit.
+	VitessesDesCorps bool
 	// FilmMajorVersion : la version du film, LUE dans l'en-tete de son registre par l'appelant
 	// qui a charge le film (`grammar.FilmMajorVersion`). nil quand le film ne porte pas son
 	// registre, ou quand l'appelant construit depuis des positions sans film. Republiee telle

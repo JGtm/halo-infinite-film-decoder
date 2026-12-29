@@ -74,6 +74,14 @@ type FullRateTrack struct {
 	AimT []int64 `json:"aimT,omitempty"`
 	H    []int32 `json:"h,omitempty"`
 	P    []int32 `json:"p,omitempty"`
+	// VelT, VX, VY, VZ : la vitesse propre du corps (i1) à l'instant de chaque record de position qui la porte,
+	// en millièmes d'unité monde par seconde, différentielles comme x, y, z. Une position est une case de la
+	// grille de la carte : la vitesse dit comment le corps passe de l'une à l'autre. Publiées seulement sur
+	// demande de l'appelant ([Options.VitessesDesCorps]).
+	VelT []int64 `json:"velT,omitempty"`
+	VX   []int32 `json:"vx,omitempty"`
+	VY   []int32 `json:"vy,omitempty"`
+	VZ   []int32 `json:"vz,omitempty"`
 }
 
 // pleinDebit accumule les echantillons d une vie et en tient les derniers absolus, pour ecrire les
@@ -83,6 +91,10 @@ type pleinDebit struct {
 	t, aimT int64
 	x, y, z int32
 	h, p    int32
+	// avecVitesses retient les colonnes de vitesse ; velT et vel sont le dernier record qui en portait une.
+	avecVitesses bool
+	velT         int64
+	vel          [3]int32
 }
 
 // ajouter pose un record de position et sa visee quand il la porte. `origineUS` est l origine de la
@@ -101,6 +113,7 @@ func (d *pleinDebit) ajouter(p grammar.BipedPosition, origineUS uint64, lacune b
 	d.piste.Y = append(d.piste.Y, y-d.y)
 	d.piste.Z = append(d.piste.Z, z-d.z)
 	d.t, d.x, d.y, d.z = t, x, y, z
+	d.ajouterLaVitesse(p, t)
 	if !p.HasYaw {
 		return
 	}
@@ -109,6 +122,26 @@ func (d *pleinDebit) ajouter(p grammar.BipedPosition, origineUS uint64, lacune b
 	d.piste.H = append(d.piste.H, h-d.h)
 	d.piste.P = append(d.piste.P, pi-d.p)
 	d.aimT, d.h, d.p = t, h, pi
+}
+
+// velScale change une vitesse en unités monde par seconde en l'entier des colonnes vx, vy, vz.
+const velScale = 1000
+
+// ajouterLaVitesse ajoute la vitesse du record, quand il en porte une et que l'appelant les demande.
+func (d *pleinDebit) ajouterLaVitesse(p grammar.BipedPosition, t int64) {
+	v, ok := p.VelocityVector()
+	if !d.avecVitesses || !ok {
+		return
+	}
+	var q [3]int32
+	for k, c := range v {
+		q[k] = int32(math.Round(float64(c) * velScale))
+	}
+	d.piste.VelT = append(d.piste.VelT, t-d.velT)
+	d.piste.VX = append(d.piste.VX, q[0]-d.vel[0])
+	d.piste.VY = append(d.piste.VY, q[1]-d.vel[1])
+	d.piste.VZ = append(d.piste.VZ, q[2]-d.vel[2])
+	d.velT, d.vel = t, q
 }
 
 // rendre rend la piste a pleine cadence, nil quand la vie n a recu aucun echantillon (ou que c est le
