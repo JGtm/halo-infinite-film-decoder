@@ -61,6 +61,15 @@ func (n NumerotationDesGenres) GenreDuJeu(genre int) (int, bool) {
 	return genre + int(n.Ecart), true
 }
 
+// NumeroDuFilm rend le numero que le genre du jeu `genre` porte dans le film : l inverse de [NumerotationDesGenres.GenreDuJeu]
+// pour un genre que la correspondance etablit.
+func (n NumerotationDesGenres) NumeroDuFilm(genre int) int {
+	if genre < int(n.Fixes) || n == (NumerotationDesGenres{}) {
+		return genre
+	}
+	return genre - int(n.Ecart)
+}
+
 // Les champs de la table du profil que ce fichier pose, et la date de leur mesure.
 const (
 	champChargesDeVueA      = "VueA.ChargesMesurees"
@@ -81,8 +90,8 @@ const (
 )
 
 // EcritureDuBuildPour rend ce que l ecrivain du build `build` ecrit, ou la valeur zero pour un build que la
-// mesure n etablit pas. Les trois premiers champs valent sur les memes builds, les charges courtes et les formes du message de tir
-// build par build ; les preuves sont dans [tableProfilEcriture], une ligne par build et par champ.
+// mesure n etablit pas. Les trois premiers champs valent ensemble a partir de HI_1_11_0 ; les autres, et les charges mesurees
+// des builds HI_1_8_0 a HI_1_10_0, build par build ; les preuves sont dans [tableProfilEcriture], une ligne par build et par champ.
 func EcritureDuBuildPour(build string) EcritureDuBuild {
 	base := EcritureDuBuild{ChargesDeVueAMesurees: true, CreationParPorte: true, ProprieteGereeComplete: true}
 	switch build {
@@ -91,10 +100,10 @@ func EcritureDuBuildPour(build string) EcritureDuBuild {
 	case buildHI151:
 		return EcritureDuBuild{TirSansNumero: true, TirSansGenreDeCoup: true, Numerotation: NumerotationDesGenres{Fixes: 49, Reprise: 59, Ecart: 1}}
 	case buildHI180, buildHI190:
-		return EcritureDuBuild{TirSansGenreDeCoup: true}
+		return EcritureDuBuild{ChargesDeVueAMesurees: true, TirSansGenreDeCoup: true}
 	case buildHI1100:
-		return EcritureDuBuild{TirSansGenreDeCoup: true, InterruptionDuMoteurLue: true, ActivationDeCapaciteLue: true,
-			TeleportationDuTranslocateurLue: true}
+		return EcritureDuBuild{ChargesDeVueAMesurees: true, TirSansGenreDeCoup: true, InterruptionDuMoteurLue: true,
+			BasculeDeControleLue: true, ActivationDeCapaciteLue: true, TeleportationDuTranslocateurLue: true}
 	case buildHI1110:
 		base.InterruptionDuMoteurLue, base.BasculeDeControleLue = true, true
 		base.ActivationDeCapaciteLue, base.TeleportationDuTranslocateurLue = true, true
@@ -130,11 +139,23 @@ func tableProfilEcriture() []LigneProfil {
 		{
 			Cle: cleBuildHI1110, Champ: champChargesDeVueA, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
 			Preuve: "56 paquets a charge mesuree fermes au bit 56 sur 56 (38 films) ; fin de vue A egale au debut " +
-				"de vue B du decodeur tiers sur 5 paquets sur 5 d un film. HI_1_10_0, HI_1_9_0 et " +
-				"HI_1_8_0 n y sont pas : leur premiere mesure lisait un genre de coup que ces builds n ecrivent pas " +
-				"([EcritureDuBuild.TirSansGenreDeCoup]) ; relues sans lui, les charges des genres 12, 14 et 106 y sont " +
-				"toutes dans une trame fermee (89 sur 89, 14 sur 14, 29 sur 29), et l ouverture reste a decider",
+				"de vue B du decodeur tiers sur 5 paquets sur 5 d un film",
 			Date: dateEcritureMesuree,
+		},
+		{
+			Cle: cleBuildHI1100, Champ: champChargesDeVueA, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "89 messages de genre 12, 14 ou 106 lus sur les films du corpus de ce build, les 89 dans une trame fermee au bit, une fois les tirs lus sans le genre de coup que le build n ecrit pas ([EcritureDuBuild.TirSansGenreDeCoup])",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI190, Champ: champChargesDeVueA, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "14 messages de genre 12, 14 ou 106 sur trois films, les 14 dans une trame fermee au bit, une fois les tirs lus sans le genre de coup",
+			Date:   dateFilmsAnciens,
+		},
+		{
+			Cle: cleBuildHI180, Champ: champChargesDeVueA, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "29 messages de genre 12, 14 ou 106 sur 13 films, les 29 dans une trame fermee au bit, une fois les tirs lus sans le genre de coup",
+			Date:   dateFilmsAnciens,
 		},
 		{
 			Cle: cleBuildHI1110, Champ: champInterruption, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
@@ -145,6 +166,11 @@ func tableProfilEcriture() []LigneProfil {
 			Cle: cleBuildHI1110, Champ: champBascule, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
 			Preuve: "48 messages de genre 27 sur 47 films, les 48 dans une trame fermee au bit",
 			Date:   dateInterruptionMesuree,
+		},
+		{
+			Cle: cleBuildHI1100, Champ: champBascule, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,
+			Preuve: "21 messages de genre 27 sur les films du corpus de ce build, les 21 dans une trame fermee au bit. HI_1_8_0 (56 sur 85) : abstention",
+			Date:   dateFilmsAnciens,
 		},
 		{
 			Cle: cleBuildHI1131, Champ: champBascule, Valeur: valeurEcritureVraie, Source: ProvenanceMesuree,

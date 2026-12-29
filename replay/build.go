@@ -108,6 +108,7 @@ func BuildFromPositions(ctx context.Context, matchID, titleSlug string, pos []gr
 	a.poserLesArmesTirees()
 	a.poserLesVitalites()
 	a.poserLesCommandes()
+	a.poserLesPlagesDeControle()
 	a.poserLesEliminations()
 	a.poserLesCausesDeFin()
 	a.poserLesTouches()

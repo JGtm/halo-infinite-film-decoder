@@ -242,7 +242,7 @@ func marquerBornesDeChaine(pl []byte, depart int, vues map[int]bool) {
 		r := nouveauCurseurEv(pl, depart)
 		for range maxChainProbe {
 			vues[r.pos()] = true
-			fin, ok := evStep(r, g15)
+			fin, ok := evStep(r, grammaireDeLaChaine{gate15: g15})
 			vues[r.pos()] = true
 			if fin || !ok {
 				break

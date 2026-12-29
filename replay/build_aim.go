@@ -48,8 +48,8 @@ func pitchForJSON(v float32) float32 {
 
 // zoomHoldUS borne le MAINTIEN d'un palier de lunette, en microsecondes.
 //
-// POURQUOI UN PLAFOND EXISTE. Les sorties de lunette sont sous-comptees par le scanner (seuls
-// les evenements portes EN TETE d'un paquet sont lus, cf. `grammar.ScanFilmZoomEvents`). Deux
+// POURQUOI UN PLAFOND EXISTE. Une sortie de lunette peut manquer : une liste de messages qui s'arrete
+// sur un message non lu perd ceux qui le suivent (cf. `grammar.ScanFilmZoomEvents`). Deux
 // entrees consecutives sur un meme slot prouvent qu'une sortie a echappe a la lecture — sans
 // plafond, la premiere periode s'etendrait jusqu'a la seconde entree, et une entree jamais
 // refermee tiendrait jusqu'a la fin du match. Le plafond transforme une lacune de mesure en

@@ -139,9 +139,8 @@ func chargeDegatsApres(br *Lecteur) bool {
 	if dernier { // le quinzieme (bit 28) garde un R(32)
 		br.Skip(32)
 	}
-	br.Skip(1 + 3)                          // R(1) bit 19 de [+0x44], R(3) de [+0x5c]
-	br.Skip(5 + 5)                          // FUN_1424cd17c, FUN_1424cd150 : FUN_1406d84b4 a cinq bits
-	br.Skip(1)                              // R(1) d echelle
+	br.Skip(1 + 3) // R(1) bit 19 de [+0x44], R(3) de [+0x5c]
+	lireMontantsDuDegat(br)
 	br.degatLu.Zone = uint8(br.ReadBits(4)) //nolint:gosec // FUN_1407f1f24 R(4) : la zone du corps touchee
 	if !br.ReadBit() {                      // FUN_1407f1e4c : porte a zero, l index d os suit
 		br.degatLu.Os, br.degatLu.Drapeaux = uint16(br.ReadBits(10)), br.degatLu.Drapeaux|lecture.DegatOs //nolint:gosec // R(10)
@@ -160,6 +159,17 @@ func chargeDegatsApres(br *Lecteur) bool {
 		readVarWidthInt(br, 0) // FUN_1406d3140(..., 0, ...)
 	}
 	return true
+}
+
+// lireMontantsDuDegat lit les deux montants du message et leur signe : `FUN_1424cd17c` (sante, 0 a 16, rangee en +0x4c)
+// et `FUN_1424cd150` (bouclier, 0 a 3, rangee en +0x48), `FUN_1406d84b4` a cinq bits chacun, puis R(1), qui multiplie les
+// deux par -1.
+func lireMontantsDuDegat(br *Lecteur) {
+	sante, bouclier := int8(br.ReadBits(5)), int8(br.ReadBits(5)) //nolint:gosec // R(5)
+	if br.ReadBit() {
+		sante, bouclier = -sante, -bouclier
+	}
+	br.degatLu.Sante, br.degatLu.Bouclier = sante, bouclier
 }
 
 // modificateursDeDegats est le cardinal de l enum du modificateur de rapport de degat (`FUN_1406d310c(10)`).

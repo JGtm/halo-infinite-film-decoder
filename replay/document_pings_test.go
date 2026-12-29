@@ -64,7 +64,7 @@ func TestBuildPingsDesEvenements(t *testing.T) {
 	in := []types.PlayerCallout{
 		{TimestampUS: 1_000_000 + 2*33_000, FromEvent: true, Pinger: 2, Enemy: true, Kind: 2, HasKind: true,
 			Location: 7, HasLocation: true, Text: 0x34078605, X: 1, Y: 2, Z: 3, HasPosition: true},
-		{TimestampUS: 1_000_000 + 5*33_000, FromEvent: true, Pinger: 4, Text: 0xfa73402f},
+		{TimestampUS: 1_000_000 + 5*33_000, FromEvent: true, Pinger: 4, Enemy: true, Text: 0xfa73402f},
 	}
 	out, cov := buildPings(in, 1_000_000, 33_000)
 	if len(out) != 2 || cov.FromEvents != 2 || cov.WithPosition != 1 {
@@ -73,10 +73,10 @@ func TestBuildPingsDesEvenements(t *testing.T) {
 	a, b := out[0], out[1]
 	if !a.Event || a.T != 2 || a.Pinger == nil || *a.Pinger != 2 || !a.Enemy || a.Kind == nil || *a.Kind != 2 ||
 		a.Location == nil || *a.Location != 7 || a.X == nil || *a.X != 1 {
-		t.Fatalf("ping d'ennemi %+v", a)
+		t.Fatalf("ping de plusieurs ennemis %+v", a)
 	}
-	if !b.Event || *b.Pinger != 4 || b.Enemy || b.Kind != nil || b.Location != nil || b.X != nil || b.Text != 0xfa73402f {
-		t.Fatalf("ping de lieu %+v", b)
+	if !b.Event || *b.Pinger != 4 || !b.Enemy || b.Kind != nil || b.Location != nil || b.X != nil || b.Text != 0xfa73402f {
+		t.Fatalf("ping d'un ennemi %+v", b)
 	}
 }
 
@@ -101,5 +101,26 @@ func TestLesPingsVoyagentDansLesFaits(t *testing.T) {
 	encodePings(w, nil)
 	if got := decodePings(&greader{b: w.b}); got != nil {
 		t.Errorf("une liste vide se relit %+v, nil attendu", got)
+	}
+}
+
+// Le nombre d'ennemis d'un ping suit son texte : un, plusieurs (le sous-type 4 quand il est plausible, deux sinon), aucun.
+func TestPingEnemyCount(t *testing.T) {
+	n := func(v uint64) *uint64 { return &v }
+	for _, tc := range []struct {
+		p    Ping
+		want int
+	}{
+		{Ping{Text: 0xfa73402f, Enemy: true}, 1},
+		{Ping{Text: 0xfa73402f, Enemy: true, Kind: n(5)}, 1},
+		{Ping{Text: 0x34078605, Enemy: true, Kind: n(3)}, 3},
+		{Ping{Text: 0x34078605, Enemy: true}, 2},
+		{Ping{Text: 0x34078605, Enemy: true, Kind: n(1 << 20)}, 2},
+		{Ping{Text: 0x5752b16e, Kind: n(3)}, 0},
+		{Ping{}, 0},
+	} {
+		if got := tc.p.EnemyCount(); got != tc.want {
+			t.Errorf("%+v : %d ennemi(s), %d attendu(s)", tc.p, got, tc.want)
+		}
 	}
 }

@@ -69,15 +69,15 @@ const (
 	GameEntityClassVoid = -2
 )
 
-// gameEntityWantedEngine liste les composants de ti=0 que la marche vise : les cinq champs
-// publies par `components_game_engine.go` PLUS le round-timer i5, qui reste sur la couche de
-// capture (`capture.go`) et ne doit pas y etre duplique.
+// gameEntityWantedEngine liste les composants de ti=0 que la marche vise : les quatre champs
+// publies par `components_game_engine.go` PLUS les deux horloges i5 et i6, qui restent sur la couche de
+// capture (`capture.go`) et ne doivent pas y etre dupliquees.
 func gameEntityWantedEngine() []string {
 	return []string{
 		compGameEngineCurrentState,        // i2
 		compGameEngineCurrentRound,        // i4
 		compGameEngineRoundTimer,          // i5 (capture)
-		compGameEngineSuddenDeath,         // i6
+		compGameEngineSuddenDeath,         // i6 (capture)
 		compGameEngineGracePeriod,         // i7
 		compGameEngineRoundConditionFlags, // i8
 	}
@@ -115,7 +115,7 @@ type GameEntityRecord struct {
 	TimestampUS        uint64
 	// Idx est le masque du record, tel qu'annonce (indices strictement croissants).
 	Idx []int
-	// Engine* : les cinq champs de ti=0. Seen = le composant etait au masque ET la marche
+	// Engine* : les quatre champs de ti=0. Seen = le composant etait au masque ET la marche
 	// l'a consomme ; Present = la porte de tete etait ouverte ; Val = les champs lus, dans
 	// l'ordre du flux (contrat de `observateur.GameEngineHook`).
 	EngineSeen, EnginePresent [GameEngineFieldCount]bool
@@ -128,7 +128,10 @@ type GameEntityRecord struct {
 	HasRoundTimer bool
 	RoundTimer    RoundTimer
 	HasRespawn    bool
-	Respawn       RespawnTimer
+	// SuddenDeath (ti=0 i6), l'horloge de prolongation, en quanta bruts.
+	HasSuddenDeath bool
+	SuddenDeath    SuddenDeathTimer
+	Respawn        RespawnTimer
 }
 
 // GameEntityStats compte ce que l'ancrage et la marche ont rencontre sur UNE classe (un

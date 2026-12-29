@@ -67,7 +67,8 @@ func chargeTirArme(br *Lecteur) bool {
 		haute = br.ReadBits(largeurMotArme)
 	}
 	t.Arme = haute<<largeurMotArme | br.ReadBits(largeurMotArme) // FUN_14080dec4 « variant_name »
-	br.Skip(1 + 1)                                               // [0x1d], [2]
+	secondCanon := br.ReadBit()                                  // [0x1d] : le canon de l arme
+	br.Skip(1)                                                   // [2]
 	if r := br.refsDuMessage[0]; r.presente {
 		t.Unite, t.Gen, t.Drapeaux = uint16(r.index), uint8(r.gen), lecture.TirUnite //nolint:gosec // index de 13 bits, generation de 2
 	}
@@ -76,6 +77,9 @@ func chargeTirArme(br *Lecteur) bool {
 	}
 	if bloc {
 		t.Drapeaux |= lecture.TirBloc
+	}
+	if secondCanon {
+		t.Drapeaux |= lecture.TirSecondCanon
 	}
 	br.tirLu = t
 	horodatage := false

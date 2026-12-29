@@ -45,6 +45,7 @@ func rangerLaVueA(p *lecture.Paquet, a *FluxVueA) {
 	p.VueA.Rechargements = append(p.VueA.Rechargements[:0], a.Rechargements...)
 	p.VueA.Gestes = append(p.VueA.Gestes[:0], a.Gestes...)
 	p.VueA.Tirs = append(p.VueA.Tirs[:0], a.Tirs...)
+	p.VueA.Situes = append(p.VueA.Situes[:0], a.Situes...)
 	p.VueA.Repliques = append(p.VueA.Repliques[:0], a.Repliques...)
 	p.VueA.Annonces = append(p.VueA.Annonces[:0], a.Annonces...)
 	p.VueA.Pings = append(p.VueA.Pings[:0], a.Pings...)

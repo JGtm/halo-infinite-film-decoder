@@ -11,6 +11,11 @@ import (
 // tirCourtDeVueA ecrit un message de tir de forme courte : la continuation, le genre 36, la reference 0 (unite
 // `unite`, generation 2, largeur 13) et les deux gardes suivantes fermees, puis la charge de `FUN_14080c1f8`.
 func tirCourtDeVueA(w *bitWriter, unite, numero, tireur, armeHaute, armeBasse uint64) {
+	tirCourtDuCanon(w, unite, numero, tireur, armeHaute, armeBasse, 0)
+}
+
+// tirCourtDuCanon est [tirCourtDeVueA] avec le bit de canon (`[0x1d]`, le premier des deux R(1) qui suivent l arme).
+func tirCourtDuCanon(w *bitWriter, unite, numero, tireur, armeHaute, armeBasse, canon uint64) {
 	w.bit(1)
 	w.bits(TypeTirArme, 7)
 	w.bit(1) // reference 0 presente
@@ -28,7 +33,8 @@ func tirCourtDeVueA(w *bitWriter, unite, numero, tireur, armeHaute, armeBasse ui
 	w.bit(1) // moitie haute de l'arme presente
 	w.bits(armeHaute, 32)
 	w.bits(armeBasse, 32)
-	w.bits(0, 2)
+	w.bit(canon)
+	w.bit(1 - canon) // l autre drapeau, a l inverse : il ne doit pas se lire pour le canon
 	w.bits(0x3ff, largeurTirCourt)
 }
 
@@ -70,7 +76,7 @@ func TestLaVueARendLesTirsAApresLaTete(t *testing.T) {
 func TestLeTirDeTeteDeLaVueAEstCeluiDeLaGrammaireDeTete(t *testing.T) {
 	const arme = uint64(0x6ACDC44D42C9679F)
 	for _, o := range []modalHeaderOpts{
-		{ref0: true, ref0Wide: true, ref0Index: 0x0F1, dExtra: true, tireur: 19, fWeapon: true, armeHaute: arme >> 32, armeBasse: arme & 0xFFFFFFFF, numero: 0x61},
+		{ref0: true, ref0Wide: true, ref0Index: 0x0F1, dExtra: true, tireur: 19, fWeapon: true, armeHaute: arme >> 32, armeBasse: arme & 0xFFFFFFFF, numero: 0x61, canon: true},
 		{ref0: true, ref0Wide: true, fWeapon: true, armeHaute: arme >> 32, armeBasse: arme & 0xFFFFFFFF},
 		{ref0: true, ref1: true, ref2: true, dExtra: true, eExtra: true, fWeapon: true},
 	} {
@@ -81,7 +87,7 @@ func TestLeTirDeTeteDeLaVueAEstCeluiDeLaGrammaireDeTete(t *testing.T) {
 			t.Fatalf("%+v : tete refusee (%v) ou aucun tir recueilli (%d)", o, ok, len(a.Tirs))
 		}
 		m := a.Tirs[0]
-		if m.Rang != 0 || m.Arme != e.WeaponID || m.Numero != e.FireNumber || (m.Tireur >= 0) != e.HasShooter ||
+		if m.Rang != 0 || (m.Drapeaux&lecture.TirSecondCanon != 0) != e.SecondBarrel || m.Arme != e.WeaponID || m.Numero != e.FireNumber || (m.Tireur >= 0) != e.HasShooter ||
 			(m.Tireur >= 0 && int(m.Tireur) != e.FilmIndex) || (m.Drapeaux&lecture.TirUnite != 0) != e.Unit.Present ||
 			(e.Unit.Present && parentHandleBase+uint32(m.Unite) != e.Unit.Slot) {
 			t.Errorf("%+v : la vue A lit %+v, la grammaire de tete %+v", o, m, e)

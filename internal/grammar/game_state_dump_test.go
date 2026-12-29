@@ -61,7 +61,10 @@ func gameEngineRows(sc GameEntityScan) []string {
 				fmt.Sprintf("%d", r.RoundTimer.Tail),
 			}
 		}
-		sd := gameVals(r, GameEngineSuddenDeath, 3)
+		sd := []string{"", "", ""}
+		if r.HasSuddenDeath {
+			sd = []string{fmt.Sprint(r.SuddenDeath.QA), fmt.Sprint(r.SuddenDeath.QB), fmt.Sprint(r.SuddenDeath.Tail)}
+		}
 		gr := gameVals(r, GameEngineGracePeriod, 3)
 		out = append(out, strings.Join([]string{
 			fmt.Sprint(r.Chunk), fmt.Sprint(r.PacketIndex), fmt.Sprint(r.TimestampUS),

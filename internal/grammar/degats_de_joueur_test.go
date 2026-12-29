@@ -24,6 +24,18 @@ func (w *bitWriter) ecrireDegatAvecModificateur(tag *uint64, joueur *uint64, ech
 // ecrireDegatComplet est [ecrireDegatAvecModificateur] avec la zone du corps (le R(4) de `FUN_1407f1f24`) et l'index d'os
 // (la porte a zero de `FUN_1407f1e4c` puis R(10), ou la porte a un quand `os` est nil).
 func (w *bitWriter) ecrireDegatComplet(tag *uint64, joueur *uint64, echelle, modificateur, zone uint64, os *uint64) {
+	w.ecrireDegatAvecMontants(tag, joueur, echelle, modificateur, zone, os, montantsEcrits{})
+}
+
+// montantsEcrits sont les deux montants du message et leur signe commun, tels que l ecrivain les pose.
+type montantsEcrits struct {
+	sante, bouclier uint64
+	signe           uint64
+}
+
+// ecrireDegatAvecMontants est [ecrireDegatComplet] avec les deux montants (`FUN_1424cd17c`, `FUN_1424cd150`) et le bit de signe.
+func (w *bitWriter) ecrireDegatAvecMontants(tag *uint64, joueur *uint64, echelle, modificateur, zone uint64, os *uint64,
+	montants montantsEcrits) {
 	w.ecrireEnTeteDeMessage(GenreDegatsApres)
 	if tag == nil {
 		w.bit(0)
@@ -44,8 +56,9 @@ func (w *bitWriter) ecrireDegatComplet(tag *uint64, joueur *uint64, echelle, mod
 	w.bit(0)       // consumeGateR(5)
 	w.bits(0, 15)  // les quinze drapeaux
 	w.bits(0, 1+3) // R(1), R(3)
-	w.bits(0, 5+5)
-	w.bit(0)
+	w.bits(montants.sante, 5)
+	w.bits(montants.bouclier, 5)
+	w.bit(montants.signe)
 	w.bits(zone, 4)
 	if os == nil {
 		w.bit(1) // consumeGate0R(10) : porte à un, rien

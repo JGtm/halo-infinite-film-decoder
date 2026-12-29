@@ -46,6 +46,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/profile"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/source"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
@@ -137,7 +138,7 @@ func lignesDeBobine(t *testing.T, dir string) []string {
 	if !slices.ContainsFunc(paquets, func(p types.Packet) bool { return p.Type == int(PacketTypeDelta) }) {
 		return []string{fmt.Sprintf("%s\tSANS-PAQUET-TYPE-0\t%s", nom, sansPaquetType0)}
 	}
-	g15 := trancherGate15(src)
+	g15 := trancherGate15(src, profile.NumerotationDesGenres{})
 	var out []string
 	for _, p := range paquets {
 		if !trameAEvenements(p) {
@@ -157,7 +158,7 @@ func chaineDepuis(pl []byte, depart int, g15 bool) string {
 	for range 4096 {
 		debut := r.pos()
 		code := int(source.BitsAt(pl, debut+1, 7))
-		fin, ok := evStep(r, g15)
+		fin, ok := evStep(r, grammaireDeLaChaine{gate15: g15})
 		if fin {
 			fmt.Fprintf(&b, "|FIN@%d", debut)
 			return b.String()
@@ -187,7 +188,7 @@ func ancresDuPaquet(pl []byte, g15 bool) string {
 		}
 		fmt.Fprintf(&b, "|%d>%d,%d,%d,%d,%d,%d,%d:%d%s", x, fin, k.Victime, k.Tueur,
 			k.Assistant, k.PartDuTueur, k.PartDeLAssistant, k.Drapeau,
-			evChainLen(pl, fin, g15, maxChainProbe), chaineDepuis(pl, fin, g15))
+			evChainLen(pl, fin, grammaireDeLaChaine{gate15: g15}, maxChainProbe), chaineDepuis(pl, fin, g15))
 	}
 	return b.String()
 }
@@ -198,7 +199,7 @@ func positionsCandidates(pl []byte) []int {
 	var out []int
 	nb := len(pl) * 8
 	for x := 1; x+8 <= nb; x++ {
-		if !estAncreDeKill(pl, x) {
+		if !estAncreDeKill(pl, x, teteDeKill(profile.NumerotationDesGenres{})) {
 			continue
 		}
 		out = append(out, x)

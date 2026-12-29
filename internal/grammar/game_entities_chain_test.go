@@ -275,12 +275,14 @@ func chainApply(cur *GameEntityRecord, ev chainEvent) {
 	}
 }
 
-// chainCapture range la valeur typee de la couche de capture (horloge de manche, compte a
+// chainCapture range la valeur typee de la couche de capture (horloges de manche et de prolongation, compte a
 // rebours de reapparition).
 func chainCapture(cur *GameEntityRecord, payload any) {
 	switch v := payload.(type) {
 	case RoundTimer:
 		cur.HasRoundTimer, cur.RoundTimer = true, v
+	case SuddenDeathTimer:
+		cur.HasSuddenDeath, cur.SuddenDeath = true, v
 	case RespawnTimer:
 		cur.HasRespawn, cur.Respawn = true, v
 	}

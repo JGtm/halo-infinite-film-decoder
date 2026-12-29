@@ -198,7 +198,7 @@ var registreKillsource = []Repli{
 		// APRES LECTURE : la vue A lit d abord ; le rattrapage ne cherche que dans les trames ou sa
 		// lecture n est pas etablie, avant la vue B.
 		Ordre: OrdreApresLecture,
-		Sites: []Site{{Fichier: pkgFilmdec + "kills_rattrapes.go", Ancre: "kills, arretees := killsAvecArrets(p.Payload, f, r.gate15)"},
+		Sites: []Site{{Fichier: pkgFilmdec + "kills_rattrapes.go", Ancre: "kills, arretees := killsAvecArrets(p.Payload, f, grammaireDeLaChaine{gate15: r.gate15, numeros: r.numeros})"},
 			{Fichier: pkgKillsource + "kill_event.go", Ancre: "rattrapes: l.Rattrapage.Kills"}, siteDeVersement("NomKillRattrapeHorsVueA")},
 		DatePose:        date1007,
 		CibleRetrait:    "la lecture de la vue A etablie sur toutes les trames a evenements (la vue B commence a sa fin) : genres portes, table des genres des films anciens, terminateurs justes",

@@ -10,7 +10,8 @@ package grammar
 // sait pas lire ou sur un film sans table des genres, terminateur que la marche ne retient pas —, les
 // messages de kill que la vue A n a pas lus ne sont lus par personne. Le rattrapage les cherche la, et
 // seulement la : entre le premier genre de la vue A et le debut de la vue B (la fin du payload quand
-// la liste n est pas localisee), a chaque bit, un bit de continuation a 1 suivi du genre 85, ses
+// la liste n est pas localisee), a chaque bit, un bit de continuation a 1 suivi du genre 85
+// (sous le numero que le build du film lui donne), ses
 // champs lus sans queue ([lireLeKillDeLaChaine]), tueur et victime presents et distincts, puis une
 // chaine d au moins trois evenements derriere lui sous la grammaire de la chaine
 // (`chaine_d_evenements.go`). Un message que la vue A a deja lu n est pas rendu une seconde fois.
@@ -23,6 +24,7 @@ package grammar
 
 import (
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar/lecture"
+	"github.com/JGtm/halo-infinite-film-decoder/internal/profile"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/source"
 )
 
@@ -49,6 +51,7 @@ type KillRattrape struct {
 // besoin, et les chaines arretees sur un code non modelise.
 type rattrapageDesKills struct {
 	film            *source.Film
+	numeros         profile.NumerotationDesGenres
 	gate15, tranche bool
 	chainesArretees int
 }
@@ -61,9 +64,9 @@ func (r *rattrapageDesKills) rattraper(p *lecture.Paquet) []KillRattrape {
 		return nil
 	}
 	if !r.tranche {
-		r.gate15, r.tranche = trancherGate15(r.film), true
+		r.gate15, r.tranche = trancherGate15(r.film, r.numeros), true
 	}
-	kills, arretees := killsAvecArrets(p.Payload, f, r.gate15)
+	kills, arretees := killsAvecArrets(p.Payload, f, grammaireDeLaChaine{gate15: r.gate15, numeros: r.numeros})
 	r.chainesArretees += arretees
 	return kills
 }
@@ -94,26 +97,29 @@ func fenetreDuRattrapage(p *lecture.Paquet) (fenetreDeRecherche, bool) {
 	return f, true
 }
 
-// teteDeKill est la tete d un message de kill lue d un coup : la continuation (1), puis le genre 85.
-const teteDeKill = 1<<LargeurGenreVueA | GenreJoueurTue
+// teteDeKill est la tete d un message de kill lue d un coup : la continuation (1), puis le numero que la numerotation
+// `n` donne au genre 85.
+func teteDeKill(n profile.NumerotationDesGenres) uint64 {
+	return 1<<LargeurGenreVueA | uint64(n.NumeroDuFilm(GenreJoueurTue)) //nolint:gosec // numero sur 7 bits
+}
 
-// estAncreDeKill : la position `x` (celle du genre) ouvre-t-elle un message de kill ? Sa tete — le
-// bit de continuation a 1, puis le genre 85 — se lit sur les huit bits qui commencent en `x-1`.
+// estAncreDeKill : la position `x` (celle du genre) ouvre-t-elle un message de kill ? Sa tete `tete`
+// ([teteDeKill]) se lit sur les huit bits qui commencent en `x-1`.
 // C est le GENERATEUR de candidats — la seule lecture faite a CHAQUE bit, donc sans allocation :
 // elle passe par les primitives de position de la couche source.
-func estAncreDeKill(pl []byte, x int) bool {
-	return source.BitsAt(pl, x-1, 1+LargeurGenreVueA) == teteDeKill
+func estAncreDeKill(pl []byte, x int, tete uint64) bool {
+	return source.BitsAt(pl, x-1, 1+LargeurGenreVueA) == tete
 }
 
 // killsAvecArrets rend les messages de kill que la recherche retient dans la fenetre `f` de `pl`, et
 // le nombre de chaines ouvertes par un message plausible qui se sont arretees sur un code non
 // modelise, gardees ou non.
-func killsAvecArrets(pl []byte, f fenetreDeRecherche, gate15 bool) ([]KillRattrape, int) {
+func killsAvecArrets(pl []byte, f fenetreDeRecherche, g grammaireDeLaChaine) ([]KillRattrape, int) {
 	var out []KillRattrape
 	arretees := 0
-	nb := len(pl) * 8
+	nb, tete := len(pl)*8, teteDeKill(g.numeros)
 	for x := max(f.depuis, 1); x+8 <= nb && x-1 < f.jusqua; x++ {
-		if !estAncreDeKill(pl, x) || dejaLu(f.dejaLus, x-1) {
+		if !estAncreDeKill(pl, x, tete) || dejaLu(f.dejaLus, x-1) {
 			continue
 		}
 		r := nouveauCurseurEv(pl, x+LargeurGenreVueA)
@@ -124,7 +130,7 @@ func killsAvecArrets(pl []byte, f fenetreDeRecherche, gate15 bool) ([]KillRattra
 		if !killPlausible(k, fin) {
 			continue
 		}
-		n, arretee := evChainLenAvecVerdict(pl, fin, gate15, maxChainProbe)
+		n, arretee := evChainLenAvecVerdict(pl, fin, g, maxChainProbe)
 		arretees += unSi(arretee)
 		if n < minChain {
 			continue
@@ -150,7 +156,7 @@ func dejaLu(ks []lecture.MessageDeKill, debut int) bool {
 // les trames a evenements du film, recherchees en entier. Ce n est pas un reglage libre : les deux
 // valeurs sont essayees et la mesure decide, sur une quantite (longueur de chaine) qui ne regarde
 // AUCUN resultat publie.
-func trancherGate15(f *source.Film) bool {
+func trancherGate15(f *source.Film, numeros profile.NumerotationDesGenres) bool {
 	score := [2]int{}
 	for _, p := range f.AllPackets() {
 		if p.Type != int(PacketTypeDelta) || source.BitAt(p.Payload, 1) == 0 ||
@@ -159,7 +165,7 @@ func trancherGate15(f *source.Film) bool {
 		}
 		entiere := fenetreDeRecherche{depuis: 1, jusqua: len(p.Payload) * 8}
 		for g := range 2 {
-			kills, _ := killsAvecArrets(p.Payload, entiere, g == 1)
+			kills, _ := killsAvecArrets(p.Payload, entiere, grammaireDeLaChaine{gate15: g == 1, numeros: numeros})
 			score[g] += len(kills)
 		}
 	}

@@ -351,6 +351,7 @@ func encodeComplementDesEntrees(w *gwriter, g *FilmFacts) {
 	encodePousseesDObjets(w, g.ObjectKnockbacks)
 	encodeCiblesDeGrappin(w, g)
 	encodePings(w, g.Pings)
+	encodeMessagesCompletes(w, g)
 	encodeVerdictDuFilDesMorts(w, g.DeathsFeed)
 }
 
@@ -369,5 +370,6 @@ func decodeComplementDesEntrees(r *greader, g *FilmFacts) {
 	g.ObjectKnockbacks = decodePousseesDObjets(r)
 	decodeCiblesDeGrappin(r, g)
 	g.Pings = decodePings(r)
+	decodeMessagesCompletes(r, g)
 	g.DeathsFeed = decodeVerdictDuFilDesMorts(r)
 }

@@ -26,9 +26,16 @@ const (
 	MovementJumpCommand = "jumpCommand"
 )
 
+// ControlAltMode : le mode alternatif de l arme est mis (bit de valeur 8 des drapeaux), l eventail vertical de la Heatwave ou
+// le verrouillage de l Hydra. Un mode reste mis jusqu a ce que le joueur le retire, et le film garde sa valeur quand
+// l arme change : il ne se lit que sur une arme a deux modes en main. En vehicule, le meme bit est l acceleration.
+// Ce n est pas un etat de mouvement : il se publie a `controlSpans[]`.
+const ControlAltMode = "altMode"
+
 // ControlHold est UNE commande tenue lue dans la vue de controle.
 type ControlHold struct {
-	// Kind est le genre de la commande : `MovementMoveCommand`, `MovementCrouchCommand` ou `MovementJumpCommand`.
+	// Kind est le genre de la commande : `MovementMoveCommand`, `MovementCrouchCommand`, `MovementJumpCommand` ou
+	// `ControlAltMode` (que [ControlHoldStats] ne compte pas).
 	Kind string
 	// FilmIndex est l index de controle de l entree : la PLACE du joueur, comme [ContinuousFireBurst.FilmIndex].
 	FilmIndex int

@@ -294,17 +294,26 @@ type PlayerCallout struct {
 	FromEvent bool
 	// Pinger est l'index de participant du pingeur (le premier emplacement de texte de la ligne du fil).
 	Pinger int
-	// Enemy dit que la ligne du fil est celle d'un ennemi (« <pingeur> Ennemi à <lieu> »).
+	// Enemy dit que la ligne du fil signale un ou plusieurs ennemis ([PingTextEnemy], [PingTextEnemies]).
 	Enemy bool
-	// Kind est le sous-type 4 de la ligne du fil, brut (présent sur les pings d'ennemi) ; HasKind dit qu'il a été lu.
+	// Kind est le sous-type 4 de la ligne du fil, brut : le nombre d'ennemis de la ligne [PingTextEnemies] ;
+	// HasKind dit qu'il a été lu.
 	Kind    uint64
 	HasKind bool
 	// Location est l'identifiant de chaîne du lieu de la ligne du fil (le nom d'un callout) ; HasLocation dit qu'il a été lu.
 	Location    uint32
 	HasLocation bool
-	// Text est l'identifiant de chaîne du texte de la ligne du fil, brut.
+	// Text est l'identifiant de chaîne du texte de la ligne du fil, brut : [PingTextEnemy], [PingTextEnemies]
+	// ou [PingTextPlace].
 	Text uint32
 }
+
+// Les textes de la ligne du fil d'un ping, nommés par la table des chaînes du jeu.
+const (
+	PingTextEnemy   uint32 = 0xfa73402f // « Enemy at <lieu> », un ennemi
+	PingTextEnemies uint32 = 0x34078605 // « <n> Enemies at <lieu> », n au sous-type 4
+	PingTextPlace   uint32 = 0x5752b16e // la ligne d'un lieu, sans ennemi
+)
 
 // CalloutRef est une entrée d'une liste comptée d'un [PlayerCallout] : l'index brut à largeur variable de la
 // référence et sa queue de génération (2 bits), non déquantifiés, sans base.
