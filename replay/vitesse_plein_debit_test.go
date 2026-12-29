@@ -1,6 +1,7 @@
 package replay
 
 import (
+	"context"
 	"math"
 	"testing"
 
@@ -33,5 +34,25 @@ func TestLaPleineCadencePublieLaVitesseSurDemande(t *testing.T) {
 	sans.ajouter(avec, 0, false)
 	if f := sans.rendre(); f.VelT != nil || f.VX != nil || f.VY != nil || f.VZ != nil {
 		t.Errorf("sans la demande, aucune colonne de vitesse : %+v", f)
+	}
+}
+
+// L'option de l'appelant atteint la découpe des traces : sans ce câblage, les colonnes ne sortent jamais.
+func TestLOptionVitessesDesCorpsAtteintLeDocument(t *testing.T) {
+	mk := func(ts uint64) grammar.BipedPosition {
+		var p grammar.BipedPosition
+		p.Slot, p.TimestampUS, p.X, p.HasWorld = 7, ts, 1, true
+		p.HasVel, p.VelRaw, p.VelScale = true, 1234, 300
+		return p
+	}
+	for _, demande := range []bool{true, false} {
+		doc := BuildFromPositions(context.Background(), "m", "halo_infinite",
+			[]grammar.BipedPosition{mk(1_000_000), mk(1_200_000)}, nil, Options{VitessesDesCorps: demande})
+		if len(doc.Tracks) != 1 || doc.Tracks[0].FullRate == nil {
+			t.Fatalf("une trace à pleine cadence attendue, obtenu %d trace(s)", len(doc.Tracks))
+		}
+		if got := len(doc.Tracks[0].FullRate.VelT) != 0; got != demande {
+			t.Errorf("VitessesDesCorps=%v : colonnes de vitesse présentes = %v", demande, got)
+		}
 	}
 }
