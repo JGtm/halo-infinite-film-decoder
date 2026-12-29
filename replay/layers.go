@@ -153,6 +153,7 @@ var couchesDesCalques = map[string]string{
 	"grenades":            grammar.Rev, // build_pistes.go <- FilmInputs.Grenades
 	"inventory":           grammar.Rev, // build_inventaire.go <- FilmInputs.Inventory
 	"grenadeReads":        grammar.Rev, // build_inventaire.go <- FilmInputs.Inventory + InventoryDeltas
+	"grenadeSwaps":        grammar.Rev, // grenade_swaps.go <- FilmInputs.InventoryDeltas
 	"ammoReads":           grammar.Rev, // build_inventaire.go `poserLesMunitions` <- FilmInputs.Inventory + InventoryDeltas (chargeur, reserve, jauge)
 	"abilities":           grammar.Rev, // build_inventaire.go <- FilmInputs.AbilityRanks + Inventory
 	"equipmentChanges":    grammar.Rev, // build_inventaire.go <- FilmInputs.EquipmentChanges

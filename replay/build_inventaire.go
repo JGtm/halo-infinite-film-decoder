@@ -57,6 +57,7 @@ func (a *assemblage) poserLibellesEtInventaire() {
 	builtGren := buildGrenadeReads(a.opt.Inventory, a.opt.InventoryDeltas, a.origin, a.step)
 	a.doc.GrenadeReads = keepGrenadeReadsOfPublishedTracks(builtGren, a.doc.Tracks)
 	attachGrenadeReadCoverage(a.ctx, &a.doc, builtGren, a.opt.InventoryDeltaAmmoRefused)
+	a.doc.GrenadeSwaps = buildGrenadeSwaps(a.opt.InventoryDeltas, publishedSlots(a.doc.Tracks), a.origin, a.step)
 	a.poserLesMunitions()
 	a.ajusterLesTirsParLesMunitions()
 }
