@@ -80,6 +80,9 @@ func TestLaNumerotationDesGenresTraduitLeNumeroDuFilm(t *testing.T) {
 		if jeu, etabli := c.n.GenreDuJeu(c.film); jeu != c.jeu || etabli != c.etabli {
 			t.Errorf("%+v, numero %d : genre %d (%v), attendu %d (%v)", c.n, c.film, jeu, etabli, c.jeu, c.etabli)
 		}
+		if c.etabli && c.n.NumeroDuFilm(c.jeu) != c.film {
+			t.Errorf("%+v, genre %d : numero %d, attendu %d", c.n, c.jeu, c.n.NumeroDuFilm(c.jeu), c.film)
+		}
 	}
 }
 

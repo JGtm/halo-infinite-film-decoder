@@ -127,7 +127,7 @@ type canalDesKills struct {
 
 // nouveauCanalDesKills prepare le canal des kills du film de `fc`.
 func nouveauCanalDesKills(fc *FilmContext) *canalDesKills {
-	return &canalDesKills{fc: fc, rattrapage: rattrapageDesKills{film: fc.Film()}}
+	return &canalDesKills{fc: fc, rattrapage: rattrapageDesKills{film: fc.Film(), numeros: fc.Profile().Ecriture().Numerotation}}
 }
 
 // Interets : le canal ne lit que la vue A rangee de chaque trame et le debut de sa vue B.

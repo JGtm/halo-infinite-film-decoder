@@ -61,6 +61,15 @@ func (n NumerotationDesGenres) GenreDuJeu(genre int) (int, bool) {
 	return genre + int(n.Ecart), true
 }
 
+// NumeroDuFilm rend le numero que le genre du jeu `genre` porte dans le film : l inverse de [NumerotationDesGenres.GenreDuJeu]
+// pour un genre que la correspondance etablit.
+func (n NumerotationDesGenres) NumeroDuFilm(genre int) int {
+	if genre < int(n.Fixes) || n == (NumerotationDesGenres{}) {
+		return genre
+	}
+	return genre - int(n.Ecart)
+}
+
 // Les champs de la table du profil que ce fichier pose, et la date de leur mesure.
 const (
 	champChargesDeVueA      = "VueA.ChargesMesurees"
