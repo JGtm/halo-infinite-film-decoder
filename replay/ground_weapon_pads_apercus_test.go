@@ -4,8 +4,10 @@ package replay
 // le film crée le même objet au même endroit ; il n'est pas l'arme et ne se prend pas.
 
 import (
+	"slices"
 	"testing"
 
+	"github.com/JGtm/halo-infinite-film-decoder/internal/facts/objectives"
 	"github.com/JGtm/halo-infinite-film-decoder/internal/grammar"
 	"github.com/JGtm/halo-infinite-film-decoder/types"
 )
@@ -76,6 +78,24 @@ func TestLaRemiseDeMancheNEstPasUnApercu(t *testing.T) {
 	}
 	if _, apercus := gwSeparerLesApercus(objs, []int{0, 1}, gwPreuves{}); len(apercus) != 1 {
 		t.Fatalf("sans remise de manche, un aperçu attendu : %v", apercus)
+	}
+}
+
+// TestLesRemisesDeMancheSePlacentSurLAxeDesCreations : l'instant d'une manche, en millisecondes de l'horloge des
+// enregistrements, devient un instant du film. MUTATIONS — signe de l'origine, facteur mille, liste vide : ROUGES.
+func TestLesRemisesDeMancheSePlacentSurLAxeDesCreations(t *testing.T) {
+	recs := deuxManchesFixture(false)
+	debuts := objectives.ResolveRoundBounds(recs).Starts()
+	if len(debuts) != 1 {
+		t.Fatalf("une frontière de manche attendue : %v", debuts)
+	}
+	origine := int64(3_000)
+	attendu := uint64(50_000_000 + (int64(debuts[0])-origine)*1000) //nolint:gosec // positif par construction
+	if got := gwRemisesDeManche(recs, &origine, 50_000_000); !slices.Equal(got, []uint64{attendu}) {
+		t.Fatalf("remises %v, attendu [%d]", got, attendu)
+	}
+	if got := gwRemisesDeManche(recs, nil, 50_000_000); got != nil {
+		t.Fatalf("sans origine, aucune remise attendue : %v", got)
 	}
 }
 

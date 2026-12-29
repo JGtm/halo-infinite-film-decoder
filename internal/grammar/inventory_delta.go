@@ -366,13 +366,17 @@ func invDeltaPlausible(count uint64, vals []uint64) bool {
 }
 
 // collectI47 statue la lecture du jeu de grenades, et convertit le codage 1-BASE du flux en
-// RANG BASE 0 — la grandeur du canal des images-clés.
+// RANG BASE 0 — la grandeur du canal des images-clés. Des compteurs i22 implausibles sur le même record disent que le
+// curseur n'était pas à sa place : la sélection lue après eux est comptée lue, et n'est pas publiée.
 func (sc *invDeltaScanner) collectI47(rec *types.InventoryDelta) bool {
 	if !sc.got47 {
 		sc.st.I47Unread++
 		return false
 	}
 	sc.st.I47Read++
+	if sc.got22 && !invDeltaPlausible(sc.last22c, sc.last22v) {
+		return false
+	}
 	rec.Mask, rec.SelRead, rec.Sel = sc.last47mask, true, InventoryDeltaNoSel
 	switch {
 	case sc.last47mask == 0:

@@ -28,6 +28,10 @@ func TestLeSurbouclierPorteSaValeur(t *testing.T) {
 			10, 30, [][2]int{{10, 180}, {20, 150}}},
 		{"rechargé à la valeur tenue à T0", 10, [][2]int{{5, 180}, {20, 150}, {25, 180}, {30, 60}},
 			10, 30, [][2]int{{10, 180}, {20, 150}, {25, 180}}},
+		{"deux valeurs dans la même frame : la dernière", 0, [][2]int{{10, 224}, {20, 190}, {20, 180}, {40, 64}},
+			10, 40, [][2]int{{10, 224}, {20, 180}}},
+		{"retour à la valeur tenue dans la même frame : aucune paire", 0, [][2]int{{10, 224}, {20, 190}, {20, 224}, {40, 64}},
+			10, 40, [][2]int{{10, 224}}},
 	}
 	for _, c := range cas {
 		var pos []grammar.BipedPosition

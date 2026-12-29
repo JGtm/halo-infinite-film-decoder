@@ -209,8 +209,8 @@ type enteteTir36 struct {
 	longueurPayload int
 }
 
-// lireEnteteTir36 lit la tête d'un record `action_weapon_fire` en tête de liste. Rend ok=false
-// quand le paquet ne porte pas ce type en tête, ou que la tête déborde du payload.
+// lireEnteteTir36 lit la tête d'un record `action_weapon_fire` en tête de liste, sous la forme du jeu (numéro de tir
+// écrit) : un payload seul ne dit pas son build ([lireEnteteTir36Sous] sinon). Rend ok=false quand le paquet ne porte pas ce type en tête, ou que la tête déborde du payload.
 func lireEnteteTir36(pay []byte) (enteteTir36, bool) {
 	if len(pay) < 2 {
 		return enteteTir36{tireur: -1, longueurPayload: len(pay) * 8}, false
@@ -314,7 +314,7 @@ func evenementDeTir(pay []byte, h enteteTir36) FireEvent {
 }
 
 // TireurDuTir rend l'indice de tireur (cinq bits) du record type 36 en tête d'un payload, ou -1
-// (autre type en tête, garde du tireur fermée, tête tronquée).
+// (autre type en tête, garde du tireur fermée, tête tronquée). Forme du jeu seulement ([lireEnteteTir36]).
 //
 // EXPORTÉ POUR LA MESURE, et pour une raison précise : les instruments qui confrontent l'indice du
 // NUMÉRATEUR de la précision (celui-ci) à celui du DÉNOMINATEUR (`weaponscan.FireEvent.FilmIndex5`)

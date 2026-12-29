@@ -5,6 +5,7 @@ package grammar
 
 import (
 	"os"
+	"path/filepath"
 	"slices"
 	"testing"
 
@@ -258,5 +259,36 @@ func TestLesVraisPaquetsAnciensSeLisentJusquAuTerminateur(t *testing.T) {
 			uint32(tir.Arme) != varianteDeBase { //nolint:gosec // moitie basse
 			t.Errorf("%s : tete %+v, tir de la vue A %+v, attendu le meme tireur et la meme arme, a la variante de base", c.paquet, h, tir)
 		}
+	}
+}
+
+// TestScanFilmWeaponShotsSuitLaFormeDuBuild : sur un film HI_1_4_1, dont les tirs n ont pas de numero, la collecte des
+// tirs rend le tireur et l arme que la cuisson lit. MUTATION — la forme du jeu lue pour tout film : ROUGE.
+func TestScanFilmWeaponShotsSuitLaFormeDuBuild(t *testing.T) {
+	registre, err := os.ReadFile(filepath.Join("..", "..", "replay", "testdata", "minifilm_a521164d", "chunk_00.bin"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pay, err := os.ReadFile("testdata/vue_a_a521164d_5_400.bin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	for nom, octets := range map[string][]byte{"chunk_00.bin": registre, "chunk_01.bin": chunkDUneTrame(pay)} {
+		if err := os.WriteFile(filepath.Join(dir, nom), octets, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cuits, err := ScanFilmFireEvents(dir)
+	if err != nil || len(cuits) != 1 {
+		t.Fatalf("la cuisson lit %d tir(s) (%v), 1 attendu", len(cuits), err)
+	}
+	tirs, err := ScanFilmWeaponShots(dir, 1)
+	if err != nil || len(tirs) != 1 {
+		t.Fatalf("la collecte lit %d tir(s) (%v), 1 attendu", len(tirs), err)
+	}
+	if s, e := tirs[0], cuits[0]; !s.HasPair || s.FilmIndex != e.FilmIndex || s.WeaponID != e.WeaponID ||
+		uint32(s.WeaponID) != varianteDeBase { //nolint:gosec // moitie basse
+		t.Errorf("collecte %+v, cuisson %+v : le meme tireur et la meme arme attendus", s, e)
 	}
 }

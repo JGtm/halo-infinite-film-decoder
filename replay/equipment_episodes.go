@@ -308,7 +308,8 @@ func (a *episodeAccum) close(endFrame int, endRead bool) {
 }
 
 // sampleQuantum est le chemin du surbouclier : [episodeAccum.sample] sur la règle du dépassement, qui retient
-// en plus chaque quantum distinct de l'épisode. Une lecture sous le seuil le ferme et n'y entre pas.
+// en plus chaque quantum distinct de l'épisode, une paire par frame au plus : la dernière valeur de la frame.
+// Une lecture sous le seuil le ferme et n'y entre pas.
 func (a *episodeAccum) sampleQuantum(frame, q int) {
 	switch {
 	case q <= grammar.OvershieldFullQ:
@@ -316,8 +317,13 @@ func (a *episodeAccum) sampleQuantum(frame, q int) {
 	case !a.open:
 		a.q = [][2]int{{frame, q}}
 		a.sample(frame, true)
-	case a.q[len(a.q)-1][1] != q:
-		a.q = append(a.q, [2]int{frame, q})
+	default:
+		if n := len(a.q) - 1; a.q[n][0] == frame {
+			a.q = a.q[:n]
+		}
+		if n := len(a.q) - 1; n < 0 || a.q[n][1] != q {
+			a.q = append(a.q, [2]int{frame, q})
+		}
 	}
 }
 
