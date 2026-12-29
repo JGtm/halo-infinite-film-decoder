@@ -382,4 +382,8 @@ const (
 	NomLunetteSortieAuCoup Nom = "repli_lunette_sortie_au_coup"
 	// NomLunetteSortieAuChangementDArme : `replay/zoom_causes.go`, `scopeCutsOf` (meme compteur).
 	NomLunetteSortieAuChangementDArme Nom = "repli_lunette_sortie_au_changement_d_arme"
+	// NomLienDuTirRefuseParLaVisee : `replay/projectiles_depart.go`, `viseeContredit`.
+	NomLienDuTirRefuseParLaVisee Nom = "repli_lien_du_tir_refuse_par_la_visee"
+	// NomProjectileSansTirParSonType : `replay/projectiles_createur.go`, `tagProjectileHorsTir`.
+	NomProjectileSansTirParSonType Nom = "repli_projectile_sans_tir_par_son_type"
 )

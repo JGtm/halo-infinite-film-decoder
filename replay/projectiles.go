@@ -38,6 +38,12 @@ type Projectile struct {
 	// t0US est l'instant EXACT du premier point (microsecondes du film), dont T0 est la frame. Il ne se publie
 	// pas : le lien tir -> projectile compare deux instants a une duree, jamais deux frames.
 	t0US uint64
+	// depart est le départ mesuré sur les échantillons bruts ; non publié. Il refuse un tir que la visée contredit
+	// (projectiles_depart.go).
+	depart departProjectile
+	// vie est la cle (slot, generation) de la piste brute ; non publiee. Elle rattache le vol a sa creation
+	// (projectiles_createur.go).
+	vie types.LifeKey
 	// P est la suite des points [dt, x, y] où dt est le décalage en frames depuis T0.
 	// Format compact : une trajectoire porte des dizaines de points sur une seconde, et
 	// répéter l'index absolu à chaque point doublerait le poids du document pour rien.
@@ -68,7 +74,7 @@ type Projectile struct {
 	DetoLue bool `json:"detoLue,omitempty"`
 	// Shot est l'index, dans ReplayDocument.Shots, du tir dont ce projectile est né. Absent = aucun
 	// lien PUBLIÉ : projectile de grenade (son lien est Grenade.Proj), balle sans tir publié, ou
-	// naissance ambiguë entre deux armes ou deux tireurs (cf. [linkShotsToProjectiles]). Pointeur :
+	// naissance ambiguë entre deux armes ou deux tireurs, ou visée contraire au départ (cf. [linkShotsToProjectiles]). Pointeur :
 	// 0 est un index valide, et omitempty l'effacerait.
 	Shot *int `json:"shot,omitempty"`
 }
@@ -161,7 +167,8 @@ func buildProjectiles(tracks []types.ProjectileTrack, origin, step uint64,
 		if len(vol.pts) < 2 { // une trajectoire d'un seul point de grille ne se dessine pas
 			continue
 		}
-		proj := Projectile{T0: vol.t0, P: vol.pts, t0US: tr.Pts[0].TimestampUS,
+		proj := Projectile{T0: vol.t0, P: vol.pts, t0US: tr.Pts[0].TimestampUS, depart: departDuVol(tr.Pts),
+			vie: types.LifeKey{Slot: tr.Slot, Gen: tr.Gen},
 			// `Rest` CERTIFIE une fin de vol : un vol coupé n'a pas la sienne, et le dire
 			// serait affirmer qu'on a vu le projectile s'immobiliser là.
 			Rest: !vol.coupe && tr.Pts[len(tr.Pts)-1].AtRest}

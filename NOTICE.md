@@ -164,6 +164,10 @@ All five are identifiers, labels and points, not content of the game: no mesh, t
   position. The rules are written again (`replay/zoom_causes.go`, `replay/zoom_mains.go`, `replay/zoom_lives.go`,
   `weaponcanon/lunette.go`) as named and counted fallbacks; the weapon table and the single damage effect that leaves the
   scope up are checked against the maintainer's own installation (`weaponcanon/lunette_gamefiles_test.go`).
+  The contributor also found that the launch direction of a projectile can contradict a shot (commit
+  `14505caa`); `replay/projectiles_depart.go` is written again with its own measurement, threshold, named fallback and counter. Its speed test and speed table are not taken.
+  The link first reads the creator that the film writes with each projectile (`replay/projectiles_createur.go`), which is
+  this module's own reading and comes before these estimates.
 - **llampwall, for the English wording of the messages** (same repository, folder `third_party/film-decoder`, commits
   `6eb91d5e`, `845dd871`, `9783aa0d` and `b40ae893` of November 2026, marked `LOCAL-CHANGE`). The English wording of most error
   and log messages of the decoder starts from the contributor's translations. The messages the contributor's copy did not have
