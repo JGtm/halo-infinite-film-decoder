@@ -73,7 +73,8 @@ func puTestScan(id uint32, x, y float32) WorldObjectScan {
 		Scanned: true,
 		Stats:   types.EquipmentCreationStats{Slots: 12, Anchors: 60, Accepted: 3},
 		Creations: []types.EquipmentCreation{
-			puTestCreation(20, 0, 1_000_000, id, x, y),
+			// 30,6 s avant la suivante : hors de la fenetre d un apercu.
+			puTestCreation(20, 0, 400_000, id, x, y),
 			puTestCreation(21, 0, 31_000_000, id, x+0.2, y-0.1),
 			puTestCreation(22, 0, 51_000_000, id, x-0.1, y+0.2),
 		},

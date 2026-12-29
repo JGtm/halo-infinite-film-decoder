@@ -25,7 +25,7 @@ func gwTestUneApparition(t *testing.T) (PadScans, PadScans) {
 
 func TestPadCandidatsGardeLApparitionUniqueDesArmes(t *testing.T) {
 	armes, _ := gwTestUneApparition(t)
-	c := buildPadsAndCandidates(armes, gwTestPositions(nil, 10, 10), gwTestClock(), padCatalogs{})
+	c := buildPadsAndCandidates(armes, gwTestPositions(nil, 10, 10), gwTestClock(), padCatalogs{}, gwPreuves{})
 	if len(c.Pads) != 0 || len(c.Picks) != 0 {
 		t.Fatalf("aucun socle ni occupation attendus : %+v %+v", c.Pads, c.Picks)
 	}
@@ -50,7 +50,7 @@ func TestPadCandidatsGardeLApparitionUniqueDesArmes(t *testing.T) {
 
 func TestPadCandidatsGardeLApparitionUniqueDesPowerups(t *testing.T) {
 	_, pu := gwTestUneApparition(t)
-	c := buildPadsAndCandidates(pu, gwTestPositions(nil, 0, 0), gwTestClock(), puTestCatalogs())
+	c := buildPadsAndCandidates(pu, gwTestPositions(nil, 0, 0), gwTestClock(), puTestCatalogs(), gwPreuves{})
 	if len(c.Pads) != 0 || len(c.Candidates) != 1 {
 		t.Fatalf("0 socle et 1 candidat attendus : %+v / %+v", c.Pads, c.Candidates)
 	}
@@ -66,7 +66,7 @@ func TestPadCandidatsGardeLApparitionUniqueDesPowerups(t *testing.T) {
 // candidat ; les deux ensembles ne se recouvrent jamais.
 func TestPadCandidatsUnSocleRecurrentNEnSortePas(t *testing.T) {
 	scan, pos := gwTestPadScan(t)
-	c := buildPadsAndCandidates(PadScans{Weapons: scan}, pos, gwTestClock(), padCatalogs{})
+	c := buildPadsAndCandidates(PadScans{Weapons: scan}, pos, gwTestClock(), padCatalogs{}, gwPreuves{})
 	if len(c.Pads) != 1 || len(c.Candidates) != 0 {
 		t.Fatalf("1 socle et 0 candidat attendus : %d / %d", len(c.Pads), len(c.Candidates))
 	}
@@ -82,7 +82,7 @@ func TestPadCandidatsLaChaineDesSoclesNeChangePas(t *testing.T) {
 	scan.Stats.Accepted++
 	seul := PadScans{Weapons: scan}
 	pads, picks, cov, objs := buildWeaponPads(seul, pos, gwTestClock(), padCatalogs{})
-	c := buildPadsAndCandidates(seul, pos, gwTestClock(), padCatalogs{})
+	c := buildPadsAndCandidates(seul, pos, gwTestClock(), padCatalogs{}, gwPreuves{})
 	if !reflect.DeepEqual(pads, c.Pads) || !reflect.DeepEqual(picks, c.Picks) ||
 		!reflect.DeepEqual(objs, c.Objs) || !reflect.DeepEqual(cov, c.Cov) {
 		t.Fatalf("buildWeaponPads n'est plus la projection de la chaine complete")
@@ -102,7 +102,7 @@ func TestPadCandidatsLaChaineDesSoclesNeChangePas(t *testing.T) {
 func TestPadCandidatsArmesAvantPowerups(t *testing.T) {
 	armes, pu := gwTestUneApparition(t)
 	c := buildPadsAndCandidates(PadScans{Weapons: armes.Weapons, Powerups: pu.Powerups},
-		gwTestPositions(nil, 10, 10), gwTestClock(), puTestCatalogs())
+		gwTestPositions(nil, 10, 10), gwTestClock(), puTestCatalogs(), gwPreuves{})
 	if len(c.Candidates) != 2 || c.Candidates[1].Weapon != "powerup_overshield" ||
 		c.Candidates[0].Weapon == "powerup_overshield" {
 		t.Fatalf("armes puis power-ups attendus : %+v", c.Candidates)
@@ -113,7 +113,7 @@ func TestPadCandidatsArmesAvantPowerups(t *testing.T) {
 // candidat — comme aucun socle.
 func TestPadCandidatsSansHorlogeNeRendRien(t *testing.T) {
 	armes, _ := gwTestUneApparition(t)
-	c := buildPadsAndCandidates(armes, nil, replayClock{}, padCatalogs{})
+	c := buildPadsAndCandidates(armes, nil, replayClock{}, padCatalogs{}, gwPreuves{})
 	if c.Candidates != nil || c.Pads != nil || c.Cov == nil {
 		t.Fatalf("rien attendu sans horloge : %+v", c)
 	}

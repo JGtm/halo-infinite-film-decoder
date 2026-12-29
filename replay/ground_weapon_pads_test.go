@@ -80,7 +80,8 @@ func gwTestPadScan(t *testing.T) (WorldObjectScan, []grammar.BipedPosition) {
 		Scanned: true,
 		Stats:   types.EquipmentCreationStats{Slots: 8, Anchors: 40, Accepted: 4},
 		Creations: []types.EquipmentCreation{
-			gwTestCreation(10, 0, 1_000_000, fam, 10, 10),
+			// 30,6 s avant la suivante : hors de la fenetre d un apercu (30,0 a 30,45 s).
+			gwTestCreation(10, 0, 400_000, fam, 10, 10),
 			gwTestCreation(11, 0, 31_000_000, fam, 10.2, 10.1),
 			gwTestCreation(12, 0, 51_000_000, fam, 9.9, 10.2),
 			gwTestCreation(13, 0, 71_000_000, fam, 10.1, 9.8),
@@ -114,10 +115,10 @@ func TestBuildWeaponPadsPublieUnSocleEtSesOccupations(t *testing.T) {
 	if p.Weapon != formatWeaponFamily(gwTestFamily(t, 0)) {
 		t.Fatalf("famille publiee %q, attendu %q", p.Weapon, formatWeaponFamily(gwTestFamily(t, 0)))
 	}
-	// Premiere occupation : apparue a 1,0 s (frame 10), prouvee presente a 20 s (frame 200),
+	// Premiere occupation : apparue a 0,4 s (frame 4), prouvee presente a 20 s (frame 200),
 	// prouvee absente a 40 s (frame 400).
-	if got := p.Presence[0]; got.T0 != 10 || got.TLow != 200 || got.THigh != 400 {
-		t.Fatalf("presence [10,200,400] attendue, obtenue %+v", got)
+	if got := p.Presence[0]; got.T0 != 4 || got.TLow != 200 || got.THigh != 400 {
+		t.Fatalf("presence [4,200,400] attendue, obtenue %+v", got)
 	}
 	// Derniere occupation : encore recensee a la DERNIERE image-cle — le socle ne s'est pas
 	// vide, donc aucune occupation achevee pour elle.

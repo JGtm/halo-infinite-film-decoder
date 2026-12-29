@@ -68,6 +68,10 @@ type EquipmentEpisode struct {
 	// dit si la jointure a eu lieu pour ce match.
 	K int `json:"k,omitempty"`
 	A int `json:"a,omitempty"`
+	// Q porte la valeur du surbouclier pendant l'épisode : des paires [frame, quantum brut i5] dans l'ordre du
+	// temps, une à T0 et une à chaque frame où le quantum change. Un lecteur divise par
+	// grammar.OvershieldFullQ pour obtenir la fraction du bouclier normal. Vide pour le camouflage.
+	Q [][2]int `json:"q,omitempty"`
 }
 
 // EquipmentCoverage dit combien de vies publiées portent au moins un épisode, par
@@ -264,7 +268,9 @@ type episodeAccum struct {
 	windows   []lifeWindow
 	openFrame int
 	open      bool
-	out       *[]EquipmentEpisode
+	// q : les paires de quantum de l'épisode ouvert (surbouclier seul).
+	q   [][2]int
+	out *[]EquipmentEpisode
 }
 
 // sample avance la machine : active ouvre (au premier instant actif), inactive ferme
@@ -297,7 +303,44 @@ func (a *episodeAccum) close(endFrame int, endRead bool) {
 	if t1 < t0 {
 		return
 	}
-	*a.out = append(*a.out, EquipmentEpisode{Slot: a.slot, Fam: a.fam, T0: t0, T1: t1, EndRead: endRead})
+	*a.out = append(*a.out, EquipmentEpisode{Slot: a.slot, Fam: a.fam, T0: t0, T1: t1, EndRead: endRead,
+		Q: quantaDansLEpisode(a.q, t0, t1)})
+}
+
+// sampleQuantum est le chemin du surbouclier : [episodeAccum.sample] sur la règle du dépassement, qui retient
+// en plus chaque quantum distinct de l'épisode. Une lecture sous le seuil le ferme et n'y entre pas.
+func (a *episodeAccum) sampleQuantum(frame, q int) {
+	switch {
+	case q <= grammar.OvershieldFullQ:
+		a.sample(frame, false)
+	case !a.open:
+		a.q = [][2]int{{frame, q}}
+		a.sample(frame, true)
+	case a.q[len(a.q)-1][1] != q:
+		a.q = append(a.q, [2]int{frame, q})
+	}
+}
+
+// quantaDansLEpisode garde les paires de [t0, t1]. Quand l'épisode a été ramené à la vie publiée, la valeur
+// tenue à t0 est redatée à t0 : un lecteur connaît ainsi le bouclier au début de l'épisode.
+func quantaDansLEpisode(paires [][2]int, t0, t1 int) [][2]int {
+	var out [][2]int
+	tenu := 0
+	for _, p := range paires {
+		switch {
+		case p[0] <= t0:
+			tenu = p[1]
+		case p[0] <= t1:
+			if out == nil && tenu > 0 {
+				out = append(out, [2]int{t0, tenu})
+			}
+			out = append(out, p)
+		}
+	}
+	if out == nil && tenu > 0 {
+		out = [][2]int{{t0, tenu}}
+	}
+	return out
 }
 
 // finish ferme un épisode resté ouvert À LA FIN DE LA VIE : la fin de piste date la mort
@@ -409,7 +452,7 @@ func buildOvershieldEpisodes(
 			accs[p.Slot] = a
 			order = append(order, p.Slot)
 		}
-		a.sample(frameOf(p.TimestampUS, origin, step), p.Shield.Q > grammar.OvershieldFullQ)
+		a.sampleQuantum(frameOf(p.TimestampUS, origin, step), int(p.Shield.Q))
 	}
 	for _, s := range order {
 		accs[s].finish()

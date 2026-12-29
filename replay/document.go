@@ -104,8 +104,8 @@ type ReplayDocument struct {
 	// degaine et du marqueur de lecture vide. Les deux axes coexistent parce qu'ils n'ont pas la
 	// meme cadence, et les melanger ferait masquer une lecture pleine par une lecture partielle.
 	GrenadeReads []GrenadeRead `json:"grenadeReads,omitempty"`
-	// AmmoReads : les munitions portees a chaque changement de valeur, images-cles et trames delta sur un axe (ammo_reads.go).
-	AmmoReads []AmmoRead `json:"ammoReads,omitempty"`
+	GrenadeSwaps []GrenadeSwap `json:"grenadeSwaps,omitempty"` // sélections envoyées sans compteurs (grenade_swaps.go)
+	AmmoReads    []AmmoRead    `json:"ammoReads,omitempty"`    // AmmoReads : les munitions portees a chaque changement de valeur, images-cles et trames delta sur un axe (ammo_reads.go).
 	// AbilityLabels nomme les RANGS de capacité que le document emploie.
 	//
 	// LA TABLE EST PARTIELLE, et un rang absent GARDE SON NUMÉRO à l'écran, marqué non

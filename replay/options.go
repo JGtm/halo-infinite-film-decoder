@@ -24,9 +24,9 @@ type Options struct {
 	// Scoped (facultatif) rend le PALIER DE LUNETTE d'un slot a un instant. Cf. zoom_state.go.
 	Scoped func(slot uint32, tsUS uint64) int
 	// FrameIntervalMS : pas de temps de la grille ; 0 -> DefaultFrameIntervalMS.
-	FrameIntervalMS int
-	// MinPoints : seuil de publication d'une track ; 0 -> DefaultMinPoints.
-	MinPoints int
+	FrameIntervalMS  int
+	MinPoints        int  // seuil de publication d'une track ; 0 -> DefaultMinPoints
+	VitessesDesCorps bool // publie tracks[].fullRate.velT/vx/vy/vz ; faux par defaut, ces colonnes pesent lourd
 	// FilmMajorVersion : la version du film, LUE dans l'en-tete de son registre par l'appelant
 	// qui a charge le film (`grammar.FilmMajorVersion`). nil quand le film ne porte pas son
 	// registre, ou quand l'appelant construit depuis des positions sans film. Republiee telle
