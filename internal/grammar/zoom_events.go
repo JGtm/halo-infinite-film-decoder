@@ -188,8 +188,8 @@ func readZoomRef(br *Lecteur, dom int) (uint64, bool) {
 // pour un slot et un instant, le palier en vigueur (0 = pas à la lunette).
 //
 // LA RÈGLE DE MAINTIEN, ET ELLE EST DÉLIBÉRÉMENT PRUDENTE : un palier reste en vigueur jusqu'à
-// la bascule suivante DU MÊME SLOT, mais pas au-delà de holdUS. Les sorties de lunette sont
-// sous-comptées (cf. la réserve en tête de fichier) ; sans plafond, une entrée non refermée
+// la bascule suivante DU MÊME SLOT, mais pas au-delà de holdUS. Une sortie de lunette
+// peut manquer (cf. la réserve en tête de fichier) ; sans plafond, une entrée non refermée
 // laisserait un joueur « à la lunette » pendant tout le reste du match. Le plafond transforme
 // une lacune de mesure en absence d'affirmation, ce qui est le bon défaut.
 func ZoomStateAt(evts []ZoomEvent, holdUS uint64) func(slot uint32, tsUS uint64) int {

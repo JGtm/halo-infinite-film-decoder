@@ -149,6 +149,15 @@ All five are identifiers, labels and points, not content of the game: no mesh, t
   exceeds 99. The readings (`internal/grammar/vue_a_charges_tir.go`, `internal/grammar/vue_a_versions.go`,
   `internal/grammar/vue_a_charges_effets.go`) are written again under this module's rules: the missing hit kind is set by the
   profile of each build (`internal/profile/ecriture.go`) and measured on the maintainer's films.
+- **llampwall, for the message fields of version v1.13.0** (same contributor and repository, commits `5c36691f`, `f646ab43`,
+  `f3642424`, `4b1d3f9b`, `af6a83ab`, `7f5bbbe9`, `f40bc02d`, `d518b54b` and `c1f2b689`). The contributor found the two signed
+  amounts of a damage message, the barrel bit of a shot, the alternate-mode bit of a control entry and the form of the
+  `controlSpans[]` layer, the teleport and scope messages written behind another message, the three ping lines and their names
+  in the game's string table, and the use of the overtime clock. The readings (`internal/grammar/vue_a_charges.go`,
+  `internal/grammar/commandes_de_controle.go`, `internal/grammar/zoom_events.go`, `internal/grammar/transloc_events.go`,
+  `internal/grammar/pings.go`, `internal/grammar/canal_des_horloges.go`, `replay/control_spans.go`) are written again in this
+  module's single walk of the film and measured on the maintainer's films; the held trigger is limited to the weapons whose
+  charge the measurement confirms, and the overtime clock is read by the walk, not by a vote over candidate positions.
 - **llampwall, for the English wording of the messages** (same repository, folder `third_party/film-decoder`, commits
   `6eb91d5e`, `845dd871`, `9783aa0d` and `b40ae893` of November 2026, marked `LOCAL-CHANGE`). The English wording of most error
   and log messages of the decoder starts from the contributor's translations. The messages the contributor's copy did not have
