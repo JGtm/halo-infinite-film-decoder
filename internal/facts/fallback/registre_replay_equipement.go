@@ -370,7 +370,7 @@ var registreReplayEquipement = []Repli{
 	{
 		Nom:       "repli_apercu_de_socle",
 		Fait:      "quelles creations d'un socle sont l'arme, et lesquelles son apercu holographique",
-		Mecanisme: "une creation suivie d'une autre du meme socle 30,0 a 30,45 s plus tard sans disparition recensee avant elle, est un apercu et non une occupation",
+		Mecanisme: "une creation suivie d'une autre du meme socle 30,0 a 30,45 s plus tard sans disparition recensee avant elle ni ramassage fait au socle entre les deux, est un apercu et non une occupation",
 		Condition: CondNonResolu,
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{{

@@ -12,6 +12,9 @@ package replay
 // se prend pas. Hors de cette fenêtre la création reste une occupation, même sans disparition prouvée : les
 // images-clés sont trop espacées pour que leur silence dise qu'une arme n'a pas été prise.
 //
+// UN RAMASSAGE FAIT AU SOCLE entre les deux créations PROUVE une arme : un aperçu ne se prend pas. C'est le
+// râtelier dont le délai de réapparition fait tomber l'écart des créations dans la fenêtre.
+//
 // La suivante créée à une remise de manche n'est pas un aperçu révélé : la manche recrée l'objet pendant
 // que le précédent, réel, est encore là.
 //
@@ -45,16 +48,46 @@ type gwApercu struct {
 	suivanteUS uint64
 }
 
+// gwPreuves porte ce qui, hors du recensement, contredit la lecture d'un aperçu.
+type gwPreuves struct {
+	// resetsUS : les remises de manche, sur l'axe des créations.
+	resetsUS []uint64
+	// priseAuSocle dit si un ramassage natif de cette arme a été fait au socle dans [deUS, aUS[ ; nil admis.
+	priseAuSocle func(arme string, socle [3]float32, deUS, aUS uint64) bool
+}
+
+// gwPrisesAuSocle rend la preuve par les ramassages natifs publiés, chaque ramasseur placé par `localiser`.
+// Une arme se compare par sa famille hexadécimale, un bonus par son nom canonique, comme à la datation.
+func gwPrisesAuSocle(
+	pickups []Pickup, localiser localiserRamasseur,
+) func(string, [3]float32, uint64, uint64) bool {
+	return func(arme string, socle [3]float32, deUS, aUS uint64) bool {
+		cle, hexa := PadWeaponFamilyKey(arme)
+		return slices.ContainsFunc(pickups, func(p Pickup) bool {
+			if p.tUS < deUS || p.tUS >= aUS {
+				return false
+			}
+			w, ok := PadWeaponFamilyKey(p.W)
+			if meme := (hexa && p.Kind == PickupWeapon && ok && w == cle) || (!hexa && p.Family == arme); !meme {
+				return false
+			}
+			pos, ok := localiser(p)
+			return ok && dist3(pos, socle) < originDropMaxDist
+		})
+	}
+}
+
 // gwSeparerLesApercus partage les créations d'un socle (voir l'en-tête) : les armes, dans l'ordre de
-// `members`, et les aperçus, dans l'ordre du temps. `resetsUS` porte les remises de manche sur l'axe des
-// créations.
-func gwSeparerLesApercus(objs []gwPickupObject, members []int, resetsUS []uint64) ([]int, []gwApercu) {
+// `members`, et les aperçus, dans l'ordre du temps.
+func gwSeparerLesApercus(objs []gwPickupObject, members []int, preuves gwPreuves) ([]int, []gwApercu) {
 	ms := gwMembersByTime(objs, members)
+	arme := gwPadWeaponID(objs, members)
 	ecarte := map[int]bool{}
 	var apercus []gwApercu
 	for i := 0; i+1 < len(ms); i++ {
-		suivanteUS := objs[ms[i+1]].Appar.TUS
-		if !gwPresDUneRemise(suivanteUS, resetsUS) && gwEstUnApercu(objs[ms[i]], suivanteUS) {
+		o, suivanteUS := objs[ms[i]], objs[ms[i+1]].Appar.TUS
+		if gwEstUnApercu(o, suivanteUS) && !gwPresDUneRemise(suivanteUS, preuves.resetsUS) &&
+			(preuves.priseAuSocle == nil || !preuves.priseAuSocle(arme, o.Pos, o.Appar.TUS, suivanteUS)) {
 			ecarte[ms[i]] = true
 			apercus = append(apercus, gwApercu{idx: ms[i], suivanteUS: suivanteUS})
 		}

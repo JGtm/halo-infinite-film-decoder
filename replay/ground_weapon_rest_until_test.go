@@ -38,7 +38,7 @@ func TestGwBuildPadFenetreDUneArmeDelogeeResteOuverte(t *testing.T) {
 		Bounds:      gwPickupBounds{NeverPicked: true},
 		Status:      gwPickupStatusNever,
 	}
-	pad, picks := gwBuildPad(gwPadCluster{TS: []uint64{0}}, []gwPickupObject{o}, []int{0}, clock, &GroundWeaponCoverage{}, nil)
+	pad, picks := gwBuildPad(gwPadCluster{TS: []uint64{0}}, []gwPickupObject{o}, []int{0}, clock, &GroundWeaponCoverage{}, gwPreuves{})
 	p := pad.Presence[0]
 	if p.THigh != 2283 || p.TLow != 2282 {
 		t.Fatalf("présence = %+v, tLow 2282 et tHigh 2283 attendus", p)

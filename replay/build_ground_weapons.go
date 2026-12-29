@@ -169,13 +169,13 @@ func gwPoserLargeurs(fc *grammar.FilmContext, w profile.MPPWidths) func() {
 // sol (schéma 27) les consomme après coup — même chaîne, deux publications.
 func attachWeaponPads(ctx context.Context,
 	doc *ReplayDocument, scans PadScans, positions []grammar.BipedPosition, clock replayClock,
-	cat LabelCatalog, resetsUS []uint64,
+	cat LabelCatalog, preuves gwPreuves,
 ) []gwPickupObject {
 	// L ADAPTATION DU CATALOGUE SE FAIT ICI, PAS DANS L ASSEMBLAGE : `buildWeaponPads` est PUR
 	// et ne prend que les deux tables qu il consomme, jamais le catalogue entier du titre.
 	c := buildPadsAndCandidates(scans, positions, clock, padCatalogs{
 		ObjectiveObjects: cat.ObjectiveObjects, EquipmentFamilies: cat.EquipmentFamilies,
-		DeployedEquipment: cat.DeployedEquipment}, resetsUS)
+		DeployedEquipment: cat.DeployedEquipment}, preuves)
 	doc.WeaponPads, doc.PadPickups, doc.Coverage.GroundWeapons = c.Pads, c.Picks, c.Cov
 	doc.PadCandidates, doc.PadCandidatePicks = c.Candidates, c.CandidatePicks
 	logGroundWeaponCoverage(ctx, doc.Coverage.GroundWeapons)
