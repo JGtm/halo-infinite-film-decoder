@@ -453,6 +453,8 @@ the film writes it, never by an assumed delay. A Spartan has 90 body points and 
 unit has no track (a vehicle, an object) is not a `damage[]` row (a zero-point message on such a unit is counted in `damagesZeroOffUnit`); `offUnitDamage[]` publishes it (next paragraph). Estimates: against the API's `damage_dealt` and `damage_taken`, for the `sufficient` players the median
 ratio is 1.01 and 1.02 and about three players in four are within 10 % (chronicle v125).
 
+**The two amounts of the message.** `damage[].amt` is `[health, shield]`, the two amounts the `damage_aftermath` message itself writes, five bits each, then one sign bit that applies to both. They follow the three bits after the flags of the message (`FUN_1424cd17c`, `FUN_1424cd150`), just before the body zone. Each is a signed code from -31 to 31: health spans 0 to 16, shield 0 to 3; code 0 is exactly zero, 31 exactly the maximum, any other value is `(|code| - 0.5) / 30` of the maximum, and a negative code gives back instead of taking. The film's amounts stand next to the estimate (`shield`, `body`), which they do not change: no total and no count reads them.
+
 **Damage on a target that is neither a player nor a bot.** `offUnitDamage[]` has one row per damage message whose unit hit has no player or bot track at that
 instant, every effect included (a grenade, a melee strike, a collision), without deduplication: the rule that counts them belongs to the reader, per target type. A row:
 `t` (frame), `attacker` (the player, absent for the world, a bot or an author the roster does not resolve), `by` (the slot of the responsible unit, its life possibly over, as `damage[].by`),

@@ -67,6 +67,10 @@ type Damage struct {
 	// Zone est la zone du corps que le message atteint et Bone le nom de l'os, comme [Hit.Zone] et [Hit.Bone] ; absents de la même façon.
 	Zone string `json:"zone,omitempty"`
 	Bone string `json:"bone,omitempty"`
+	// Amounts sont les deux montants que le MESSAGE écrit, santé puis bouclier, en codes signés de -31 à 31 : la santé va de 0 à 16, le
+	// bouclier de 0 à 3 (code 0 : zéro ; 31 : le maximum ; un autre : (|code|-0,5)/30 du maximum) ; négatif, le coup rend. C'est la valeur
+	// du film, à côté de l'estimation `shield` / `body` : aucun total ne la lit.
+	Amounts [2]int8 `json:"amt"`
 }
 
 // messageEtPoints est un message de dégât avec ce qu'il retire.
@@ -196,7 +200,7 @@ func ligneDeDegat(m messageEtPoints, attaquant, victime string, r resolveurDeTou
 	l := Damage{T: t, Attacker: attaquant, Victim: victime, Effect: formaterLEffet(m.d.Tag),
 		Shield: dixiemes(m.p.Bouclier), Body: dixiemes(m.p.Corps), Measured: m.p.Mesure,
 		Slot: uint32(m.d.Victime) + decalageDesSlotsDUnite, Category: nomDeLaCategorieDuDegat(m.d),
-		Zone: nomDeLaZoneDuDegat(m.d), Bone: nomDeLOsDuDegat(m.d)}
+		Zone: nomDeLaZoneDuDegat(m.d), Bone: nomDeLOsDuDegat(m.d), Amounts: [2]int8{m.d.Sante, m.d.Bouclier}}
 	var issue issueDuResponsable
 	l.By, issue = r.responsableDuDegat(m.d, t)
 	if m.d.Joueur >= 0 {

@@ -334,7 +334,7 @@ type EvenementDeFil struct {
 // Le message ne porte ni le nom de la réponse ni ses points : son rang ([EvenementDeJeu.Rang]) n'a de sens
 // qu'avec le groupe de scripts du film, qui fixe l'arbre des événements du mode.
 //
-// Vingt octets (les champs de deux octets se suivent pour ne pas ouvrir de remplissage) : sa taille est gelée par `tailles_test.go`.
+// Vingt-quatre octets, dont deux de remplissage : sa taille est gelée par `tailles_test.go`.
 type EvenementDeJeu struct {
 	// Debut est le premier bit du message : le bit de continuation qui l'annonce.
 	Debut uint32
@@ -478,6 +478,9 @@ type DegatDeJoueur struct {
 	// Zone est la zone du corps touchée (le R(4) de `FUN_1407f1f24`) : 1 bassin, 2 torse, 3 tête, 5 bras gauche, 9 bras droit, 7 jambe
 	// gauche, 11 jambe droite ; 0 et toute autre valeur ne nomment aucune zone.
 	Zone uint8
+	// Sante et Bouclier sont les deux montants du message, en codes signés de -31 à 31 : la santé va de 0 à 16, le bouclier de 0 à 3 (le
+	// code 0 vaut zéro, 31 le maximum, un autre (|code|-0,5)/30 du maximum). Le signe est commun aux deux : négatif, le coup rend.
+	Sante, Bouclier int8
 	// Drapeaux dit quelles gardes sont ouvertes (`Degat*`) ; ses quatre bits hauts portent le modificateur de rapport de dégât
 	// ([DegatDeJoueur.Modificateur]).
 	Drapeaux uint8
