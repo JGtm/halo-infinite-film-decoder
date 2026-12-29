@@ -133,12 +133,13 @@ func ScanNavpointRadial(fc *FilmContext, chunkStartMS map[int]int) (*NavpointRad
 	w := navpointRadialWalk{prof: fc.ProfilDeBalayage(), arch: arch, reg: reg, sc: sc,
 		marche: fc.MarcheDImageCle()}
 	w.obs = w.install()
+	bande := figerLaBande(band)
 	for _, c := range nums {
 		data, pks, ok := fc.ChunkAt(c)
 		if !ok {
 			continue
 		}
-		w.scanChunk(data, pks, band, chunkStartMS, c)
+		w.scanChunk(data, pks, bande, chunkStartMS, c)
 	}
 	return sc, nil
 }
@@ -227,7 +228,7 @@ func (s *NavpointRadialScan) ajouter(r types.NavpointRadialRead) {
 // LA BASE DE L'HORLOGE EST LE PREMIER PAQUET DELTA DU CHUNK, exactement comme la mesure du
 // lot C (`zsScan`) : c'est ce qui met les lectures sur la MEME base que
 // `objectives.StatRecords`, donc que les explosions du statborg.
-func (w *navpointRadialWalk) scanChunk(data []byte, pks []FilmPacket, band map[uint32]bool,
+func (w *navpointRadialWalk) scanChunk(data []byte, pks []FilmPacket, bande *bandeFigee,
 	startMS map[int]int, c int,
 ) {
 	base, ok := navpointRadialBaseChunk(pks)
@@ -240,7 +241,7 @@ func (w *navpointRadialWalk) scanChunk(data []byte, pks []FilmPacket, band map[u
 		ms := int32(start + int((int64(pk.TimestampUS)-int64(base))/1000))
 		switch pk.Type {
 		case PacketTypeDelta:
-			w.scanPayload(pk.Payload(data), band, ms)
+			w.scanPayload(pk.Payload(data), bande, ms)
 		case PacketTypeKeyframe:
 			w.scanKeyframe(pk.Payload(data), ms)
 		}
@@ -258,11 +259,14 @@ func navpointRadialBaseChunk(pks []FilmPacket) (uint64, bool) {
 }
 
 // scanPayload ancre les records delta de la bande, marche leur masque, et compte le chainage.
-func (w *navpointRadialWalk) scanPayload(pay []byte, band map[uint32]bool, ms int32) {
+func (w *navpointRadialWalk) scanPayload(pay []byte, bande *bandeFigee, ms int32) {
 	sc := w.sc
 	limit := len(pay)*8 - (worldObjectHeaderBits + worldObjectIndexBits)
 	for p := 0; p <= limit; p++ {
-		rec, ok := matchWorldObjectRecord(pay, p, band)
+		if w, lisible := source.Fenetre(pay, p); lisible && bande.ecarte(w) {
+			continue
+		}
+		rec, ok := matchWorldObjectRecord(pay, p, bande.slots)
 		if !ok || !w.dansLeDomaine(rec.Idx) {
 			continue
 		}

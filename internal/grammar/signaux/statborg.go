@@ -184,6 +184,10 @@ func scanFrameAvecReplis(pay []byte, tMS, slotMax int, c *LectureDuStatborg) []t
 	var abandonnes, arretes int
 	lim := len(pay)*8 - statTailBits
 	for b := 1; b < lim; b++ {
+		// En fin de tampon la fenetre n est pas lisible : [matchRecordHeader] juge seul.
+		if w, lisible := source.Fenetre(pay, b-1); lisible && ecarteEnTeteStatborg(w, slotMax) {
+			continue
+		}
 		slot, idx, at, ok := matchRecordHeader(pay, b, slotMax)
 		if !ok {
 			continue
@@ -221,6 +225,24 @@ func statCountersInDomain(comps map[int]types.StatValue) bool {
 		}
 	}
 	return true
+}
+
+// Les bits fixes d un en-tete d enregistrement, a leur place dans une fenetre dont le bit de tete est
+// celui qui precede le slot : ce bit (1), le slot (pair), la generation.
+const (
+	statTete    = uint64(1) << 63
+	statImpair  = uint64(1) << (63 - statIDBits)
+	statGenAt   = 63 - statIDBits - statGenBits // decalage de la generation
+	statMasque  = statTete | statImpair | uint64(1<<statGenBits-1)<<statGenAt
+	statAttendu = statTete | uint64(statGenValue)<<statGenAt
+)
+
+// ecarteEnTeteStatborg dit qu aucun en-tete ne commence au bit de tete de la fenetre `w` (le bit
+// b-1 de [matchRecordHeader]) : bit de tete, slot pair de la bande et generation. Il n ecarte que ce
+// que [matchRecordHeader] refuse.
+func ecarteEnTeteStatborg(w uint64, slotMax int) bool {
+	slot := int(w << 1 >> (64 - statIDBits)) //nolint:gosec // 14 bits
+	return w&statMasque != statAttendu || slot < statSlotMin || slot > slotMax
 }
 
 // matchRecordHeader teste l'en-tete d'enregistrement d'entite a la position b. Il rend le

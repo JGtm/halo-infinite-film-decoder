@@ -247,6 +247,7 @@ func ScanEquipmentState(fc *FilmContext) ([]EquipmentStateSample, EquipmentState
 		want: equipmentFieldIndices(arch)}
 
 	var out []EquipmentStateSample
+	bande := figerLaBande(band)
 	for _, c := range nums {
 		data, pks, ok := fc.ChunkAt(c)
 		if !ok {
@@ -257,7 +258,7 @@ func ScanEquipmentState(fc *FilmContext) ([]EquipmentStateSample, EquipmentState
 				continue
 			}
 			pay := pk.Payload(data)
-			out = append(out, w.scanPayload(pay, band, &st, &cur, pk, c)...)
+			out = append(out, w.scanPayload(pay, bande, &st, &cur, pk, c)...)
 		}
 	}
 	return out, st, nil
@@ -281,14 +282,17 @@ func (w equipmentWalk) contexte() ContexteDeLecture {
 
 // scanPayload balaye UN payload delta et rend les records de ti=37 dont la marche a abouti.
 func (w equipmentWalk) scanPayload(
-	pay []byte, band map[uint32]bool, st *EquipmentStateStats,
+	pay []byte, bande *bandeFigee, st *EquipmentStateStats,
 	cur *EquipmentStateSample, pk FilmPacket, chunk int,
 ) []EquipmentStateSample {
 	var out []EquipmentStateSample
 	total := len(pay) * 8
 	limit := total - (worldObjectHeaderBits + worldObjectIndexBits + projPosBits(w.prof.LargeursObjetDuMonde()))
 	for p := 0; p <= limit; p++ {
-		rec, ok := matchWorldObjectRecord(pay, p, band)
+		if w, lisible := source.Fenetre(pay, p); lisible && bande.ecarte(w) {
+			continue
+		}
+		rec, ok := matchWorldObjectRecord(pay, p, bande.slots)
 		if !ok || rec.Idx[0] != 0 { // i0 doit ouvrir le masque : c'est la position
 			continue
 		}

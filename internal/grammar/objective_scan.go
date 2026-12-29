@@ -201,6 +201,7 @@ func ScanObjectives(fc *FilmContext) (ObjectiveScan, error) {
 	w := objectiveWalk{prof: fc.ProfilDeBalayage(), arch: arch, reg: reg, sc: &sc,
 		marche: fc.MarcheDImageCle()}
 	w.obs = w.install()
+	bande := figerLaBande(band)
 	for _, c := range nums {
 		data, pks, ok := fc.ChunkAt(c)
 		if !ok {
@@ -209,7 +210,7 @@ func ScanObjectives(fc *FilmContext) (ObjectiveScan, error) {
 		for _, pk := range pks {
 			switch pk.Type {
 			case PacketTypeDelta:
-				w.scanPayload(pk.Payload(data), band, pk.TimestampUS, &sc)
+				w.scanPayload(pk.Payload(data), bande, pk.TimestampUS, &sc)
 			case PacketTypeKeyframe:
 				w.scanKeyframe(pk.Payload(data), pk.TimestampUS, &sc)
 			}
@@ -295,12 +296,15 @@ func (w *objectiveWalk) install() *Observation {
 
 // scanPayload balaye UN payload delta : ancre les records de la bande, marche leur masque, et
 // compte le chainage.
-func (w *objectiveWalk) scanPayload(pay []byte, band map[uint32]bool, ts uint64,
+func (w *objectiveWalk) scanPayload(pay []byte, bande *bandeFigee, ts uint64,
 	sc *ObjectiveScan,
 ) {
 	limit := len(pay)*8 - (worldObjectHeaderBits + worldObjectIndexBits)
 	for p := 0; p <= limit; p++ {
-		rec, ok := matchWorldObjectRecord(pay, p, band)
+		if w, lisible := source.Fenetre(pay, p); lisible && bande.ecarte(w) {
+			continue
+		}
+		rec, ok := matchWorldObjectRecord(pay, p, bande.slots)
 		if !ok || !w.masqueDansLeDomaine(rec.Idx) {
 			continue
 		}
