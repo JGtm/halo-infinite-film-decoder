@@ -349,7 +349,7 @@ type Options struct {
 	ObjectivesUnnamed int
 	// ObjectivesRefused est le nombre d'actions que le film NOMMAIT et que la GARDE D'EFFECTIF
 	// de l'appelant refuse de publier : l'effectif du match dépasse les huit slots d'entité de
-	// joueur du statborg (`objectives.RosterFitsStatborg`). Le calque est alors VIDE, et
+	// joueur du statborg (`objectives.RosterFitsStatborg`). Le calque est alors vide (hors actions nommées par l'entrée, objectives_entries.go), et
 	// ce compte est son dénominateur — il devient `coverage.objectives.refusedByRoster`.
 	ObjectivesRefused int
 	// StatborgIdentity est le pont slot d'entité statborg -> xuid PAR MANCHE, résolu par
