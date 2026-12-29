@@ -34,7 +34,7 @@ func TestEcritureDuBuildPourSuitLaTable(t *testing.T) {
 		}
 	}
 	ouverts := map[string][4]bool{ // genres 13, 27, 93, 117
-		"HI_1_10_0": {true, false, true, true},
+		"HI_1_10_0": {true, true, true, true},
 		"HI_1_9_0":  {},
 		"HI_1_8_0":  {},
 		"HI_1_11_0": {true, true, true, true},
@@ -52,7 +52,12 @@ func TestEcritureDuBuildPourSuitLaTable(t *testing.T) {
 			t.Errorf("build %s : %+v, attendu les trois ecritures", build, e)
 		}
 	}
-	for _, build := range []string{"HI_1_10_0", "HI_1_9_0", "HI_1_8_0", "HI_1_5_1", "HI_1_4_1"} {
+	for _, build := range []string{"HI_1_10_0", "HI_1_9_0", "HI_1_8_0"} {
+		if e := EcritureDuBuildPour(build); !e.ChargesDeVueAMesurees || e.CreationParPorte || e.ProprieteGereeComplete {
+			t.Errorf("build %q : %+v, attendu les seules charges des genres 12, 14 et 106", build, e)
+		}
+	}
+	for _, build := range []string{"HI_1_5_1", "HI_1_4_1"} {
 		if e := EcritureDuBuildPour(build); e.ChargesDeVueAMesurees || e.CreationParPorte || e.ProprieteGereeComplete {
 			t.Errorf("build %q : %+v, attendu aucune des trois ecritures (non etablies)", build, e)
 		}
