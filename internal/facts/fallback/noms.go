@@ -55,6 +55,8 @@ const (
 	NomVieCoupeeAuTrouDeReplication Nom = "repli_vie_coupee_au_trou_de_replication"
 	// NomVieGardeeMemeCorpsSansMort : `replay/lives_decoupe.go`, `causeDeLaCoupure`.
 	NomVieGardeeMemeCorpsSansMort Nom = "repli_vie_gardee_meme_corps_sans_mort"
+	// NomApercuDeSocle : `replay/ground_weapon_pads.go`, `gwBuildPad`.
+	NomApercuDeSocle Nom = "repli_apercu_de_socle"
 	// NomFinDeVieAuDernierPoint : `replay/tracks_fin_de_vie.go`, `clotureParMort.compterLeSilenceDeCalage`.
 	NomFinDeVieAuDernierPoint Nom = "repli_fin_de_vie_au_dernier_point"
 	// NomFinDeVieSansTableauAPI : `replay/tracks_fin_de_vie_presence.go`, `motifFin.compter`.

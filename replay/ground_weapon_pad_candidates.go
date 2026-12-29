@@ -37,7 +37,7 @@ func gwPadCandidates(
 	out := make([]WeaponPad, 0, len(aside))
 	var picks []PadPickup
 	for i, c := range aside {
-		cand, candPicks := gwBuildPad(c, objs, members[src[i]], clock, &GroundWeaponCoverage{})
+		cand, candPicks := gwBuildPad(c, objs, members[src[i]], clock, &GroundWeaponCoverage{}, nil)
 		for j := range candPicks {
 			candPicks[j].Pad = len(out)
 		}

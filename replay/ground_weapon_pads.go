@@ -173,6 +173,8 @@ type padChainInputs struct {
 	lives     map[uint32][]equipLife
 	positions []grammar.BipedPosition
 	clock     replayClock
+	// resetsUS : les remises de manche, sur l'axe des créations.
+	resetsUS []uint64
 }
 
 // padChainCounts porte les comptes d'UNE voie. La couverture les VENTILE ensuite : les armes
@@ -208,7 +210,7 @@ type padChainCounts struct {
 func buildWeaponPads(
 	scans PadScans, positions []grammar.BipedPosition, clock replayClock, cat padCatalogs,
 ) ([]WeaponPad, []PadPickup, *GroundWeaponCoverage, []gwPickupObject) {
-	c := buildPadsAndCandidates(scans, positions, clock, cat)
+	c := buildPadsAndCandidates(scans, positions, clock, cat, nil)
 	return c.Pads, c.Picks, c.Cov, c.Objs
 }
 
@@ -229,6 +231,7 @@ type padChain struct {
 // candidats, qui rend exactement ce qu'elle rendait avant eux.
 func buildPadsAndCandidates(
 	scans PadScans, positions []grammar.BipedPosition, clock replayClock, cat padCatalogs,
+	resetsUS []uint64,
 ) padChain {
 	cov := &GroundWeaponCoverage{
 		Scanned: scans.Weapons.Scanned, Slots: scans.Weapons.Stats.Slots,
@@ -238,7 +241,7 @@ func buildPadsAndCandidates(
 	if clock.step == 0 {
 		return padChain{Cov: cov}
 	}
-	in := padChainInputs{lives: equipmentLives(positions), positions: positions, clock: clock}
+	in := padChainInputs{lives: equipmentLives(positions), positions: positions, clock: clock, resetsUS: resetsUS}
 	pads, picks, wc, wObjs := buildPadChain(scans.Weapons, weaponPadRule(cat.ObjectiveObjects), in, cov)
 	cov.Kept, cov.Rejected, cov.Objectives = wc.kept, wc.rejected, wc.objectives
 	cov.Dropped, cov.Spawned, cov.AtRest = wc.dropped, wc.spawned, wc.atRest
@@ -297,7 +300,7 @@ func buildPadChain(
 	out := make([]WeaponPad, 0, len(keep))
 	var picks []PadPickup
 	for p := range keep {
-		pad, padPicks := gwBuildPad(keep[p], objs, members[padSrc[p]], in.clock, cov)
+		pad, padPicks := gwBuildPad(keep[p], objs, members[padSrc[p]], in.clock, cov, in.resetsUS)
 		for i := range padPicks {
 			padPicks[i].Pad = len(out)
 		}
@@ -343,9 +346,15 @@ func gwAtRestOf(objs []gwPickupObject, n *padChainCounts) ([]gwPadApparition, []
 // gwBuildPad rend UN socle publié et les occupations achevées qui lui appartiennent.
 func gwBuildPad(
 	pad gwPadCluster, objs []gwPickupObject, members []int, clock replayClock,
-	cov *GroundWeaponCoverage,
+	cov *GroundWeaponCoverage, resetsUS []uint64,
 ) (WeaponPad, []PadPickup) {
+	members, apercus := gwSeparerLesApercus(objs, members, resetsUS)
 	out := WeaponPad{X: pad.X, Y: pad.Y, Z: pad.Z, Weapon: gwPadWeaponID(objs, members)}
+	for _, a := range apercus {
+		out.Previews = append(out.Previews, PadPreview{
+			T0: gwFrameOf(objs[a.idx].Appar.TUS, clock), T1: gwFrameOf(a.suivanteUS, clock)})
+	}
+	clock.fb.DeclencheN(fallback.NomApercuDeSocle, len(apercus))
 	picks := make([]PadPickup, 0, len(members))
 	ms := gwMembersByTime(objs, members)
 	// LE DÉNOMINATEUR SE COMPTE À PART DES TERMES, et le `switch` qui suit n'a PAS de branche
