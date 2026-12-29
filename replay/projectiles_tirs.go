@@ -28,15 +28,18 @@ const (
 func (a *assemblage) lierLesProjectilesAuxTirs() {
 	bilan := lierLesTirs(a.doc.Projectiles, a.doc.Shots, a.doc.Grenades, a.interval, &a.opt.Labels)
 	a.opt.Fallbacks.DeclencheN(fallback.NomTirDuProjectileParLeDepart, bilan.departages)
+	a.opt.Fallbacks.DeclencheN(fallback.NomLienDuTirRefuseParLaVisee, bilan.refuses)
 	if a.projCov != nil {
+		a.projCov.ShotRejectedByAim = bilan.refuses
 		a.projCov.ShotLinked, a.projCov.ShotAmbiguous = bilan.lies, bilan.ambigus
 		a.projCov.ShotResolved, a.projCov.ShotAllRejected = bilan.departages, bilan.tousEcartes
 	}
 }
 
 // bilanDesLiens compte les liens tir -> projectile d'un document : `lies` inclut les `departages` (liens
-// posés par le départ entre rivaux), `ambigus` les projectiles restés sans lien, dont les `tousEcartes`.
-type bilanDesLiens struct{ lies, ambigus, departages, tousEcartes int }
+// posés par le départ entre rivaux), `ambigus` les projectiles aux tirs rivaux restés sans lien, dont les
+// `tousEcartes` ; `refuses` les liens sans rival que la visée contredit.
+type bilanDesLiens struct{ lies, ambigus, departages, tousEcartes, refuses int }
 
 // tirCandidat résume un tir candidat : son index publié et sa distance au départ du projectile.
 type tirCandidat struct {
@@ -44,7 +47,8 @@ type tirCandidat struct {
 	dist  float64
 }
 
-// linkShotsToProjectiles pose les liens SANS catalogue de vitesses : rien ne départage deux rivaux. Il rend
+// linkShotsToProjectiles pose les liens SANS catalogue de vitesses : rien ne départage deux rivaux (la visée
+// contraire refuse toujours un lien sans rival). Il rend
 // le nombre de liens posés et le nombre de projectiles laissés sans lien parce qu'AMBIGUS.
 func linkShotsToProjectiles(projs []Projectile, shots []Shot, grenades []Grenade, intervalMS int) (linked, ambiguous int) {
 	b := lierLesTirs(projs, shots, grenades, intervalMS, &LabelCatalog{})
@@ -96,6 +100,10 @@ func lierLesTirs(projs []Projectile, shots []Shot, grenades []Grenade,
 			continue
 		}
 		best, ok := pickShot(cands, shots)
+		if ok && viseeContredit(projs[i].depart, cands, shots) {
+			b.refuses++
+			continue
+		}
 		if !ok {
 			var tous bool
 			best, ok, tous = departagerParLeDepart(projs[i], cands, shots, labels)

@@ -173,4 +173,20 @@ var registreReplayTirs = []Repli{
 		CritereRetrait:  "coverage.projectiles.shotResolved mesure a 0 sur le corpus du gate de rejeu : alors aucun lien ne depend du depart",
 		CompteurBranche: true,
 	},
+	{
+		Nom:  NomLienDuTirRefuseParLaVisee,
+		Fait: "l absence de lien entre un projectile et le seul tir qui coincide avec sa naissance (`Projectile.Shot`)",
+		Mecanisme: "le lien est refuse quand chaque tir candidat a une visee lue a plus de 105 degres du depart du " +
+			"projectile ; visee absente, tir embarque ou depart non lu : lien pose",
+		// La coincidence d instant et de lieu a tourne et designe un tir que la visee contredit.
+		Condition: CondNonResolu,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{
+			{Fichier: pkgReplay + "projectiles_depart.go", Ancre: "func viseeContredit("},
+		},
+		DatePose:        "2026-12-29",
+		CibleRetrait:    "le lien juge sur le createur et le type que le film ecrit a la creation du projectile",
+		CritereRetrait:  "coverage.projectiles.shotRejectedByAim mesure a 0 sur le corpus du gate de rejeu",
+		CompteurBranche: true,
+	},
 }

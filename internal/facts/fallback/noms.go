@@ -380,4 +380,6 @@ const (
 	NomViseeDuTirALaDerniereLectureDuSlot Nom = "repli_visee_du_tir_a_la_derniere_lecture_du_slot"
 	// NomTirDuProjectileParLeDepart : `replay/projectiles_depart.go`, `departagerParLeDepart`.
 	NomTirDuProjectileParLeDepart Nom = "repli_tir_du_projectile_par_le_depart"
+	// NomLienDuTirRefuseParLaVisee : `replay/projectiles_depart.go`, `viseeContredit`.
+	NomLienDuTirRefuseParLaVisee Nom = "repli_lien_du_tir_refuse_par_la_visee"
 )

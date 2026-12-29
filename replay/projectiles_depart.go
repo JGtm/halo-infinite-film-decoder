@@ -1,6 +1,6 @@
 package replay
 
-// projectiles_depart.go — LE DÉPART D'UN PROJECTILE ÉCARTE LES TIRS RIVAUX.
+// projectiles_depart.go — LE DÉPART D'UN PROJECTILE ÉCARTE LES TIRS QU'IL CONTREDIT.
 //
 // Quand des tirs de deux armes ou de deux tireurs peuvent avoir lancé un projectile
 // ([linkShotsToProjectiles]), sa vitesse et sa direction de départ en écartent : un tir est écarté
@@ -8,13 +8,22 @@ package replay
 // Le lien ne se pose que si les tirs restants sont d'une seule arme et d'un seul tireur, et que
 // l'un d'eux est confirmé sur les deux mesures. Aucun candidat n'est préféré à un autre : un tir
 // que rien ne juge reste un rival. C'est une estimation à seuils, donc un repli nommé et compté
-// ([fallback.NomTirDuProjectileParLeDepart]). Un lien posé sans rival n'y passe jamais.
+// ([fallback.NomTirDuProjectileParLeDepart]).
+//
+// Un lien sans rival tombe aussi quand la visée contredit FRANCHEMENT le départ, sans table de
+// vitesses ([viseeContredit], [fallback.NomLienDuTirRefuseParLaVisee]) : le film n'écrit aucun
+// projectile pour une arme à balle, donc un tel tir n'est que le voisin d'instant et de lieu d'un
+// projectile parti d'ailleurs.
 //
 // MESURE QUI FONDE LES SEUILS (63 films, projectiles qui n'ont qu'un tir possible d'une arme
 // lanceuse, un tir d'un autre joueur ajouté en faux rival) : le rapport de la vitesse lue à la
 // vitesse du canon va de 0,4 (Ravageur, Traqueur) à 1,8 (Hydre) ; l'angle entre la visée et le
 // départ est sous 10 degrés pour la plupart des armes. Le cône de 10 à 30 degrés et le rapport
 // maximal de 2 à 3 donnent la même justesse, au-dessus de 99 %.
+//
+// Pour le refus sans rival, les vrais liens sont ceux dont la création du projectile nomme le tireur
+// et le type de l'arme : un tir rebondi ou lobé les éloigne de la visée (Incendiaire, SPNKr à
+// barres). Au-delà de 105 degrés il en reste 0,4 % ; à 90 degrés 0,5 %, à 45 degrés 1 %.
 
 import (
 	"math"
@@ -34,6 +43,10 @@ const (
 	// projLaunchConeDeg est le demi-angle maximal, en degrés, entre la visée d'un tir et le départ
 	// du projectile qu'il a lancé.
 	projLaunchConeDeg = 20.0
+	// projLaunchAimRefusalDeg est l'angle, en degrés, entre la visée et le départ au-delà duquel un
+	// lien sans rival est refusé. Bien plus large que [projLaunchConeDeg] : ici le refus retire un
+	// lien, il ne départage pas.
+	projLaunchAimRefusalDeg = 105.0
 )
 
 // departProjectile est le départ mesuré d'un vol : direction unitaire et vitesse en unités monde
@@ -117,6 +130,20 @@ func jugerLeTir(d departProjectile, s Shot, labels *LabelCatalog) verdictDeDepar
 		return departEcarte
 	}
 	return verdict
+}
+
+// viseeContredit dit que CHAQUE tir candidat a une visée lue à plus de [projLaunchAimRefusalDeg] du
+// départ. Départ non lu, visée absente ou tir embarqué : faux, le lien reste.
+func viseeContredit(d departProjectile, cands []tirCandidat, shots []Shot) bool {
+	if !d.lu {
+		return false
+	}
+	for _, c := range cands {
+		if angle, ok := ecartDeVisee(shots[c.index], d.dir); !ok || angle <= projLaunchAimRefusalDeg {
+			return false
+		}
+	}
+	return true
 }
 
 // departagerParLeDepart écarte les tirs que le départ de `p` contredit. `lien` est vrai quand les

@@ -129,17 +129,47 @@ func TestLienDeDepartSansVitesses(t *testing.T) {
 	}
 }
 
-// TestLienDeDepartNeToucheAucunLienSur : une salve d'une seule arme et d'un seul tireur garde son lien,
-// meme quand le depart la contredit.
-func TestLienDeDepartNeToucheAucunLienSur(t *testing.T) {
-	projs := []Projectile{volDroit(12)}
-	linkShotsToProjectiles(projs, []Shot{visant(1, armeFusil, 180)}, nil, DefaultFrameIntervalMS)
-	a := &assemblage{}
-	a.opt.Labels = catalogueDeDepart()
-	a.doc.Shots = []Shot{visant(1, armeFusil, 180)}
-	a.doc.Projectiles = []Projectile{volDroit(12)}
-	a.lierLesProjectilesAuxTirs()
-	if lienDe(a.doc.Projectiles[0]) != 0 || lienDe(projs[0]) != 0 {
-		t.Error("un lien sans ambiguite ne se retire pas")
+// TestLienSansRivalRefuseParLaVisee : le lien d'une seule arme et d'un seul tireur tombe quand la visee lue est
+// franchement contraire au depart, avec ou sans vitesses au catalogue ; dans le doute il reste.
+func TestLienSansRivalRefuseParLaVisee(t *testing.T) {
+	embarque := visant(1, armeFusil, 180)
+	vehicule := uint32(9)
+	embarque.Vehicle = &vehicule
+	for _, tc := range []struct {
+		nom    string
+		tirs   []Shot
+		vol    Projectile
+		refuse bool
+	}{
+		{"visee opposee", []Shot{visant(1, armeFusil, 180)}, volDroit(12), true},
+		{"salve entierement opposee", []Shot{visant(1, armeFusil, 180), visant(1, armeFusil, 250)}, volDroit(12), true},
+		{"un tir de la salve s'accorde", []Shot{visant(1, armeFusil, 180), visant(1, armeFusil, 360)}, volDroit(12), false},
+		{"sous le seuil", []Shot{visant(1, armeFusil, projLaunchAimRefusalDeg-1)}, volDroit(12), false},
+		{"au-dela du seuil", []Shot{visant(1, armeFusil, projLaunchAimRefusalDeg+1)}, volDroit(12), true},
+		{"visee absente", []Shot{visant(1, armeFusil, 0)}, volDroit(12), false},
+		{"tir embarque", []Shot{embarque}, volDroit(12), false},
+		{"depart non lu", []Shot{visant(1, armeFusil, 180)}, projectileNeA(10, 0, 0), false},
+	} {
+		for _, vitesses := range []bool{true, false} {
+			a := &assemblage{projCov: &ProjectileCoverage{}}
+			a.opt.Labels = catalogueDeDepart()
+			if !vitesses {
+				a.opt.Labels.LaunchSpeeds = nil
+			}
+			a.opt.Fallbacks = fallback.NouveauCompteur()
+			a.doc.Shots = tc.tirs
+			a.doc.Projectiles = []Projectile{tc.vol}
+			a.lierLesProjectilesAuxTirs()
+			veut := ProjectileCoverage{ShotLinked: 1}
+			if tc.refuse {
+				veut = ProjectileCoverage{ShotRejectedByAim: 1}
+			}
+			if *a.projCov != veut || (a.doc.Projectiles[0].Shot == nil) != tc.refuse {
+				t.Errorf("%s (vitesses %v) : couverture %+v", tc.nom, vitesses, *a.projCov)
+			}
+			if got := a.opt.Fallbacks.Compte(fallback.NomLienDuTirRefuseParLaVisee); got != veut.ShotRejectedByAim {
+				t.Errorf("%s : repli compte %d fois", tc.nom, got)
+			}
+		}
 	}
 }

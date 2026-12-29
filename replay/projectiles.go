@@ -71,7 +71,7 @@ type Projectile struct {
 	DetoLue bool `json:"detoLue,omitempty"`
 	// Shot est l'index, dans ReplayDocument.Shots, du tir dont ce projectile est né. Absent = aucun
 	// lien PUBLIÉ : projectile de grenade (son lien est Grenade.Proj), balle sans tir publié, ou
-	// naissance ambiguë entre deux armes ou deux tireurs (cf. [linkShotsToProjectiles]). Pointeur :
+	// naissance ambiguë entre deux armes ou deux tireurs, ou visée contraire au départ (cf. [linkShotsToProjectiles]). Pointeur :
 	// 0 est un index valide, et omitempty l'effacerait.
 	Shot *int `json:"shot,omitempty"`
 }

@@ -144,6 +144,10 @@ type ProjectileCoverage struct {
 	// ShotAllRejected est le nombre de projectiles, comptés dans ShotAmbiguous, dont le départ écarte TOUS les
 	// tirs candidats. Absent à zéro.
 	ShotAllRejected int `json:"shotAllRejected,omitempty"`
+	// ShotRejectedByAim est le nombre de projectiles d'une seule arme et d'un seul tireur possibles laissés sans
+	// lien parce que la visée contredit leur départ (cf. viseeContredit). Ils ne comptent ni dans ShotLinked ni
+	// dans ShotAmbiguous. Absent à zéro.
+	ShotRejectedByAim int `json:"shotRejectedByAim,omitempty"`
 	// FullRateSamples est le nombre d'echantillons publies dans `projectiles[].fullRate`, toutes trajectoires confondues
 	// (cf. projectiles_plein_debit.go). 0 sur le document interne du sync, qui ne la calcule pas.
 	FullRateSamples int `json:"fullRateSamples"`
