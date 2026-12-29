@@ -51,10 +51,10 @@ type Stance struct {
 	// MESUREE de fin, soit la fin de la vie.
 	T0 int `json:"t0"`
 	T1 int `json:"t1"`
-	// Ms0 / Ms1 bornent l intervalle a la MILLISECONDE, depuis la frame 0 du document : seules les commandes
-	// d accroupi et de saut (`crouchCommand`, `jumpCommand`) les portent. Ils ne debordent ni l intervalle lu dans
-	// la vue de controle ni les frames T0 a T1 ; un saut d un tick, plus court qu une frame, n est date que par
-	// eux. Absents : l intervalle n est connu qu a la frame.
+	// Ms0 / Ms1 bornent l intervalle a la MILLISECONDE, depuis la frame 0 du document : les commandes d accroupi
+	// et de saut (`crouchCommand`, `jumpCommand`) les portent, ainsi que `sprint` et `clamber`, a l instant du
+	// paquet qui a change l etat (document_stances_ms.go). Ils ne debordent pas les frames T0 a T1 ; un saut d un
+	// tick, plus court qu une frame, n est date que par eux. Absents : la borne n est connue qu a la frame.
 	Ms0 *int64 `json:"ms0,omitempty"`
 	Ms1 *int64 `json:"ms1,omitempty"`
 }
@@ -211,12 +211,11 @@ func stancesDesCles(parCle map[stanceKey][]types.MovementStateRead,
 		// le genre le temps du pliage, et la conversion le remet dans `Kind`.
 		var episodes []EquipmentEpisode
 		acc := episodeAccum{slot: k.slot, fam: k.kind, windows: windows[k.slot], out: &episodes}
-		for _, r := range list {
-			acc.sample(frameOf(r.TimestampUS, origin, step), r.On)
-		}
-		acc.finish()
-		for _, e := range episodes {
-			out = append(out, Stance{Slot: e.Slot, Kind: e.Fam, T0: e.T0, T1: e.T1})
+		bornes := plierEtDater(&acc, list, origin, step)
+		for i, e := range episodes {
+			s := Stance{Slot: e.Slot, Kind: e.Fam, T0: e.T0, T1: e.T1}
+			dater(&s, bornes[i], origin, step)
+			out = append(out, s)
 		}
 	}
 	return out
