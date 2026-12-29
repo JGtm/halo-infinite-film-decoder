@@ -19,6 +19,13 @@ type MessageDeTir struct {
 	Arme uint64
 }
 
+// MessageSitue est un message de la vue A connu par son genre et la position de son corps : le bit qui suit le genre, celui de la
+// garde de la première référence.
+type MessageSitue struct {
+	Corps uint32
+	Genre uint8
+}
+
 // Les drapeaux d'un [MessageDeTir].
 const (
 	// TirUnite : la porte de la référence 0 est ouverte.

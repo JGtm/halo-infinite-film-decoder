@@ -100,6 +100,8 @@ type FluxVueA struct {
 	Gestes []lecture.MessageDeGeste
 	// Tirs : les messages `action_weapon_fire` (genre 36) lus, a tout rang, dans l ordre.
 	Tirs []lecture.MessageDeTir
+	// Situes : la position des messages de lunette et de teleportation (genres 21 et 117) lus derriere un autre, dans l ordre.
+	Situes []lecture.MessageSitue
 	// Repliques et Annonces : les messages des genres 75 et 76 lus, dans l ordre ; rangees seulement
 	// quand un lecteur est inscrit ([canalDeRepliques]).
 	Repliques []lecture.MessageDeReplique
@@ -187,6 +189,9 @@ func recueillirLeMessage(br *Lecteur, out *FluxVueA, genre, debut int) { //nolin
 	}
 	if genre == GenreAppelDeJoueur && br.vueA.pings {
 		out.Pings = append(out.Pings, messageAppelDeJoueur(br, debut))
+	}
+	if (genre == zoomEventType || genre == translocEventType) && len(out.Genres) > 1 {
+		out.Situes = append(out.Situes, lecture.MessageSitue{Corps: uint32(debut + 1 + LargeurGenreVueA), Genre: uint8(genre)}) //nolint:gosec // position dans un payload, genre R(7)
 	}
 	switch {
 	case genre == GenreJoueurTue:

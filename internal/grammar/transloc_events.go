@@ -47,10 +47,8 @@ package grammar
 // non conforme : la téléportation sort SANS positions, et l'appelant compte le cas. Jamais une
 // position devinée — l'instant et le slot, eux, restent lus.
 //
-// RÉSERVE HONNÊTE, la même que zoom_events.go : seuls les événements EN TÊTE de paquet sont
-// lus. Trois `spent` du corpus n'ont aucune tête 117 de leur slot (expiration sans usage, ou
-// événement hors tête de liste — non départagé, R1 §4.3). Lire la liste entière est le
-// chantier PLAN_PERCER_TRAME_FILM.
+// L'événement se lit en tête de paquet et, derrière un autre message, là où la vue A de la trame l'a situé
+// ([lecture.VueA.Situes]). Dans une liste qui s'arrête sur un message non lu, ce qui suit l'arrêt échappe encore.
 
 import (
 	"cmp"
@@ -133,11 +131,18 @@ type canalDesTeleportations struct {
 func (*canalDesTeleportations) Interets() []Interet { return nil }
 
 func (c *canalDesTeleportations) Tete(p *lecture.Paquet) {
-	if len(p.Payload) < 2 || p.Payload[0] != translocFamilyByte {
-		return
+	if len(p.Payload) >= 2 && p.Payload[0] == translocFamilyByte {
+		if ev, ok := decodeTranslocHead(p.Payload, p.TS, c.entry, teteDe(p)); ok {
+			c.out = append(c.out, ev)
+		}
 	}
-	if ev, ok := decodeTranslocHead(p.Payload, p.TS, c.entry, teteDe(p)); ok {
-		c.out = append(c.out, ev)
+	for _, m := range p.VueA.Situes {
+		if m.Genre != translocEventType {
+			continue
+		}
+		if ev, ok := lireLaTeleportationA(p.Payload, int(m.Corps), p.TS, c.entry); ok {
+			c.out = append(c.out, ev)
+		}
 	}
 }
 
@@ -166,8 +171,13 @@ func decodeTranslocHead(pay []byte, tsUS uint64, entry *profile.MapQuantEntry, t
 	if t.genre != translocEventType {
 		return types.TranslocatorTeleport{}, false
 	}
+	return lireLaTeleportationA(pay, eventPayloadStartBit, tsUS, entry) // le corps suit la tête (event_list.go)
+}
+
+// lireLaTeleportationA lit le corps d'une téléportation au bit `corps` d'un payload ; ok=false si l'unité n'est pas désignée.
+func lireLaTeleportationA(pay []byte, corps int, tsUS uint64, entry *profile.MapQuantEntry) (types.TranslocatorTeleport, bool) {
 	br := LecteurSur(pay)
-	br.SetBitPos(eventPayloadStartBit) // le corps suit la tête (event_list.go)
+	br.SetBitPos(corps)
 	if !br.ReadBit() {
 		return types.TranslocatorTeleport{}, false // ref0 absente : pas d'unité désignée
 	}

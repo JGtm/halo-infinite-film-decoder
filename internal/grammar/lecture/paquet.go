@@ -232,6 +232,9 @@ type VueA struct {
 	// Tirs sont TOUS les messages `action_weapon_fire` (genre 36) lus, à n'importe quel rang
 	// ([MessageDeTir]), dans l'ordre.
 	Tirs []MessageDeTir
+	// Situes sont la position des messages de lunette (genre 21) et de téléportation (genre 117) lus DERRIÈRE un autre
+	// ([MessageSitue]), dans l'ordre : leur canal en lit le corps là, comme il lit celui de tête.
+	Situes []MessageSitue
 	// Repliques sont les messages `AIDialog` (genre 75) lus ([MessageDeReplique]), dans l'ordre ; Annonces
 	// les messages `Dialogue2D` (genre 76, [MessageDAnnonce]). Les deux ne se rangent que sous un lecteur
 	// inscrit auprès de la marche : vides sinon.
