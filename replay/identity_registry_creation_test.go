@@ -54,6 +54,15 @@ func filmDeuxCorps() IdentityInput {
 	}
 }
 
+// filmDeuxCorpsMortDansLeTrou est [filmDeuxCorps] avec une mort ECRITE de 111 dans le trou du slot
+// 100 : sans mort ni corps neuf, le silence d'un joueur nomme ne ferme pas sa vie, et ces tests ont
+// besoin d'une seconde vie du meme corps sans record a elle.
+func filmDeuxCorpsMortDansLeTrou() IdentityInput {
+	in := filmDeuxCorps()
+	in.Deaths = []types.Death{{XUID: 111, TimeMS: 4_000}}
+	return in
+}
+
 // TestCreationNommeLaVieQuiPorteSonRecord : le lien est DIRECT, la voie est nommee, et le xuid
 // vient de la table d'index — jamais d'une mort.
 //
@@ -91,7 +100,7 @@ func TestCreationNommeLaVieQuiPorteSonRecord(t *testing.T) {
 // MUTATION : rendre `indexPour` sans repli (« un record dans l'intervalle, ou rien ») -> la
 // seconde vie du slot 100 reste anonyme, rouge.
 func TestCreationSePropageAuxAutresViesDuMemeCorps(t *testing.T) {
-	reg := BuildIdentityRegistry(context.Background(), filmDeuxCorps())
+	reg := BuildIdentityRegistry(context.Background(), filmDeuxCorpsMortDansLeTrou())
 	var propagees int
 	for _, l := range reg.Vies() {
 		if l.slot == 100 && l.from > 10_000_000 {
@@ -131,7 +140,7 @@ func TestCreationSePropageAuxAutresViesDuMemeCorps(t *testing.T) {
 // MUTATION : grouper les records par slot SANS leur date (rendre `recordAuDebutDe` le premier
 // index) -> la seconde vie du slot 100 porte 111, rouge.
 func TestCreationPartageUnSlotRecycleEntreSesDeuxCorps(t *testing.T) {
-	in := filmDeuxCorps()
+	in := filmDeuxCorpsMortDansLeTrou()
 	// Le second corps du slot 100 nait pendant le trou de replication, avant sa seconde vie ;
 	// un TROISIEME sejour suit, que ce record n'ouvre pas — c'est lui qui exerce le partage.
 	in.BipedCreations = append(in.BipedCreations, creationDe(100, 12_000_000, 1))
@@ -139,6 +148,8 @@ func TestCreationPartageUnSlotRecycleEntreSesDeuxCorps(t *testing.T) {
 		in.Positions = append(in.Positions, posAt(100, t, 1, 1, 1))
 	}
 	in.Clock.FrameCount = 281
+	// Le troisieme sejour n'est une vie a part que si le film ecrit ce qui ferme la deuxieme.
+	in.Deaths = append(in.Deaths, types.Death{XUID: 222, TimeMS: 18_000})
 	reg := BuildIdentityRegistry(context.Background(), in)
 	var vues, propagees int
 	for _, l := range reg.Vies() {

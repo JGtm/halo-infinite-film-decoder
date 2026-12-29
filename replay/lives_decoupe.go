@@ -186,6 +186,12 @@ func causeDeLaCoupure(prec, suiv lifeSpan, creations []uint64, in faitsQuiBornen
 			}
 			return ""
 		}
+		if memeCorpsSansNouvelleCreation(prec, suiv, creations) {
+			// REPLI NOMME ET COMPTE : le film ecrit le corps de ce joueur avant le trou, aucun corps
+			// neuf dans le trou et aucune mort de lui. Il est immobile, pas disparu : une seule vie.
+			in.fb.Declenche(fallback.NomVieGardeeMemeCorpsSansMort)
+			return ""
+		}
 		// REPLI NOMME ET COMPTE (D14) : le film n'ecrit AUCUNE mort de ce joueur — rien ne borne
 		// ses vies, et le seuil de trou reste la seule voie. Une vie SANS identite lue tombe ici
 		// aussi, et pour la meme raison : sans joueur, pas de mort a lui rapporter.
@@ -193,6 +199,20 @@ func causeDeLaCoupure(prec, suiv lifeSpan, creations []uint64, in faitsQuiBornen
 		return CauseVieCoupure
 	}
 	return ""
+}
+
+// memeCorpsSansNouvelleCreation dit si le corps de la vie en cours est encore celui du sejour qui
+// suit : la vie est nommee, le sejour suivant ne nomme personne d'autre, et le slot porte une
+// creation avant le trou. L'appelant a deja ecarte toute creation DANS le trou : sans creation lue
+// avant, rien ne prouve que le film ecrit les corps de ce slot, et le repli de coupure reste.
+//
+// C'EST UNE DEDUCTION, PAS UNE LECTURE : le film n'ecrit pas « meme corps », il n'ecrit ni mort ni
+// corps neuf.
+func memeCorpsSansNouvelleCreation(prec, suiv lifeSpan, creations []uint64) bool {
+	if prec.xuid == 0 || (suiv.xuid != 0 && suiv.xuid != prec.xuid) {
+		return false
+	}
+	return slices.ContainsFunc(creations, func(t uint64) bool { return int64(t) <= prec.to })
 }
 
 // mortEcriteDansLeTrou dit si le fil des morts porte une mort DU JOUEUR DE CETTE VIE dans la
