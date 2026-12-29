@@ -57,8 +57,8 @@ import (
 // joueursDeControle est la plage de l index de controle : R(5).
 const joueursDeControle = 1 << largeurIndexControle
 
-// natureDeBit dit de quelle lecture de l entree de controle un bit tenu vient : un bit de tir, ou l une des trois
-// commandes tenues ([types.ControlHold] : deplacement, accroupi, saut) que le meme pliage des entrees et des trous
+// natureDeBit dit de quelle lecture de l entree de controle un bit tenu vient : un bit de tir, ou l une des quatre
+// commandes tenues ([types.ControlHold] : deplacement, accroupi, saut, mode alternatif) que le meme pliage des entrees et des trous
 // rend.
 type natureDeBit uint8
 
@@ -67,6 +67,7 @@ const (
 	natureDeplacement
 	natureAccroupi
 	natureSaut
+	natureModeAlterne
 )
 
 // cleBitDeTir designe UN bit tenu d un joueur : sa nature, et pour un bit de tir sa main, sa nature

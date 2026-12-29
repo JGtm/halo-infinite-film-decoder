@@ -16,6 +16,8 @@ type pontDesPlaces struct {
 	occ    occupantsDesSlots
 	places tireursParPlace
 	clock  replayClock
+	// lues, facultatif : la lecture des places dans les tirs, qui prime alors sur le roster ([tireursDesPlaces]).
+	lues *placesDeControle
 }
 
 // vieDeLaPlace dit que la vie `tr` est celle de l occupant de la place `place` a la frame `fr`. Sans occupant
@@ -23,6 +25,11 @@ type pontDesPlaces struct {
 // n est pas etabli a cet instant n est la vie de personne.
 func (p pontDesPlaces) vieDeLaPlace(tr Track, place, fr int) bool {
 	idx, _ := p.places.tireur(place, fr)
+	if p.lues != nil {
+		if j, ok := p.lues.joueurA(place, fr); ok {
+			idx = j
+		}
+	}
 	pi, ok := p.occ.indexA(tr.Slot, int64(instantDeFrame(p.clock, fr))) //nolint:gosec // instant d un film, bien sous 2^63 µs
 	return ok && pi == idx
 }

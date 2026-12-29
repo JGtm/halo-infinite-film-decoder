@@ -274,6 +274,8 @@ type Coverage struct {
 	// document_horloges.go) : trames lues, lectures publiées et écartées, périodes dont le début ou la fin se déduit.
 	// Absente quand la marche des trames n'a pas tourné.
 	Clocks *ClocksCoverage `json:"clocks,omitempty"`
+	// ControlSpans compte les commandes d arme lues et publiees (cf. control_spans.go) ; absente quand la marche des trames n a pas tourne.
+	ControlSpans *ControlSpanCoverage `json:"controlSpans,omitempty"`
 	// Rules dit ce que la lecture de la variante a rencontre (cf. document_regles.go) : les options lues, nommees et sans nom ; absent quand le film n a pas d identite ou que sa variante n a pas ete lue.
 	Rules *RulesCoverage `json:"rules,omitempty"`
 	// ObjectiveObjects est la couverture du calque des objets d'objectif LIBRES : combien le

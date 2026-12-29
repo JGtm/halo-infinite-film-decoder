@@ -148,6 +148,7 @@ var couchesDesCalques = map[string]string{
 	"t0FilmMs":            grammar.Rev, // t0_horloge.go `poserLeCoupDEnvoi` <- FilmInputs.Horloges (ti=0 i5), premiere lecture qui court
 	"shots":               grammar.Rev, // build_pistes.go + vehicle_shots.go <- FilmInputs.Fire
 	"bursts":              grammar.Rev, // build_calques.go `buildFireBursts` <- FilmInputs.ContinuousFire (vue C)
+	"controlSpans":        grammar.Rev, // control_spans.go <- FilmInputs.ControlHolds + ContinuousFire (vue C)
 	"loadouts":            grammar.Rev, // build_pistes.go <- FilmInputs.Loadouts
 	"projectiles":         grammar.Rev, // build_pistes.go <- FilmInputs.Projectiles
 	"grenades":            grammar.Rev, // build_pistes.go <- FilmInputs.Grenades
@@ -324,6 +325,8 @@ var gardesDeProduction = map[string]func(doc *ReplayDocument, opt Options) bool{
 	"attachments": func(_ *ReplayDocument, opt Options) bool {
 		return opt.ProjectileAttaches.Stats.Scanned && !opt.ProjectileAttaches.Stats.Absent
 	},
+	// La marche des trames n a pas tourne : aucune entree de controle ne se lit (control_spans.go, `poserLesPlagesDeControle`).
+	"controlSpans": func(_ *ReplayDocument, opt Options) bool { return opt.ContinuousFireStats.Scanned },
 	// La marche des trames n a pas tourne : aucune creation de projectile ne se lit (projectiles_crees.go, `poserLesProjectilesCrees`).
 	"projectileCreations": func(_ *ReplayDocument, opt Options) bool { return opt.ProjectileCreations.Stats.Scanned },
 	// La marche des trames n a lu aucune trame : ni replique ni annonce ne se lit (document_repliques.go, `poserLesRepliques`).
