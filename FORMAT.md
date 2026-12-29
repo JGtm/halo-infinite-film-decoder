@@ -271,9 +271,29 @@ the decoder was ported from is decided by the film's own version table (section 
 executable's native versions, with no build name and no major version:
 
 - **equal**: all 123 genres at their native versions. The end of view A is the start of view B, a reading and not a search;
-- **prefix**: fewer genres, each at its native version (an older writer). The end of view A is trusted only if reading view B
-  from it closes the packet. Genre numbering beyond 107 is presumed, not read;
-- **unreadable**: no identity section, an empty or longer table, or a differing version. View A is read as far as its head.
+- **prefix**: fewer genres, or a genre at an older version than the native one (an older writer). The end of view A is trusted
+  only if reading view B from it closes the packet. Genre numbering beyond 107 is presumed, not read. A genre declared at an older
+  version stops the view on its message, and on it alone; one older form is read, the fire message (genre 36) at version 2;
+- **unreadable**: no identity section, an empty or longer table, or a version above the native one. View A is read as far as its head.
+
+**Older writers.** The fire message (genre 36) of an older film lacks fields that the game reader expects. The final position (its
+gate included) is absent at version 2, which the film declares (`HI_1_8_0` and before). The 3-bit hit kind of each component is absent on
+`HI_1_10_0` and before, and the 8-bit shot number on `HI_1_5_1` and `HI_1_4_1`; no version says so, the profile's per-build table does
+(`internal/profile/ecriture.go`). `HI_1_5_1` and `HI_1_4_1` also precede genres inserted in the middle of the table: genres 0 to 48 keep
+their number, film genres from 59 (`HI_1_5_1`) are one below the game's and from 58 (`HI_1_4_1`) two below, and the genres in between are
+not established and stop the view. Share of the event lists read to their terminator, and of the packets that close, before and after these
+rules (films whose map is in the catalogue, except the `HI_1_5_1` film):
+
+| Build (films) | Lists before | Lists after | Closed before | Closed after |
+|---|---|---|---|---|
+| HI_1_10_0 (32) | 95.38 % | 99.80 % | 96.23 % | 99.52 % |
+| HI_1_9_0 (3) | 95.50 % | 99.96 % | 98.68 % | 99.97 % |
+| HI_1_8_0 (13) | 0 % | 99.86 % | 90.46 % | 98.99 % |
+| HI_1_5_1 (1) | 0 % | 90.59 % | 2.72 % | 2.74 % |
+| HI_1_4_1 (1) | 0 % | 95.28 % | 6.93 % | 6.99 % |
+
+On `HI_1_5_1` and `HI_1_4_1` view B rarely closes, so the messages of view A are not proven by closure there: the proof is the
+message that follows each shot, of a common genre in every case.
 
 The game writes the event list, a `0` bit, then view B, with no length prefix (`FUN_142f2c3b0`).
 
@@ -287,7 +307,7 @@ scripts are named in chunk 0: strings ending in `.lua`, written byte by byte 3 b
 one copy per recipient, and may send a copy again 10 to 25 ticks later with the same sequence number: the decoder keeps the first copy
 of an identical (rank, sequence, text word, mask) seen in the previous second. A participant slot is the film's player index, the same
 index space as the recipient mask. On 11 films it reads exactly the messages libfilmshell reads (2,085 of them carry personal score);
-a view A that stops at an unread message loses the ones behind it, which the films of builds 38 and 39 measured do, for a cause that is still open.
+a view A that stops at an unread message loses the ones behind it. The films of versions 38 and 39 lost many this way because their fire message lacks the hit kind (section 4, "Older writers").
 
 **Score responses.** A message names its response only through a table: for each group of event scripts, every rank of its event tree, with
 the response's script name (`killPersonalScore`), its kind and, for a personal-score response, its points, taken from libfilmshell
@@ -332,7 +352,7 @@ message, `place` the author's `roster[].filmIndex` (schema 152): the player whos
 reading of their event list did: read to its terminator, or stopped at an unread message, which loses the messages behind it, so that on
 a film with stopped frames the count is a floor), `read`, `copies`, `withoutPlayer` (no player index in the message), `beforeOrigin` and
 `afterEnd` (outside the frame axis), `published`, `reassigned` (absent at zero); `read` = `copies` + `withoutPlayer` + `beforeOrigin` + `afterEnd` + `published`. On
-builds whose view A stops early (the 1.4.1 and 1.8 builds and the film versions 31 and 33 of the 20-film set) no message is read and
+films whose view A is unreadable (the film versions 31 and 33 of the 20-film set) no message is read and
 `reloads` is empty: the coverage says why. Each line also carries `ms` (the instant of the packet in milliseconds since frame 0) and `copies` (how many copies of the message the game
 wrote in the same frame and the decoder removed; absent when the message is written once). The decoder publishes the count, not what a copy
 means: the sum of `copies` over the film is `coverage.reloads.copies`, less the copies of the reloads the coverage drops (`withoutPlayer`,
@@ -1134,7 +1154,7 @@ they are measured on witness films. Fallbacks and recoveries still fire on films
 (`internal/facts/fallback/`) holds about 130 entries across all layers (128 declarations at the time of writing); each fallback
 that fired is counted in the replay document.
 
-**View A payloads opened build by build.** Four short payloads of view A are read only on the builds where their closure at the bit is proven (at least five occurrences, all in a frame that closes): genre 13 (`motor_system_interruption`) on `HI_1_11_0`; genre 27 (`controlToggleResponse`) on `HI_1_11_0` and `HI_1_13_0`; genre 93 (`activate_spartan_ability`, the inhibited payload only) on `HI_1_11_0`, `HI_1_12_0` and `HI_1_13_0`; genre 117 (`EquipmentTranslocatorTeleportEffects`) on `HI_1_11_0` (since v1.7.0: charge closed, the 37 frames of 12 films that stopped on it all close at the bit and no frame of those films stays stopped), `HI_1_12_0` and `HI_1_13_0`. On any other build, and for a genre not open on its build, the first message of the genre stops the frame (`stoppedFrames`) and the messages after it are lost. Genre 27 on `HI_1_12_0` stays shut (three frames over 145 films, under the rule of five). Genre 30 (`biped_equipment_activation`) stays shut on every build: it stops frames only on `HI_1_9_0` and `HI_1_10_0`, and a trial reading of its payload closes at the bit on 3 frames of the 543 that carry the message (436 reach the terminator without closing, 104 stop on a later genre), so the rule is not met; the trial reading was removed. The widths of genres 13, 27 and 117 are those of libfilmshell (Den, MIT), the witness of the reading.
+**View A payloads opened build by build.** Four short payloads of view A are read only on the builds where their closure at the bit is proven (at least five occurrences, all in a frame that closes): genre 13 (`motor_system_interruption`) on `HI_1_10_0` and `HI_1_11_0` (an action key above 99, which the game does not have, stops the view); genre 27 (`controlToggleResponse`) on `HI_1_11_0` and `HI_1_13_0`; genre 93 (`activate_spartan_ability`, the inhibited payload only: no film shows another form) on `HI_1_10_0`, `HI_1_11_0`, `HI_1_12_0` and `HI_1_13_0`; genre 117 (`EquipmentTranslocatorTeleportEffects`) on `HI_1_10_0`, `HI_1_11_0` (since v1.7.0: charge closed, the 37 frames of 12 films that stopped on it all close at the bit and no frame of those films stays stopped), `HI_1_12_0` and `HI_1_13_0`. On any other build, and for a genre not open on its build, the first message of the genre stops the frame (`stoppedFrames`) and the messages after it are lost. Genre 27 on `HI_1_12_0` stays shut (three frames over 145 films, under the rule of five). On `HI_1_8_0`, genre 117 closes on 34 messages of 35 and genre 27 on 56 of 85: both stay shut. Genre 30 (`biped_equipment_activation`) stays shut on every build: with the hit kind rule above, no message of this genre is left on the 94 films of `HI_1_8_0` to `HI_1_13_0` measured with their map, so its payload has no film to be proven on (the messages counted earlier on `HI_1_9_0` and `HI_1_10_0` came from misread shots). The widths of genres 13, 27 and 117 are those of libfilmshell (Den, MIT), the witness of the reading.
 
 
 **Open questions**, as the code leaves them:
