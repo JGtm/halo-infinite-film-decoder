@@ -10,7 +10,10 @@ package replay
 // que rien ne juge reste un rival. C'est une estimation à seuils, donc un repli nommé et compté
 // ([fallback.NomTirDuProjectileParLeDepart]).
 //
-// Un lien sans rival tombe aussi quand la visée contredit FRANCHEMENT le départ, sans table de
+// Ces estimations ne passent qu'après la lecture du créateur : elles jugent les vols dont le film ne le
+// nomme pas, et les tirs de plusieurs armes du même créateur.
+//
+// Un lien sans rival et sans créateur lu tombe aussi quand la visée contredit FRANCHEMENT le départ, sans table de
 // vitesses ([viseeContredit], [fallback.NomLienDuTirRefuseParLaVisee]) : le film n'écrit aucun
 // projectile pour une arme à balle, donc un tel tir n'est que le voisin d'instant et de lieu d'un
 // projectile parti d'ailleurs.
@@ -21,9 +24,9 @@ package replay
 // départ est sous 10 degrés pour la plupart des armes. Le cône de 10 à 30 degrés et le rapport
 // maximal de 2 à 3 donnent la même justesse, au-dessus de 99 %.
 //
-// Pour le refus sans rival, les vrais liens sont ceux dont la création du projectile nomme le tireur
-// et le type de l'arme : un tir rebondi ou lobé les éloigne de la visée (Incendiaire, SPNKr à
-// barres). Au-delà de 105 degrés il en reste 0,4 % ; à 90 degrés 0,5 %, à 45 degrés 1 %.
+// Le refus sans rival ne juge que les vols dont le créateur n'est pas lu (projectiles_createur.go passe
+// avant). Les vrais liens d'un lanceur, là où le créateur permet de les reconnaître, dépassent 105 degrés
+// dans 0,4 % des cas (tir rebondi ou lobé), 90 degrés dans 0,5 %, 45 degrés dans 1 %.
 
 import (
 	"math"

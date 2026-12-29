@@ -41,6 +41,9 @@ type Projectile struct {
 	// depart est le départ mesuré sur les échantillons bruts ; non publié. Il départage les tirs rivaux
 	// (projectiles_depart.go).
 	depart departProjectile
+	// vie est la cle (slot, generation) de la piste brute ; non publiee. Elle rattache le vol a sa creation
+	// (projectiles_createur.go).
+	vie types.LifeKey
 	// P est la suite des points [dt, x, y] où dt est le décalage en frames depuis T0.
 	// Format compact : une trajectoire porte des dizaines de points sur une seconde, et
 	// répéter l'index absolu à chaque point doublerait le poids du document pour rien.
@@ -165,6 +168,7 @@ func buildProjectiles(tracks []types.ProjectileTrack, origin, step uint64,
 			continue
 		}
 		proj := Projectile{T0: vol.t0, P: vol.pts, t0US: tr.Pts[0].TimestampUS, depart: departDuVol(tr.Pts),
+			vie: types.LifeKey{Slot: tr.Slot, Gen: tr.Gen},
 			// `Rest` CERTIFIE une fin de vol : un vol coupé n'a pas la sienne, et le dire
 			// serait affirmer qu'on a vu le projectile s'immobiliser là.
 			Rest: !vol.coupe && tr.Pts[len(tr.Pts)-1].AtRest}

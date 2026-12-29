@@ -160,6 +160,8 @@ All five are identifiers, labels and points, not content of the game: no mesh, t
   charge the measurement confirms, and the overtime clock is read by the walk, not by a vote over candidate positions. The contributor also found that the launch speed and
   direction of a projectile can set aside rival shots (commit `14505caa`), with the `LabelCatalog.LaunchSpeeds` table its host fills;
   `replay/projectiles_depart.go` is written again with its own measurement, thresholds, named fallback and counters.
+  The link first reads the creator that the film writes with each projectile (`replay/projectiles_createur.go`), which is
+  this module's own reading and comes before these estimates.
 - **llampwall, for the English wording of the messages** (same repository, folder `third_party/film-decoder`, commits
   `6eb91d5e`, `845dd871`, `9783aa0d` and `b40ae893` of November 2026, marked `LOCAL-CHANGE`). The English wording of most error
   and log messages of the decoder starts from the contributor's translations. The messages the contributor's copy did not have

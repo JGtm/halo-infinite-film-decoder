@@ -173,3 +173,59 @@ func TestLienSansRivalRefuseParLaVisee(t *testing.T) {
 		}
 	}
 }
+
+// TestLienParLeCreateur : un createur lu qui tient une piste de bipede restreint les candidats a ses tirs, avant
+// toute estimation ; un createur non lu, sans piste, ou d'une autre vie du slot, laisse les estimations.
+func TestLienParLeCreateur(t *testing.T) {
+	const moi, autre, engin, mort = 600, 601, 900, 602
+	vie := types.LifeKey{Slot: 40, Gen: 1}
+	creation := func(createur uint32, us uint64) types.ProjectileCreation {
+		return types.ProjectileCreation{TimestampUS: us, Life: vie, Creator: types.LifeKey{Slot: createur}, HasCreator: createur != 0}
+	}
+	t0 := uint64(10) * pasDesFixtures
+	finie := creation(autre, t0-200_000)
+	finie.EndUS, finie.HasEnd = t0-100_000, true
+	moiOppose := []Shot{visant(moi, armeFusil, 180)}
+	for _, tc := range []struct {
+		nom       string
+		tirs      []Shot
+		creations []types.ProjectileCreation
+		lien      int
+		veut      ProjectileCoverage
+	}{
+		{"le createur departage", []Shot{visant(autre, armeRoquette, 360), visant(moi, armeFusil, 180)},
+			[]types.ProjectileCreation{creation(moi, t0)}, 1, ProjectileCoverage{ShotLinked: 1, ShotByCreator: 1}},
+		{"il prime sur la visee", moiOppose, []types.ProjectileCreation{creation(moi, t0)}, 0,
+			ProjectileCoverage{ShotLinked: 1, ShotByCreator: 1}},
+		{"aucun tir de lui", []Shot{visant(autre, armeRoquette, 360)}, []types.ProjectileCreation{creation(moi, t0)}, -1,
+			ProjectileCoverage{ShotRejectedByCreator: 1}},
+		{"deux armes de lui : le depart", []Shot{visant(moi, armeFusil, 180), visant(moi, armeRoquette, 360)},
+			[]types.ProjectileCreation{creation(moi, t0)}, 1, ProjectileCoverage{ShotLinked: 1, ShotResolved: 1, ShotByCreator: 1}},
+		{"createur vehicule", moiOppose, []types.ProjectileCreation{creation(engin, t0)}, -1,
+			ProjectileCoverage{ShotRejectedByAim: 1}},
+		{"createur mort juste avant le vol", []Shot{visant(autre, armeRoquette, 360)},
+			[]types.ProjectileCreation{creation(mort, t0)}, -1, ProjectileCoverage{ShotRejectedByCreator: 1}},
+		{"type qui ne nait d'aucun tir", []Shot{visant(moi, armeRoquette, 360)},
+			[]types.ProjectileCreation{{TimestampUS: t0, Life: vie, Tag: tagProjectileHorsTir, HasTag: true}}, -1,
+			ProjectileCoverage{ShotRejectedByType: 1}},
+		{"createur non lu", moiOppose, []types.ProjectileCreation{creation(0, t0)}, -1, ProjectileCoverage{ShotRejectedByAim: 1}},
+		{"vie finie avant le vol", moiOppose, []types.ProjectileCreation{finie}, -1, ProjectileCoverage{ShotRejectedByAim: 1}},
+		{"derniere creation de la cle", moiOppose, []types.ProjectileCreation{creation(autre, t0-300_000), creation(moi, t0)}, 0,
+			ProjectileCoverage{ShotLinked: 1, ShotByCreator: 1}},
+	} {
+		t.Run(tc.nom, func(t *testing.T) {
+			a := &assemblage{projCov: &ProjectileCoverage{}}
+			a.opt.Labels = catalogueDeDepart()
+			a.opt.ProjectileCreations.Reads = tc.creations
+			a.doc.Tracks = []Track{{Slot: moi}, {Slot: autre}, {Slot: mort, StartFrame: 1, EndFrame: 7}}
+			a.doc.Shots = tc.tirs
+			p := volDroit(12)
+			p.vie = vie
+			a.doc.Projectiles = []Projectile{p}
+			a.lierLesProjectilesAuxTirs()
+			if got := lienDe(a.doc.Projectiles[0]); got != tc.lien || *a.projCov != tc.veut {
+				t.Errorf("lien %d (attendu %d), couverture %+v", got, tc.lien, *a.projCov)
+			}
+		})
+	}
+}

@@ -382,4 +382,6 @@ const (
 	NomTirDuProjectileParLeDepart Nom = "repli_tir_du_projectile_par_le_depart"
 	// NomLienDuTirRefuseParLaVisee : `replay/projectiles_depart.go`, `viseeContredit`.
 	NomLienDuTirRefuseParLaVisee Nom = "repli_lien_du_tir_refuse_par_la_visee"
+	// NomProjectileSansTirParSonType : `replay/projectiles_createur.go`, `tagProjectileHorsTir`.
+	NomProjectileSansTirParSonType Nom = "repli_projectile_sans_tir_par_son_type"
 )

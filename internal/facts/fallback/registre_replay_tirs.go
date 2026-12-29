@@ -176,7 +176,7 @@ var registreReplayTirs = []Repli{
 	{
 		Nom:  NomLienDuTirRefuseParLaVisee,
 		Fait: "l absence de lien entre un projectile et le seul tir qui coincide avec sa naissance (`Projectile.Shot`)",
-		Mecanisme: "le lien est refuse quand chaque tir candidat a une visee lue a plus de 105 degres du depart du " +
+		Mecanisme: "createur non lu : le lien est refuse quand chaque tir candidat a une visee lue a plus de 105 degres du depart du " +
 			"projectile ; visee absente, tir embarque ou depart non lu : lien pose",
 		// La coincidence d instant et de lieu a tourne et designe un tir que la visee contredit.
 		Condition: CondNonResolu,
@@ -185,8 +185,24 @@ var registreReplayTirs = []Repli{
 			{Fichier: pkgReplay + "projectiles_depart.go", Ancre: "func viseeContredit("},
 		},
 		DatePose:        "2026-12-29",
-		CibleRetrait:    "le lien juge sur le createur et le type que le film ecrit a la creation du projectile",
+		CibleRetrait:    "la lecture du createur sur les builds et les vols ou elle manque",
 		CritereRetrait:  "coverage.projectiles.shotRejectedByAim mesure a 0 sur le corpus du gate de rejeu",
+		CompteurBranche: true,
+	},
+	{
+		Nom:  NomProjectileSansTirParSonType,
+		Fait: "l absence de lien pour un projectile d un type qu aucun tir ne lance (`Projectile.Shot`)",
+		Mecanisme: "le type 572976be, lu a la creation du projectile, n est jamais lie a un tir : mesure sur 63 films, " +
+			"aucun de ses departs ne suit la visee d un tir de son createur",
+		// Le film ecrit le type ; ce qu il designe n est pas identifie.
+		Condition: CondLectureNonPortee,
+		Ordre:     OrdreApresLecture,
+		Sites: []Site{
+			{Fichier: pkgReplay + "projectiles_createur.go", Ancre: "const tagProjectileHorsTir"},
+		},
+		DatePose:        "2026-12-29",
+		CibleRetrait:    "l identification du type dans les fichiers du jeu, qui dira ce qui le lance",
+		CritereRetrait:  "coverage.projectiles.shotRejectedByType mesure a 0 sur le corpus du gate de rejeu",
 		CompteurBranche: true,
 	},
 }

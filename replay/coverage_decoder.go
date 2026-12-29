@@ -148,6 +148,15 @@ type ProjectileCoverage struct {
 	// lien parce que la visée contredit leur départ (cf. viseeContredit). Ils ne comptent ni dans ShotLinked ni
 	// dans ShotAmbiguous. Absent à zéro.
 	ShotRejectedByAim int `json:"shotRejectedByAim,omitempty"`
+	// ShotByCreator est le nombre de liens, comptés dans ShotLinked, posés parmi les seuls tirs du créateur que le
+	// film nomme (cf. projectiles_createur.go) : une lecture, pas une estimation. Absent à zéro.
+	ShotByCreator int `json:"shotByCreator,omitempty"`
+	// ShotRejectedByCreator est le nombre de projectiles dont aucun tir candidat n'est du créateur lu : sans lien,
+	// et comptés nulle part ailleurs. Absent à zéro.
+	ShotRejectedByCreator int `json:"shotRejectedByCreator,omitempty"`
+	// ShotRejectedByType est le nombre de projectiles à côté d'un tir dont le type ne naît d'aucun tir (cf.
+	// tagProjectileHorsTir) : sans lien, et comptés nulle part ailleurs. Absent à zéro.
+	ShotRejectedByType int `json:"shotRejectedByType,omitempty"`
 	// FullRateSamples est le nombre d'echantillons publies dans `projectiles[].fullRate`, toutes trajectoires confondues
 	// (cf. projectiles_plein_debit.go). 0 sur le document interne du sync, qui ne la calcule pas.
 	FullRateSamples int `json:"fullRateSamples"`
