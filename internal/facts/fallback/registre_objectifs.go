@@ -118,7 +118,7 @@ var registreObjectifsEtConstruction = []Repli{
 			Ancre:   "cons.noterEmissionJetee(key, r)",
 		}, {
 			Fichier: pkgObjectiveEvents + "replis_a_la_consultation.go",
-			Ancre:   "EmissionsHorsDomaineJetees: len(r.emissions),",
+			Ancre:   "len(r.emissions),",
 		}, siteDeVersement("NomEmissionHorsDomaineJetee")},
 		DatePose:        dateAudit0E,
 		CibleRetrait:    "la conversion des series nommees ; a defaut, " + retraitRegle4,

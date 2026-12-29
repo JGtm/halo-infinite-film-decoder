@@ -165,6 +165,7 @@ var registreReplayTirs = []Repli{
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{
 			{Fichier: pkgReplay + "projectiles_depart.go", Ancre: "func viseeContredit("},
+			{Fichier: pkgReplay + "projectiles_tirs.go", Ancre: "DeclencheN(fallback.NomLienDuTirRefuseParLaVisee,"},
 		},
 		DatePose:        datePose1130,
 		CibleRetrait:    "la lecture du createur sur les builds et les vols ou elle manque",
@@ -181,6 +182,7 @@ var registreReplayTirs = []Repli{
 		Ordre:     OrdreApresLecture,
 		Sites: []Site{
 			{Fichier: pkgReplay + "projectiles_createur.go", Ancre: "const tagProjectileHorsTir"},
+			{Fichier: pkgReplay + "projectiles_tirs.go", Ancre: "DeclencheN(fallback.NomProjectileSansTirParSonType,"},
 		},
 		DatePose:        datePose1130,
 		CibleRetrait:    "l identification du type dans les fichiers du jeu, qui dira ce qui le lance",
