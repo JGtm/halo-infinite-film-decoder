@@ -161,8 +161,7 @@ func scanHighlightEvents(data []byte, version int) []highlightevent.HighlightEve
 	fenetre := uint16(source.OctetAuBit(data, premier-8))<<8 | uint16(source.OctetAuBit(data, premier))
 	for markerStart := premier; markerStart <= totalBits-8; markerStart++ {
 		if markerStart > premier {
-			entrant := markerStart + 7
-			fenetre = fenetre<<1 | uint16(data[entrant>>3]>>(7-entrant&7)&1)
+			fenetre = glisserDUnBit(fenetre, data, markerStart+7)
 		}
 		if fenetre != prefixeEtMarqueurA && fenetre != prefixeEtMarqueurB {
 			continue
@@ -187,6 +186,12 @@ func scanHighlightEvents(data []byte, version int) []highlightevent.HighlightEve
 		events = retenirLePlusProche(events, parMarqueur, ev, endPos, xuidStart)
 	}
 	return events
+}
+
+// glisserDUnBit avance la fenetre de 16 bits d une position : le bit `entrant` de `data` y entre par la
+// droite. `entrant` est dans le tampon.
+func glisserDUnBit(fenetre uint16, data []byte, entrant int) uint16 {
+	return fenetre<<1 | uint16(data[entrant>>3]>>(7-entrant&7)&1)
 }
 
 // parseEventAtBit parse l'event situé à xuidStartBit dans le flux binaire
