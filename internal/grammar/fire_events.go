@@ -37,7 +37,8 @@ import (
 //	e  R(1) ; si 0 : R(2)
 //	f  R(1) ; si 1 : R(32) l'arme, moitié haute (famille)
 //	g  R(32)               l'arme, moitié basse (variante)
-//	i, j R(1), R(1)        puis les comptes et la visée (`fire_aim_modal.go`)
+//	i  R(1)                le CANON de l'arme : 1, le second ([FireEvent.SecondBarrel])
+//	j  R(1)                puis les comptes et la visée (`fire_aim_modal.go`)
 //
 // La RÉFÉRENCE 0 est l'UNITÉ qui tire : le bipède à pied, le VÉHICULE ou la PIÈCE MONTÉE pour une
 // arme de véhicule à coup (sonde P1 : `772` pour le mortier du Wraith sur `8a485699`). Son slot est
@@ -102,6 +103,9 @@ type FireEvent struct {
 	// metadata.weapon_labels.weapon_id et de filmshell.NomDArme. Sa moitié haute vaut 0
 	// quand la garde du champ `f` est fermée.
 	WeaponID uint64
+	// SecondBarrel dit que le tir part du SECOND canon de l'arme (champ `i`) : le mode alternatif d'une arme à deux modes, le tir
+	// chargé d'une arme à charge. Le film ne dit pas lequel des deux : l'arme le dit.
+	SecondBarrel bool
 	// HasAim indique que la visée a pu être lue (record modal, `fire_aim_modal.go`).
 	HasAim bool
 	// Aim est la direction UNITAIRE monde du tir (cubemap 30 bits déquantifié).
@@ -181,7 +185,8 @@ func (c *canalDesTirs) tirsApresLaTete(p *lecture.Paquet) {
 			continue
 		}
 		e := FireEvent{Chunk: p.Chunk, PacketIndex: p.Index, TimestampUS: p.TS, FilmIndex: int(t.Tireur), HasShooter: t.Tireur >= 0,
-			FireNumber: t.Numero, Short: t.Drapeaux&lecture.TirCourt != 0, Bloc: t.Drapeaux&lecture.TirBloc != 0, WeaponID: t.Arme}
+			FireNumber: t.Numero, Short: t.Drapeaux&lecture.TirCourt != 0, Bloc: t.Drapeaux&lecture.TirBloc != 0, WeaponID: t.Arme,
+			SecondBarrel: t.Drapeaux&lecture.TirSecondCanon != 0}
 		if t.Drapeaux&lecture.TirUnite != 0 {
 			e.Unit = UnitRef{Present: true, Slot: parentHandleBase + uint32(t.Unite), Gen: uint32(t.Gen)}
 		}
@@ -199,6 +204,7 @@ type enteteTir36 struct {
 	tireur          int
 	armeHaute       uint32
 	armeBasse       uint32
+	secondCanon     bool
 	apresDrapeaux   int // le bit qui suit `i` et `j`
 	longueurPayload int
 }
@@ -239,7 +245,8 @@ func lireEnteteTir36Sous(pay []byte, t teteDeTrame, sansNumero bool) (enteteTir3
 		h.armeHaute = uint32(br.ReadBits(largeurMotArme)) //nolint:gosec // 32 bits
 	}
 	h.armeBasse = uint32(br.ReadBits(largeurMotArme)) //nolint:gosec // 32 bits
-	br.ReadBits(2)                                    // i, j
+	h.secondCanon = br.ReadBit()                      // i
+	br.ReadBit()                                      // j
 	h.apresDrapeaux = br.BitPos()
 	return h, h.apresDrapeaux <= h.longueurPayload
 }
@@ -294,7 +301,7 @@ func decodeFireEvent(pay []byte) (FireEvent, bool) {
 // décrit : tireur, numéro, arme, unité, et la visée du record modal quand elle se lit.
 func evenementDeTir(pay []byte, h enteteTir36) FireEvent {
 	e := FireEvent{FilmIndex: h.tireur, HasShooter: h.tireur >= 0, FireNumber: h.numero,
-		Short: h.court, Bloc: h.bloc,
+		Short: h.court, Bloc: h.bloc, SecondBarrel: h.secondCanon,
 		WeaponID: uint64(h.armeHaute)<<32 | uint64(h.armeBasse)}
 	if h.unite.Present {
 		e.Unit = UnitRef{Present: true, Slot: parentHandleBase + h.unite.Index, Gen: h.unite.Gen,

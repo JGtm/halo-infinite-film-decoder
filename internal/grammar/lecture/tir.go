@@ -13,7 +13,7 @@ type MessageDeTir struct {
 	Numero uint8
 	// Tireur est l'indice de joueur (cinq bits), ou [RefAbsente] quand la garde du champ est fermée.
 	Tireur int8
-	// Drapeaux : [TirUnite], [TirCourt], [TirBloc].
+	// Drapeaux : [TirUnite], [TirCourt], [TirBloc], [TirSecondCanon].
 	Drapeaux uint8
 	// Arme est l'identifiant global 64 bits de l'arme.
 	Arme uint64
@@ -26,4 +26,6 @@ const (
 	// TirCourt et TirBloc sont les deux drapeaux de tête du message.
 	TirCourt
 	TirBloc
+	// TirSecondCanon : le tir part du second canon de l'arme (`[0x1d]`, le R(1) qui suit l'arme).
+	TirSecondCanon
 )
