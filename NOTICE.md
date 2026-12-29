@@ -158,6 +158,12 @@ All five are identifiers, labels and points, not content of the game: no mesh, t
   `internal/grammar/pings.go`, `internal/grammar/canal_des_horloges.go`, `replay/control_spans.go`) are written again in this
   module's single walk of the film and measured on the maintainer's films; the held trigger is limited to the weapons whose
   charge the measurement confirms, and the overtime clock is read by the walk, not by a vote over candidate positions.
+  The scope exits the film does not write (commits `7f5bbbe9`, `6beca806`, `84fc0a6c` and `f5a17d7a`): the contributor found
+  in the game's executable that a hit and a change of gun clear the zoom without a message, which two tag switches decide it,
+  the 26 weapons that carry the weapon switch, the written exit at its own instant and the life that outlives its last
+  position. The rules are written again (`replay/zoom_causes.go`, `replay/zoom_mains.go`, `replay/zoom_lives.go`,
+  `weaponcanon/lunette.go`) as named and counted fallbacks; the weapon table and the single damage effect that leaves the
+  scope up are checked against the maintainer's own installation (`weaponcanon/lunette_gamefiles_test.go`).
 - **llampwall, for the English wording of the messages** (same repository, folder `third_party/film-decoder`, commits
   `6eb91d5e`, `845dd871`, `9783aa0d` and `b40ae893` of November 2026, marked `LOCAL-CHANGE`). The English wording of most error
   and log messages of the decoder starts from the contributor's translations. The messages the contributor's copy did not have

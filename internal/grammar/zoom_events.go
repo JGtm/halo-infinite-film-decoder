@@ -33,7 +33,7 @@ package grammar
 //
 // Ce n'est pas une corrélation, c'est une fermeture : une mauvaise base ne place presque aucun
 // index sur un slot existant. Contrôle nommé : sur le film 00162144, l'index 1 donne le slot
-// 513, celui que le pont des morts attribue à Nilton410 — et ses six entrées en lunette
+// 513, celui que le pont des morts attribue au joueur attendu — et ses six entrées en lunette
 // reproduisent la chronologie relevée à la main dans Theater (6/6 à moins de 1,2 s, contrôle
 // par translation à 0,00 % sur ~3 200 décalages témoins).
 //

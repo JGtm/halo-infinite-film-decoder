@@ -21,8 +21,8 @@ import (
 
 // Options règle l'assemblage du document de rejeu.
 type Options struct {
-	// Scoped (facultatif) rend le PALIER DE LUNETTE d'un slot a un instant. Cf. zoom_state.go.
-	Scoped func(slot uint32, tsUS uint64) int
+	Scoped func(slot uint32, tsUS uint64) int // facultatif : PALIER DE LUNETTE d'un slot a un instant (zoom_state.go)
+	scope  *ScopeCoverage                     // sa couverture, quand la lunette vient du film
 	// FrameIntervalMS : pas de temps de la grille ; 0 -> DefaultFrameIntervalMS.
 	FrameIntervalMS  int
 	MinPoints        int  // seuil de publication d'une track ; 0 -> DefaultMinPoints
