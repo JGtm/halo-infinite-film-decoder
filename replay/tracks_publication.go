@@ -166,15 +166,6 @@ type accDeSlot struct {
 	lacuneMS  int // la lacune que le PROCHAIN point publié portera, en ms ; 0 = aucune
 }
 
-// nouveauPleinDebit rend l'accumulateur d'une vie neuve : nil, donc rien à retenir, pour le document
-// interne (cf. [decoupeDesTraces.sansPleineCadence]).
-func (in decoupeDesTraces) nouveauPleinDebit() *pleinDebit {
-	if in.sansPleineCadence {
-		return nil
-	}
-	return &pleinDebit{avecVitesses: in.avecVitesses}
-}
-
 // publierLesVies rend une Track par vie, dans l'ordre de première apparition des slots, et tient
 // les comptes de ce que le seuil retient et refuse. EXTRAITE de `decimateTracks` quand la pleine
 // cadence y est entrée : la fonction aurait passé les 80 lignes du dépôt.

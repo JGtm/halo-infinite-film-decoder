@@ -167,3 +167,12 @@ func (d *pleinDebit) echantillons() (positions, visees int) {
 func centiemes(v float32) int32 {
 	return int32(math.Round(float64(v) * coordScale))
 }
+
+// nouveauPleinDebit rend l'accumulateur d'une vie neuve : nil, donc rien à retenir, pour le document
+// interne (cf. [decoupeDesTraces.sansPleineCadence]).
+func (in decoupeDesTraces) nouveauPleinDebit() *pleinDebit {
+	if in.sansPleineCadence {
+		return nil
+	}
+	return &pleinDebit{avecVitesses: in.avecVitesses}
+}
