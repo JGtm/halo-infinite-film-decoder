@@ -685,6 +685,14 @@ weapon (Plasma Pistol, Ravager): holding it charges the shot that the release fi
 1,016 shots of the Hydra, the Heatwave and the Mutilator fired inside an `altMode` interval leave the second barrel, and 131 of the 136 second-barrel shots of the two charge weapons
 end a `trigger` interval. `coverage.controlSpans` gives, by kind, the commands `recorded` (for `trigger`, the main trigger of every weapon) and the intervals `published`.
 
+**Scope.** `tracks[].points[].s` is the scope level in force (absent: not scoped). A period ends at the exit the film writes,
+at the death the film writes (health down to zero), at the next birth of the slot, at the next scope-in, or at a 3.5 s hold
+bound. The film writes no exit for two cases, deduced from the game's rule and counted as fallbacks: a hit that takes
+something off a holder of one of 26 weapons (the Disruptor's damage over time excepted), and a change of the weapon in
+hand. `coverage.scope` counts the periods `published` and what ended each one (`byExit`, `byDeath`, `byLifeEnd`,
+`byNextScopeIn`, `byHoldCap`, `byHit`, `byWeaponChange`). Measured on 63 films: 1 of 985 checkable hits on a scoped holder
+of those weapons is followed by a written exit (the scope was still up), against 1,066 of 1,098 for the other weapons.
+
 **Limits of the held commands.** At 30 Hz a one-tick press is seen about once in two: on the same metric (a derived jump found within 100 ms of a published jump command),
 91.9 % on 120 films at 60 Hz, 50.9 % on two films at 30 Hz (`HI_1_11_0`, `HI_1_13_0`). The gate is a limit of the recording, not of the decoder.
 The crouch (`i29`) and slide (`i62`) states are announced by 6 of the 1,457 films of the park (version 31 and 33: three films with slides only, three with both) and,

@@ -378,4 +378,8 @@ const (
 	NomTirAmbiguAttribueAuSlotLePlusProche Nom = "repli_tir_ambigu_attribue_au_slot_le_plus_proche"
 	// NomViseeDuTirALaDerniereLectureDuSlot : `replay/shots_replis.go`, `declarerLesReplisDesTirs` (decide par `viseurDesTirs.viser`).
 	NomViseeDuTirALaDerniereLectureDuSlot Nom = "repli_visee_du_tir_a_la_derniere_lecture_du_slot"
+	// NomLunetteSortieAuCoup : `replay/zoom_causes.go`, `scopeCutsOf` (compte par `FilmInputs.poserLaLunette`).
+	NomLunetteSortieAuCoup Nom = "repli_lunette_sortie_au_coup"
+	// NomLunetteSortieAuChangementDArme : `replay/zoom_causes.go`, `scopeCutsOf` (meme compteur).
+	NomLunetteSortieAuChangementDArme Nom = "repli_lunette_sortie_au_changement_d_arme"
 )

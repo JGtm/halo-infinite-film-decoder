@@ -329,8 +329,7 @@ func (in FilmInputs) applyTo(opt *Options) {
 	opt.MovementStates, opt.MovementStateStats = in.MovementStates, in.MovementStateStats
 	opt.ContinuousFire, opt.ContinuousFireStats = in.ContinuousFire, in.ContinuousFireStats
 	opt.Horloges = in.Horloges
-	opt.Scoped = buildScopedLookup(in.ZoomEvents,
-		buildLifeSpans(indexBySlot(in.Positions)), zoomHoldUS)
+	in.poserLaLunette(opt)
 	opt.Placements, opt.PlacementStats = in.Placements, in.PlacementStats
 	opt.SpawnEvents, opt.SpawnStats = in.SpawnEvents, in.SpawnStats
 	opt.Pads = in.Pads
